@@ -128,7 +128,7 @@ function poolino_loan_form_shortcode($atts)
                     <div class="poolino-form__row">
                         <label class="poolino-form__label" for="poolino-phone">شماره تماس <span class="poolino-req">*</span></label>
                         <input class="poolino-form__input poolino-form__input--ltr" type="tel" id="poolino-phone" name="phone"
-                               inputmode="numeric" autocomplete="tel" maxlength="11" placeholder="09123456789" required>
+                               inputmode="numeric" autocomplete="tel" maxlength="14" placeholder="09123456789" required>
                     </div>
 
                     <div class="poolino-form__row">

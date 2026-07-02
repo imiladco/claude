@@ -34,6 +34,25 @@
             .replace(/[٠-٩]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'.indexOf(d); });
     }
 
+    /**
+     * نرمال‌سازی شماره موبایل به فرم 09xxxxxxxxx.
+     * پذیرفته: 09010742410 ، 9010742410 ، 989010742410 ، +98/0098…
+     * @returns {string} شماره نرمال‌شده یا '' اگر هنوز معتبر نباشد
+     */
+    function normalizeMobile(raw) {
+        var d = normalizeDigits(raw).replace(/\D/g, '');
+
+        if (d.slice(0, 4) === '0098') {
+            d = '0' + d.slice(4);
+        } else if (d.slice(0, 2) === '98' && d.length === 12) {
+            d = '0' + d.slice(2);
+        } else if (d.slice(0, 1) === '9' && d.length === 10) {
+            d = '0' + d;
+        }
+
+        return /^09\d{9}$/.test(d) ? d : '';
+    }
+
     /* ================= مودال موفقیت ================= */
 
     function showSuccessModal(messageText, onClose) {
@@ -192,18 +211,35 @@
 
         /* ---------- فیلدها ---------- */
 
+        /** قوانین اعتبار هر فیلد */
+        function fieldValid(sel, input) {
+            var v = input.value.trim();
+            if (sel === '#poolino-phone') { return normalizeMobile(v) !== ''; }
+            if (sel === '#poolino-name') { return v.length >= 3; }
+            return v.length >= 2; // شهر
+        }
+
         if (phone) {
             phone.addEventListener('input', function () {
-                phone.value = normalizeDigits(phone.value).replace(/\D/g, '').slice(0, 11);
+                // فقط رقم؛ تا ۱۴ رقم برای فرمت 0098xxxxxxxxxx
+                phone.value = normalizeDigits(phone.value).replace(/\D/g, '').slice(0, 14);
+            });
+
+            // با خروج از فیلد، شماره معتبر به فرم استاندارد 09 تبدیل می‌شود
+            phone.addEventListener('blur', function () {
+                var normalized = normalizeMobile(phone.value);
+                if (normalized !== '') { phone.value = normalized; }
             });
         }
 
-        // به محض اصلاح فیلد، حاشیه قرمز خطا برداشته می‌شود
+        // اعتبارسنجی زنده: قرمزی فقط وقتی برداشته می‌شود که فیلد واقعاً معتبر شود
         FIELDS.forEach(function (sel) {
             var input = form.querySelector(sel);
             if (!input) { return; }
             input.addEventListener('input', function () {
-                input.classList.remove('is-invalid');
+                if (input.classList.contains('is-invalid') && fieldValid(sel, input)) {
+                    input.classList.remove('is-invalid');
+                }
             });
         });
 
@@ -237,10 +273,7 @@
             var ok = true;
             FIELDS.forEach(function (sel) {
                 var input = form.querySelector(sel);
-                var valid = input.value.trim().length >= 2;
-                if (sel === '#poolino-phone') {
-                    valid = /^09\d{9}$/.test(input.value.trim());
-                }
+                var valid = fieldValid(sel, input);
                 input.classList.toggle('is-invalid', !valid);
                 if (!valid) { ok = false; }
             });
@@ -255,6 +288,9 @@
                 showMessage('لطفاً فیلدهای مشخص‌شده را به‌درستی تکمیل کنید.', true);
                 return;
             }
+
+            // شماره با هر فرمتی وارد شده باشد، استاندارد 09 ارسال می‌شود
+            if (phone) { phone.value = normalizeMobile(phone.value); }
 
             var data = new FormData(form);
             data.append('action', 'poolino_submit');

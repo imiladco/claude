@@ -30,6 +30,29 @@ function poolino_normalize_digits($value)
 }
 
 /**
+ * نرمال‌سازی شماره موبایل ایرانی به فرم 09xxxxxxxxx.
+ * ورودی‌های پذیرفته: 09010742410 ، 9010742410 ، 989010742410 ،
+ * +989010742410 ، 00989010742410 (با ارقام فارسی/فاصله/خط تیره هم).
+ *
+ * @param string $value
+ * @return string شماره نرمال‌شده، یا '' اگر نامعتبر باشد
+ */
+function poolino_normalize_mobile($value)
+{
+    $digits = preg_replace('/\D/', '', poolino_normalize_digits($value));
+
+    if (strpos($digits, '0098') === 0) {
+        $digits = '0' . substr($digits, 4);
+    } elseif (strpos($digits, '98') === 0 && strlen($digits) === 12) {
+        $digits = '0' . substr($digits, 2);
+    } elseif (strpos($digits, '9') === 0 && strlen($digits) === 10) {
+        $digits = '0' . $digits;
+    }
+
+    return preg_match('/^09\d{9}$/', $digits) ? $digits : '';
+}
+
+/**
  * محدودسازی تعداد ارسال از هر IP (پیش‌فرض: ۵ بار در ۱۰ دقیقه).
  *
  * @return bool true اگر مجاز باشد
@@ -82,8 +105,8 @@ function poolino_handle_submit()
         $errors['name'] = 'نام و نام خانوادگی را کامل وارد کنید.';
     }
 
-    $phone = preg_replace('/[\s\-]/', '', poolino_normalize_digits($phone));
-    if (!preg_match('/^09\d{9}$/', $phone)) {
+    $phone = poolino_normalize_mobile($phone);
+    if ($phone === '') {
         $errors['phone'] = 'شماره موبایل معتبر وارد کنید (مثل 09123456789).';
     }
 

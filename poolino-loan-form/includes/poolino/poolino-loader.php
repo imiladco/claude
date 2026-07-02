@@ -15,7 +15,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-define('POOLINO_VERSION', '1.3.0');
+define('POOLINO_VERSION', '1.3.1');
 define('POOLINO_DIR', __DIR__);
 
 /**
