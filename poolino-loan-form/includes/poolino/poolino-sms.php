@@ -24,7 +24,7 @@ if (!defined('ABSPATH')) {
  */
 function poolino_send_submit_sms($fullname, $receptor)
 {
-    $api_key = defined('POOLINO_KAVENEGAR_API_KEY') ? POOLINO_KAVENEGAR_API_KEY : '';
+    $api_key = defined('POOLINO_KAVENEGAR_API_KEY') ? trim(POOLINO_KAVENEGAR_API_KEY) : '';
 
     if ($api_key === '' || $api_key === 'YOUR-KAVENEGAR-API-KEY') {
         poolino_log('SMS skipped: POOLINO_KAVENEGAR_API_KEY is not configured.');
@@ -39,35 +39,54 @@ function poolino_send_submit_sms($fullname, $receptor)
 
     $token = trim($fullname);
 
-    // پارامتر token در کاوه‌نگار فاصله قبول نمی‌کند؛ فاصله‌ها به نیم‌فاصله
-    // (ZWNJ) تبدیل می‌شوند. token10 و token20 فاصله را می‌پذیرند.
+    // پارامتر token در کاوه‌نگار فاصله (و حتی نیم‌فاصله) قبول نمی‌کند و
+    // خطای 431 برمی‌گرداند. اگر قالب با %token ساخته شده باشد ابتدا با
+    // نیم‌فاصله تلاش می‌شود و در صورت رد شدن (431) با نام چسبیده.
+    // راه‌حل اصولی: قالب را با %token10 بسازید (تا ۵ کلمه با فاصله مجاز)
+    // و در config مقدار POOLINO_SMS_TOKEN_PARAM را 'token10' بگذارید.
+    $attempts = array();
     if ($token_param === 'token') {
-        $token = preg_replace('/\s+/u', "\xE2\x80\x8C", $token);
+        $attempts[] = preg_replace('/\s+/u', "\xE2\x80\x8C", $token);
+        $glued = preg_replace('/[\s\x{200C}]+/u', '', $token);
+        if ($glued !== '' && $glued !== $attempts[0]) {
+            $attempts[] = $glued;
+        }
+    } else {
+        $attempts[] = $token;
     }
 
-    $url = "https://api.kavenegar.com/v1/{$api_key}/verify/lookup.json"
-        . '?template='      . rawurlencode($template)
-        . "&{$token_param}=" . rawurlencode($token)
-        . '&receptor='      . rawurlencode($receptor);
+    foreach ($attempts as $index => $try) {
+        $url = "https://api.kavenegar.com/v1/{$api_key}/verify/lookup.json"
+            . '?template='       . rawurlencode($template)
+            . "&{$token_param}=" . rawurlencode($try)
+            . '&receptor='       . rawurlencode($receptor);
 
-    $response = wp_remote_get($url, array(
-        'timeout'   => 10,
-        'sslverify' => POOLINO_SSLVERIFY,
-    ));
+        $response = wp_remote_get($url, array(
+            'timeout'   => 10,
+            'sslverify' => POOLINO_SSLVERIFY,
+        ));
 
-    if (is_wp_error($response)) {
-        poolino_log('SMS Error: ' . $response->get_error_message());
-        return false;
-    }
+        if (is_wp_error($response)) {
+            poolino_log('SMS Error: ' . $response->get_error_message());
+            return false;
+        }
 
-    $body = json_decode(wp_remote_retrieve_body($response), true);
-    $ok   = isset($body['return']['status']) && (int) $body['return']['status'] === 200;
+        $body   = json_decode(wp_remote_retrieve_body($response), true);
+        $status = isset($body['return']['status']) ? (int) $body['return']['status'] : 0;
 
-    if (!$ok) {
-        $status  = isset($body['return']['status']) ? $body['return']['status'] : 'unknown';
+        if ($status === 200) {
+            return true;
+        }
+
         $message = isset($body['return']['message']) ? $body['return']['message'] : '';
-        poolino_log("SMS rejected by Kavenegar (status={$status}) {$message}");
+        poolino_log("SMS rejected by Kavenegar (status={$status}) {$message}"
+            . ($status === 431 ? ' | %token فاصله/نیم‌فاصله قبول نمی‌کند؛ قالب را با %token10 بسازید و POOLINO_SMS_TOKEN_PARAM را token10 کنید.' : ''));
+
+        // فقط خطای ساختار توکن (431) ارزش تلاش مجدد با نام چسبیده را دارد
+        if ($status !== 431) {
+            return false;
+        }
     }
 
-    return $ok;
+    return false;
 }
