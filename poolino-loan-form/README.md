@@ -7,13 +7,16 @@
 - ارسال **پیامک کاوه‌نگار** با قالب `submit` (نام و نام خانوادگی در `%token`)
 - ثبت خودکار سرنخ در **CRM دیدار** (مخاطب + معامله با مبلغ + یادداشت جزئیات) طبق [مستندات رسمی دیدار](https://didar.me/api-help/)
 - ذخیره محلی همه درخواست‌ها در پیشخوان وردپرس (منوی «درخواست‌های تسهیلات» — فقط مدیر) با کد پیگیری، وضعیت هر سرویس و دکمه «ارسال مجدد» برای ردیف‌های ناموفق
-- **پاسخ فوری به کاربر**: پیامک و دیدار در پس‌زمینه ارسال می‌شوند (fastcgi_finish_request یا WP-Cron)
+- **صف ارسال واقعی (پیش‌فرض)**: وب‌ورکر فقط ذخیره می‌کند و پاسخ می‌دهد؛ جاروی کرون هر دقیقه با قفل صف، سقف batch (`POOLINO_QUEUE_BATCH`)، retry با backoff نمایی تا `POOLINO_QUEUE_MAX_ATTEMPTS` تلاش و بازیابی jobهای گیرکرده ارسال را انجام می‌دهد. وضعیت‌ها: pending / processing / done / failed / blocked_config. حالت `inline` با `define('POOLINO_ASYNC_MODE','inline')` برای سایت خیلی سبک.
+- **توصیه پروداکشن**: کرون واقعی سرور (cPanel) هر دقیقه به `wp-cron.php` + `define('DISABLE_WP_CRON', true);` — و برای مقیاس خیلی سنگین، مهاجرت صف به custom table یا Action Scheduler (فقط poolino-dispatch.php عوض می‌شود)
+- **strict stage**: اگر `POOLINO_DIDAR_PIPELINE_STAGE_ID` تنظیم نشده باشد ثبت معامله متوقف و هشدار ادمین نمایش داده می‌شود (حدس خودکار فقط با `POOLINO_DIDAR_STAGE_AUTO`)
+- **ضد ثبت تکراری**: هر ارسال یک `request_id` یکتا دارد؛ double-click یا retry بعد از nonce تازه، سرنخ دوم نمی‌سازد
 - **بدون مخاطب تکراری در دیدار**: قبل از ساخت مخاطب، شماره جستجو می‌شود و مخاطب موجود دوباره استفاده می‌شود
 - مودال موفقیت با کد پیگیری (P-شماره) و شماره پشتیبانی (ثابت `POOLINO_SUPPORT_PHONE`)
 - پذیرش همه فرمت‌های شماره (۰۹…، ۹…، ۹۸…، +۹۸، ۰۰۹۸ و ارقام فارسی) و نرمال‌سازی دوطرفه
 - امنیت: nonce (با صدور تازه برای سازگاری با کش صفحه)، honeypot، **محدودیت هر شماره: یک درخواست در هر ۱۰ دقیقه** (`POOLINO_PHONE_COOLDOWN`)، اعتبارسنجی نام با حروف، clamp مبلغ سمت سرور
 - دسترس‌پذیری: aria-valuetext فارسی برای اسلایدر، خطای اختصاصی زیر هر فیلد با aria-invalid، focus-trap در مودال، prefers-reduced-motion
-- تست دودی کامل بدون نیاز به وردپرس: `php -d zend.assertions=1 tests/wp-stub-test.php`
+- تست‌های دودی + سناریوی blocked-config (اجرا در CI هم): `php -d zend.assertions=1 tests/wp-stub-test.php` و `tests/wp-stub-blocked-test.php`
 
 ## ساختار فایل‌ها
 

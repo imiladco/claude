@@ -254,6 +254,43 @@ function poolino_show_didar_users()
 }
 
 /**
+ * حذف کامل داده‌های ماژول (معادل uninstall برای ماژول داخل پوسته).
+ *
+ * @return array{ok:bool,title:string,detail:string}
+ */
+function poolino_cleanup_all_data()
+{
+    $deleted = 0;
+
+    do {
+        $batch = get_posts(array(
+            'post_type'   => 'poolino_request',
+            'post_status' => 'any',
+            'numberposts' => 100,
+            'fields'      => 'ids',
+        ));
+        foreach ($batch as $post_id) {
+            wp_delete_post($post_id, true);
+            $deleted++;
+        }
+    } while (count($batch) === 100);
+
+    delete_option('poolino_didar_stage_id');
+    delete_option('poolino_db_version');
+    delete_transient('poolino_sweep_lock');
+    wp_clear_scheduled_hook('poolino_queue_sweep');
+    wp_clear_scheduled_hook('poolino_dispatch_lead');
+
+    return array(
+        'ok'     => true,
+        'title'  => 'داده‌های ماژول حذف شد',
+        'detail' => "{$deleted} درخواست به‌همراه optionها و زمان‌بندی‌های کرون حذف شدند. "
+            . 'برای حذف کامل، فایل‌های ماژول و خط require در functions.php را هم بردارید. '
+            . '(کلیدهای API داخل poolino-config.php دست نخورده‌اند.)',
+    );
+}
+
+/**
  * رندر صفحه و پردازش دکمه‌های تست.
  */
 function poolino_render_admin_tools()
@@ -268,7 +305,9 @@ function poolino_render_admin_tools()
         check_admin_referer('poolino_tools');
         $tool = sanitize_key(wp_unslash($_POST['poolino_tool']));
 
-        if ($tool === 'didar') {
+        if ($tool === 'cleanup' && !empty($_POST['confirm_cleanup'])) {
+            $results[] = poolino_cleanup_all_data();
+        } elseif ($tool === 'didar') {
             $results[] = poolino_test_didar_key();
         } elseif ($tool === 'stages') {
             $results[] = poolino_show_didar_stages();
@@ -349,6 +388,18 @@ function poolino_render_admin_tools()
             <?php wp_nonce_field('poolino_tools'); ?>
             <input type="hidden" name="poolino_tool" value="users">
             <button class="button">کاربران دیدار</button>
+        </form>
+
+        <h2 style="margin-top:28px">منطقه خطر</h2>
+        <p>حذف همه درخواست‌ها + تنظیمات ذخیره‌شده + زمان‌بندی‌های کرون این ماژول. برگشت‌پذیر نیست.</p>
+        <form method="post" onsubmit="return confirm('همه درخواست‌های تسهیلات برای همیشه حذف می‌شوند. مطمئن هستید؟');">
+            <?php wp_nonce_field('poolino_tools'); ?>
+            <input type="hidden" name="poolino_tool" value="cleanup">
+            <label style="display:block;margin-bottom:8px">
+                <input type="checkbox" name="confirm_cleanup" value="1" required>
+                می‌دانم همه داده‌های ماژول حذف می‌شود
+            </label>
+            <button class="button" style="border-color:#d63638;color:#d63638">🗑 حذف کامل داده‌های ماژول</button>
         </form>
 
         <h2 style="margin-top:28px">ارسال پیامک آزمایشی</h2>

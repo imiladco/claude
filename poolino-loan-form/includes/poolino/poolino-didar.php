@@ -149,18 +149,43 @@ function poolino_didar_find_contact_by_mobile($mobile)
 }
 
 /**
+ * آیا مرحله کاریز مقصد قابل تعیین است؟ (ثابت config یا حالت auto روشن)
+ *
+ * @return bool
+ */
+function poolino_didar_stage_configured()
+{
+    if (POOLINO_DIDAR_PIPELINE_STAGE_ID !== '') {
+        return true;
+    }
+    return defined('POOLINO_DIDAR_STAGE_AUTO') && POOLINO_DIDAR_STAGE_AUTO;
+}
+
+/**
  * ثبت کامل یک درخواست تسهیلات در دیدار: مخاطب + معامله + یادداشت.
+ *
+ * اگر مرحله کاریز تنظیم نشده باشد (و auto هم روشن نباشد) هیچ کاری انجام
+ * نمی‌شود و blocked=true برمی‌گردد — سرنخ نباید به کاریز حدسی برود.
  *
  * @param string $first_name نام
  * @param string $last_name  نام خانوادگی
  * @param string $mobile     شماره موبایل
  * @param string $city       شهر
  * @param int    $amount     مبلغ تسهیلات (تومان)
- * @return array{contact_id:string,deal_id:string} شناسه‌ها (خالی در صورت شکست)
+ * @return array{contact_id:string,deal_id:string,blocked:bool}
  */
 function poolino_didar_register_lead($first_name, $last_name, $mobile, $city, $amount)
 {
-    $result = array('contact_id' => '', 'deal_id' => '');
+    $result = array('contact_id' => '', 'deal_id' => '', 'blocked' => false);
+
+    /* --- ۰) مرحله کاریز باید از قبل معلوم باشد (fail fast) ---------- */
+
+    if (!poolino_didar_stage_configured()) {
+        $result['blocked'] = true;
+        poolino_trail_add('⚠️ دیدار ← متوقف: POOLINO_DIDAR_PIPELINE_STAGE_ID تنظیم نشده است. '
+            . 'شناسه مرحله را از «تست اتصال‌ها ← کاریزها و مراحل دیدار» بردارید.');
+        return $result;
+    }
 
     /* --- ۱) مخاطب (بدون تکراری) ------------------------------------ */
 

@@ -77,6 +77,8 @@ function poolino_store_request(array $data)
     update_post_meta($post_id, '_poolino_amount', $data['amount']);
     update_post_meta($post_id, '_poolino_sms_status', 'pending');
     update_post_meta($post_id, '_poolino_didar_status', 'pending');
+    update_post_meta($post_id, '_poolino_job_status', 'pending');
+    update_post_meta($post_id, '_poolino_attempts', 0);
 
     return (int) $post_id;
 }
@@ -92,7 +94,41 @@ function poolino_status_label($status, $done_label)
     if ($status === 'pending') {
         return '⏳ در صف ارسال';
     }
+    if ($status === 'blocked_config') {
+        return '⚠️ نیاز به تنظیم';
+    }
     return '❌ ناموفق';
+}
+
+/**
+ * برچسب وضعیت صف (job) با تعداد تلاش و زمان تلاش بعدی.
+ */
+function poolino_job_label($post_id)
+{
+    $job      = get_post_meta($post_id, '_poolino_job_status', true);
+    $attempts = (int) get_post_meta($post_id, '_poolino_attempts', true);
+    $next     = (int) get_post_meta($post_id, '_poolino_next_retry', true);
+
+    switch ($job) {
+        case 'done':
+            return '✅ انجام شد';
+        case 'processing':
+            return '🔄 در حال پردازش';
+        case 'blocked_config':
+            return '⚠️ نیاز به تنظیم (مرحله کاریز)';
+        case 'failed':
+            $label = "❌ ناموفق (تلاش {$attempts})";
+            if ($next > 0) {
+                $label .= ' — بعدی: ' . wp_date('H:i', $next);
+            } else {
+                $label .= ' — فقط دستی';
+            }
+            return $label;
+        case 'pending':
+            return '⏳ در صف';
+        default:
+            return '—';
+    }
 }
 
 /* ------------------------------------------------------------------ */
@@ -120,7 +156,9 @@ function poolino_render_request_metabox($post)
         'شماره تماس'         => get_post_meta($post->ID, '_poolino_phone', true),
         'شهر'                => get_post_meta($post->ID, '_poolino_city', true),
         'مبلغ تسهیلات'       => number_format_i18n((int) get_post_meta($post->ID, '_poolino_amount', true)) . ' تومان',
+        'وضعیت صف'           => poolino_job_label($post->ID),
         'وضعیت پیامک'        => poolino_status_label(get_post_meta($post->ID, '_poolino_sms_status', true), 'ارسال شد'),
+        'زمان ارسال پیامک'   => ($t = (int) get_post_meta($post->ID, '_poolino_sms_sent_at', true)) ? wp_date('Y-m-d H:i', $t) : '',
         'وضعیت دیدار'        => poolino_status_label(get_post_meta($post->ID, '_poolino_didar_status', true), 'ثبت شد'),
         'شناسه مخاطب دیدار'  => get_post_meta($post->ID, '_poolino_didar_contact_id', true),
         'شناسه معامله دیدار' => get_post_meta($post->ID, '_poolino_didar_deal_id', true),
@@ -177,7 +215,10 @@ function poolino_handle_retry()
     }
     check_admin_referer('poolino_retry_' . $post_id);
 
-    poolino_dispatch_lead($post_id);
+    // ارسال مجدد دستی: شمارنده تلاش صفر و همان لحظه پردازش می‌شود
+    update_post_meta($post_id, '_poolino_attempts', 0);
+    delete_post_meta($post_id, '_poolino_next_retry');
+    poolino_process_lead($post_id);
 
     wp_safe_redirect(add_query_arg(
         array('post_type' => 'poolino_request', 'poolino_retried' => $post_id),
@@ -186,6 +227,28 @@ function poolino_handle_retry()
     exit;
 }
 add_action('admin_post_poolino_retry', 'poolino_handle_retry');
+
+/**
+ * هشدار دائمی پیشخوان: ثبت معامله دیدار بدون مرحله کاریز متوقف است.
+ */
+function poolino_stage_config_notice()
+{
+    if (!current_user_can('manage_options') || poolino_didar_stage_configured()) {
+        return;
+    }
+
+    $key = defined('POOLINO_DIDAR_API_KEY') ? trim(POOLINO_DIDAR_API_KEY) : '';
+    if ($key === '' || $key === 'YOUR-DIDAR-API-KEY') {
+        return; // ماژول هنوز راه‌اندازی نشده — هشدار بی‌مورد نده
+    }
+
+    $tools = admin_url('edit.php?post_type=poolino_request&page=poolino-tools');
+    echo '<div class="notice notice-error"><p><strong>پولینو:</strong> ثبت معامله در دیدار متوقف است — '
+        . '<code>POOLINO_DIDAR_PIPELINE_STAGE_ID</code> تنظیم نشده. شناسه مرحله را از '
+        . '<a href="' . esc_url($tools) . '">تست اتصال‌ها ← کاریزها و مراحل دیدار</a> بردارید و در '
+        . 'poolino-config.php قرار دهید؛ درخواست‌های معطل (⚠️) خودکار ارسال می‌شوند.</p></div>';
+}
+add_action('admin_notices', 'poolino_stage_config_notice');
 
 function poolino_retry_notice()
 {
@@ -233,6 +296,7 @@ function poolino_request_columns($columns)
         'poolino_amount'=> 'مبلغ تسهیلات',
         'poolino_sms'   => 'پیامک',
         'poolino_didar' => 'دیدار (CRM)',
+        'poolino_job'   => 'صف',
         'date'          => 'تاریخ',
     );
 }
@@ -259,6 +323,9 @@ function poolino_request_column_content($column, $post_id)
             break;
         case 'poolino_didar':
             echo esc_html(poolino_status_label(get_post_meta($post_id, '_poolino_didar_status', true), 'ثبت شد'));
+            break;
+        case 'poolino_job':
+            echo esc_html(poolino_job_label($post_id));
             break;
     }
 }

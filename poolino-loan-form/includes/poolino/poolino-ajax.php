@@ -71,16 +71,24 @@ function poolino_valid_name($name)
 }
 
 /**
- * پاسخ JSON موفق به کاربر و سپس ارسال پس‌زمینه (بدون معطل کردن کاربر).
+ * پاسخ JSON موفق به کاربر و واگذاری ارسال به پس‌زمینه.
+ *
+ * حالت queue (پیش‌فرض): فقط جاروی صف را صدا می‌زند — وب‌ورکر هیچ فراخوانی
+ * خارجی انجام نمی‌دهد. حالت inline: بعد از بستن اتصال، در همین پروسه
+ * ارسال می‌کند (مناسب سایت خیلی سبک).
  *
  * @param int   $post_id شناسه درخواست
  * @param array $payload بدنه پاسخ
  */
 function poolino_respond_then_dispatch($post_id, array $payload)
 {
+    if (poolino_async_mode() === 'queue') {
+        poolino_kick_queue();
+        wp_send_json_success($payload);
+    }
+
+    // --- حالت inline ---
     if (function_exists('fastcgi_finish_request')) {
-        // پاسخ همین حالا برای کاربر ارسال و اتصال بسته می‌شود؛
-        // ادامه پردازش (پیامک/دیدار) در همین پروسه اما بعد از پاسخ انجام می‌شود
         if (!headers_sent()) {
             status_header(200);
             header('Content-Type: application/json; charset=utf-8');
@@ -88,12 +96,15 @@ function poolino_respond_then_dispatch($post_id, array $payload)
         echo wp_json_encode(array('success' => true, 'data' => $payload));
         fastcgi_finish_request();
 
-        poolino_dispatch_lead($post_id);
+        poolino_process_lead($post_id);
         die;
     }
 
-    // مسیر جایگزین: ارسال با WP-Cron بلافاصله بعد از پاسخ
-    poolino_schedule_dispatch($post_id);
+    // fallback حالت inline بدون fastcgi: رویداد تک‌باره کرون
+    wp_schedule_single_event(time() - 1, 'poolino_dispatch_lead', array((int) $post_id));
+    if (function_exists('spawn_cron')) {
+        spawn_cron();
+    }
     wp_send_json_success($payload);
 }
 
@@ -102,11 +113,31 @@ function poolino_respond_then_dispatch($post_id, array $payload)
  */
 function poolino_handle_submit()
 {
-    check_ajax_referer('poolino_submit', 'nonce');
+    // خروجی خطای nonce باید JSON تمیز باشد نه بدنه «-1» — کلاینت با گرفتن
+    // nonce تازه یک بار شفاف retry می‌کند (با همان request_id، پس تکراری نمی‌شود)
+    if (!check_ajax_referer('poolino_submit', 'nonce', false)) {
+        wp_send_json_error(array(
+            'message' => 'نشست شما منقضی شده است؛ لطفاً دوباره تلاش کنید.',
+            'code'    => 'bad_nonce',
+        ), 403);
+    }
 
     // Honeypot: اگر پر شده باشد، ربات است — پاسخ موفق صوری بده
     if (!empty($_POST['poolino_website'])) {
         wp_send_json_success(array('message' => 'درخواست شما ثبت شد.', 'code' => ''));
+    }
+
+    // شناسه یکتای هر ارسال از سمت کلاینت: اگر همین ارسال قبلاً ثبت شده
+    // (double-click یا retry بعد از nonce تازه)، همان پاسخ قبلی برمی‌گردد
+    $request_id = isset($_POST['request_id'])
+        ? substr(preg_replace('/[^a-z0-9\-]/', '', strtolower(sanitize_text_field(wp_unslash($_POST['request_id'])))), 0, 64)
+        : '';
+
+    if ($request_id !== '' && strlen($request_id) >= 12) {
+        $previous = get_transient('poolino_req_' . $request_id);
+        if (is_array($previous)) {
+            wp_send_json_success($previous);
+        }
     }
 
     /* --- اعتبارسنجی ورودی‌ها ---------------------------------------- */
@@ -171,11 +202,17 @@ function poolino_handle_submit()
         wp_send_json_error(array('message' => 'خطای موقت در ثبت درخواست؛ لطفاً دوباره تلاش کنید.'), 500);
     }
 
-    // پیامک و دیدار در پس‌زمینه انجام می‌شوند — کاربر منتظر سرویس خارجی نمی‌ماند
-    poolino_respond_then_dispatch($post_id, array(
+    $payload = array(
         'message' => 'کارشناسان پولینو به‌زودی با شما تماس می‌گیرند.',
         'code'    => 'P-' . $post_id,
-    ));
+    );
+
+    if ($request_id !== '' && strlen($request_id) >= 12) {
+        set_transient('poolino_req_' . $request_id, $payload, 15 * MINUTE_IN_SECONDS);
+    }
+
+    // پیامک و دیدار در پس‌زمینه انجام می‌شوند — کاربر منتظر سرویس خارجی نمی‌ماند
+    poolino_respond_then_dispatch($post_id, $payload);
 }
 add_action('wp_ajax_poolino_submit', 'poolino_handle_submit');
 add_action('wp_ajax_nopriv_poolino_submit', 'poolino_handle_submit');

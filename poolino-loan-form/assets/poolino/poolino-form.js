@@ -371,6 +371,38 @@
             });
         }
 
+        /** شناسه یکتای هر ارسال — سرور با آن ثبت تکراری را دفع می‌کند */
+        function makeRequestId() {
+            if (window.crypto && crypto.randomUUID) {
+                return crypto.randomUUID();
+            }
+            return 'req-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 14);
+        }
+
+        /** ارسال به سرور؛ اگر nonce منقضی بود، یک بار شفاف با nonce تازه تکرار می‌کند
+            (همان request_id می‌رود، پس سرور درخواست تکراری نمی‌سازد) */
+        function sendSubmit(data, isRetry) {
+            return fetch(poolinoForm.ajaxUrl, { method: 'POST', body: data, credentials: 'same-origin' })
+                .then(function (res) { return res.json(); })
+                .then(function (json) {
+                    var payload = json.data || {};
+
+                    if (!json.success && payload.code === 'bad_nonce' && !isRetry) {
+                        return fetch(poolinoForm.ajaxUrl + '?action=poolino_nonce', { credentials: 'same-origin' })
+                            .then(function (res) { return res.json(); })
+                            .then(function (fresh) {
+                                if (fresh && fresh.success && fresh.data && fresh.data.nonce) {
+                                    freshNonce = fresh.data.nonce;
+                                    data.set('nonce', freshNonce);
+                                }
+                                return sendSubmit(data, true);
+                            });
+                    }
+
+                    return json;
+                });
+        }
+
         form.addEventListener('submit', function (event) {
             event.preventDefault();
             message.hidden = true;
@@ -386,11 +418,11 @@
             var data = new FormData(form);
             data.append('action', 'poolino_submit');
             data.append('nonce', freshNonce || poolinoForm.nonce);
+            data.append('request_id', makeRequestId());
 
             setSending(true);
 
-            fetch(poolinoForm.ajaxUrl, { method: 'POST', body: data, credentials: 'same-origin' })
-                .then(function (res) { return res.json(); })
+            sendSubmit(data, false)
                 .then(function (json) {
                     var payload = json.data || {};
                     if (json.success) {

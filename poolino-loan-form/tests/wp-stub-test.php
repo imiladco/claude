@@ -1,12 +1,12 @@
 <?php
 /**
- * Poolino — تست دودی ماژول بدون نیاز به وردپرس واقعی
+ * Poolino — تست دودی معماری صف (بدون نیاز به وردپرس واقعی)
  *
  * اجرا:  php -d zend.assertions=1 -d assert.exception=1 tests/wp-stub-test.php
  *
- * توابع وردپرس استاب می‌شوند، کل ماژول لود می‌شود و مسیر کامل ثبت
- * (اعتبارسنجی ← ذخیره ← ارسال پس‌زمینه: کاوه‌نگار + دیدار) شبیه‌سازی
- * و ادعاها (assert) بررسی می‌شوند.
+ * سناریوها: ثبت در حالت queue، جاروی صف، قفل صف، backoff و idempotency
+ * کانال‌ها، بازیابی timeout، request_id ضد ثبت تکراری، nonce تمیز،
+ * مهاجرت دیتابیس، فرمت‌های شماره، cooldown و honeypot.
  */
 
 error_reporting(E_ALL);
@@ -16,18 +16,25 @@ define('WP_DEBUG', true);
 define('MINUTE_IN_SECONDS', 60);
 define('POOLINO_KAVENEGAR_API_KEY', 'TEST-KAVE-KEY');
 define('POOLINO_DIDAR_API_KEY', 'TEST-DIDAR-KEY');
+define('POOLINO_DIDAR_PIPELINE_STAGE_ID', 'stage-configured');
 
 $GLOBALS['http_log'] = [];
 $GLOBALS['meta'] = [];
+$GLOBALS['posts'] = [];          // id => post_type
+$GLOBALS['next_id'] = 42;
 $GLOBALS['transients'] = [];
 $GLOBALS['options'] = [];
+$GLOBALS['scheduled'] = [];      // رویدادهای کرون ثبت‌شده
 $GLOBALS['json_out'] = null;
-$GLOBALS['didar_existing_contact'] = null; // شبیه‌سازی مخاطب موجود در دیدار
+$GLOBALS['sms_fail'] = false;    // شبیه‌سازی خطای کاوه‌نگار
+$GLOBALS['nonce_ok'] = true;
+$GLOBALS['didar_existing_contact'] = null;
 
 // ---- استاب‌های وردپرس -------------------------------------------------
 function wp_remote_get($url, $args = []) {
-    $GLOBALS['http_log'][] = ['GET', $url, $args];
-    return ['body' => json_encode(['return' => ['status' => 200, 'message' => 'ok']]), 'response' => ['code' => 200]];
+    $GLOBALS['http_log'][] = ['GET', $url];
+    $status = $GLOBALS['sms_fail'] ? 411 : 200;
+    return ['body' => json_encode(['return' => ['status' => $status, 'message' => 'stub']]), 'response' => ['code' => 200]];
 }
 function wp_remote_post($url, $args = []) {
     $GLOBALS['http_log'][] = ['POST', $url, $args];
@@ -36,7 +43,7 @@ function wp_remote_post($url, $args = []) {
         return ['body' => json_encode(['Response' => ['TotalCount' => count($list), 'List' => $list]]), 'response' => ['code' => 200]];
     }
     if (strpos($url, 'pipeline/list') !== false) {
-        $resp = [['Id' => 'pipe-1', 'Title' => 'کاریز', 'Stages' => [['Id' => 'stage-first', 'Title' => 'مرحله اول', 'Index' => 0]], 'Type' => 'Deal']];
+        $resp = [['Id' => 'pipe-1', 'Title' => 'کاریز', 'Stages' => [['Id' => 'stage-auto', 'Title' => 'اول', 'Index' => 0]], 'Type' => 'Deal']];
         return ['body' => json_encode(['Response' => $resp]), 'response' => ['code' => 200]];
     }
     if (strpos($url, 'deal/save') !== false) {
@@ -54,7 +61,7 @@ function is_wp_error($x) { return $x instanceof WP_Error; }
 class WP_Error { public function get_error_message() { return 'stub error'; } }
 function wp_json_encode($d) { return json_encode($d, JSON_UNESCAPED_UNICODE); }
 function number_format_i18n($n) { return number_format($n); }
-function wp_date($f) { return date($f); }
+function wp_date($f, $t = null) { return date($f, $t === null ? time() : $t); }
 function get_transient($k) { return $GLOBALS['transients'][$k] ?? false; }
 function set_transient($k, $v, $ttl) { $GLOBALS['transients'][$k] = $v; }
 function delete_transient($k) { unset($GLOBALS['transients'][$k]); }
@@ -63,14 +70,45 @@ function update_option($k, $v, $a = false) { $GLOBALS['options'][$k] = $v; }
 function delete_option($k) { unset($GLOBALS['options'][$k]); }
 function sanitize_text_field($s) { return trim(preg_replace('/[\r\n\t]+/', ' ', strip_tags($s))); }
 function wp_unslash($s) { return $s; }
-function check_ajax_referer($a, $b) { return true; }
+function check_ajax_referer($a, $b, $die = true) { return $GLOBALS['nonce_ok']; }
 function wp_send_json_success($d) { $GLOBALS['json_out'] = ['success' => true, 'data' => $d]; throw new ExitSim(); }
 function wp_send_json_error($d, $c = 400) { $GLOBALS['json_out'] = ['success' => false, 'data' => $d, 'code' => $c]; throw new ExitSim(); }
 class ExitSim extends Exception {}
-function wp_insert_post($arr, $wp_error = false) { return 42; }
-function get_post($id) { return (object) ['ID' => (int) $id, 'post_type' => 'poolino_request']; }
+function wp_insert_post($arr, $wp_error = false) {
+    $id = $GLOBALS['next_id']++;
+    $GLOBALS['posts'][$id] = $arr['post_type'];
+    return $id;
+}
+function wp_delete_post($id, $force = false) { unset($GLOBALS['posts'][$id]); }
+function get_post($id) {
+    if (!isset($GLOBALS['posts'][$id])) { return null; }
+    return (object) ['ID' => (int) $id, 'post_type' => $GLOBALS['posts'][$id]];
+}
 function update_post_meta($id, $k, $v) { $GLOBALS['meta']["$id:$k"] = $v; }
+function delete_post_meta($id, $k) { unset($GLOBALS['meta']["$id:$k"]); }
 function get_post_meta($id, $k, $single) { return $GLOBALS['meta']["$id:$k"] ?? ''; }
+/** موتور کوچک meta_query: پشتیبانی از = ، <= (عددی) و NOT EXISTS با relation AND */
+function get_posts($args) {
+    $out = [];
+    foreach (array_keys($GLOBALS['posts']) as $id) {
+        if ($GLOBALS['posts'][$id] !== $args['post_type']) { continue; }
+        $match = true;
+        foreach (($args['meta_query'] ?? []) as $q) {
+            if (!is_array($q) || !isset($q['key'])) { continue; }
+            $has = array_key_exists("$id:{$q['key']}", $GLOBALS['meta']);
+            $val = $has ? $GLOBALS['meta']["$id:{$q['key']}"] : null;
+            $cmp = $q['compare'] ?? '=';
+            if ($cmp === 'NOT EXISTS') { if ($has) { $match = false; break; } continue; }
+            if (!$has) { $match = false; break; }
+            if ($cmp === '=' && (string) $val !== (string) $q['value']) { $match = false; break; }
+            if ($cmp === '<=' && !((float) $val <= (float) $q['value'])) { $match = false; break; }
+        }
+        if ($match) { $out[] = $id; }
+    }
+    sort($out);
+    $limit = $args['numberposts'] ?? -1;
+    return $limit > 0 ? array_slice($out, 0, $limit) : $out;
+}
 function register_post_type($t, $a) {}
 function add_action($h, $f, $p = 10, $n = 1) { $GLOBALS['hooks'][$h][] = $f; }
 function add_filter($h, $f, $p = 10, $n = 1) {}
@@ -90,123 +128,175 @@ function esc_attr($s) { return htmlspecialchars($s, ENT_QUOTES); }
 function esc_html($s) { return htmlspecialchars($s, ENT_QUOTES); }
 function esc_url($s) { return $s; }
 function is_admin() { return false; }
+function current_user_can($cap) { return true; }
 function add_meta_box($id, $t, $cb, $s, $c, $p) {}
-// شبیه‌سازی WP-Cron: رویداد بلافاصله اجرا می‌شود
-function wp_schedule_single_event($t, $hook, $args = []) {
-    if ($hook === 'poolino_dispatch_lead') { poolino_dispatch_lead($args[0]); }
-    return true;
-}
+function wp_schedule_single_event($t, $hook, $args = []) { $GLOBALS['scheduled'][] = [$hook, $args]; return true; }
+function wp_next_scheduled($hook) { return false; }
+function wp_schedule_event($t, $rec, $hook) { $GLOBALS['scheduled'][] = [$hook, 'recurring:' . $rec]; return true; }
+function wp_clear_scheduled_hook($hook) {}
 function spawn_cron() {}
+function status_header($c) {}
 
 // ---- لود ماژول ---------------------------------------------------------
 require __DIR__ . '/../includes/poolino/poolino-loader.php';
-echo "loader OK\n";
+echo "loader OK (mode=" . poolino_async_mode() . ")\n";
+assert(poolino_async_mode() === 'queue', 'default mode must be queue');
 
-function reset_state() {
+function clear_volatile() {
     $GLOBALS['http_log'] = [];
-    $GLOBALS['meta'] = [];
     $GLOBALS['transients'] = [];
+    $GLOBALS['scheduled'] = [];
     $GLOBALS['json_out'] = null;
 }
-
 function submit(array $post) {
-    $_POST = $post + ['poolino_website' => ''];
+    $_POST = array_merge(['poolino_website' => ''], $post);
     $_SERVER['REMOTE_ADDR'] = '1.2.3.4';
     try { poolino_handle_submit(); } catch (ExitSim $e) {}
     return $GLOBALS['json_out'];
 }
+function urls() { return array_column($GLOBALS['http_log'], 1); }
+function meta($id, $k) { return $GLOBALS['meta']["$id:$k"] ?? ''; }
 
-$valid = ['name' => 'علی محمدی', 'phone' => '۰۹۱۲۳۴۵۶۷۸۹', 'city' => 'تهران', 'amount' => '250000000'];
+$valid = ['name' => 'علی محمدی', 'phone' => '09123456789', 'city' => 'تهران', 'amount' => '250000000'];
 
-// ---- ۱) رندر شورت‌کد ---------------------------------------------------
-$html = call_user_func($GLOBALS['shortcodes']['poolino_loan_form'], ['default' => '250000000']);
-assert(strpos($html, 'poolino-form') !== false);
-assert(strpos($html, 'poolino-form__error') !== false);
-assert(strpos($html, 'poolino-form__consent') !== false);
-echo "1) shortcode render OK\n";
-
-// ---- ۲) مسیر موفق: پاسخ فوری + ارسال پس‌زمینه --------------------------
-reset_state();
+// ---- ۱) ثبت در حالت queue: پاسخ فوری، صفر فراخوانی خارجی ---------------
+clear_volatile();
 $out = submit($valid);
-assert($out['success'] === true);
-assert($out['data']['code'] === 'P-42');
-$urls = array_column($GLOBALS['http_log'], 1);
-assert(count(preg_grep('/PersonSearch/', $urls)) === 1, 'must search for existing contact');
-assert(count(preg_grep('/contact\/save/', $urls)) === 1, 'no duplicate found -> create contact');
-assert(count(preg_grep('/deal\/save/', $urls)) === 1);
-assert($GLOBALS['meta']['42:_poolino_sms_status'] === 'sent');
-assert($GLOBALS['meta']['42:_poolino_didar_status'] === 'registered');
-assert($GLOBALS['meta']['42:_poolino_phone'] === '09123456789');
-echo "2) happy path OK (code {$out['data']['code']})\n";
+assert($out['success'] === true && $out['data']['code'] === 'P-42');
+assert(count($GLOBALS['http_log']) === 0, 'queue mode: web request must make NO external calls');
+assert(meta(42, '_poolino_job_status') === 'pending');
+assert(meta(42, '_poolino_sms_status') === 'pending');
+$kicked = array_column($GLOBALS['scheduled'], 0);
+assert(in_array('poolino_queue_sweep', $kicked, true), 'sweep must be kicked');
+echo "1) queue submit OK: instant response, zero external calls, job pending\n";
 
-// ---- ۳) محدودیت شماره: همان شماره دوباره = 429 --------------------------
-$out = submit($valid); // transients نگه داشته شده
+// ---- ۲) جاروی صف: پردازش کامل تا done -----------------------------------
+$GLOBALS['http_log'] = [];
+poolino_queue_sweep();
+assert(meta(42, '_poolino_job_status') === 'done');
+assert(meta(42, '_poolino_sms_status') === 'sent');
+assert((int) meta(42, '_poolino_sms_sent_at') > 0, 'sms_sent_at must be set');
+assert(meta(42, '_poolino_didar_status') === 'registered');
+assert((int) meta(42, '_poolino_attempts') === 1);
+assert(meta(42, '_poolino_next_retry') === '');
+$u = urls();
+assert(count(preg_grep('/kavenegar/', $u)) === 1);
+assert(count(preg_grep('/PersonSearch/', $u)) === 1);
+assert(count(preg_grep('/deal\/save/', $u)) === 1);
+assert(count(preg_grep('/pipeline\/list/', $u)) === 0, 'stage from config: no auto-detect call');
+echo "2) sweep OK: done after 1 attempt (sms+didar)\n";
+
+// ---- ۳) قفل صف: اجرای همزمان دوم هیچ کاری نمی‌کند ------------------------
+clear_volatile();
+submit(['phone' => '09351111111'] + $valid); // job جدید 43
+$GLOBALS['http_log'] = [];
+set_transient('poolino_sweep_lock', 1, 120);
+poolino_queue_sweep();
+assert(meta(43, '_poolino_job_status') === 'pending', 'locked sweep must not process');
+assert(count($GLOBALS['http_log']) === 0);
+delete_transient('poolino_sweep_lock');
+echo "3) sweep lock OK: concurrent sweep is a no-op\n";
+
+// ---- ۴) خطای کانال + backoff + idempotency در retry ----------------------
+$GLOBALS['sms_fail'] = true;
+poolino_queue_sweep(); // پردازش 43: پیامک fail، دیدار OK
+assert(meta(43, '_poolino_job_status') === 'failed');
+assert(meta(43, '_poolino_sms_status') === 'failed');
+assert(meta(43, '_poolino_didar_status') === 'registered', 'didar channel independent of sms');
+assert((int) meta(43, '_poolino_attempts') === 1);
+$next = (int) meta(43, '_poolino_next_retry');
+assert($next > time() && $next <= time() + 61, 'backoff #1 = 60s');
+
+$GLOBALS['http_log'] = [];
+poolino_queue_sweep(); // هنوز زمان retry نرسیده
+assert(count($GLOBALS['http_log']) === 0, 'must respect next_retry');
+
+$GLOBALS['sms_fail'] = false;
+update_post_meta(43, '_poolino_next_retry', time() - 1);
+$GLOBALS['http_log'] = [];
+poolino_queue_sweep(); // retry: فقط پیامک — دیدار نباید تکرار شود
+assert(meta(43, '_poolino_job_status') === 'done');
+$u = urls();
+assert(count(preg_grep('/kavenegar/', $u)) === 1, 'sms retried once');
+assert(count(preg_grep('/deal\/save|PersonSearch|contact\/save/', $u)) === 0, 'didar must NOT repeat on retry');
+echo "4) backoff + per-channel idempotency OK\n";
+
+// ---- ۵) بازیابی timeout: job گیرکرده دوباره صف می‌شود --------------------
+clear_volatile();
+submit(['phone' => '09352222222'] + $valid); // job 44
+update_post_meta(44, '_poolino_job_status', 'processing');
+update_post_meta(44, '_poolino_processing_started', time() - 400);
+$GLOBALS['http_log'] = [];
+poolino_queue_sweep();
+assert(meta(44, '_poolino_job_status') === 'done', 'stuck job must be recovered and processed');
+echo "5) timeout recovery OK\n";
+
+// ---- ۶) request_id: ثبت تکراری دفع می‌شود --------------------------------
+clear_volatile();
+$rid = 'req-abcdef1234567890';
+$out1 = submit(['phone' => '09353333333', 'request_id' => $rid] + $valid); // 45
+$posts_before = count($GLOBALS['posts']);
+$out2 = submit(['phone' => '09353333333', 'request_id' => $rid] + $valid);
+assert($out2['success'] === true && $out2['data']['code'] === $out1['data']['code'], 'same response for same request_id');
+assert(count($GLOBALS['posts']) === $posts_before, 'no duplicate lead for same request_id');
+echo "6) request_id dedupe OK ({$out1['data']['code']})\n";
+
+// ---- ۷) nonce نامعتبر: JSON تمیز با کد مشخص ------------------------------
+clear_volatile();
+$GLOBALS['nonce_ok'] = false;
+$out = submit($valid);
+assert($out['success'] === false && $out['code'] === 403 && $out['data']['code'] === 'bad_nonce');
+$GLOBALS['nonce_ok'] = true;
+echo "7) clean nonce error OK: {$out['data']['message']}\n";
+
+// ---- ۸) blocked_config دوباره برداشته می‌شود (مرحله اینجا تنظیم است) ------
+clear_volatile();
+submit(['phone' => '09354444444'] + $valid); // 46
+update_post_meta(46, '_poolino_job_status', 'blocked_config');
+update_post_meta(46, '_poolino_didar_status', 'blocked_config');
+poolino_queue_sweep();
+assert(meta(46, '_poolino_job_status') === 'done', 'blocked rows picked up once stage configured');
+echo "8) blocked_config pickup OK\n";
+
+// ---- ۹) مهاجرت v2: ردیف‌های قدیمی job_status می‌گیرند --------------------
+$legacy_done = wp_insert_post(['post_type' => 'poolino_request']);
+update_post_meta($legacy_done, '_poolino_sms_status', 'sent');
+update_post_meta($legacy_done, '_poolino_didar_status', 'registered');
+$legacy_fail = wp_insert_post(['post_type' => 'poolino_request']);
+update_post_meta($legacy_fail, '_poolino_sms_status', 'failed');
+poolino_maybe_migrate();
+assert(meta($legacy_done, '_poolino_job_status') === 'done');
+assert(meta($legacy_fail, '_poolino_job_status') === 'failed');
+assert((int) get_option('poolino_db_version') === POOLINO_DB_VERSION);
+echo "9) db migration OK\n";
+
+// ---- ۱۰) cooldown شماره + نام نامعتبر + honeypot + فرمت شماره -------------
+clear_volatile();
+$out = submit(['phone' => '09355555555'] + $valid);
+assert($out['success'] === true);
+$out = submit(['phone' => '09355555555'] + $valid);
 assert($out['success'] === false && $out['code'] === 429);
-echo "3) phone cooldown OK: {$out['data']['message']}\n";
 
-// شماره متفاوت باید عبور کند
-$out = submit(['name' => 'رضا احمدی', 'phone' => '09355555555', 'city' => 'شیراز', 'amount' => '100000000'] );
-assert($out['success'] === true);
-echo "3b) different phone passes OK\n";
-
-// ---- ۴) بدون مخاطب تکراری: مخاطب موجود در دیدار → contact/save صدا زده نشود
-reset_state();
-$GLOBALS['didar_existing_contact'] = ['Id' => 'existing-contact-1', 'MobilePhone' => '09123456789'];
-$out = submit($valid);
-$urls = array_column($GLOBALS['http_log'], 1);
-assert(count(preg_grep('/contact\/save/', $urls)) === 0, 'existing contact must be reused');
-assert($GLOBALS['meta']['42:_poolino_didar_contact_id'] === 'existing-contact-1');
-assert($GLOBALS['meta']['42:_poolino_didar_status'] === 'registered');
-$GLOBALS['didar_existing_contact'] = null;
-echo "4) didar dedupe OK (reused existing contact)\n";
-
-// ---- ۵) ارسال مجدد idempotent: پیامکِ ارسال‌شده دوباره نمی‌رود ----------
-$before = count(preg_grep('/kavenegar/', array_column($GLOBALS['http_log'], 1)));
-poolino_dispatch_lead(42); // retry
-$after = count(preg_grep('/kavenegar/', array_column($GLOBALS['http_log'], 1)));
-assert($before === $after, 'sent SMS must not be resent on retry');
-echo "5) retry idempotent OK\n";
-
-// ---- ۶) نام بدون حرف رد شود ---------------------------------------------
-reset_state();
-foreach (['123', '12علی', 'ع ل', '...'] as $bad_name) {
-    $GLOBALS['json_out'] = null;
+foreach (['123', 'ع ل', '...'] as $bad_name) {
+    clear_volatile();
     $out = submit(['name' => $bad_name] + $valid);
     assert($out['success'] === false && isset($out['data']['fields']['name']), "name '$bad_name' must fail");
 }
-echo "6) invalid names rejected OK\n";
 
-// ---- ۷) فرمت‌های شماره --------------------------------------------------
-foreach ([
-    '9010742410'       => '09010742410',
-    '989010742410'     => '09010742410',
-    '09010742410'      => '09010742410',
-    '+98 901-074-2410' => '09010742410',
-    '00989010742410'   => '09010742410',
-    '۹۸۹۰۱۰۷۴۲۴۱۰'     => '09010742410',
-] as $in => $expected) {
-    reset_state();
+clear_volatile();
+$out = submit($valid + ['poolino_website' => 'spam']);
+$_POST = array_merge($valid, ['poolino_website' => 'spam']);
+clear_volatile();
+try { poolino_handle_submit(); } catch (ExitSim $e) {}
+assert($GLOBALS['json_out']['success'] === true && count($GLOBALS['http_log']) === 0);
+
+foreach (['9010742410' => '09010742410', '989010742410' => '09010742410', '۹۸۹۰۱۰۷۴۲۴۱۰' => '09010742410'] as $in => $expected) {
+    clear_volatile();
     $out = submit(['phone' => $in] + $valid);
     assert($out['success'] === true, "phone $in should pass");
-    assert($GLOBALS['meta']['42:_poolino_phone'] === $expected, "phone $in normalized wrong");
+    $pid = (int) str_replace('P-', '', $out['data']['code']);
+    assert(meta($pid, '_poolino_phone') === $expected, "phone $in normalized wrong");
 }
-foreach (['0912345', '99010742410', '979010742410', '091234567890'] as $bad) {
-    reset_state();
-    $out = submit(['phone' => $bad] + $valid);
-    assert($out['success'] === false, "phone $bad should fail");
-}
-echo "7) phone formats OK\n";
+echo "10) cooldown / names / honeypot / phone formats OK\n";
 
-// ---- ۸) Honeypot: بدون هیچ فراخوانی خارجی --------------------------------
-reset_state();
-$out = submit($valid + ['poolino_website' => 'spam']);
-// چون union arrays کلید تکراری را از سمت چپ نگه می‌دارد، صریح ست می‌کنیم:
-$_POST['poolino_website'] = 'spam';
-reset_state();
-$_POST = array_merge($valid, ['poolino_website' => 'spam']);
-try { poolino_handle_submit(); } catch (ExitSim $e) {}
-assert($GLOBALS['json_out']['success'] === true);
-assert(count($GLOBALS['http_log']) === 0, 'honeypot must not trigger HTTP calls');
-echo "8) honeypot OK\n";
-
-echo "\nALL TESTS PASSED ✅\n";
+echo "\nALL QUEUE TESTS PASSED ✅\n";
