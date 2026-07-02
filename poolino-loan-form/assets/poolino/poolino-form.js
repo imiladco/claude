@@ -3,8 +3,9 @@
  * File: assets/poolino/poolino-form.js (در child theme)
  *
  * ▸ اسلایدر مبلغ: پرشدگی نرم، حباب مقدار روی دستگیره، ویبره ظریف در موبایل.
- * ▸ مودال موفقیت پس از ثبت + پاک شدن خطای قرمز فیلد به محض اصلاح.
- * ▸ ارسال AJAX به اکشن poolino_submit با nonce (متغیر poolinoForm از PHP).
+ * ▸ خطای اختصاصی زیر هر فیلد + اعتبارسنجی زنده تا رسیدن به مقدار معتبر.
+ * ▸ مودال موفقیت با کد پیگیری و شماره پشتیبانی.
+ * ▸ nonce تازه از admin-ajax گرفته می‌شود (سازگار با افزونه‌های کش صفحه).
  */
 (function () {
     'use strict';
@@ -53,9 +54,16 @@
         return /^09\d{9}$/.test(d) ? d : '';
     }
 
+    /** نام معتبر: حداقل ۳ حرف واقعی، بدون رقم */
+    function validName(value) {
+        if (/[\d۰-۹٠-٩]/.test(value)) { return false; }
+        var letters = value.match(/[؀-ۿݐ-ݿﭐ-﷿ﹰ-﻿a-zA-Z]/g);
+        return !!letters && letters.length >= 3;
+    }
+
     /* ================= مودال موفقیت ================= */
 
-    function showSuccessModal(messageText, onClose) {
+    function showSuccessModal(messageText, trackingCode, onClose) {
         var modal = document.createElement('div');
         modal.className = 'poolino-modal';
         modal.setAttribute('dir', 'rtl');
@@ -74,10 +82,28 @@
                 '</div>' +
                 '<h3 class="poolino-modal__title">درخواست شما ثبت شد</h3>' +
                 '<p class="poolino-modal__text"></p>' +
+                '<div class="poolino-modal__code" hidden><span>کد پیگیری شما</span><strong></strong></div>' +
+                '<p class="poolino-modal__support" hidden></p>' +
                 '<button type="button" class="poolino-modal__btn">متوجه شدم</button>' +
             '</div>';
 
         modal.querySelector('.poolino-modal__text').textContent = messageText;
+
+        if (trackingCode) {
+            var codeBox = modal.querySelector('.poolino-modal__code');
+            codeBox.hidden = false;
+            codeBox.querySelector('strong').textContent = trackingCode;
+        }
+
+        var support = (window.poolinoForm && poolinoForm.supportPhone) || '';
+        if (support) {
+            var supportEl = modal.querySelector('.poolino-modal__support');
+            supportEl.hidden = false;
+            supportEl.innerHTML = 'سؤالی دارید؟ با پشتیبانی تماس بگیرید: <a dir="ltr" href="tel:' +
+                support.replace(/[^+\d]/g, '') + '"></a>';
+            supportEl.querySelector('a').textContent = support;
+        }
+
         document.body.appendChild(modal);
 
         var closed = false;
@@ -92,14 +118,33 @@
             }, reducedMotion ? 0 : 260);
         }
         function onKey(e) {
-            if (e.key === 'Escape') { close(); }
+            if (e.key === 'Escape') {
+                close();
+                return;
+            }
+            // Focus trap: فوکوس با Tab داخل مودال می‌ماند
+            if (e.key === 'Tab') {
+                var focusables = modal.querySelectorAll('button, a[href]');
+                if (!focusables.length) { return; }
+                var first = focusables[0];
+                var last = focusables[focusables.length - 1];
+                if (e.shiftKey && document.activeElement === first) {
+                    e.preventDefault();
+                    last.focus();
+                } else if (!e.shiftKey && document.activeElement === last) {
+                    e.preventDefault();
+                    first.focus();
+                } else if (!modal.contains(document.activeElement)) {
+                    e.preventDefault();
+                    first.focus();
+                }
+            }
         }
 
         modal.querySelector('.poolino-modal__btn').addEventListener('click', close);
         modal.querySelector('.poolino-modal__overlay').addEventListener('click', close);
         document.addEventListener('keydown', onKey);
 
-        // باز شدن با انیمیشن در فریم بعد
         requestAnimationFrame(function () {
             requestAnimationFrame(function () {
                 modal.classList.add('is-open');
@@ -128,6 +173,20 @@
         var unit = form.dataset.unit || 'تومان';
         var FIELDS = ['#poolino-name', '#poolino-phone', '#poolino-city'];
 
+        /* ---------- nonce تازه (سازگار با کش صفحه) ---------- */
+
+        var freshNonce = '';
+        try {
+            fetch(poolinoForm.ajaxUrl + '?action=poolino_nonce', { credentials: 'same-origin' })
+                .then(function (res) { return res.json(); })
+                .then(function (json) {
+                    if (json && json.success && json.data && json.data.nonce) {
+                        freshNonce = json.data.nonce;
+                    }
+                })
+                .catch(function () { /* fallback به nonce داخل صفحه */ });
+        } catch (e) { /* fallback */ }
+
         /* ---------- اسلایدر ---------- */
 
         var THUMB = 28;      // هم‌اندازه با CSS دستگیره
@@ -143,15 +202,20 @@
             };
         }
 
-        /** جای‌گذاری حباب بالای دستگیره (RTL: فاصله از راست) */
+        /** جای‌گذاری حباب بالای دستگیره (RTL) — با مهار در لبه‌ها تا بریده نشود */
         function positionBubble() {
             var n = rangeNumbers();
             var percent = (n.val - n.min) / (n.max - n.min);
             var width = range.offsetWidth;
             if (!width) { return; }
-            var x = percent * (width - THUMB) + THUMB / 2;
-            bubble.style.right = x + 'px';
+
             bubble.textContent = amountInWords(n.val, '');
+
+            var x = percent * (width - THUMB) + THUMB / 2;
+            var half = bubble.offsetWidth / 2;
+            // مهار مرکز حباب داخل مسیر تا از پنل بیرون نزند
+            x = Math.max(half + 2, Math.min(width - half - 2, x));
+            bubble.style.right = x + 'px';
         }
 
         function showBubble() {
@@ -172,6 +236,8 @@
 
             range.style.setProperty('--poolino-fill', percent + '%');
             valueEl.textContent = faFormat.format(n.val) + ' ' + unit;
+            // اسکرین‌ریدر «۲۵۰ میلیون تومان» می‌خواند نه «250000000»
+            range.setAttribute('aria-valuetext', amountInWords(n.val, unit));
             positionBubble();
         }
 
@@ -209,14 +275,30 @@
             lastValue = n.val;
         }
 
-        /* ---------- فیلدها ---------- */
+        /* ---------- اعتبارسنجی فیلدها ---------- */
 
-        /** قوانین اعتبار هر فیلد */
-        function fieldValid(sel, input) {
+        /** پیام خطای فیلد؛ '' یعنی معتبر */
+        function fieldError(sel, input) {
             var v = input.value.trim();
-            if (sel === '#poolino-phone') { return normalizeMobile(v) !== ''; }
-            if (sel === '#poolino-name') { return v.length >= 3; }
-            return v.length >= 2; // شهر
+            if (sel === '#poolino-phone') {
+                return normalizeMobile(v) !== '' ? '' : poolinoForm.i18n.errPhone;
+            }
+            if (sel === '#poolino-name') {
+                return validName(v) ? '' : poolinoForm.i18n.errName;
+            }
+            return v.length >= 2 ? '' : poolinoForm.i18n.errCity;
+        }
+
+        function setFieldState(input, errorText) {
+            var slot = form.querySelector('#' + input.id + '-error');
+            var invalid = errorText !== '';
+
+            input.classList.toggle('is-invalid', invalid);
+            input.setAttribute('aria-invalid', invalid ? 'true' : 'false');
+            if (slot) {
+                slot.textContent = errorText;
+                slot.hidden = !invalid;
+            }
         }
 
         if (phone) {
@@ -232,13 +314,13 @@
             });
         }
 
-        // اعتبارسنجی زنده: قرمزی فقط وقتی برداشته می‌شود که فیلد واقعاً معتبر شود
+        // اعتبارسنجی زنده: خطا فقط وقتی برداشته می‌شود که فیلد واقعاً معتبر شود
         FIELDS.forEach(function (sel) {
             var input = form.querySelector(sel);
             if (!input) { return; }
             input.addEventListener('input', function () {
-                if (input.classList.contains('is-invalid') && fieldValid(sel, input)) {
-                    input.classList.remove('is-invalid');
+                if (input.classList.contains('is-invalid') && fieldError(sel, input) === '') {
+                    setFieldState(input, '');
                 }
             });
         });
@@ -246,8 +328,19 @@
         function clearInvalid() {
             FIELDS.forEach(function (sel) {
                 var input = form.querySelector(sel);
-                if (input) { input.classList.remove('is-invalid'); }
+                if (input) { setFieldState(input, ''); }
             });
+        }
+
+        function validate() {
+            var ok = true;
+            FIELDS.forEach(function (sel) {
+                var input = form.querySelector(sel);
+                var error = fieldError(sel, input);
+                setFieldState(input, error);
+                if (error !== '') { ok = false; }
+            });
+            return ok;
         }
 
         /* ---------- پیام‌ها و ارسال ---------- */
@@ -269,15 +362,13 @@
             }
         }
 
-        function validate() {
-            var ok = true;
-            FIELDS.forEach(function (sel) {
-                var input = form.querySelector(sel);
-                var valid = fieldValid(sel, input);
-                input.classList.toggle('is-invalid', !valid);
-                if (!valid) { ok = false; }
+        /** نمایش خطاهای فیلدیِ برگشتی از سرور */
+        function applyServerFieldErrors(fields) {
+            var map = { name: '#poolino-name', phone: '#poolino-phone', city: '#poolino-city' };
+            Object.keys(fields || {}).forEach(function (key) {
+                var input = map[key] && form.querySelector(map[key]);
+                if (input) { setFieldState(input, fields[key]); }
             });
-            return ok;
         }
 
         form.addEventListener('submit', function (event) {
@@ -294,7 +385,7 @@
 
             var data = new FormData(form);
             data.append('action', 'poolino_submit');
-            data.append('nonce', poolinoForm.nonce);
+            data.append('nonce', freshNonce || poolinoForm.nonce);
 
             setSending(true);
 
@@ -306,10 +397,11 @@
                         form.reset();
                         clearInvalid();
                         renderSlider();
-                        showSuccessModal(payload.message, function () {
+                        showSuccessModal(payload.message, payload.code || '', function () {
                             submitBtn.focus();
                         });
                     } else {
+                        if (payload.fields) { applyServerFieldErrors(payload.fields); }
                         showMessage(payload.message || poolinoForm.i18n.serverError, true);
                     }
                 })

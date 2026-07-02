@@ -93,9 +93,14 @@ if (!defined('POOLINO_LOAN_STEP')) {
 /* عمومی                                                               */
 /* ------------------------------------------------------------------ */
 
-// حداکثر تعداد ارسال فرم از یک IP در بازه ۱۰ دقیقه (ضد اسپم)
-if (!defined('POOLINO_RATE_LIMIT')) {
-    define('POOLINO_RATE_LIMIT', 5);
+// هر شماره موبایل تا این تعداد دقیقه نمی‌تواند درخواست جدید ثبت کند
+if (!defined('POOLINO_PHONE_COOLDOWN')) {
+    define('POOLINO_PHONE_COOLDOWN', 10);
+}
+
+// شماره پشتیبانی — در مودال موفقیت نمایش داده می‌شود (خالی = مخفی)
+if (!defined('POOLINO_SUPPORT_PHONE')) {
+    define('POOLINO_SUPPORT_PHONE', '');
 }
 
 // اعتبارسنجی SSL برای درخواست‌های خروجی (فقط برای عیب‌یابی false کنید)

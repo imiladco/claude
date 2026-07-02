@@ -51,11 +51,15 @@ function poolino_register_assets()
     wp_register_script('poolino-form', $js, array(), POOLINO_VERSION, true);
 
     wp_localize_script('poolino-form', 'poolinoForm', array(
-        'ajaxUrl' => admin_url('admin-ajax.php'),
-        'nonce'   => wp_create_nonce('poolino_submit'),
-        'i18n'    => array(
+        'ajaxUrl'      => admin_url('admin-ajax.php'),
+        'nonce'        => wp_create_nonce('poolino_submit'),
+        'supportPhone' => defined('POOLINO_SUPPORT_PHONE') ? POOLINO_SUPPORT_PHONE : '',
+        'i18n'         => array(
             'sending'     => 'در حال ارسال…',
             'serverError' => 'خطا در برقراری ارتباط با سرور. لطفاً دوباره تلاش کنید.',
+            'errName'     => 'نام و نام خانوادگی را با حروف و کامل وارد کنید.',
+            'errPhone'    => 'شماره موبایل معتبر وارد کنید (مثل 09123456789).',
+            'errCity'     => 'نام شهر را وارد کنید.',
         ),
     ));
 }
@@ -78,6 +82,7 @@ function poolino_loan_form_shortcode($atts)
         'default' => 0,
         'unit'    => 'تومان',
         'button'  => 'ثبت درخواست تسهیلات',
+        'consent' => 'با ثبت درخواست، با تماس کارشناسان پولینو برای پیگیری موافقت می‌کنید.',
     ), $atts, 'poolino_loan_form');
 
     // مرزهای شورت‌کد نمی‌توانند از مرزهای مطلق config عبور کنند
@@ -122,19 +127,25 @@ function poolino_loan_form_shortcode($atts)
                     <div class="poolino-form__row">
                         <label class="poolino-form__label" for="poolino-name">نام و نام خانوادگی <span class="poolino-req">*</span></label>
                         <input class="poolino-form__input" type="text" id="poolino-name" name="name"
-                               autocomplete="name" placeholder="مثال: علی محمدی" required>
+                               autocomplete="name" placeholder="مثال: علی محمدی" required
+                               aria-describedby="poolino-name-error">
+                        <small class="poolino-form__error" id="poolino-name-error" hidden></small>
                     </div>
 
                     <div class="poolino-form__row">
                         <label class="poolino-form__label" for="poolino-phone">شماره تماس <span class="poolino-req">*</span></label>
                         <input class="poolino-form__input poolino-form__input--ltr" type="tel" id="poolino-phone" name="phone"
-                               inputmode="numeric" autocomplete="tel" maxlength="14" placeholder="09123456789" required>
+                               inputmode="numeric" autocomplete="tel" maxlength="14" placeholder="09123456789" required
+                               aria-describedby="poolino-phone-error">
+                        <small class="poolino-form__error" id="poolino-phone-error" hidden></small>
                     </div>
 
                     <div class="poolino-form__row">
                         <label class="poolino-form__label" for="poolino-city">شهر <span class="poolino-req">*</span></label>
                         <input class="poolino-form__input" type="text" id="poolino-city" name="city"
-                               autocomplete="address-level2" placeholder="مثال: تهران" required>
+                               autocomplete="address-level2" placeholder="مثال: تهران" required
+                               aria-describedby="poolino-city-error">
+                        <small class="poolino-form__error" id="poolino-city-error" hidden></small>
                     </div>
                 </div>
 
@@ -169,6 +180,10 @@ function poolino_loan_form_shortcode($atts)
                 <span class="poolino-form__submit-label"><?php echo esc_html($atts['button']); ?></span>
                 <span class="poolino-form__spinner" aria-hidden="true"></span>
             </button>
+
+            <?php if ($atts['consent'] !== '') : ?>
+                <p class="poolino-form__consent"><?php echo esc_html($atts['consent']); ?></p>
+            <?php endif; ?>
 
             <div class="poolino-form__message" role="alert" hidden></div>
         </form>

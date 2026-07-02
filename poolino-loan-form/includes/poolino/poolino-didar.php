@@ -116,6 +116,39 @@ function poolino_didar_get_stage_id($refresh = false)
 }
 
 /**
+ * جستجوی مخاطب موجود در دیدار با شماره موبایل (جلوگیری از مخاطب تکراری).
+ *
+ * @param string $mobile شماره نرمال‌شده (09xxxxxxxxx)
+ * @return string شناسه مخاطب موجود، یا '' اگر پیدا نشود
+ */
+function poolino_didar_find_contact_by_mobile($mobile)
+{
+    $response = poolino_didar_request('contact/PersonSearch', array(
+        'Criteria' => array(
+            'Keywords'  => $mobile,
+            'IsDeleted' => 0,
+        ),
+        'From'  => 0,
+        'Limit' => 5,
+    ));
+
+    if (empty($response['List']) || !is_array($response['List'])) {
+        return '';
+    }
+
+    foreach ($response['List'] as $person) {
+        if (!is_array($person) || empty($person['Id']) || empty($person['MobilePhone'])) {
+            continue;
+        }
+        if (poolino_normalize_mobile($person['MobilePhone']) === $mobile) {
+            return $person['Id'];
+        }
+    }
+
+    return '';
+}
+
+/**
  * ثبت کامل یک درخواست تسهیلات در دیدار: مخاطب + معامله + یادداشت.
  *
  * @param string $first_name نام
@@ -129,31 +162,39 @@ function poolino_didar_register_lead($first_name, $last_name, $mobile, $city, $a
 {
     $result = array('contact_id' => '', 'deal_id' => '');
 
-    /* --- ۱) مخاطب ------------------------------------------------- */
+    /* --- ۱) مخاطب (بدون تکراری) ------------------------------------ */
 
-    $contact = array(
-        'FirstName'   => $first_name,
-        'LastName'    => ($last_name !== '') ? $last_name : $first_name,
-        'MobilePhone' => $mobile,
-    );
+    // اگر این شماره قبلاً در دیدار مخاطب دارد، همان استفاده می‌شود
+    $existing_id = poolino_didar_find_contact_by_mobile($mobile);
 
-    // مسئول مخاطب — بدون این، مخاطب به نام سازنده کلید API ثبت می‌شود و
-    // با VisibilityType=OwnerGroup ممکن است برای بقیه کاربران دیده نشود
-    if (POOLINO_DIDAR_OWNER_ID !== '') {
-        $contact['OwnerId'] = POOLINO_DIDAR_OWNER_ID;
+    if ($existing_id !== '') {
+        $result['contact_id'] = $existing_id;
+        poolino_trail_add('دیدار ← مخاطب موجود با همین شماره پیدا شد (Id: ' . $existing_id . ')');
+    } else {
+        $contact = array(
+            'FirstName'   => $first_name,
+            'LastName'    => ($last_name !== '') ? $last_name : $first_name,
+            'MobilePhone' => $mobile,
+        );
+
+        // مسئول مخاطب — بدون این، مخاطب به نام سازنده کلید API ثبت می‌شود و
+        // با VisibilityType=OwnerGroup ممکن است برای بقیه کاربران دیده نشود
+        if (POOLINO_DIDAR_OWNER_ID !== '') {
+            $contact['OwnerId'] = POOLINO_DIDAR_OWNER_ID;
+        }
+
+        // شهر به عنوان فیلد اضافی مخاطب (در صورت تعریف کد فیلد در config)
+        if (POOLINO_DIDAR_CITY_FIELD !== '' && $city !== '') {
+            $contact['Fields'] = array(POOLINO_DIDAR_CITY_FIELD => $city);
+        }
+
+        $contact_response = poolino_didar_request('contact/save', array('Contact' => $contact));
+
+        if (empty($contact_response['Id'])) {
+            return $result;
+        }
+        $result['contact_id'] = $contact_response['Id'];
     }
-
-    // شهر به عنوان فیلد اضافی مخاطب (در صورت تعریف کد فیلد در config)
-    if (POOLINO_DIDAR_CITY_FIELD !== '' && $city !== '') {
-        $contact['Fields'] = array(POOLINO_DIDAR_CITY_FIELD => $city);
-    }
-
-    $contact_response = poolino_didar_request('contact/save', array('Contact' => $contact));
-
-    if (empty($contact_response['Id'])) {
-        return $result;
-    }
-    $result['contact_id'] = $contact_response['Id'];
 
     /* --- ۲) معامله ------------------------------------------------- */
 

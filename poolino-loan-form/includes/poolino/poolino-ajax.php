@@ -4,10 +4,13 @@
  * Poolino — پردازش AJAX فرم درخواست تسهیلات
  * File: includes/poolino/poolino-ajax.php (در child theme)
  *
- * اکشن: poolino_submit
- * مراحل: اعتبارسنجی → ذخیره محلی (CPT) → پیامک کاوه‌نگار → ثبت در دیدار.
- * پیامک و دیدار best-effort هستند؛ چون درخواست ابتدا در وردپرس ذخیره شده،
- * خطای سرویس خارجی باعث از دست رفتن سرنخ یا نمایش خطا به کاربر نمی‌شود.
+ * اکشن‌ها:
+ *   poolino_submit — ثبت درخواست: اعتبارسنجی ← ذخیره محلی ← پاسخ فوری به
+ *                    کاربر ← ارسال پیامک/دیدار در پس‌زمینه (poolino-dispatch)
+ *   poolino_nonce  — صدور nonce تازه (سازگار با افزونه‌های کش صفحه که
+ *                    nonce داخل HTML کش‌شده را بیات می‌کنند)
+ *
+ * محدودیت ثبت: هر شماره موبایل هر POOLINO_PHONE_COOLDOWN دقیقه یک درخواست.
  */
 
 if (!defined('ABSPATH')) {
@@ -53,26 +56,45 @@ function poolino_normalize_mobile($value)
 }
 
 /**
- * محدودسازی تعداد ارسال از هر IP (پیش‌فرض: ۵ بار در ۱۰ دقیقه).
+ * اعتبارسنجی نام: حداقل ۳ حرف واقعی (فارسی/لاتین)، بدون رقم.
  *
- * @return bool true اگر مجاز باشد
+ * @param string $name
+ * @return bool
  */
-function poolino_rate_limit_ok()
+function poolino_valid_name($name)
 {
-    $ip = isset($_SERVER['REMOTE_ADDR']) ? sanitize_text_field(wp_unslash($_SERVER['REMOTE_ADDR'])) : '';
-    if ($ip === '') {
-        return true;
-    }
-
-    $key   = 'poolino_rl_' . md5($ip);
-    $count = (int) get_transient($key);
-
-    if ($count >= POOLINO_RATE_LIMIT) {
+    if (preg_match('/[\d۰-۹٠-٩]/u', $name)) {
         return false;
     }
 
-    set_transient($key, $count + 1, 10 * MINUTE_IN_SECONDS);
-    return true;
+    return preg_match_all('/\p{L}/u', $name) >= 3;
+}
+
+/**
+ * پاسخ JSON موفق به کاربر و سپس ارسال پس‌زمینه (بدون معطل کردن کاربر).
+ *
+ * @param int   $post_id شناسه درخواست
+ * @param array $payload بدنه پاسخ
+ */
+function poolino_respond_then_dispatch($post_id, array $payload)
+{
+    if (function_exists('fastcgi_finish_request')) {
+        // پاسخ همین حالا برای کاربر ارسال و اتصال بسته می‌شود؛
+        // ادامه پردازش (پیامک/دیدار) در همین پروسه اما بعد از پاسخ انجام می‌شود
+        if (!headers_sent()) {
+            status_header(200);
+            header('Content-Type: application/json; charset=utf-8');
+        }
+        echo wp_json_encode(array('success' => true, 'data' => $payload));
+        fastcgi_finish_request();
+
+        poolino_dispatch_lead($post_id);
+        die;
+    }
+
+    // مسیر جایگزین: ارسال با WP-Cron بلافاصله بعد از پاسخ
+    poolino_schedule_dispatch($post_id);
+    wp_send_json_success($payload);
 }
 
 /**
@@ -84,11 +106,7 @@ function poolino_handle_submit()
 
     // Honeypot: اگر پر شده باشد، ربات است — پاسخ موفق صوری بده
     if (!empty($_POST['poolino_website'])) {
-        wp_send_json_success(array('message' => 'درخواست شما ثبت شد.'));
-    }
-
-    if (!poolino_rate_limit_ok()) {
-        wp_send_json_error(array('message' => 'تعداد درخواست‌های شما بیش از حد مجاز است؛ چند دقیقه دیگر دوباره تلاش کنید.'), 429);
+        wp_send_json_success(array('message' => 'درخواست شما ثبت شد.', 'code' => ''));
     }
 
     /* --- اعتبارسنجی ورودی‌ها ---------------------------------------- */
@@ -101,8 +119,8 @@ function poolino_handle_submit()
     $errors = array();
 
     $name = trim(preg_replace('/\s+/u', ' ', $name));
-    if (mb_strlen($name) < 3) {
-        $errors['name'] = 'نام و نام خانوادگی را کامل وارد کنید.';
+    if (!poolino_valid_name($name)) {
+        $errors['name'] = 'نام و نام خانوادگی را با حروف و کامل وارد کنید.';
     }
 
     $phone = poolino_normalize_mobile($phone);
@@ -127,7 +145,19 @@ function poolino_handle_submit()
         ), 400);
     }
 
-    /* --- ۱) ذخیره محلی ---------------------------------------------- */
+    /* --- محدودیت هر شماره: یک درخواست در هر بازه ---------------------- */
+
+    $cooldown_min = defined('POOLINO_PHONE_COOLDOWN') ? (int) POOLINO_PHONE_COOLDOWN : 10;
+    $cooldown_key = 'poolino_ph_' . md5($phone);
+
+    if (get_transient($cooldown_key)) {
+        wp_send_json_error(array(
+            'message' => "برای این شماره به‌تازگی درخواستی ثبت شده است؛ لطفاً {$cooldown_min} دقیقه دیگر دوباره تلاش کنید.",
+        ), 429);
+    }
+    set_transient($cooldown_key, 1, $cooldown_min * MINUTE_IN_SECONDS);
+
+    /* --- ذخیره محلی و پاسخ فوری --------------------------------------- */
 
     $post_id = poolino_store_request(array(
         'name'   => $name,
@@ -136,34 +166,27 @@ function poolino_handle_submit()
         'amount' => $amount,
     ));
 
-    /* --- ۲) پیامک کاوه‌نگار (قالب submit، %token = نام و نام خانوادگی) --- */
-
-    $sms_sent = poolino_send_submit_sms($name, $phone);
-    if ($post_id) {
-        update_post_meta($post_id, '_poolino_sms_status', $sms_sent ? 'sent' : 'failed');
+    if (!$post_id) {
+        delete_transient($cooldown_key);
+        wp_send_json_error(array('message' => 'خطای موقت در ثبت درخواست؛ لطفاً دوباره تلاش کنید.'), 500);
     }
 
-    /* --- ۳) ثبت در CRM دیدار ----------------------------------------- */
-
-    $name_parts = explode(' ', $name, 2);
-    $first_name = $name_parts[0];
-    $last_name  = isset($name_parts[1]) ? $name_parts[1] : '';
-
-    $didar = poolino_didar_register_lead($first_name, $last_name, $phone, $city, $amount);
-    if ($post_id) {
-        $didar_ok = ($didar['contact_id'] !== '');
-        update_post_meta($post_id, '_poolino_didar_status', $didar_ok ? 'registered' : 'failed');
-        update_post_meta($post_id, '_poolino_didar_contact_id', $didar['contact_id']);
-        update_post_meta($post_id, '_poolino_didar_deal_id', $didar['deal_id']);
-        // گزارش کامل پاسخ کاوه‌نگار و دیدار — قابل مشاهده در صفحه هر درخواست
-        update_post_meta($post_id, '_poolino_api_trail', poolino_trail_get());
-    }
-
-    /* --- پاسخ --------------------------------------------------------- */
-
-    wp_send_json_success(array(
-        'message' => 'درخواست شما با موفقیت ثبت شد. کارشناسان پولینو به‌زودی با شما تماس می‌گیرند.',
+    // پیامک و دیدار در پس‌زمینه انجام می‌شوند — کاربر منتظر سرویس خارجی نمی‌ماند
+    poolino_respond_then_dispatch($post_id, array(
+        'message' => 'کارشناسان پولینو به‌زودی با شما تماس می‌گیرند.',
+        'code'    => 'P-' . $post_id,
     ));
 }
 add_action('wp_ajax_poolino_submit', 'poolino_handle_submit');
 add_action('wp_ajax_nopriv_poolino_submit', 'poolino_handle_submit');
+
+/**
+ * صدور nonce تازه — admin-ajax هرگز توسط افزونه‌های کش صفحه کش نمی‌شود،
+ * پس فرم حتی روی صفحات کش‌شده قدیمی هم nonce معتبر می‌گیرد.
+ */
+function poolino_issue_nonce()
+{
+    wp_send_json_success(array('nonce' => wp_create_nonce('poolino_submit')));
+}
+add_action('wp_ajax_poolino_nonce', 'poolino_issue_nonce');
+add_action('wp_ajax_nopriv_poolino_nonce', 'poolino_issue_nonce');

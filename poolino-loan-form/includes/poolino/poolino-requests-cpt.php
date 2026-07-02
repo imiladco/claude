@@ -6,9 +6,10 @@
  *
  * هر درخواست تسهیلات قبل از ارسال پیامک و ثبت در دیدار، در وردپرس ذخیره
  * می‌شود تا اگر هرکدام از سرویس‌های خارجی خطا داد، هیچ سرنخی از دست نرود.
- * فهرست درخواست‌ها در پیشخوان: منوی «درخواست‌های تسهیلات».
+ * فهرست درخواست‌ها فقط برای مدیران (manage_options) قابل مشاهده است —
+ * این داده‌ها اطلاعات شخصی مشتریان است.
  *
- * مصرف‌کننده: poolino-ajax
+ * ردیف‌های ناموفق/در صف، لینک «ارسال مجدد» دارند (poolino-dispatch).
  */
 
 if (!defined('ABSPATH')) {
@@ -16,7 +17,7 @@ if (!defined('ABSPATH')) {
 }
 
 /**
- * ثبت پست‌تایپ poolino_request (فقط در پیشخوان، بدون نمایش عمومی).
+ * ثبت پست‌تایپ poolino_request (فقط در پیشخوان و فقط برای مدیر).
  */
 function poolino_register_request_cpt()
 {
@@ -35,16 +36,24 @@ function poolino_register_request_cpt()
         'menu_icon'           => 'dashicons-money-alt',
         'menu_position'       => 26,
         'supports'            => array('title'),
-        'capability_type'     => 'post',
-        'capabilities'        => array('create_posts' => 'do_not_allow'), // فقط ثبت از طریق فرم
         'map_meta_cap'        => true,
+        // حاوی اطلاعات شخصی مشتریان — فقط مدیر کل ببیند
+        'capabilities'        => array(
+            'edit_posts'          => 'manage_options',
+            'edit_others_posts'   => 'manage_options',
+            'delete_posts'        => 'manage_options',
+            'delete_others_posts' => 'manage_options',
+            'read_private_posts'  => 'manage_options',
+            'publish_posts'       => 'do_not_allow',
+            'create_posts'        => 'do_not_allow', // فقط ثبت از طریق فرم
+        ),
         'exclude_from_search' => true,
     ));
 }
 add_action('init', 'poolino_register_request_cpt');
 
 /**
- * ذخیره یک درخواست جدید.
+ * ذخیره یک درخواست جدید (وضعیت‌ها «در صف» تا ارسال پس‌زمینه انجام شود).
  *
  * @param array $data آرایه با کلیدهای name, phone, city, amount
  * @return int شناسه پست (۰ در صورت خطا)
@@ -72,6 +81,20 @@ function poolino_store_request(array $data)
     return (int) $post_id;
 }
 
+/**
+ * برچسب خوانا برای وضعیت پیامک/دیدار.
+ */
+function poolino_status_label($status, $done_label)
+{
+    if ($status === 'sent' || $status === 'registered') {
+        return '✅ ' . $done_label;
+    }
+    if ($status === 'pending') {
+        return '⏳ در صف ارسال';
+    }
+    return '❌ ناموفق';
+}
+
 /* ------------------------------------------------------------------ */
 /* متابکس جزئیات درخواست (صفحه ویرایش هر درخواست)                      */
 /* ------------------------------------------------------------------ */
@@ -92,12 +115,13 @@ add_action('add_meta_boxes', 'poolino_request_metabox');
 function poolino_render_request_metabox($post)
 {
     $rows = array(
+        'کد پیگیری'          => 'P-' . $post->ID,
         'نام و نام خانوادگی' => get_post_meta($post->ID, '_poolino_name', true),
         'شماره تماس'         => get_post_meta($post->ID, '_poolino_phone', true),
         'شهر'                => get_post_meta($post->ID, '_poolino_city', true),
         'مبلغ تسهیلات'       => number_format_i18n((int) get_post_meta($post->ID, '_poolino_amount', true)) . ' تومان',
-        'وضعیت پیامک'        => get_post_meta($post->ID, '_poolino_sms_status', true) === 'sent' ? '✅ ارسال شد' : '❌ ناموفق',
-        'وضعیت دیدار'        => get_post_meta($post->ID, '_poolino_didar_status', true) === 'registered' ? '✅ ثبت شد' : '❌ ناموفق',
+        'وضعیت پیامک'        => poolino_status_label(get_post_meta($post->ID, '_poolino_sms_status', true), 'ارسال شد'),
+        'وضعیت دیدار'        => poolino_status_label(get_post_meta($post->ID, '_poolino_didar_status', true), 'ثبت شد'),
         'شناسه مخاطب دیدار'  => get_post_meta($post->ID, '_poolino_didar_contact_id', true),
         'شناسه معامله دیدار' => get_post_meta($post->ID, '_poolino_didar_deal_id', true),
     );
@@ -109,15 +133,90 @@ function poolino_render_request_metabox($post)
     }
     echo '</tbody></table>';
 
+    $sms   = get_post_meta($post->ID, '_poolino_sms_status', true);
+    $didar = get_post_meta($post->ID, '_poolino_didar_status', true);
+    if ($sms !== 'sent' || $didar !== 'registered') {
+        echo '<p><a class="button button-secondary" href="' . esc_url(poolino_retry_url($post->ID)) . '">🔄 ارسال مجدد پیامک/دیدار</a></p>';
+    }
+
     $trail = get_post_meta($post->ID, '_poolino_api_trail', true);
     echo '<h4 style="margin:14px 0 6px">گزارش تماس با کاوه‌نگار و دیدار</h4>';
     if ($trail !== '') {
         echo '<pre style="background:#f6f7f7;border:1px solid #dcdcde;border-radius:6px;padding:10px;'
             . 'white-space:pre-wrap;direction:rtl;text-align:right;margin:0">' . esc_html($trail) . '</pre>';
     } else {
-        echo '<p style="color:#646970">گزارشی ثبت نشده (درخواست‌های قبل از این نسخه گزارش ندارند).</p>';
+        echo '<p style="color:#646970">گزارشی ثبت نشده است.</p>';
     }
 }
+
+/* ------------------------------------------------------------------ */
+/* ارسال مجدد ردیف‌های ناموفق                                          */
+/* ------------------------------------------------------------------ */
+
+/**
+ * لینک امن «ارسال مجدد» برای یک درخواست.
+ */
+function poolino_retry_url($post_id)
+{
+    return wp_nonce_url(
+        admin_url('admin-post.php?action=poolino_retry&post=' . (int) $post_id),
+        'poolino_retry_' . (int) $post_id
+    );
+}
+
+/**
+ * هندلر ارسال مجدد (فقط مدیر): پیامک ارسال‌شده دوباره نمی‌رود و مخاطب
+ * دیدار به لطف جستجوی شماره، تکراری نمی‌شود.
+ */
+function poolino_handle_retry()
+{
+    $post_id = isset($_GET['post']) ? (int) $_GET['post'] : 0;
+
+    if (!current_user_can('manage_options')) {
+        wp_die('دسترسی ندارید.');
+    }
+    check_admin_referer('poolino_retry_' . $post_id);
+
+    poolino_dispatch_lead($post_id);
+
+    wp_safe_redirect(add_query_arg(
+        array('post_type' => 'poolino_request', 'poolino_retried' => $post_id),
+        admin_url('edit.php')
+    ));
+    exit;
+}
+add_action('admin_post_poolino_retry', 'poolino_handle_retry');
+
+function poolino_retry_notice()
+{
+    if (empty($_GET['poolino_retried'])) {
+        return;
+    }
+    $id = (int) $_GET['poolino_retried'];
+    echo '<div class="notice notice-success is-dismissible"><p>ارسال مجدد درخواست P-' . esc_html($id)
+        . ' انجام شد؛ نتیجه را در ستون‌های همین ردیف ببینید.</p></div>';
+}
+add_action('admin_notices', 'poolino_retry_notice');
+
+/**
+ * لینک «ارسال مجدد» در ردیف‌های فهرست (برای ناموفق/در صف).
+ */
+function poolino_request_row_actions($actions, $post)
+{
+    if ($post->post_type !== 'poolino_request' || !current_user_can('manage_options')) {
+        return $actions;
+    }
+
+    $sms   = get_post_meta($post->ID, '_poolino_sms_status', true);
+    $didar = get_post_meta($post->ID, '_poolino_didar_status', true);
+
+    if ($sms !== 'sent' || $didar !== 'registered') {
+        $actions['poolino_retry'] = '<a href="' . esc_url(poolino_retry_url($post->ID)) . '">ارسال مجدد</a>';
+    }
+
+    return $actions;
+}
+add_filter('post_row_actions', 'poolino_request_row_actions', 10, 2);
 
 /* ------------------------------------------------------------------ */
 /* ستون‌های فهرست پیشخوان                                              */
@@ -128,6 +227,7 @@ function poolino_request_columns($columns)
     return array(
         'cb'            => $columns['cb'],
         'title'         => 'متقاضی',
+        'poolino_code'  => 'کد پیگیری',
         'poolino_phone' => 'شماره تماس',
         'poolino_city'  => 'شهر',
         'poolino_amount'=> 'مبلغ تسهیلات',
@@ -141,6 +241,9 @@ add_filter('manage_poolino_request_posts_columns', 'poolino_request_columns');
 function poolino_request_column_content($column, $post_id)
 {
     switch ($column) {
+        case 'poolino_code':
+            echo '<code>P-' . (int) $post_id . '</code>';
+            break;
         case 'poolino_phone':
             echo '<span dir="ltr">' . esc_html(get_post_meta($post_id, '_poolino_phone', true)) . '</span>';
             break;
@@ -152,12 +255,10 @@ function poolino_request_column_content($column, $post_id)
             echo esc_html(number_format_i18n($amount)) . ' تومان';
             break;
         case 'poolino_sms':
-            $ok = get_post_meta($post_id, '_poolino_sms_status', true);
-            echo ($ok === 'sent') ? '✅ ارسال شد' : '❌ ' . esc_html($ok);
+            echo esc_html(poolino_status_label(get_post_meta($post_id, '_poolino_sms_status', true), 'ارسال شد'));
             break;
         case 'poolino_didar':
-            $ok = get_post_meta($post_id, '_poolino_didar_status', true);
-            echo ($ok === 'registered') ? '✅ ثبت شد' : '❌ ' . esc_html($ok);
+            echo esc_html(poolino_status_label(get_post_meta($post_id, '_poolino_didar_status', true), 'ثبت شد'));
             break;
     }
 }
