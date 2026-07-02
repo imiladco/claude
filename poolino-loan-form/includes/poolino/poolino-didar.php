@@ -28,7 +28,8 @@ if (!defined('ABSPATH')) {
  */
 function poolino_didar_request($path, array $payload)
 {
-    $api_key = defined('POOLINO_DIDAR_API_KEY') ? POOLINO_DIDAR_API_KEY : '';
+    // trim برای حذف فاصله/خط جدیدی که ممکن است هنگام کپی کلید چسبیده باشد
+    $api_key = defined('POOLINO_DIDAR_API_KEY') ? trim(POOLINO_DIDAR_API_KEY) : '';
 
     if ($api_key === '' || $api_key === 'YOUR-DIDAR-API-KEY') {
         poolino_log('Didar skipped: POOLINO_DIDAR_API_KEY is not configured.');
@@ -54,7 +55,15 @@ function poolino_didar_request($path, array $payload)
     $body = json_decode(wp_remote_retrieve_body($response), true);
 
     if ($code < 200 || $code >= 300 || !isset($body['Response'])) {
-        poolino_log("Didar rejected ({$path}) HTTP {$code}: " . wp_remote_retrieve_body($response));
+        $hint = '';
+        if ($code === 401 || $code === 403) {
+            $hint = ' | کلید API توسط دیدار پذیرفته نشد. چک‌لیست: ۱) کلید از مسیر'
+                . ' «تنظیمات ← اتصال به سرورهای دیگر ← اتصال به دیدار ← ایجاد API جدید»'
+                . ' ساخته شده باشد ۲) کلید کامل و بدون فاصله کپی شده باشد'
+                . ' ۳) پلن دیدار شامل دسترسی API باشد ۴) IP سرور سایت مسدود نباشد'
+                . ' (تست با tools/didar-key-test.php)';
+        }
+        poolino_log("Didar rejected ({$path}) HTTP {$code}: " . wp_remote_retrieve_body($response) . $hint);
         return null;
     }
 
