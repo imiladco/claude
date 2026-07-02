@@ -43,7 +43,8 @@ function poolino_didar_request($path, array $payload)
         'timeout'   => 15,
         'sslverify' => POOLINO_SSLVERIFY,
         'headers'   => array('Content-Type' => 'application/json; charset=utf-8'),
-        'body'      => wp_json_encode($payload),
+        // cast به object تا آرایه خالی به {} تبدیل شود نه []
+        'body'      => wp_json_encode((object) $payload),
     ));
 
     if (is_wp_error($response)) {
@@ -74,6 +75,44 @@ function poolino_didar_request($path, array $payload)
     poolino_trail_add("دیدار {$path} ← موفق (Id: {$id})");
 
     return $body['Response'];
+}
+
+/**
+ * شناسه مرحله کاریز برای معامله‌های جدید — دیدار این فیلد را اجباری می‌داند.
+ *
+ * اولویت: ثابت POOLINO_DIDAR_PIPELINE_STAGE_ID ← کش ← دریافت خودکار از
+ * API «فهرست کاریز معاملات» (اولین مرحله‌ی اولین کاریز) و ذخیره در کش.
+ *
+ * @param bool $refresh true = کش نادیده گرفته و دوباره از دیدار گرفته شود
+ * @return string شناسه مرحله (خالی در صورت شکست)
+ */
+function poolino_didar_get_stage_id($refresh = false)
+{
+    if (POOLINO_DIDAR_PIPELINE_STAGE_ID !== '') {
+        return POOLINO_DIDAR_PIPELINE_STAGE_ID;
+    }
+
+    if (!$refresh) {
+        $cached = get_option('poolino_didar_stage_id', '');
+        if ($cached !== '') {
+            return $cached;
+        }
+    }
+
+    $pipelines = poolino_didar_request('pipeline/list/0', array());
+
+    if (is_array($pipelines)) {
+        foreach ($pipelines as $pipeline) {
+            if (is_array($pipeline) && !empty($pipeline['Stages'][0]['Id'])) {
+                $stage_id = $pipeline['Stages'][0]['Id'];
+                update_option('poolino_didar_stage_id', $stage_id, false);
+                return $stage_id;
+            }
+        }
+    }
+
+    poolino_log('Didar: could not auto-detect a pipeline stage id.');
+    return '';
 }
 
 /**
@@ -120,8 +159,13 @@ function poolino_didar_register_lead($first_name, $last_name, $mobile, $city, $a
         'Price'    => (int) $amount,
     );
 
-    if (POOLINO_DIDAR_PIPELINE_STAGE_ID !== '') {
-        $deal['PipelineStageId'] = POOLINO_DIDAR_PIPELINE_STAGE_ID;
+    // PipelineStageId برای دیدار اجباری است؛ اگر در config تعریف نشده باشد
+    // خودکار از فهرست کاریز معاملات گرفته می‌شود
+    $stage_id = poolino_didar_get_stage_id();
+    if ($stage_id !== '') {
+        $deal['PipelineStageId'] = $stage_id;
+    } else {
+        poolino_trail_add('دیدار ← هشدار: مرحله کاریز پیدا نشد؛ deal/save احتمالاً رد می‌شود.');
     }
     if (POOLINO_DIDAR_OWNER_ID !== '') {
         $deal['OwnerId'] = POOLINO_DIDAR_OWNER_ID;

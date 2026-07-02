@@ -155,6 +155,54 @@ function poolino_test_kavenegar_key()
 }
 
 /**
+ * فهرست کاریزها و مراحل دیدار + مرحله‌ای که معامله‌های جدید به آن می‌روند.
+ * (کش مرحله را هم تازه می‌کند.)
+ *
+ * @return array{ok:bool,title:string,detail:string}
+ */
+function poolino_show_didar_stages()
+{
+    $pipelines = poolino_didar_request('pipeline/list/0', array());
+
+    if (!is_array($pipelines)) {
+        return array(
+            'ok'     => false,
+            'title'  => 'دریافت فهرست کاریزها ناموفق بود',
+            'detail' => 'ابتدا «تست کلید دیدار» را بزنید؛ اگر کلید سالم است، جزئیات در error_log ثبت شده.',
+        );
+    }
+
+    $active = poolino_didar_get_stage_id(true); // تازه‌سازی کش
+
+    $html = '<table class="widefat striped" style="max-width:720px;margin-top:8px">'
+        . '<thead><tr><th>کاریز</th><th>مرحله</th><th>شناسه (PipelineStageId)</th><th></th></tr></thead><tbody>';
+
+    foreach ($pipelines as $pipeline) {
+        if (!is_array($pipeline) || empty($pipeline['Stages'])) {
+            continue;
+        }
+        foreach ($pipeline['Stages'] as $stage) {
+            $is_active = (isset($stage['Id']) && $stage['Id'] === $active);
+            $html .= '<tr>'
+                . '<td>' . esc_html($pipeline['Title']) . '</td>'
+                . '<td>' . esc_html($stage['Title']) . '</td>'
+                . '<td><code>' . esc_html($stage['Id']) . '</code></td>'
+                . '<td>' . ($is_active ? '← معامله‌های جدید اینجا ثبت می‌شوند ✅' : '') . '</td>'
+                . '</tr>';
+        }
+    }
+    $html .= '</tbody></table>'
+        . '<p>برای انتخاب مرحله‌ای دیگر، شناسه‌اش را در poolino-config.php بگذارید: '
+        . '<code>define(\'POOLINO_DIDAR_PIPELINE_STAGE_ID\', \'شناسه\');</code></p>';
+
+    return array(
+        'ok'     => ($active !== ''),
+        'title'  => ($active !== '') ? 'کاریزها و مراحل دیدار' : 'هیچ مرحله‌ای پیدا نشد — در دیدار یک کاریز معامله بسازید',
+        'detail' => $html,
+    );
+}
+
+/**
  * رندر صفحه و پردازش دکمه‌های تست.
  */
 function poolino_render_admin_tools()
@@ -171,6 +219,8 @@ function poolino_render_admin_tools()
 
         if ($tool === 'didar') {
             $results[] = poolino_test_didar_key();
+        } elseif ($tool === 'stages') {
+            $results[] = poolino_show_didar_stages();
         } elseif ($tool === 'kavenegar') {
             $results[] = poolino_test_kavenegar_key();
         } elseif ($tool === 'sms') {
@@ -230,10 +280,16 @@ function poolino_render_admin_tools()
             <button class="button button-primary">تست کلید کاوه‌نگار</button>
         </form>
 
-        <form method="post" style="display:inline-block">
+        <form method="post" style="display:inline-block;margin-left:8px">
             <?php wp_nonce_field('poolino_tools'); ?>
             <input type="hidden" name="poolino_tool" value="didar">
             <button class="button button-primary">تست کلید دیدار</button>
+        </form>
+
+        <form method="post" style="display:inline-block">
+            <?php wp_nonce_field('poolino_tools'); ?>
+            <input type="hidden" name="poolino_tool" value="stages">
+            <button class="button">کاریزها و مراحل دیدار</button>
         </form>
 
         <h2 style="margin-top:28px">ارسال پیامک آزمایشی</h2>
