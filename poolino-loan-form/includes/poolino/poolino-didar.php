@@ -48,11 +48,13 @@ function poolino_didar_request($path, array $payload)
 
     if (is_wp_error($response)) {
         poolino_log("Didar Error ({$path}): " . $response->get_error_message());
+        poolino_trail_add("دیدار {$path} ← خطای اتصال: " . $response->get_error_message());
         return null;
     }
 
     $code = wp_remote_retrieve_response_code($response);
-    $body = json_decode(wp_remote_retrieve_body($response), true);
+    $raw  = wp_remote_retrieve_body($response);
+    $body = json_decode($raw, true);
 
     if ($code < 200 || $code >= 300 || !isset($body['Response'])) {
         $hint = '';
@@ -61,11 +63,15 @@ function poolino_didar_request($path, array $payload)
                 . ' «تنظیمات ← اتصال به سرورهای دیگر ← اتصال به دیدار ← ایجاد API جدید»'
                 . ' ساخته شده باشد ۲) کلید کامل و بدون فاصله کپی شده باشد'
                 . ' ۳) پلن دیدار شامل دسترسی API باشد ۴) IP سرور سایت مسدود نباشد'
-                . ' (تست با tools/didar-key-test.php)';
+                . ' (پیشخوان ← درخواست‌های تسهیلات ← تست اتصال‌ها)';
         }
-        poolino_log("Didar rejected ({$path}) HTTP {$code}: " . wp_remote_retrieve_body($response) . $hint);
+        poolino_log("Didar rejected ({$path}) HTTP {$code}: " . $raw . $hint);
+        poolino_trail_add("دیدار {$path} ← رد شد (HTTP {$code}) " . mb_substr($raw, 0, 300));
         return null;
     }
+
+    $id = isset($body['Response']['Id']) ? $body['Response']['Id'] : '-';
+    poolino_trail_add("دیدار {$path} ← موفق (Id: {$id})");
 
     return $body['Response'];
 }

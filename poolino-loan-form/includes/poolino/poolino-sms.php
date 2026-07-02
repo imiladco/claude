@@ -75,10 +75,12 @@ function poolino_send_submit_sms($fullname, $receptor)
         $status = isset($body['return']['status']) ? (int) $body['return']['status'] : 0;
 
         if ($status === 200) {
+            poolino_trail_add("کاوه‌نگار قالب {$template} ← ارسال شد (توکن: {$try})");
             return true;
         }
 
         $message = isset($body['return']['message']) ? $body['return']['message'] : '';
+        poolino_trail_add("کاوه‌نگار قالب {$template} ← رد شد (status={$status}) {$message}");
         poolino_log("SMS rejected by Kavenegar (status={$status}) {$message}"
             . ($status === 431 ? ' | %token فاصله/نیم‌فاصله قبول نمی‌کند؛ قالب را با %token10 بسازید و POOLINO_SMS_TOKEN_PARAM را token10 کنید.' : ''));
 

@@ -132,6 +132,8 @@ function poolino_handle_submit()
         update_post_meta($post_id, '_poolino_didar_status', $didar_ok ? 'registered' : 'failed');
         update_post_meta($post_id, '_poolino_didar_contact_id', $didar['contact_id']);
         update_post_meta($post_id, '_poolino_didar_deal_id', $didar['deal_id']);
+        // گزارش کامل پاسخ کاوه‌نگار و دیدار — قابل مشاهده در صفحه هر درخواست
+        update_post_meta($post_id, '_poolino_api_trail', poolino_trail_get());
     }
 
     /* --- پاسخ --------------------------------------------------------- */

@@ -119,3 +119,27 @@ function poolino_log($message)
         error_log('[Poolino] ' . $message);
     }
 }
+
+/**
+ * گزارش گام‌به‌گام تماس با سرویس‌های خارجی در طول یک درخواست.
+ * (روی هر درخواست ذخیره و در پیشخوان نمایش داده می‌شود.)
+ *
+ * @param string $line
+ */
+function poolino_trail_add($line)
+{
+    if (!isset($GLOBALS['poolino_api_trail'])) {
+        $GLOBALS['poolino_api_trail'] = array();
+    }
+    $GLOBALS['poolino_api_trail'][] = wp_date('H:i:s') . ' — ' . $line;
+}
+
+/**
+ * @return string کل گزارش این درخواست (خط به خط)
+ */
+function poolino_trail_get()
+{
+    return isset($GLOBALS['poolino_api_trail'])
+        ? implode("\n", $GLOBALS['poolino_api_trail'])
+        : '';
+}

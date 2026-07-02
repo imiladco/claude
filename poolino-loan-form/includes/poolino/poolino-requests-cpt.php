@@ -73,6 +73,53 @@ function poolino_store_request(array $data)
 }
 
 /* ------------------------------------------------------------------ */
+/* متابکس جزئیات درخواست (صفحه ویرایش هر درخواست)                      */
+/* ------------------------------------------------------------------ */
+
+function poolino_request_metabox()
+{
+    add_meta_box(
+        'poolino_request_details',
+        'جزئیات درخواست و پاسخ سرویس‌ها',
+        'poolino_render_request_metabox',
+        'poolino_request',
+        'normal',
+        'high'
+    );
+}
+add_action('add_meta_boxes', 'poolino_request_metabox');
+
+function poolino_render_request_metabox($post)
+{
+    $rows = array(
+        'نام و نام خانوادگی' => get_post_meta($post->ID, '_poolino_name', true),
+        'شماره تماس'         => get_post_meta($post->ID, '_poolino_phone', true),
+        'شهر'                => get_post_meta($post->ID, '_poolino_city', true),
+        'مبلغ تسهیلات'       => number_format_i18n((int) get_post_meta($post->ID, '_poolino_amount', true)) . ' تومان',
+        'وضعیت پیامک'        => get_post_meta($post->ID, '_poolino_sms_status', true) === 'sent' ? '✅ ارسال شد' : '❌ ناموفق',
+        'وضعیت دیدار'        => get_post_meta($post->ID, '_poolino_didar_status', true) === 'registered' ? '✅ ثبت شد' : '❌ ناموفق',
+        'شناسه مخاطب دیدار'  => get_post_meta($post->ID, '_poolino_didar_contact_id', true),
+        'شناسه معامله دیدار' => get_post_meta($post->ID, '_poolino_didar_deal_id', true),
+    );
+
+    echo '<table class="widefat striped"><tbody>';
+    foreach ($rows as $label => $value) {
+        echo '<tr><td style="width:180px"><strong>' . esc_html($label) . '</strong></td><td dir="auto">'
+            . ($value !== '' ? esc_html($value) : '—') . '</td></tr>';
+    }
+    echo '</tbody></table>';
+
+    $trail = get_post_meta($post->ID, '_poolino_api_trail', true);
+    echo '<h4 style="margin:14px 0 6px">گزارش تماس با کاوه‌نگار و دیدار</h4>';
+    if ($trail !== '') {
+        echo '<pre style="background:#f6f7f7;border:1px solid #dcdcde;border-radius:6px;padding:10px;'
+            . 'white-space:pre-wrap;direction:rtl;text-align:right;margin:0">' . esc_html($trail) . '</pre>';
+    } else {
+        echo '<p style="color:#646970">گزارشی ثبت نشده (درخواست‌های قبل از این نسخه گزارش ندارند).</p>';
+    }
+}
+
+/* ------------------------------------------------------------------ */
 /* ستون‌های فهرست پیشخوان                                              */
 /* ------------------------------------------------------------------ */
 
