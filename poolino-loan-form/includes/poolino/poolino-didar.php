@@ -137,6 +137,12 @@ function poolino_didar_register_lead($first_name, $last_name, $mobile, $city, $a
         'MobilePhone' => $mobile,
     );
 
+    // مسئول مخاطب — بدون این، مخاطب به نام سازنده کلید API ثبت می‌شود و
+    // با VisibilityType=OwnerGroup ممکن است برای بقیه کاربران دیده نشود
+    if (POOLINO_DIDAR_OWNER_ID !== '') {
+        $contact['OwnerId'] = POOLINO_DIDAR_OWNER_ID;
+    }
+
     // شهر به عنوان فیلد اضافی مخاطب (در صورت تعریف کد فیلد در config)
     if (POOLINO_DIDAR_CITY_FIELD !== '' && $city !== '') {
         $contact['Fields'] = array(POOLINO_DIDAR_CITY_FIELD => $city);

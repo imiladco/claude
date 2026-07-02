@@ -203,6 +203,52 @@ function poolino_show_didar_stages()
 }
 
 /**
+ * فهرست کاربران دیدار با شناسه — برای انتخاب مسئول (OwnerId) سرنخ‌ها.
+ *
+ * @return array{ok:bool,title:string,detail:string}
+ */
+function poolino_show_didar_users()
+{
+    $users = poolino_didar_request('User/List', array());
+
+    if (!is_array($users)) {
+        return array(
+            'ok'     => false,
+            'title'  => 'دریافت فهرست کاربران ناموفق بود',
+            'detail' => 'ابتدا «تست کلید دیدار» را بزنید؛ اگر کلید سالم است، جزئیات در error_log ثبت شده.',
+        );
+    }
+
+    $active = defined('POOLINO_DIDAR_OWNER_ID') ? POOLINO_DIDAR_OWNER_ID : '';
+
+    $html = '<table class="widefat striped" style="max-width:720px;margin-top:8px">'
+        . '<thead><tr><th>نام</th><th>ایمیل</th><th>شناسه (OwnerId)</th><th></th></tr></thead><tbody>';
+
+    foreach ($users as $user) {
+        if (!is_array($user) || empty($user['Id'])) {
+            continue;
+        }
+        $is_active = ($user['Id'] === $active);
+        $html .= '<tr>'
+            . '<td>' . esc_html(isset($user['DisplayName']) ? $user['DisplayName'] : '-') . '</td>'
+            . '<td>' . esc_html(isset($user['UserName']) ? $user['UserName'] : '-') . '</td>'
+            . '<td><code>' . esc_html($user['Id']) . '</code></td>'
+            . '<td>' . ($is_active ? '← مسئول فعلی سرنخ‌ها ✅' : '') . '</td>'
+            . '</tr>';
+    }
+    $html .= '</tbody></table>'
+        . '<p>شناسه کاربری که با آن وارد پنل دیدار می‌شوید را در poolino-config.php بگذارید تا '
+        . 'مخاطب‌ها و معامله‌های فرم به نام او ثبت شوند و در پنل ببینیدشان: '
+        . '<code>define(\'POOLINO_DIDAR_OWNER_ID\', \'شناسه\');</code></p>';
+
+    return array(
+        'ok'     => true,
+        'title'  => 'کاربران دیدار',
+        'detail' => $html,
+    );
+}
+
+/**
  * رندر صفحه و پردازش دکمه‌های تست.
  */
 function poolino_render_admin_tools()
@@ -221,6 +267,8 @@ function poolino_render_admin_tools()
             $results[] = poolino_test_didar_key();
         } elseif ($tool === 'stages') {
             $results[] = poolino_show_didar_stages();
+        } elseif ($tool === 'users') {
+            $results[] = poolino_show_didar_users();
         } elseif ($tool === 'kavenegar') {
             $results[] = poolino_test_kavenegar_key();
         } elseif ($tool === 'sms') {
@@ -286,10 +334,16 @@ function poolino_render_admin_tools()
             <button class="button button-primary">تست کلید دیدار</button>
         </form>
 
-        <form method="post" style="display:inline-block">
+        <form method="post" style="display:inline-block;margin-left:8px">
             <?php wp_nonce_field('poolino_tools'); ?>
             <input type="hidden" name="poolino_tool" value="stages">
             <button class="button">کاریزها و مراحل دیدار</button>
+        </form>
+
+        <form method="post" style="display:inline-block">
+            <?php wp_nonce_field('poolino_tools'); ?>
+            <input type="hidden" name="poolino_tool" value="users">
+            <button class="button">کاربران دیدار</button>
         </form>
 
         <h2 style="margin-top:28px">ارسال پیامک آزمایشی</h2>
