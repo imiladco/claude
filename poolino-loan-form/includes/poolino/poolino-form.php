@@ -19,14 +19,36 @@ if (!defined('ABSPATH')) {
 }
 
 /**
+ * پیدا کردن URL یک asset — اولین مسیر موجود از بین مسیرهای نامزد.
+ * (اگر فایل‌ها را جای دیگری از پوسته فرزند گذاشته باشید هم کار می‌کند.)
+ *
+ * @param string[] $candidates مسیرهای نسبی از ریشه پوسته فرزند
+ * @return string
+ */
+function poolino_asset_url(array $candidates)
+{
+    $dir = get_stylesheet_directory();
+    $uri = get_stylesheet_directory_uri();
+
+    foreach ($candidates as $relative) {
+        if (file_exists($dir . $relative)) {
+            return $uri . $relative;
+        }
+    }
+
+    return $uri . $candidates[0];
+}
+
+/**
  * ثبت استایل و اسکریپت فرم (فقط رجیستر؛ enqueue هنگام رندر شورت‌کد).
  */
 function poolino_register_assets()
 {
-    $base = get_stylesheet_directory_uri() . '/assets/poolino';
+    $css = poolino_asset_url(array('/assets/poolino/poolino-form.css', '/assets/css/poolino-form.css'));
+    $js  = poolino_asset_url(array('/assets/poolino/poolino-form.js', '/assets/js/poolino-form.js'));
 
-    wp_register_style('poolino-form', $base . '/poolino-form.css', array(), POOLINO_VERSION);
-    wp_register_script('poolino-form', $base . '/poolino-form.js', array(), POOLINO_VERSION, true);
+    wp_register_style('poolino-form', $css, array(), POOLINO_VERSION);
+    wp_register_script('poolino-form', $js, array(), POOLINO_VERSION, true);
 
     wp_localize_script('poolino-form', 'poolinoForm', array(
         'ajaxUrl' => admin_url('admin-ajax.php'),

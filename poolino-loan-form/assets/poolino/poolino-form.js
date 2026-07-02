@@ -34,6 +34,11 @@
     }
 
     function initForm(form) {
+        // اگر اسکریپت دوبار لود شود (دو handle مختلف)، فرم دوبار مقداردهی
+        // نمی‌شود — جلوگیری از ثبت دوباره هر درخواست
+        if (form.dataset.poolinoInit) { return; }
+        form.dataset.poolinoInit = '1';
+
         var range = form.querySelector('.poolino-slider__range');
         var valueEl = form.querySelector('[data-poolino-value]');
         var wordsEl = form.querySelector('[data-poolino-words]');
