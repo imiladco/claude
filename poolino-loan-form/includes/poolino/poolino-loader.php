@@ -24,3 +24,8 @@ require_once POOLINO_DIR . '/poolino-didar.php';
 require_once POOLINO_DIR . '/poolino-requests-cpt.php';
 require_once POOLINO_DIR . '/poolino-form.php';
 require_once POOLINO_DIR . '/poolino-ajax.php';
+
+// صفحه «تست اتصال‌ها» در پیشخوان (اختیاری — اگر فایل حذف شود مشکلی پیش نمی‌آید)
+if (is_admin() && file_exists(POOLINO_DIR . '/poolino-admin-tools.php')) {
+    require_once POOLINO_DIR . '/poolino-admin-tools.php';
+}
