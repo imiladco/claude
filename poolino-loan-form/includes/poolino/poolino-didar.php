@@ -1,0 +1,165 @@
+<?php
+
+/**
+ * Poolino — سرویس CRM دیدار
+ * File: includes/poolino/poolino-didar.php (در child theme)
+ *
+ * ثبت سرنخ در CRM دیدار طبق مستندات رسمی (didar.me/api-help):
+ *   ۱) ثبت/به‌روزرسانی مخاطب      POST /api/contact/save?apikey=KEY
+ *   ۲) ثبت معامله برای مخاطب      POST /api/deal/save?apikey=KEY
+ *   ۳) یادداشت جزئیات روی معامله  POST /api/activity/save?apikey=KEY (best-effort)
+ *
+ * ▸ کلید API از ثابت POOLINO_DIDAR_API_KEY (تعریف‌شده در poolino-config) خوانده می‌شود.
+ * ▸ ورودی/خروجی همه متدها JSON است و apikey به صورت QueryString ارسال می‌شود.
+ *
+ * مصرف‌کننده: poolino-ajax (پس از ثبت موفق درخواست).
+ */
+
+if (!defined('ABSPATH')) {
+    exit;
+}
+
+/**
+ * فراخوانی خام یک متد API دیدار.
+ *
+ * @param string $path    مسیر متد، مثل contact/save
+ * @param array  $payload بدنه درخواست (به JSON تبدیل می‌شود)
+ * @return array|null     محتوای Response در صورت موفقیت، وگرنه null
+ */
+function poolino_didar_request($path, array $payload)
+{
+    $api_key = defined('POOLINO_DIDAR_API_KEY') ? POOLINO_DIDAR_API_KEY : '';
+
+    if ($api_key === '' || $api_key === 'YOUR-DIDAR-API-KEY') {
+        poolino_log('Didar skipped: POOLINO_DIDAR_API_KEY is not configured.');
+        return null;
+    }
+
+    $base = rtrim(POOLINO_DIDAR_BASE_URL, '/');
+    $url  = $base . '/' . ltrim($path, '/') . '?apikey=' . rawurlencode($api_key);
+
+    $response = wp_remote_post($url, array(
+        'timeout'   => 15,
+        'sslverify' => POOLINO_SSLVERIFY,
+        'headers'   => array('Content-Type' => 'application/json; charset=utf-8'),
+        'body'      => wp_json_encode($payload),
+    ));
+
+    if (is_wp_error($response)) {
+        poolino_log("Didar Error ({$path}): " . $response->get_error_message());
+        return null;
+    }
+
+    $code = wp_remote_retrieve_response_code($response);
+    $body = json_decode(wp_remote_retrieve_body($response), true);
+
+    if ($code < 200 || $code >= 300 || !isset($body['Response'])) {
+        poolino_log("Didar rejected ({$path}) HTTP {$code}: " . wp_remote_retrieve_body($response));
+        return null;
+    }
+
+    return $body['Response'];
+}
+
+/**
+ * ثبت کامل یک درخواست تسهیلات در دیدار: مخاطب + معامله + یادداشت.
+ *
+ * @param string $first_name نام
+ * @param string $last_name  نام خانوادگی
+ * @param string $mobile     شماره موبایل
+ * @param string $city       شهر
+ * @param int    $amount     مبلغ تسهیلات (تومان)
+ * @return array{contact_id:string,deal_id:string} شناسه‌ها (خالی در صورت شکست)
+ */
+function poolino_didar_register_lead($first_name, $last_name, $mobile, $city, $amount)
+{
+    $result = array('contact_id' => '', 'deal_id' => '');
+
+    /* --- ۱) مخاطب ------------------------------------------------- */
+
+    $contact = array(
+        'FirstName'   => $first_name,
+        'LastName'    => ($last_name !== '') ? $last_name : $first_name,
+        'MobilePhone' => $mobile,
+    );
+
+    // شهر به عنوان فیلد اضافی مخاطب (در صورت تعریف کد فیلد در config)
+    if (POOLINO_DIDAR_CITY_FIELD !== '' && $city !== '') {
+        $contact['Fields'] = array(POOLINO_DIDAR_CITY_FIELD => $city);
+    }
+
+    $contact_response = poolino_didar_request('contact/save', array('Contact' => $contact));
+
+    if (empty($contact_response['Id'])) {
+        return $result;
+    }
+    $result['contact_id'] = $contact_response['Id'];
+
+    /* --- ۲) معامله ------------------------------------------------- */
+
+    $display_name = trim($first_name . ' ' . $last_name);
+
+    $deal = array(
+        'PersonId' => $result['contact_id'],
+        'Title'    => 'درخواست تسهیلات ' . number_format_i18n($amount) . ' تومان — ' . $display_name,
+        'Price'    => (int) $amount,
+    );
+
+    if (POOLINO_DIDAR_PIPELINE_STAGE_ID !== '') {
+        $deal['PipelineStageId'] = POOLINO_DIDAR_PIPELINE_STAGE_ID;
+    }
+    if (POOLINO_DIDAR_OWNER_ID !== '') {
+        $deal['OwnerId'] = POOLINO_DIDAR_OWNER_ID;
+    }
+    if (POOLINO_DIDAR_AMOUNT_FIELD !== '') {
+        $deal['Fields'] = array(POOLINO_DIDAR_AMOUNT_FIELD => (string) $amount);
+    }
+
+    $deal_response = poolino_didar_request('deal/save', array('Deal' => $deal));
+
+    if (!empty($deal_response['Id'])) {
+        $result['deal_id'] = $deal_response['Id'];
+    }
+
+    /* --- ۳) یادداشت جزئیات (best-effort) --------------------------- */
+
+    if ($result['deal_id'] !== '') {
+        $note_lines = array(
+            'درخواست تسهیلات ثبت‌شده از سایت پولینو',
+            'نام و نام خانوادگی: ' . $display_name,
+            'شماره تماس: ' . $mobile,
+            'شهر: ' . ($city !== '' ? $city : '-'),
+            'مبلغ تسهیلات: ' . number_format_i18n($amount) . ' تومان',
+            'تاریخ ثبت: ' . wp_date('Y-m-d H:i'),
+        );
+
+        $now = gmdate('Y-m-d\TH:i:s.000\Z');
+
+        $activity = array(
+            'ActivityTypeId' => '00000000-0000-0000-0000-000000000000', // یادداشت
+            'Title'          => 'درخواست تسهیلات از سایت',
+            'ResultNote'     => implode("\n", $note_lines),
+            'Note'           => '',
+            'IsDone'         => true,
+            'DueDate'        => $now,
+            'DoneDate'       => $now,
+            'DueDateType'    => 'NoTime',
+            'DoneDateType'   => 'NoTime',
+            'RecurrenceType' => 'OneTime',
+            'DealId'         => $result['deal_id'],
+            'ContactIds'     => array($result['contact_id']),
+        );
+
+        if (POOLINO_DIDAR_OWNER_ID !== '') {
+            $activity['OwnerId'] = POOLINO_DIDAR_OWNER_ID;
+        }
+
+        poolino_didar_request('activity/save', array(
+            'Activity'       => $activity,
+            'NewAttachments' => array(),
+            'SetDone'        => false,
+        ));
+    }
+
+    return $result;
+}
