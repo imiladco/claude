@@ -106,60 +106,72 @@ function poolino_loan_form_shortcode($atts)
               data-max="<?php echo esc_attr($max); ?>"
               data-unit="<?php echo esc_attr($atts['unit']); ?>">
 
-            <?php if ($atts['title'] !== '') : ?>
-                <h3 class="poolino-form__title"><?php echo esc_html($atts['title']); ?></h3>
-            <?php endif; ?>
-            <?php if ($atts['desc'] !== '') : ?>
-                <p class="poolino-form__desc"><?php echo esc_html($atts['desc']); ?></p>
-            <?php endif; ?>
-
-            <div class="poolino-form__row">
-                <label class="poolino-form__label" for="poolino-name">نام و نام خانوادگی <span class="poolino-req">*</span></label>
-                <input class="poolino-form__input" type="text" id="poolino-name" name="name"
-                       autocomplete="name" placeholder="مثال: علی محمدی" required>
+            <div class="poolino-form__head">
+                <?php if ($atts['title'] !== '') : ?>
+                    <h3 class="poolino-form__title"><?php echo esc_html($atts['title']); ?></h3>
+                <?php endif; ?>
+                <?php if ($atts['desc'] !== '') : ?>
+                    <p class="poolino-form__desc"><?php echo esc_html($atts['desc']); ?></p>
+                <?php endif; ?>
             </div>
 
-            <div class="poolino-form__row poolino-form__row--split">
-                <div>
-                    <label class="poolino-form__label" for="poolino-phone">شماره تماس <span class="poolino-req">*</span></label>
-                    <input class="poolino-form__input poolino-form__input--ltr" type="tel" id="poolino-phone" name="phone"
-                           inputmode="numeric" autocomplete="tel" maxlength="11" placeholder="09123456789" required>
-                </div>
-                <div>
-                    <label class="poolino-form__label" for="poolino-city">شهر <span class="poolino-req">*</span></label>
-                    <input class="poolino-form__input" type="text" id="poolino-city" name="city"
-                           autocomplete="address-level2" placeholder="مثال: تهران" required>
-                </div>
-            </div>
+            <div class="poolino-form__grid">
 
-            <div class="poolino-form__row poolino-slider">
-                <label class="poolino-form__label" for="poolino-amount-range">مبلغ تسهیلات مورد نیاز</label>
+                <?php // ستون راست — مشخصات ?>
+                <div class="poolino-form__fields">
+                    <div class="poolino-form__row">
+                        <label class="poolino-form__label" for="poolino-name">نام و نام خانوادگی <span class="poolino-req">*</span></label>
+                        <input class="poolino-form__input" type="text" id="poolino-name" name="name"
+                               autocomplete="name" placeholder="مثال: علی محمدی" required>
+                    </div>
 
-                <div class="poolino-slider__readout" aria-live="polite">
-                    <span class="poolino-slider__value" data-poolino-value></span>
-                    <span class="poolino-slider__words" data-poolino-words></span>
+                    <div class="poolino-form__row">
+                        <label class="poolino-form__label" for="poolino-phone">شماره تماس <span class="poolino-req">*</span></label>
+                        <input class="poolino-form__input poolino-form__input--ltr" type="tel" id="poolino-phone" name="phone"
+                               inputmode="numeric" autocomplete="tel" maxlength="11" placeholder="09123456789" required>
+                    </div>
+
+                    <div class="poolino-form__row">
+                        <label class="poolino-form__label" for="poolino-city">شهر <span class="poolino-req">*</span></label>
+                        <input class="poolino-form__input" type="text" id="poolino-city" name="city"
+                               autocomplete="address-level2" placeholder="مثال: تهران" required>
+                    </div>
                 </div>
 
-                <input class="poolino-slider__range" type="range" id="poolino-amount-range" name="amount"
-                       min="<?php echo esc_attr($min); ?>" max="<?php echo esc_attr($max); ?>"
-                       step="<?php echo esc_attr($step); ?>" value="<?php echo esc_attr($default); ?>"
-                       aria-describedby="poolino-slider-scale">
+                <?php // ستون چپ — مبلغ تسهیلات ?>
+                <div class="poolino-slider">
+                    <label class="poolino-form__label poolino-slider__label" for="poolino-amount-range">مبلغ تسهیلات مورد نیاز</label>
 
-                <div class="poolino-slider__scale" id="poolino-slider-scale">
-                    <span data-poolino-min></span>
-                    <span data-poolino-max></span>
+                    <div class="poolino-slider__readout" aria-live="polite">
+                        <span class="poolino-slider__value" data-poolino-value></span>
+                        <span class="poolino-slider__words" data-poolino-words></span>
+                    </div>
+
+                    <div class="poolino-slider__track">
+                        <output class="poolino-slider__bubble" data-poolino-bubble aria-hidden="true"></output>
+                        <input class="poolino-slider__range" type="range" id="poolino-amount-range" name="amount"
+                               min="<?php echo esc_attr($min); ?>" max="<?php echo esc_attr($max); ?>"
+                               step="<?php echo esc_attr($step); ?>" value="<?php echo esc_attr($default); ?>"
+                               aria-describedby="poolino-slider-scale">
+                    </div>
+
+                    <div class="poolino-slider__scale" id="poolino-slider-scale">
+                        <span data-poolino-min></span>
+                        <span data-poolino-max></span>
+                    </div>
+
+                    <div class="poolino-slider__chips" data-poolino-chips></div>
                 </div>
+
             </div>
 
             <?php // فیلد Honeypot ضد اسپم — کاربر واقعی آن را نمی‌بیند و خالی می‌ماند ?>
             <input class="poolino-form__hp" type="text" name="poolino_website" value="" tabindex="-1" autocomplete="off" aria-hidden="true">
 
-            <div class="poolino-form__row">
-                <button class="poolino-form__submit" type="submit">
-                    <span class="poolino-form__submit-label"><?php echo esc_html($atts['button']); ?></span>
-                    <span class="poolino-form__spinner" aria-hidden="true"></span>
-                </button>
-            </div>
+            <button class="poolino-form__submit" type="submit">
+                <span class="poolino-form__submit-label"><?php echo esc_html($atts['button']); ?></span>
+                <span class="poolino-form__spinner" aria-hidden="true"></span>
+            </button>
 
             <div class="poolino-form__message" role="alert" hidden></div>
         </form>

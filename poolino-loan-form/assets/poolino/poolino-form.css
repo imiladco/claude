@@ -1,21 +1,30 @@
 /**
- * Poolino — استایل فرم درخواست تسهیلات
+ * Poolino — استایل فرم درخواست تسهیلات (نسخه دوستونه)
  * File: assets/poolino/poolino-form.css (در child theme)
  *
+ * چیدمان: ستون راست مشخصات، ستون چپ پنل مبلغ با اسلایدر.
  * رنگ برند را با تغییر --poolino-primary سفارشی کنید.
  */
+
+/* پرشدگی اسلایدر به‌صورت property ثبت می‌شود تا نرم انیمیت شود */
+@property --poolino-fill {
+    syntax: '<percentage>';
+    inherits: false;
+    initial-value: 50%;
+}
 
 .poolino-form-wrap {
     --poolino-primary: #0e9f6e;
     --poolino-primary-dark: #057a55;
-    --poolino-track: #e5e7eb;
-    --poolino-text: #1f2937;
-    --poolino-muted: #6b7280;
+    --poolino-deep: #064e3b;
+    --poolino-mint: #eef9f4;
+    --poolino-track: #e2ece7;
+    --poolino-text: #1b2a23;
+    --poolino-muted: #64766d;
     --poolino-error: #dc2626;
     --poolino-success: #047857;
-    --poolino-radius: 14px;
 
-    max-width: 480px;
+    max-width: 860px;
     margin-inline: auto;
     font-family: inherit;
     color: var(--poolino-text);
@@ -23,35 +32,48 @@
 
 .poolino-form {
     background: #fff;
-    border: 1px solid #eef0f3;
-    border-radius: var(--poolino-radius);
-    box-shadow: 0 10px 40px -12px rgba(0, 0, 0, .12);
-    padding: 28px 26px;
+    border: 1px solid #e8efeb;
+    border-radius: 18px;
+    box-shadow: 0 18px 50px -18px rgba(6, 78, 59, .18);
+    padding: 30px 30px 26px;
+}
+
+.poolino-form__head {
+    margin-bottom: 24px;
 }
 
 .poolino-form__title {
     margin: 0 0 6px;
-    font-size: 1.35rem;
+    font-size: 1.4rem;
     font-weight: 800;
+    text-wrap: balance;
 }
 
 .poolino-form__desc {
-    margin: 0 0 22px;
+    margin: 0;
     font-size: .875rem;
     color: var(--poolino-muted);
 }
 
-/* ---------- فیلدها ---------- */
+/* ---------- چیدمان دوستونه ---------- */
 
-.poolino-form__row {
-    margin-bottom: 18px;
-}
-
-.poolino-form__row--split {
+.poolino-form__grid {
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 14px;
+    /* راست: مشخصات — چپ: پنل مبلغ (کمی پهن‌تر) */
+    grid-template-columns: 1fr 1.15fr;
+    gap: 22px;
+    align-items: stretch;
+    margin-bottom: 20px;
 }
+
+.poolino-form__fields {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    justify-content: center;
+}
+
+/* ---------- فیلدها ---------- */
 
 .poolino-form__label {
     display: block;
@@ -67,13 +89,13 @@
 .poolino-form__input {
     width: 100%;
     box-sizing: border-box;
-    padding: 11px 14px;
+    padding: 12px 14px;
     font: inherit;
     font-size: .95rem;
     color: var(--poolino-text);
-    background: #f9fafb;
-    border: 1.5px solid #e5e7eb;
-    border-radius: 10px;
+    background: #f8faf9;
+    border: 1.5px solid #e3eae6;
+    border-radius: 11px;
     transition: border-color .15s, box-shadow .15s, background .15s;
 }
 
@@ -81,7 +103,7 @@
     outline: none;
     background: #fff;
     border-color: var(--poolino-primary);
-    box-shadow: 0 0 0 3px rgba(14, 159, 110, .15);
+    box-shadow: 0 0 0 3px rgba(14, 159, 110, .14);
 }
 
 .poolino-form__input--ltr {
@@ -93,100 +115,240 @@
     border-color: var(--poolino-error);
 }
 
-/* ---------- اسلایدر مبلغ ---------- */
+/* ---------- پنل مبلغ (ستون چپ) ---------- */
 
 .poolino-slider {
-    background: #f6fdf9;
-    border: 1px solid #d9f2e5;
-    border-radius: 12px;
-    padding: 16px 16px 12px;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    background: linear-gradient(160deg, #f2fbf7 0%, #e7f5ee 100%);
+    border: 1px solid #d7ecdf;
+    border-radius: 15px;
+    padding: 20px 20px 16px;
+    overflow: hidden;
+}
+
+/* درخشش ملایم گوشه پنل */
+.poolino-slider::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(420px 160px at 15% -10%, rgba(255, 255, 255, .8), transparent 65%);
+    pointer-events: none;
+}
+
+.poolino-slider > * {
+    position: relative;
+}
+
+.poolino-slider__label {
+    margin-bottom: 2px;
+    color: var(--poolino-deep);
 }
 
 .poolino-slider__readout {
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 2px;
-    margin: 6px 0 14px;
+    gap: 3px;
+    margin: 10px 0 20px;
 }
 
 .poolino-slider__value {
-    font-size: 1.7rem;
-    font-weight: 800;
-    color: var(--poolino-primary-dark);
+    font-size: 2.05rem;
+    font-weight: 900;
     letter-spacing: -.5px;
+    font-variant-numeric: tabular-nums;
+    color: var(--poolino-primary-dark);
+    background: linear-gradient(115deg, var(--poolino-deep) 20%, var(--poolino-primary) 90%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    transition: transform .18s cubic-bezier(.34, 1.56, .64, 1);
+}
+
+.poolino-slider__value.is-pulse {
+    transform: scale(1.05);
 }
 
 .poolino-slider__words {
-    font-size: .82rem;
+    font-size: .84rem;
     color: var(--poolino-muted);
+    transition: opacity .15s;
+}
+
+/* ---------- مسیر و دستگیره ---------- */
+
+.poolino-slider__track {
+    position: relative;
+    padding-top: 38px; /* جای حباب مقدار */
 }
 
 .poolino-slider__range {
-    /* درصد پرشدگی توسط JS در --poolino-fill ست می‌شود */
     --poolino-fill: 50%;
     -webkit-appearance: none;
     appearance: none;
     direction: rtl; /* حداقل مبلغ سمت راست — مطابق چیدمان فارسی */
+    display: block;
     width: 100%;
-    height: 8px;
-    margin: 4px 0 10px;
+    height: 10px;
+    margin: 0;
     border-radius: 999px;
-    background: linear-gradient(to left,
-        var(--poolino-primary) 0%,
-        var(--poolino-primary) var(--poolino-fill),
-        var(--poolino-track) var(--poolino-fill),
-        var(--poolino-track) 100%);
+    background-color: var(--poolino-track);
+    background-image: linear-gradient(to left, var(--poolino-primary-dark), #12b981);
+    background-repeat: no-repeat;
+    background-position: right center;
+    background-size: var(--poolino-fill) 100%;
+    box-shadow: inset 0 1px 3px rgba(6, 78, 59, .12);
     cursor: pointer;
+    transition: --poolino-fill .16s ease-out;
 }
 
 .poolino-slider__range:focus {
     outline: none;
 }
 
-/* Thumb — WebKit */
+/* دستگیره — WebKit */
 .poolino-slider__range::-webkit-slider-thumb {
     -webkit-appearance: none;
     appearance: none;
-    width: 26px;
-    height: 26px;
+    width: 28px;
+    height: 28px;
     border-radius: 50%;
     background: #fff;
-    border: 3px solid var(--poolino-primary);
-    box-shadow: 0 2px 8px rgba(5, 122, 85, .35);
-    transition: transform .12s, box-shadow .12s;
+    border: none;
+    box-shadow:
+        inset 0 0 0 3.5px var(--poolino-primary),
+        0 3px 10px rgba(6, 78, 59, .35);
+    cursor: grab;
+    transition: transform .18s cubic-bezier(.34, 1.56, .64, 1), box-shadow .18s;
 }
 
-.poolino-slider__range::-webkit-slider-thumb:hover,
+.poolino-slider__range:hover::-webkit-slider-thumb {
+    transform: scale(1.1);
+}
+
 .poolino-slider__range:active::-webkit-slider-thumb {
-    transform: scale(1.15);
-    box-shadow: 0 3px 12px rgba(5, 122, 85, .45);
+    cursor: grabbing;
+    transform: scale(1.22);
+    box-shadow:
+        inset 0 0 0 3.5px var(--poolino-primary-dark),
+        0 5px 16px rgba(6, 78, 59, .45),
+        0 0 0 10px rgba(14, 159, 110, .16); /* هاله هنگام درگ */
 }
 
 .poolino-slider__range:focus-visible::-webkit-slider-thumb {
-    box-shadow: 0 0 0 5px rgba(14, 159, 110, .25);
+    box-shadow:
+        inset 0 0 0 3.5px var(--poolino-primary-dark),
+        0 3px 10px rgba(6, 78, 59, .35),
+        0 0 0 5px rgba(14, 159, 110, .3);
 }
 
-/* Thumb — Firefox */
+/* دستگیره — Firefox */
 .poolino-slider__range::-moz-range-thumb {
-    width: 20px;
-    height: 20px;
+    width: 24px;
+    height: 24px;
     border-radius: 50%;
     background: #fff;
-    border: 3px solid var(--poolino-primary);
-    box-shadow: 0 2px 8px rgba(5, 122, 85, .35);
-    transition: transform .12s;
+    border: none;
+    box-shadow:
+        inset 0 0 0 3.5px var(--poolino-primary),
+        0 3px 10px rgba(6, 78, 59, .35);
+    cursor: grab;
+    transition: transform .18s cubic-bezier(.34, 1.56, .64, 1), box-shadow .18s;
 }
 
 .poolino-slider__range:active::-moz-range-thumb {
-    transform: scale(1.15);
+    cursor: grabbing;
+    transform: scale(1.22);
+    box-shadow:
+        inset 0 0 0 3.5px var(--poolino-primary-dark),
+        0 5px 16px rgba(6, 78, 59, .45),
+        0 0 0 10px rgba(14, 159, 110, .16);
 }
+
+/* ---------- حباب مقدار روی دستگیره ---------- */
+
+.poolino-slider__bubble {
+    position: absolute;
+    top: 0;
+    transform: translateX(50%) translateY(6px);
+    padding: 5px 11px;
+    font-size: .8rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    color: #fff;
+    background: var(--poolino-deep);
+    border-radius: 999px;
+    box-shadow: 0 4px 14px rgba(6, 78, 59, .35);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .18s, transform .18s cubic-bezier(.34, 1.56, .64, 1), right .05s linear;
+}
+
+.poolino-slider__bubble::after {
+    content: '';
+    position: absolute;
+    bottom: -4px;
+    right: 50%;
+    transform: translateX(50%) rotate(45deg);
+    width: 8px;
+    height: 8px;
+    background: var(--poolino-deep);
+    border-radius: 2px;
+}
+
+.poolino-slider__track.is-active .poolino-slider__bubble {
+    opacity: 1;
+    transform: translateX(50%) translateY(0);
+}
+
+/* ---------- مقیاس و چیپ‌های انتخاب سریع ---------- */
 
 .poolino-slider__scale {
     display: flex;
     justify-content: space-between;
-    font-size: .75rem;
+    margin-top: 10px;
+    font-size: .74rem;
     color: var(--poolino-muted);
+}
+
+.poolino-slider__chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 14px;
+}
+
+.poolino-chip {
+    padding: 6px 13px;
+    font: inherit;
+    font-size: .78rem;
+    font-weight: 600;
+    color: var(--poolino-primary-dark);
+    background: rgba(255, 255, 255, .85);
+    border: 1px solid #cfe7da;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background .15s, color .15s, border-color .15s, transform .12s;
+}
+
+.poolino-chip:hover {
+    border-color: var(--poolino-primary);
+    transform: translateY(-1px);
+}
+
+.poolino-chip:focus-visible {
+    outline: 2px solid var(--poolino-primary);
+    outline-offset: 2px;
+}
+
+.poolino-chip.is-active {
+    color: #fff;
+    background: linear-gradient(120deg, var(--poolino-primary), var(--poolino-primary-dark));
+    border-color: transparent;
 }
 
 /* ---------- Honeypot ---------- */
@@ -208,24 +370,31 @@
     justify-content: center;
     gap: 10px;
     width: 100%;
-    padding: 13px 18px;
+    padding: 14px 18px;
     font: inherit;
-    font-size: 1rem;
+    font-size: 1.02rem;
     font-weight: 700;
     color: #fff;
     background: linear-gradient(135deg, var(--poolino-primary), var(--poolino-primary-dark));
     border: none;
-    border-radius: 10px;
+    border-radius: 12px;
     cursor: pointer;
-    transition: filter .15s, transform .1s;
+    box-shadow: 0 8px 22px -8px rgba(5, 122, 85, .55);
+    transition: filter .15s, transform .1s, box-shadow .15s;
 }
 
 .poolino-form__submit:hover {
     filter: brightness(1.07);
+    box-shadow: 0 10px 26px -8px rgba(5, 122, 85, .65);
 }
 
 .poolino-form__submit:active {
     transform: translateY(1px);
+}
+
+.poolino-form__submit:focus-visible {
+    outline: 2px solid var(--poolino-deep);
+    outline-offset: 2px;
 }
 
 .poolino-form__submit:disabled {
@@ -257,7 +426,7 @@
     margin-top: 16px;
     padding: 12px 14px;
     font-size: .9rem;
-    border-radius: 10px;
+    border-radius: 11px;
     line-height: 1.7;
 }
 
@@ -275,16 +444,30 @@
 
 /* ---------- موبایل ---------- */
 
-@media (max-width: 480px) {
+@media (max-width: 760px) {
     .poolino-form {
-        padding: 22px 18px;
+        padding: 24px 18px 20px;
     }
 
-    .poolino-form__row--split {
+    .poolino-form__grid {
         grid-template-columns: 1fr;
+        gap: 18px;
     }
 
     .poolino-slider__value {
-        font-size: 1.45rem;
+        font-size: 1.65rem;
+    }
+}
+
+/* ---------- کاهش حرکت ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+    .poolino-slider__range,
+    .poolino-slider__range::-webkit-slider-thumb,
+    .poolino-slider__range::-moz-range-thumb,
+    .poolino-slider__value,
+    .poolino-slider__bubble,
+    .poolino-chip {
+        transition: none;
     }
 }
