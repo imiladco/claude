@@ -225,14 +225,19 @@ function poolino_show_didar_users()
         . '<thead><tr><th>نام</th><th>ایمیل</th><th>شناسه (OwnerId)</th><th></th></tr></thead><tbody>';
 
     foreach ($users as $user) {
-        if (!is_array($user) || empty($user['Id'])) {
+        if (!is_array($user)) {
             continue;
         }
-        $is_active = ($user['Id'] === $active);
+        // شناسه مسئول همان فیلد UserId است (نه Id) — معامله‌های دیدار
+        // مقدار OwnerId را با UserId کاربر پر می‌کنند
+        $owner_id = isset($user['UserId']) ? $user['UserId'] : '';
+        $usable   = ($owner_id !== '' && $owner_id !== '00000000-0000-0000-0000-000000000000');
+
+        $is_active = ($usable && $owner_id === $active);
         $html .= '<tr>'
             . '<td>' . esc_html(isset($user['DisplayName']) ? $user['DisplayName'] : '-') . '</td>'
             . '<td>' . esc_html(isset($user['UserName']) ? $user['UserName'] : '-') . '</td>'
-            . '<td><code>' . esc_html($user['Id']) . '</code></td>'
+            . '<td>' . ($usable ? '<code>' . esc_html($owner_id) . '</code>' : '— (دعوت هنوز پذیرفته نشده)') . '</td>'
             . '<td>' . ($is_active ? '← مسئول فعلی سرنخ‌ها ✅' : '') . '</td>'
             . '</tr>';
     }
