@@ -2,8 +2,8 @@
  * Poolino — اسکریپت فرم درخواست تسهیلات (نسخه دوستونه)
  * File: assets/poolino/poolino-form.js (در child theme)
  *
- * ▸ اسلایدر مبلغ: پرشدگی نرم، حباب مقدار روی دستگیره، انیمیشن شمارشی عدد،
- *   چیپ‌های انتخاب سریع، ویبره ظریف در موبایل.
+ * ▸ اسلایدر مبلغ: پرشدگی نرم، حباب مقدار روی دستگیره، ویبره ظریف در موبایل.
+ * ▸ مودال موفقیت پس از ثبت + پاک شدن خطای قرمز فیلد به محض اصلاح.
  * ▸ ارسال AJAX به اکشن poolino_submit با nonce (متغیر poolinoForm از PHP).
  */
 (function () {
@@ -34,6 +34,63 @@
             .replace(/[٠-٩]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'.indexOf(d); });
     }
 
+    /* ================= مودال موفقیت ================= */
+
+    function showSuccessModal(messageText, onClose) {
+        var modal = document.createElement('div');
+        modal.className = 'poolino-modal';
+        modal.setAttribute('dir', 'rtl');
+        modal.setAttribute('role', 'dialog');
+        modal.setAttribute('aria-modal', 'true');
+        modal.setAttribute('aria-label', 'ثبت موفق درخواست');
+        modal.innerHTML =
+            '<div class="poolino-modal__overlay"></div>' +
+            '<div class="poolino-modal__card">' +
+                '<div class="poolino-modal__glow" aria-hidden="true"></div>' +
+                '<div class="poolino-modal__icon" aria-hidden="true">' +
+                    '<svg viewBox="0 0 52 52">' +
+                        '<circle class="poolino-modal__icon-circle" cx="26" cy="26" r="24" fill="none"/>' +
+                        '<path class="poolino-modal__icon-check" fill="none" d="M15 27.2l7.6 7.6L37.4 20"/>' +
+                    '</svg>' +
+                '</div>' +
+                '<h3 class="poolino-modal__title">درخواست شما ثبت شد</h3>' +
+                '<p class="poolino-modal__text"></p>' +
+                '<button type="button" class="poolino-modal__btn">متوجه شدم</button>' +
+            '</div>';
+
+        modal.querySelector('.poolino-modal__text').textContent = messageText;
+        document.body.appendChild(modal);
+
+        var closed = false;
+        function close() {
+            if (closed) { return; }
+            closed = true;
+            modal.classList.remove('is-open');
+            document.removeEventListener('keydown', onKey);
+            setTimeout(function () {
+                if (modal.parentNode) { modal.parentNode.removeChild(modal); }
+                if (onClose) { onClose(); }
+            }, reducedMotion ? 0 : 260);
+        }
+        function onKey(e) {
+            if (e.key === 'Escape') { close(); }
+        }
+
+        modal.querySelector('.poolino-modal__btn').addEventListener('click', close);
+        modal.querySelector('.poolino-modal__overlay').addEventListener('click', close);
+        document.addEventListener('keydown', onKey);
+
+        // باز شدن با انیمیشن در فریم بعد
+        requestAnimationFrame(function () {
+            requestAnimationFrame(function () {
+                modal.classList.add('is-open');
+                modal.querySelector('.poolino-modal__btn').focus();
+            });
+        });
+    }
+
+    /* ================= فرم ================= */
+
     function initForm(form) {
         // جلوگیری از مقداردهی دوباره (و ثبت دوباره) اگر اسکریپت دوبار لود شود
         if (form.dataset.poolinoInit) { return; }
@@ -43,22 +100,20 @@
         var trackWrap = form.querySelector('.poolino-slider__track');
         var bubble = form.querySelector('[data-poolino-bubble]');
         var valueEl = form.querySelector('[data-poolino-value]');
-        var wordsEl = form.querySelector('[data-poolino-words]');
         var minEl = form.querySelector('[data-poolino-min]');
         var maxEl = form.querySelector('[data-poolino-max]');
-        var chipsWrap = form.querySelector('[data-poolino-chips]');
         var phone = form.querySelector('#poolino-phone');
         var message = form.querySelector('.poolino-form__message');
         var submitBtn = form.querySelector('.poolino-form__submit');
         var submitLabel = form.querySelector('.poolino-form__submit-label');
         var unit = form.dataset.unit || 'تومان';
+        var FIELDS = ['#poolino-name', '#poolino-phone', '#poolino-city'];
 
-        /* ================= اسلایدر ================= */
+        /* ---------- اسلایدر ---------- */
 
-        var THUMB = 28;              // هم‌اندازه با CSS دستگیره
-        var displayed = null;        // مقدار در حال نمایش (برای انیمیشن شمارشی)
-        var rafId = null;
+        var THUMB = 28;      // هم‌اندازه با CSS دستگیره
         var lastValue = null;
+        var lastVibe = 0;
         var hideTimer = null;
 
         function rangeNumbers() {
@@ -67,43 +122,6 @@
                 min: Number(range.min),
                 max: Number(range.max)
             };
-        }
-
-        /** نمایش فوری عدد (هنگام درگ — بدون لرزش ارقام) */
-        function setValueInstant(target) {
-            if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
-            displayed = target;
-            valueEl.textContent = faFormat.format(target) + ' ' + unit;
-        }
-
-        /** انیمیشن شمارشی آرام — فقط برای پرش‌های بزرگ (چیپ‌ها) */
-        function animateValue(target) {
-            if (rafId) { cancelAnimationFrame(rafId); }
-
-            if (reducedMotion || displayed === null) {
-                setValueInstant(target);
-                return;
-            }
-
-            var start = displayed;
-            var step = Number(range.step) || 1;
-            var t0 = performance.now();
-            var DURATION = 320;
-
-            function frame(now) {
-                var k = Math.min(1, (now - t0) / DURATION);
-                k = 1 - Math.pow(1 - k, 3); // easeOutCubic
-                // رُند روی گام تا ارقام میانی «شلوغ» نشوند
-                var current = Math.round((start + (target - start) * k) / step) * step;
-                valueEl.textContent = faFormat.format(current) + ' ' + unit;
-                if (k < 1) {
-                    rafId = requestAnimationFrame(frame);
-                } else {
-                    displayed = target;
-                }
-            }
-
-            rafId = requestAnimationFrame(frame);
         }
 
         /** جای‌گذاری حباب بالای دستگیره (RTL: فاصله از راست) */
@@ -129,29 +147,19 @@
             }, 700);
         }
 
-        function renderSlider(animate) {
+        function renderSlider() {
             var n = rangeNumbers();
             var percent = ((n.val - n.min) / (n.max - n.min)) * 100;
 
             range.style.setProperty('--poolino-fill', percent + '%');
-            wordsEl.textContent = amountInWords(n.val, unit);
+            valueEl.textContent = faFormat.format(n.val) + ' ' + unit;
             positionBubble();
-            syncChips(n.val);
-
-            if (animate === true) {
-                animateValue(n.val);
-            } else {
-                setValueInstant(n.val);
-            }
         }
-
-        var lastVibe = 0;
 
         function onRangeInput() {
             var n = rangeNumbers();
 
-            // درگ: عدد فوری و بی‌لرزش عوض می‌شود؛ حرکتِ نرم فقط در پرشدگی مسیر و حباب
-            renderSlider(false);
+            renderSlider();
             showBubble();
             hideBubbleSoon();
 
@@ -166,60 +174,10 @@
             lastValue = n.val;
         }
 
-        /* ---------- چیپ‌های انتخاب سریع ---------- */
-
-        function buildChips() {
-            if (!chipsWrap) { return; }
-
-            var n = rangeNumbers();
-            var step = Number(range.step) || 1;
-            var seen = {};
-
-            // رُند کردن چیپ‌ها به اعداد خوش‌خوان (۱، ۲.۵ یا ۵ ضربدر توان ده)
-            var rough = (n.max - n.min) / 10;
-            var pow = Math.pow(10, Math.floor(Math.log10(rough)));
-            var mult = rough / pow;
-            var niceUnit = (mult <= 1.5 ? 1 : (mult <= 3.5 ? 2.5 : 5)) * pow;
-
-            [0.25, 0.5, 0.75, 1].forEach(function (fraction) {
-                var raw = n.min + fraction * (n.max - n.min);
-                var snapped = Math.round(raw / niceUnit) * niceUnit;
-                snapped = Math.round((snapped - n.min) / step) * step + n.min;
-                snapped = Math.max(n.min, Math.min(n.max, snapped));
-                if (seen[snapped]) { return; }
-                seen[snapped] = true;
-
-                var chip = document.createElement('button');
-                chip.type = 'button';
-                chip.className = 'poolino-chip';
-                chip.dataset.value = snapped;
-                chip.textContent = amountInWords(snapped, '');
-                chip.addEventListener('click', function () {
-                    range.value = snapped;
-                    // پرش بزرگ چیپ: شمارش نرم به‌جای پرش خشک
-                    renderSlider(true);
-                    lastValue = snapped;
-                    hideBubbleSoon();
-                });
-                chipsWrap.appendChild(chip);
-            });
-        }
-
-        function syncChips(value) {
-            if (!chipsWrap) { return; }
-            chipsWrap.querySelectorAll('.poolino-chip').forEach(function (chip) {
-                chip.classList.toggle('is-active', Number(chip.dataset.value) === value);
-            });
-        }
-
-        /* ---------- راه‌اندازی اسلایدر ---------- */
-
         if (range) {
             var n = rangeNumbers();
             minEl.textContent = 'حداقل ' + amountInWords(n.min, unit);
             maxEl.textContent = 'حداکثر ' + amountInWords(n.max, unit);
-
-            buildChips();
 
             range.addEventListener('input', onRangeInput);
             range.addEventListener('pointerdown', showBubble);
@@ -228,11 +186,11 @@
             range.addEventListener('blur', hideBubbleSoon);
             window.addEventListener('resize', positionBubble);
 
-            renderSlider(false);
+            renderSlider();
             lastValue = n.val;
         }
 
-        /* ================= شماره تماس: فقط رقم ================= */
+        /* ---------- فیلدها ---------- */
 
         if (phone) {
             phone.addEventListener('input', function () {
@@ -240,7 +198,23 @@
             });
         }
 
-        /* ================= پیام‌ها و ارسال ================= */
+        // به محض اصلاح فیلد، حاشیه قرمز خطا برداشته می‌شود
+        FIELDS.forEach(function (sel) {
+            var input = form.querySelector(sel);
+            if (!input) { return; }
+            input.addEventListener('input', function () {
+                input.classList.remove('is-invalid');
+            });
+        });
+
+        function clearInvalid() {
+            FIELDS.forEach(function (sel) {
+                var input = form.querySelector(sel);
+                if (input) { input.classList.remove('is-invalid'); }
+            });
+        }
+
+        /* ---------- پیام‌ها و ارسال ---------- */
 
         function showMessage(text, isError) {
             message.textContent = text;
@@ -261,7 +235,7 @@
 
         function validate() {
             var ok = true;
-            ['#poolino-name', '#poolino-phone', '#poolino-city'].forEach(function (sel) {
+            FIELDS.forEach(function (sel) {
                 var input = form.querySelector(sel);
                 var valid = input.value.trim().length >= 2;
                 if (sel === '#poolino-phone') {
@@ -293,9 +267,12 @@
                 .then(function (json) {
                     var payload = json.data || {};
                     if (json.success) {
-                        showMessage(payload.message, false);
                         form.reset();
-                        renderSlider(false);
+                        clearInvalid();
+                        renderSlider();
+                        showSuccessModal(payload.message, function () {
+                            submitBtn.focus();
+                        });
                     } else {
                         showMessage(payload.message || poolinoForm.i18n.serverError, true);
                     }

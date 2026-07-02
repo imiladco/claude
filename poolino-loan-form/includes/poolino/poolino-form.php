@@ -144,7 +144,6 @@ function poolino_loan_form_shortcode($atts)
 
                     <div class="poolino-slider__readout" aria-live="polite">
                         <span class="poolino-slider__value" data-poolino-value></span>
-                        <span class="poolino-slider__words" data-poolino-words></span>
                     </div>
 
                     <div class="poolino-slider__track">
@@ -159,8 +158,6 @@ function poolino_loan_form_shortcode($atts)
                         <span data-poolino-min></span>
                         <span data-poolino-max></span>
                     </div>
-
-                    <div class="poolino-slider__chips" data-poolino-chips></div>
                 </div>
 
             </div>

@@ -167,12 +167,6 @@
     -webkit-text-fill-color: transparent;
 }
 
-.poolino-slider__words {
-    font-size: .84rem;
-    color: var(--poolino-muted);
-    transition: opacity .15s;
-}
-
 /* ---------- مسیر و دستگیره ---------- */
 
 .poolino-slider__track {
@@ -300,7 +294,7 @@
     transform: translateX(50%) translateY(0);
 }
 
-/* ---------- مقیاس و چیپ‌های انتخاب سریع ---------- */
+/* ---------- مقیاس ---------- */
 
 .poolino-slider__scale {
     display: flex;
@@ -308,42 +302,6 @@
     margin-top: 10px;
     font-size: .74rem;
     color: var(--poolino-muted);
-}
-
-.poolino-slider__chips {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    margin-top: 14px;
-}
-
-.poolino-chip {
-    padding: 6px 13px;
-    font: inherit;
-    font-size: .78rem;
-    font-weight: 600;
-    color: var(--poolino-primary-dark);
-    background: rgba(255, 255, 255, .85);
-    border: 1px solid #cfe7da;
-    border-radius: 999px;
-    cursor: pointer;
-    transition: background .15s, color .15s, border-color .15s, transform .12s;
-}
-
-.poolino-chip:hover {
-    border-color: var(--poolino-primary);
-    transform: translateY(-1px);
-}
-
-.poolino-chip:focus-visible {
-    outline: 2px solid var(--poolino-primary);
-    outline-offset: 2px;
-}
-
-.poolino-chip.is-active {
-    color: #fff;
-    background: linear-gradient(120deg, var(--poolino-primary), var(--poolino-primary-dark));
-    border-color: transparent;
 }
 
 /* ---------- Honeypot ---------- */
@@ -437,6 +395,139 @@
     border: 1px solid #fecaca;
 }
 
+
+/* ---------- مودال موفقیت ---------- */
+
+.poolino-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 999999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    font-family: inherit;
+}
+
+.poolino-modal__overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(5, 31, 23, .55);
+    -webkit-backdrop-filter: blur(7px);
+    backdrop-filter: blur(7px);
+    opacity: 0;
+    transition: opacity .25s ease-out;
+}
+
+.poolino-modal__card {
+    position: relative;
+    width: 100%;
+    max-width: 420px;
+    padding: 40px 30px 30px;
+    text-align: center;
+    background: linear-gradient(170deg, #ffffff 0%, #f4fbf8 100%);
+    border: 1px solid #e2f1e9;
+    border-radius: 22px;
+    box-shadow:
+        0 34px 90px -22px rgba(4, 48, 36, .55),
+        inset 0 1px 0 rgba(255, 255, 255, .9);
+    opacity: 0;
+    transform: translateY(16px) scale(.96);
+    transition: opacity .26s ease-out, transform .26s ease-out;
+    overflow: hidden;
+}
+
+.poolino-modal.is-open .poolino-modal__overlay { opacity: 1; }
+.poolino-modal.is-open .poolino-modal__card {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+}
+
+/* هاله نور پشت آیکن */
+.poolino-modal__glow {
+    position: absolute;
+    top: -70px;
+    right: 50%;
+    transform: translateX(50%);
+    width: 300px;
+    height: 210px;
+    background: radial-gradient(closest-side, rgba(16, 185, 129, .22), transparent);
+    pointer-events: none;
+}
+
+.poolino-modal__icon {
+    position: relative;
+    width: 86px;
+    height: 86px;
+    margin: 0 auto 16px;
+}
+
+.poolino-modal__icon svg {
+    width: 100%;
+    height: 100%;
+}
+
+.poolino-modal__icon-circle {
+    stroke: #0e9f6e;
+    stroke-width: 2.5;
+    stroke-dasharray: 151;
+    stroke-dashoffset: 151;
+}
+
+.poolino-modal__icon-check {
+    stroke: #057a55;
+    stroke-width: 4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-dasharray: 34;
+    stroke-dashoffset: 34;
+}
+
+.poolino-modal.is-open .poolino-modal__icon-circle {
+    animation: poolino-draw .55s ease-out .1s forwards;
+}
+
+.poolino-modal.is-open .poolino-modal__icon-check {
+    animation: poolino-draw .35s ease-out .55s forwards;
+}
+
+@keyframes poolino-draw {
+    to { stroke-dashoffset: 0; }
+}
+
+.poolino-modal__title {
+    margin: 0 0 10px;
+    font-size: 1.3rem;
+    font-weight: 800;
+    color: #064e3b;
+}
+
+.poolino-modal__text {
+    margin: 0 0 24px;
+    font-size: .92rem;
+    line-height: 2;
+    color: #4b5f55;
+}
+
+.poolino-modal__btn {
+    min-width: 160px;
+    padding: 12px 26px;
+    font: inherit;
+    font-size: .95rem;
+    font-weight: 700;
+    color: #fff;
+    background: linear-gradient(135deg, #0e9f6e, #057a55);
+    border: none;
+    border-radius: 11px;
+    cursor: pointer;
+    box-shadow: 0 8px 22px -8px rgba(5, 122, 85, .55);
+    transition: filter .15s, transform .1s;
+}
+
+.poolino-modal__btn:hover { filter: brightness(1.07); }
+.poolino-modal__btn:active { transform: translateY(1px); }
+.poolino-modal__btn:focus-visible { outline: 2px solid #064e3b; outline-offset: 2px; }
+
 /* ---------- موبایل ---------- */
 
 @media (max-width: 760px) {
@@ -461,7 +552,14 @@
     .poolino-slider__range::-webkit-slider-thumb,
     .poolino-slider__range::-moz-range-thumb,
     .poolino-slider__bubble,
-    .poolino-chip {
+    .poolino-modal__overlay,
+    .poolino-modal__card {
         transition: none;
+    }
+
+    .poolino-modal.is-open .poolino-modal__icon-circle,
+    .poolino-modal.is-open .poolino-modal__icon-check {
+        animation: none;
+        stroke-dashoffset: 0;
     }
 }
