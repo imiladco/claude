@@ -83,10 +83,10 @@ if (!defined('POOLINO_LOAN_MIN')) {
     define('POOLINO_LOAN_MIN', 10000000); // ۱۰ میلیون تومان
 }
 if (!defined('POOLINO_LOAN_MAX')) {
-    define('POOLINO_LOAN_MAX', 2000000000); // ۲ میلیارد تومان
+    define('POOLINO_LOAN_MAX', 500000000); // ۵۰۰ میلیون تومان
 }
 if (!defined('POOLINO_LOAN_STEP')) {
-    define('POOLINO_LOAN_STEP', 10000000); // گام ۱۰ میلیون تومانی
+    define('POOLINO_LOAN_STEP', 5000000); // گام ۵ میلیون تومانی
 }
 
 /* ------------------------------------------------------------------ */

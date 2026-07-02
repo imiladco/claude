@@ -69,24 +69,32 @@
             };
         }
 
-        /** انیمیشن شمارشی عدد بزرگ */
+        /** نمایش فوری عدد (هنگام درگ — بدون لرزش ارقام) */
+        function setValueInstant(target) {
+            if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+            displayed = target;
+            valueEl.textContent = faFormat.format(target) + ' ' + unit;
+        }
+
+        /** انیمیشن شمارشی آرام — فقط برای پرش‌های بزرگ (چیپ‌ها) */
         function animateValue(target) {
             if (rafId) { cancelAnimationFrame(rafId); }
 
             if (reducedMotion || displayed === null) {
-                displayed = target;
-                valueEl.textContent = faFormat.format(target) + ' ' + unit;
+                setValueInstant(target);
                 return;
             }
 
             var start = displayed;
+            var step = Number(range.step) || 1;
             var t0 = performance.now();
-            var DURATION = 220;
+            var DURATION = 320;
 
             function frame(now) {
                 var k = Math.min(1, (now - t0) / DURATION);
                 k = 1 - Math.pow(1 - k, 3); // easeOutCubic
-                var current = Math.round(start + (target - start) * k);
+                // رُند روی گام تا ارقام میانی «شلوغ» نشوند
+                var current = Math.round((start + (target - start) * k) / step) * step;
                 valueEl.textContent = faFormat.format(current) + ' ' + unit;
                 if (k < 1) {
                     rafId = requestAnimationFrame(frame);
@@ -121,14 +129,6 @@
             }, 700);
         }
 
-        /** پالس ظریف عدد هنگام تغییر */
-        function pulseValue() {
-            if (reducedMotion) { return; }
-            valueEl.classList.remove('is-pulse');
-            void valueEl.offsetWidth; // ریست انیمیشن
-            valueEl.classList.add('is-pulse');
-        }
-
         function renderSlider(animate) {
             var n = rangeNumbers();
             var percent = ((n.val - n.min) / (n.max - n.min)) * 100;
@@ -138,25 +138,30 @@
             positionBubble();
             syncChips(n.val);
 
-            if (animate === false) {
-                displayed = n.val;
-                valueEl.textContent = faFormat.format(n.val) + ' ' + unit;
-            } else {
+            if (animate === true) {
                 animateValue(n.val);
+            } else {
+                setValueInstant(n.val);
             }
         }
+
+        var lastVibe = 0;
 
         function onRangeInput() {
             var n = rangeNumbers();
 
-            renderSlider(true);
-            pulseValue();
+            // درگ: عدد فوری و بی‌لرزش عوض می‌شود؛ حرکتِ نرم فقط در پرشدگی مسیر و حباب
+            renderSlider(false);
             showBubble();
             hideBubbleSoon();
 
-            // ویبره خیلی ظریف در موبایل — حس «کلیک» هنگام رد شدن از هر پله
+            // ویبره در موبایل — با فاصله، که در درگ سریع «ویز» نکند
             if (lastValue !== null && n.val !== lastValue && navigator.vibrate && !reducedMotion) {
-                try { navigator.vibrate(4); } catch (e) { /* بی‌صدا */ }
+                var now = Date.now();
+                if (now - lastVibe > 120) {
+                    try { navigator.vibrate(3); } catch (e) { /* بی‌صدا */ }
+                    lastVibe = now;
+                }
             }
             lastValue = n.val;
         }
@@ -170,8 +175,11 @@
             var step = Number(range.step) || 1;
             var seen = {};
 
-            // رُند کردن چیپ‌ها به اعداد خوش‌خوان (مثل ۵۰۰ میلیون به‌جای ۵۱۰ میلیون)
-            var niceUnit = Math.pow(10, Math.max(1, Math.floor(Math.log10(n.max - n.min)) - 1));
+            // رُند کردن چیپ‌ها به اعداد خوش‌خوان (۱، ۲.۵ یا ۵ ضربدر توان ده)
+            var rough = (n.max - n.min) / 10;
+            var pow = Math.pow(10, Math.floor(Math.log10(rough)));
+            var mult = rough / pow;
+            var niceUnit = (mult <= 1.5 ? 1 : (mult <= 3.5 ? 2.5 : 5)) * pow;
 
             [0.25, 0.5, 0.75, 1].forEach(function (fraction) {
                 var raw = n.min + fraction * (n.max - n.min);
@@ -188,7 +196,9 @@
                 chip.textContent = amountInWords(snapped, '');
                 chip.addEventListener('click', function () {
                     range.value = snapped;
-                    onRangeInput();
+                    // پرش بزرگ چیپ: شمارش نرم به‌جای پرش خشک
+                    renderSlider(true);
+                    lastValue = snapped;
                     hideBubbleSoon();
                 });
                 chipsWrap.appendChild(chip);
