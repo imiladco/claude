@@ -120,10 +120,10 @@ function poolino_job_label($post_id)
             $label = "❌ ناموفق (تلاش {$attempts})";
             if ($next > 0) {
                 $label .= ' — بعدی: ' . wp_date('H:i', $next);
-            } else {
-                $label .= ' — فقط دستی';
             }
             return $label;
+        case 'dead':
+            return "⛔ متوقف پس از {$attempts} تلاش — فقط «ارسال مجدد» دستی";
         case 'pending':
             return '⏳ در صف';
         default:
@@ -160,6 +160,7 @@ function poolino_render_request_metabox($post)
         'وضعیت پیامک'        => poolino_status_label(get_post_meta($post->ID, '_poolino_sms_status', true), 'ارسال شد'),
         'زمان ارسال پیامک'   => ($t = (int) get_post_meta($post->ID, '_poolino_sms_sent_at', true)) ? wp_date('Y-m-d H:i', $t) : '',
         'وضعیت دیدار'        => poolino_status_label(get_post_meta($post->ID, '_poolino_didar_status', true), 'ثبت شد'),
+        'آخرین خطا'          => get_post_meta($post->ID, '_poolino_last_error', true),
         'شناسه مخاطب دیدار'  => get_post_meta($post->ID, '_poolino_didar_contact_id', true),
         'شناسه معامله دیدار' => get_post_meta($post->ID, '_poolino_didar_deal_id', true),
     );

@@ -24,6 +24,44 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
+/**
+ * قفل اتمیک به سبک WP_Upgrader::create_lock — بر پایه INSERT IGNORE روی
+ * wp_options که ایندکس UNIQUE دارد؛ برخلاف transient در برابر race امن است.
+ *
+ * @param string $name    نام قفل (بدون پیشوند)
+ * @param int    $timeout عمر قفل (ثانیه) — قفل مرده بعد از آن قابل تصاحب است
+ * @return bool
+ */
+function poolino_acquire_lock($name, $timeout)
+{
+    global $wpdb;
+    $option = 'poolino_lock_' . $name;
+
+    $acquired = $wpdb->query($wpdb->prepare(
+        "INSERT IGNORE INTO `{$wpdb->options}` (`option_name`, `option_value`, `autoload`) VALUES (%s, %s, 'no')",
+        $option,
+        (string) time()
+    ));
+
+    if ($acquired) {
+        return true;
+    }
+
+    // قفل موجود ولی منقضی (پروسه صاحبش مرده) → تصاحب
+    $stored = (int) get_option($option, 0);
+    if ($stored > 0 && $stored < time() - $timeout) {
+        update_option($option, (string) time(), false);
+        return true;
+    }
+
+    return false;
+}
+
+function poolino_release_lock($name)
+{
+    delete_option('poolino_lock_' . $name);
+}
+
 /** فاصله تلاش‌های مجدد (ثانیه): ۱ دقیقه، ۵ دقیقه، ۳۰ دقیقه، ۲ ساعت */
 function poolino_backoff_delays()
 {
@@ -64,11 +102,10 @@ function poolino_process_lead($post_id)
         return '';
     }
 
-    // قفل هر job — اگر جارو و «ارسال مجدد» همزمان شوند، یکی کار می‌کند
-    if (get_transient('poolino_lock_' . $post_id)) {
+    // قفل اتمیک هر job — اگر جارو و «ارسال مجدد» همزمان شوند، فقط یکی وارد می‌شود
+    if (!poolino_acquire_lock('job_' . $post_id, 2 * MINUTE_IN_SECONDS)) {
         return '';
     }
-    set_transient('poolino_lock_' . $post_id, 1, 2 * MINUTE_IN_SECONDS);
 
     update_post_meta($post_id, '_poolino_job_status', 'processing');
     update_post_meta($post_id, '_poolino_processing_started', time());
@@ -120,29 +157,44 @@ function poolino_process_lead($post_id)
         }
     }
 
-    /* --- وضعیت نهایی job ------------------------------------------------ */
+    /* --- وضعیت نهایی job + last_error ------------------------------------ */
 
     $sms   = get_post_meta($post_id, '_poolino_sms_status', true);
     $didar_status = get_post_meta($post_id, '_poolino_didar_status', true);
 
+    $error_parts = array();
+    if ($sms !== 'sent') {
+        $error_parts[] = 'ارسال پیامک ناموفق';
+    }
+    if ($didar_status === 'blocked_config') {
+        $error_parts[] = 'مرحله کاریز دیدار تنظیم نشده';
+    } elseif ($didar_status !== 'registered') {
+        $error_parts[] = 'ثبت در دیدار ناموفق';
+    }
+
     if ($sms === 'sent' && $didar_status === 'registered') {
         $job = 'done';
         delete_post_meta($post_id, '_poolino_next_retry');
+        delete_post_meta($post_id, '_poolino_last_error');
     } elseif ($didar_status === 'blocked_config' && $sms === 'sent') {
         // منتظر اقدام ادمین (تنظیم مرحله کاریز) — retry زمانی بی‌فایده است
         $job = 'blocked_config';
         delete_post_meta($post_id, '_poolino_next_retry');
+    } elseif ($attempts >= poolino_queue_max_attempts()) {
+        // dead-letter: از چرخه خودکار خارج؛ فقط «ارسال مجدد» دستی
+        $job = 'dead';
+        delete_post_meta($post_id, '_poolino_next_retry');
+        poolino_trail_add('صف ← سقف تلاش خودکار (' . $attempts . ') پر شد؛ فقط با «ارسال مجدد» دستی.');
     } else {
         $job = 'failed';
-        if ($attempts < poolino_queue_max_attempts()) {
-            $delays = poolino_backoff_delays();
-            $delay  = $delays[min($attempts - 1, count($delays) - 1)];
-            update_post_meta($post_id, '_poolino_next_retry', time() + $delay);
-            poolino_trail_add('صف ← تلاش ' . $attempts . ' ناموفق؛ تلاش بعدی تا ' . round($delay / 60) . ' دقیقه دیگر.');
-        } else {
-            delete_post_meta($post_id, '_poolino_next_retry');
-            poolino_trail_add('صف ← سقف تلاش خودکار (' . $attempts . ') پر شد؛ نیاز به «ارسال مجدد» دستی.');
-        }
+        $delays = poolino_backoff_delays();
+        $delay  = $delays[min($attempts - 1, count($delays) - 1)];
+        update_post_meta($post_id, '_poolino_next_retry', time() + $delay);
+        poolino_trail_add('صف ← تلاش ' . $attempts . ' ناموفق؛ تلاش بعدی تا ' . round($delay / 60) . ' دقیقه دیگر.');
+    }
+
+    if ($error_parts) {
+        update_post_meta($post_id, '_poolino_last_error', implode(' + ', $error_parts));
     }
 
     update_post_meta($post_id, '_poolino_job_status', $job);
@@ -156,12 +208,56 @@ function poolino_process_lead($post_id)
         update_post_meta($post_id, '_poolino_api_trail', ($old_trail !== '' ? $old_trail . "\n" : '') . $new_trail);
     }
 
-    delete_transient('poolino_lock_' . $post_id);
+    poolino_release_lock('job_' . $post_id);
 
     return $job;
 }
 // سازگاری با رویدادهای تک‌باره نسخه‌های قبل
 add_action('poolino_dispatch_lead', 'poolino_process_lead');
+
+/**
+ * مسیر سریع پیامک: فقط کانال پیامک، همان لحظه بعد از پاسخ به کاربر.
+ *
+ * پیامک تأیید بخشی از تجربه برند است و نباید منتظر تیک کرون بماند؛
+ * زنجیره سنگین دیدار همچنان در صف می‌ماند. قفل job تضمین می‌کند اگر
+ * جارو همزمان برسد، پیامک دوبار نرود (و sms_status هم چک می‌شود).
+ *
+ * @param int $post_id
+ */
+function poolino_dispatch_sms_now($post_id)
+{
+    $post_id = (int) $post_id;
+    $post    = get_post($post_id);
+
+    if (!$post || $post->post_type !== 'poolino_request') {
+        return;
+    }
+
+    if (!poolino_acquire_lock('job_' . $post_id, 2 * MINUTE_IN_SECONDS)) {
+        return; // جارو زودتر رسیده — خودش پیامک را می‌فرستد
+    }
+
+    if (get_post_meta($post_id, '_poolino_sms_status', true) !== 'sent') {
+        unset($GLOBALS['poolino_api_trail']);
+
+        if (poolino_send_submit_sms(
+            get_post_meta($post_id, '_poolino_name', true),
+            get_post_meta($post_id, '_poolino_phone', true)
+        )) {
+            update_post_meta($post_id, '_poolino_sms_status', 'sent');
+            update_post_meta($post_id, '_poolino_sms_sent_at', time());
+        }
+        // اگر شکست خورد وضعیت pending می‌ماند تا جارو در چرخه عادی تلاش کند
+
+        $new_trail = poolino_trail_get();
+        if ($new_trail !== '') {
+            $old = get_post_meta($post_id, '_poolino_api_trail', true);
+            update_post_meta($post_id, '_poolino_api_trail', ($old !== '' ? $old . "\n" : '') . $new_trail);
+        }
+    }
+
+    poolino_release_lock('job_' . $post_id);
+}
 
 /* ------------------------------------------------------------------ */
 /* جاروی صف                                                            */
@@ -189,11 +285,13 @@ function poolino_queue_query(array $meta_query, $limit)
  */
 function poolino_queue_sweep()
 {
-    // قفل سراسری — اگر اجرای قبلی هنوز تمام نشده، این اجرا کاری نمی‌کند
-    if (get_transient('poolino_sweep_lock')) {
+    // قفل اتمیک سراسری — اگر اجرای قبلی هنوز تمام نشده، این اجرا کاری نمی‌کند
+    if (!poolino_acquire_lock('sweep', 2 * MINUTE_IN_SECONDS)) {
         return;
     }
-    set_transient('poolino_sweep_lock', 1, 2 * MINUTE_IN_SECONDS);
+
+    // ضربان سلامت کرون — داشبورد صف از آن می‌خواند
+    update_option('poolino_last_sweep', time(), false);
 
     $now   = time();
     $batch = poolino_queue_batch();
@@ -209,7 +307,7 @@ function poolino_queue_sweep()
         update_post_meta($post_id, '_poolino_job_status', 'failed');
         update_post_meta($post_id, '_poolino_next_retry', $now);
         delete_post_meta($post_id, '_poolino_processing_started');
-        delete_transient('poolino_lock_' . $post_id);
+        poolino_release_lock('job_' . $post_id);
         poolino_log("Queue: recovered stuck job {$post_id}");
     }
 
@@ -239,7 +337,7 @@ function poolino_queue_sweep()
         poolino_process_lead($post_id);
     }
 
-    delete_transient('poolino_sweep_lock');
+    poolino_release_lock('sweep');
 }
 add_action('poolino_queue_sweep', 'poolino_queue_sweep');
 

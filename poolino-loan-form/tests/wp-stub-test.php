@@ -137,6 +137,27 @@ function wp_clear_scheduled_hook($hook) {}
 function spawn_cron() {}
 function status_header($c) {}
 
+/** استاب $wpdb برای قفل اتمیک (INSERT IGNORE روی options با کلید UNIQUE) */
+class WPDB_Stub {
+    public $options = 'wp_options';
+    public function prepare($query, ...$args) {
+        foreach ($args as $a) {
+            $query = preg_replace('/%s/', "'" . $a . "'", $query, 1);
+        }
+        return $query;
+    }
+    public function query($sql) {
+        if (preg_match("/INSERT IGNORE INTO .*VALUES \\('([^']+)', '([^']*)'/", $sql, $m)) {
+            if (array_key_exists($m[1], $GLOBALS['options'])) { return 0; } // duplicate key
+            $GLOBALS['options'][$m[1]] = $m[2];
+            return 1;
+        }
+        return 0;
+    }
+}
+$GLOBALS['wpdb'] = new WPDB_Stub();
+
+
 // ---- لود ماژول ---------------------------------------------------------
 require __DIR__ . '/../includes/poolino/poolino-loader.php';
 echo "loader OK (mode=" . poolino_async_mode() . ")\n";
@@ -147,6 +168,9 @@ function clear_volatile() {
     $GLOBALS['transients'] = [];
     $GLOBALS['scheduled'] = [];
     $GLOBALS['json_out'] = null;
+    foreach (array_keys($GLOBALS['options']) as $k) {
+        if (strpos($k, 'poolino_lock_') === 0) { unset($GLOBALS['options'][$k]); }
+    }
 }
 function submit(array $post) {
     $_POST = array_merge(['poolino_website' => ''], $post);
@@ -190,12 +214,18 @@ echo "2) sweep OK: done after 1 attempt (sms+didar)\n";
 clear_volatile();
 submit(['phone' => '09351111111'] + $valid); // job جدید 43
 $GLOBALS['http_log'] = [];
-set_transient('poolino_sweep_lock', 1, 120);
+assert(poolino_acquire_lock('sweep', 120) === true);
+assert(poolino_acquire_lock('sweep', 120) === false, 'second acquire must fail (atomic)');
 poolino_queue_sweep();
 assert(meta(43, '_poolino_job_status') === 'pending', 'locked sweep must not process');
 assert(count($GLOBALS['http_log']) === 0);
-delete_transient('poolino_sweep_lock');
-echo "3) sweep lock OK: concurrent sweep is a no-op\n";
+poolino_release_lock('sweep');
+assert(poolino_acquire_lock('sweep', 120) === true, 'acquire after release');
+// تصاحب قفل مرده
+$GLOBALS['options']['poolino_lock_sweep'] = (string) (time() - 999);
+assert(poolino_acquire_lock('sweep', 120) === true, 'stale lock takeover');
+poolino_release_lock('sweep');
+echo "3) atomic sweep lock OK: acquire/duplicate/release/takeover\n";
 
 // ---- ۴) خطای کانال + backoff + idempotency در retry ----------------------
 $GLOBALS['sms_fail'] = true;
@@ -230,6 +260,54 @@ $GLOBALS['http_log'] = [];
 poolino_queue_sweep();
 assert(meta(44, '_poolino_job_status') === 'done', 'stuck job must be recovered and processed');
 echo "5) timeout recovery OK\n";
+
+// ---- ۵ب) dead-letter: بعد از سقف تلاش، از چرخه خودکار خارج می‌شود --------
+clear_volatile();
+submit(['phone' => '09356666666'] + $valid); // job جدید
+$dead_id = (int) str_replace('P-', '', $GLOBALS['json_out']['data']['code']);
+update_post_meta($dead_id, '_poolino_attempts', poolino_queue_max_attempts() - 1);
+$GLOBALS['sms_fail'] = true;
+update_post_meta($dead_id, '_poolino_didar_status', 'registered'); // فقط کانال پیامک بماند
+poolino_queue_sweep();
+assert(meta($dead_id, '_poolino_job_status') === 'dead', 'must become dead at max attempts');
+assert(meta($dead_id, '_poolino_next_retry') === '', 'dead has no auto retry');
+assert(strpos(meta($dead_id, '_poolino_last_error'), 'پیامک') !== false, 'last_error recorded');
+$GLOBALS['http_log'] = [];
+poolino_queue_sweep();
+assert(count($GLOBALS['http_log']) === 0, 'sweep must never pick dead jobs');
+// «ارسال مجدد» دستی: ریست تلاش‌ها + پردازش
+$GLOBALS['sms_fail'] = false;
+update_post_meta($dead_id, '_poolino_attempts', 0);
+delete_post_meta($dead_id, '_poolino_next_retry');
+poolino_process_lead($dead_id);
+assert(meta($dead_id, '_poolino_job_status') === 'done');
+assert(meta($dead_id, '_poolino_last_error') === '', 'last_error cleared on success');
+echo "5b) dead-letter + manual resurrect OK\n";
+
+// ---- ۵ج) مبلغ دستکاری‌شده reject می‌شود، clamp نه -------------------------
+clear_volatile();
+$out = submit(['phone' => '09357777777', 'amount' => '999999999999'] + $valid);
+assert($out['success'] === false && isset($out['data']['fields']['amount']), 'tampered amount must be rejected');
+$out = submit(['phone' => '09357777777', 'amount' => '1000'] + $valid);
+assert($out['success'] === false && isset($out['data']['fields']['amount']));
+echo "5c) tampered amount rejected OK\n";
+
+// ---- ۵د) مسیر سریع پیامک: فوری می‌رود، دیدار در صف می‌ماند، تکرار نمی‌شود --
+clear_volatile();
+submit(['phone' => '09358888888'] + $valid);
+$fast_id = (int) str_replace('P-', '', $GLOBALS['json_out']['data']['code']);
+$GLOBALS['http_log'] = [];
+poolino_dispatch_sms_now($fast_id); // شبیه‌سازی بعد از fastcgi_finish_request
+assert(meta($fast_id, '_poolino_sms_status') === 'sent', 'sms must be sent instantly');
+assert(count(preg_grep('/kavenegar/', urls())) === 1);
+assert(count(preg_grep('/didar/', urls())) === 0, 'didar must stay queued');
+assert(meta($fast_id, '_poolino_job_status') === 'pending', 'job stays pending for didar');
+$GLOBALS['http_log'] = [];
+poolino_queue_sweep(); // جارو: فقط دیدار، بدون پیامک دوباره
+assert(meta($fast_id, '_poolino_job_status') === 'done');
+assert(count(preg_grep('/kavenegar/', urls())) === 0, 'no duplicate SMS from sweep');
+assert(count(preg_grep('/deal\/save/', urls())) === 1);
+echo "5d) SMS fast-path OK: instant sms, didar queued, no duplicates\n";
 
 // ---- ۶) request_id: ثبت تکراری دفع می‌شود --------------------------------
 clear_volatile();

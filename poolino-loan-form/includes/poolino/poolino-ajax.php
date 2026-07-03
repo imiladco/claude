@@ -84,6 +84,22 @@ function poolino_respond_then_dispatch($post_id, array $payload)
 {
     if (poolino_async_mode() === 'queue') {
         poolino_kick_queue();
+
+        // پیامک تأیید باید «لحظه‌ای» حس شود: پاسخ فوراً ارسال و اتصال بسته
+        // می‌شود، سپس فقط کانال پیامک در همین پروسه می‌رود (۱-۲ ثانیه)؛
+        // زنجیره سنگین دیدار در صف می‌ماند و worker را درگیر نمی‌کند.
+        if (function_exists('fastcgi_finish_request')) {
+            if (!headers_sent()) {
+                status_header(200);
+                header('Content-Type: application/json; charset=utf-8');
+            }
+            echo wp_json_encode(array('success' => true, 'data' => $payload));
+            fastcgi_finish_request();
+
+            poolino_dispatch_sms_now($post_id);
+            die;
+        }
+
         wp_send_json_success($payload);
     }
 
@@ -164,9 +180,9 @@ function poolino_handle_submit()
         $errors['city'] = 'نام شهر را وارد کنید.';
     }
 
-    // مبلغ همیشه به مرزهای مطلق سرور محدود می‌شود (ضد دستکاری سمت کلاینت)
+    // مبلغ خارج از بازه = دستکاری‌شده؛ برای فرم مالی reject می‌کنیم نه اصلاح بی‌صدا
     if ($amount < POOLINO_LOAN_MIN || $amount > POOLINO_LOAN_MAX) {
-        $amount = max(POOLINO_LOAN_MIN, min(POOLINO_LOAN_MAX, $amount));
+        $errors['amount'] = 'مبلغ انتخاب‌شده خارج از بازه مجاز است؛ صفحه را نوسازی کنید و دوباره انتخاب کنید.';
     }
 
     if ($errors) {

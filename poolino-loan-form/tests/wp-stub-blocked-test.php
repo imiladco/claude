@@ -107,6 +107,27 @@ function wp_clear_scheduled_hook($h) {}
 function spawn_cron() {}
 function status_header($c) {}
 
+/** استاب $wpdb برای قفل اتمیک (INSERT IGNORE روی options با کلید UNIQUE) */
+class WPDB_Stub {
+    public $options = 'wp_options';
+    public function prepare($query, ...$args) {
+        foreach ($args as $a) {
+            $query = preg_replace('/%s/', "'" . $a . "'", $query, 1);
+        }
+        return $query;
+    }
+    public function query($sql) {
+        if (preg_match("/INSERT IGNORE INTO .*VALUES \\('([^']+)', '([^']*)'/", $sql, $m)) {
+            if (array_key_exists($m[1], $GLOBALS['options'])) { return 0; } // duplicate key
+            $GLOBALS['options'][$m[1]] = $m[2];
+            return 1;
+        }
+        return 0;
+    }
+}
+$GLOBALS['wpdb'] = new WPDB_Stub();
+
+
 require __DIR__ . '/../includes/poolino/poolino-loader.php';
 
 assert(poolino_didar_stage_configured() === false, 'stage must be unconfigured in this scenario');

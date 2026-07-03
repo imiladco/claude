@@ -25,3 +25,25 @@ jobs:
         run: php -d zend.assertions=1 -d assert.exception=1 poolino-loan-form/tests/wp-stub-blocked-test.php
       - name: Check JS syntax
         run: node --check poolino-loan-form/assets/poolino/poolino-form.js
+
+  # تست‌های integration با وردپرس واقعی (wp-env + PHPUnit + pre_http_request)
+  # تجربی تا اولین اجرای سبز — شکستش کل CI را قرمز نمی‌کند
+  integration:
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    defaults:
+      run:
+        working-directory: poolino-loan-form
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Start WordPress (wp-env)
+        run: |
+          npm install -g @wordpress/env
+          wp-env start
+      - name: Install test dependencies
+        run: wp-env run tests-cli --env-cwd=wp-content/poolino-src -- composer install --no-interaction --quiet
+      - name: Run integration tests
+        run: wp-env run tests-cli --env-cwd=wp-content/poolino-src -- vendor/bin/phpunit -c phpunit.xml.dist

@@ -172,9 +172,22 @@ function poolino_show_didar_stages()
         );
     }
 
-    $active = poolino_didar_get_stage_id(true); // تازه‌سازی کش
+    $configured = POOLINO_DIDAR_PIPELINE_STAGE_ID;
+    $auto_on    = defined('POOLINO_DIDAR_STAGE_AUTO') && POOLINO_DIDAR_STAGE_AUTO;
+    $active     = $configured !== '' ? $configured : ($auto_on ? poolino_didar_get_stage_id(true) : '');
+    $marker     = $configured !== ''
+        ? '← معامله‌های جدید اینجا ثبت می‌شوند ✅'
+        : '← انتخاب خودکار (STAGE_AUTO روشن است) 🟡';
 
-    $html = '<table class="widefat striped" style="max-width:720px;margin-top:8px">'
+    $html = '';
+    if ($active === '') {
+        $html .= '<p style="color:#b32d2e"><strong>⚠️ ثبت معامله در دیدار متوقف است.</strong> '
+            . 'این فهرست فقط برای کپی کردن شناسه است؛ تا وقتی POOLINO_DIDAR_PIPELINE_STAGE_ID '
+            . 'در poolino-config.php ست نشود، هیچ معامله‌ای ساخته نمی‌شود و درخواست‌ها با وضعیت '
+            . '«نیاز به تنظیم» می‌مانند (پس از تنظیم، خودکار ارسال می‌شوند).</p>';
+    }
+
+    $html .= '<table class="widefat striped" style="max-width:720px;margin-top:8px">'
         . '<thead><tr><th>کاریز</th><th>مرحله</th><th>شناسه (PipelineStageId)</th><th></th></tr></thead><tbody>';
 
     foreach ($pipelines as $pipeline) {
@@ -182,22 +195,22 @@ function poolino_show_didar_stages()
             continue;
         }
         foreach ($pipeline['Stages'] as $stage) {
-            $is_active = (isset($stage['Id']) && $stage['Id'] === $active);
+            $is_active = ($active !== '' && isset($stage['Id']) && $stage['Id'] === $active);
             $html .= '<tr>'
                 . '<td>' . esc_html($pipeline['Title']) . '</td>'
                 . '<td>' . esc_html($stage['Title']) . '</td>'
                 . '<td><code>' . esc_html($stage['Id']) . '</code></td>'
-                . '<td>' . ($is_active ? '← معامله‌های جدید اینجا ثبت می‌شوند ✅' : '') . '</td>'
+                . '<td>' . ($is_active ? $marker : '') . '</td>'
                 . '</tr>';
         }
     }
     $html .= '</tbody></table>'
-        . '<p>برای انتخاب مرحله‌ای دیگر، شناسه‌اش را در poolino-config.php بگذارید: '
+        . '<p>برای انتخاب مرحله، شناسه‌اش را در poolino-config.php بگذارید: '
         . '<code>define(\'POOLINO_DIDAR_PIPELINE_STAGE_ID\', \'شناسه\');</code></p>';
 
     return array(
         'ok'     => ($active !== ''),
-        'title'  => ($active !== '') ? 'کاریزها و مراحل دیدار' : 'هیچ مرحله‌ای پیدا نشد — در دیدار یک کاریز معامله بسازید',
+        'title'  => 'کاریزها و مراحل دیدار',
         'detail' => $html,
     );
 }
@@ -291,6 +304,63 @@ function poolino_cleanup_all_data()
 }
 
 /**
+ * داشبورد صف: شمار هر وضعیت + سلامت کرون.
+ *
+ * @return string HTML
+ */
+function poolino_render_queue_dashboard()
+{
+    $labels = array(
+        'pending'        => '⏳ در صف',
+        'processing'     => '🔄 در حال پردازش',
+        'failed'         => '❌ ناموفق (retry خودکار)',
+        'dead'           => '⛔ متوقف (فقط دستی)',
+        'blocked_config' => '⚠️ نیاز به تنظیم',
+        'done'           => '✅ انجام‌شده',
+    );
+
+    $counts = array();
+    $backlog = 0;
+    foreach ($labels as $status => $label) {
+        $ids = get_posts(array(
+            'post_type'     => 'poolino_request',
+            'post_status'   => 'publish',
+            'numberposts'   => -1,
+            'fields'        => 'ids',
+            'no_found_rows' => true,
+            'meta_query'    => array(array('key' => '_poolino_job_status', 'value' => $status)),
+        ));
+        $counts[$status] = count($ids);
+        if (!in_array($status, array('done'), true)) {
+            $backlog += count($ids);
+        }
+    }
+
+    $html = '<table class="widefat striped" style="max-width:720px"><tbody><tr>';
+    foreach ($labels as $status => $label) {
+        $html .= '<td style="text-align:center"><strong style="font-size:1.3em">' . (int) $counts[$status]
+            . '</strong><br>' . esc_html($label) . '</td>';
+    }
+    $html .= '</tr></tbody></table>';
+
+    // سلامت کرون
+    $last = (int) get_option('poolino_last_sweep', 0);
+    $next = wp_next_scheduled('poolino_queue_sweep');
+    $html .= '<p style="margin-top:8px">آخرین اجرای جاروی صف: '
+        . ($last ? esc_html(wp_date('Y-m-d H:i:s', $last)) . ' (' . human_time_diff($last) . ' پیش)' : '— هنوز اجرا نشده')
+        . ' | اجرای بعدی: ' . ($next ? esc_html(wp_date('H:i:s', $next)) : '— زمان‌بندی نشده') . '</p>';
+
+    if (poolino_async_mode() === 'queue' && $backlog > 0 && $last < time() - 300) {
+        $html .= '<div class="notice notice-error inline" style="padding:10px;margin:6px 0"><strong>کرون سالم نیست:</strong> '
+            . $backlog . ' درخواست در صف است ولی جارو بیش از ۵ دقیقه اجرا نشده. '
+            . 'در cPanel یک Cron واقعی هر دقیقه به <code>wp-cron.php?doing_wp_cron</code> اضافه کنید '
+            . 'و <code>define(\'DISABLE_WP_CRON\', true);</code> را در wp-config.php بگذارید.</div>';
+    }
+
+    return $html;
+}
+
+/**
  * رندر صفحه و پردازش دکمه‌های تست.
  */
 function poolino_render_admin_tools()
@@ -345,6 +415,9 @@ function poolino_render_admin_tools()
             </div>
         <?php endforeach; ?>
 
+        <h2>داشبورد صف ارسال</h2>
+        <?php echo poolino_render_queue_dashboard(); // phpcs:ignore ?>
+
         <h2>وضعیت تنظیمات (poolino-config.php)</h2>
         <table class="widefat striped" style="max-width:720px">
             <tbody>
@@ -359,6 +432,24 @@ function poolino_render_admin_tools()
             <tr>
                 <td>کلید دیدار</td>
                 <td><?php echo $didar_set ? '✅ ' . esc_html(poolino_mask_key($didar_key)) : '❌ تنظیم نشده (placeholder)'; ?></td>
+            </tr>
+            <tr>
+                <td>مرحله کاریز معامله‌ها</td>
+                <td><?php
+                    if (POOLINO_DIDAR_PIPELINE_STAGE_ID !== '') {
+                        echo '✅ <code>' . esc_html(POOLINO_DIDAR_PIPELINE_STAGE_ID) . '</code>';
+                    } elseif (defined('POOLINO_DIDAR_STAGE_AUTO') && POOLINO_DIDAR_STAGE_AUTO) {
+                        echo '🟡 انتخاب خودکار (STAGE_AUTO)';
+                    } else {
+                        echo '❌ تنظیم نشده — <strong>ثبت معامله متوقف است</strong>';
+                    }
+                ?></td>
+            </tr>
+            <tr>
+                <td>حالت ارسال</td>
+                <td><code><?php echo esc_html(poolino_async_mode()); ?></code>
+                    — batch <?php echo (int) poolino_queue_batch(); ?>،
+                    سقف تلاش <?php echo (int) poolino_queue_max_attempts(); ?></td>
             </tr>
             </tbody>
         </table>
