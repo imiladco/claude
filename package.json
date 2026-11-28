@@ -1,0 +1,11 @@
+{
+  "name": "tekto-core",
+  "private": true,
+  "scripts": {
+    "test": "php tests/run.php && node tests/js/run.mjs"
+  },
+  "devDependencies": {
+    "jquery": "3.7.1",
+    "jsdom": "24.1.3"
+  }
+}

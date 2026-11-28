@@ -1,0 +1,121 @@
+/**
+ * ویجت قیمت محصول — پیش‌فرض‌های طرح.
+ *
+ * همهٔ مقادیر طرح به‌صورت متغیر روی .tk-price تعریف شده‌اند؛ برای تغییر
+ * سراسری طرح (مثلاً در پوسته) کافی است متغیر را بازتعریف کنید.
+ * کنترل‌های المنتور با انتخابگر {{WRAPPER}} قوی‌ترند و همیشه برنده‌اند.
+ */
+
+.tk-price {
+	--tk-price-muted: #79697b;
+	--tk-price-text: #0c090c;
+	--tk-price-accent: #fb2c36;
+	--tk-price-on-accent: #fff;
+
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px 24px;
+	line-height: 1.4;
+}
+
+/* hidden باید بر display:flex کلاس‌ها غلبه کند */
+.tk-price [hidden] {
+	display: none !important;
+}
+
+.tk-price__old-group {
+	display: flex;
+	align-items: center;
+	gap: 16px;
+}
+
+.tk-price__current,
+.tk-price__range {
+	display: flex;
+	align-items: baseline;
+	gap: 12px;
+}
+
+.tk-price__badge {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	box-sizing: border-box;
+	height: 40px;
+	padding: 0 15px;
+	border-radius: 8px;
+	background-color: var(--tk-price-accent);
+	color: var(--tk-price-on-accent);
+	font-size: 20px;
+	font-weight: 500;
+	line-height: 1;
+	white-space: nowrap;
+}
+
+.tk-price__old {
+	color: var(--tk-price-muted);
+	font-size: 22px;
+	text-decoration: line-through;
+	text-decoration-color: currentColor;
+	text-decoration-thickness: 1.5px;
+	white-space: nowrap;
+}
+
+.tk-price__current .tk-price__amount {
+	color: var(--tk-price-text);
+	font-size: 32px;
+	font-weight: 800;
+	line-height: 1.2;
+	white-space: nowrap;
+}
+
+.tk-price__currency,
+.tk-price__prefix,
+.tk-price__separator {
+	color: var(--tk-price-muted);
+}
+
+.tk-price__current .tk-price__currency {
+	font-size: 28px;
+	font-weight: 400;
+}
+
+.tk-price__old .tk-price__currency {
+	margin-inline-start: 0.25em;
+}
+
+.tk-price__prefix,
+.tk-price__separator {
+	font-size: 18px;
+}
+
+.tk-price__message {
+	color: var(--tk-price-muted);
+	font-size: 18px;
+}
+
+/* برچسب صفحه‌خوان؛ دیده نمی‌شود ولی خوانده می‌شود */
+.tk-price__label {
+	position: absolute !important;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip: rect(0 0 0 0);
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+
+/* ---------- موبایل ---------- */
+/* طرح موبایل هنوز نرسیده؛ تا آن موقع همان پیش‌فرض‌های دسکتاپ. */
+
+/* راهنمای ویرایشگر؛ بیرون از ویرایشگر هرگز چاپ نمی‌شود */
+.tk-editor-notice {
+	margin-bottom: 8px;
+	padding: 6px 10px;
+	border-radius: 4px;
+	background: #fff8e5;
+	color: #6b5200;
+	font-size: 12px;
+}

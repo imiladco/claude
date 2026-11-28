@@ -5,57 +5,53 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+/**
+ * نقطهٔ شروع افزونه. فقط سیم‌کشی می‌کند؛ منطق در کلاس‌های تخصصی است.
+ */
 final class Plugin {
 
+	/** @var self|null */
 	private static $instance = null;
 
-	public static function instance() {
+	/** @var string[] */
+	private $errors = [];
+
+	public static function boot(): void {
 		if ( null === self::$instance ) {
 			self::$instance = new self();
 		}
+	}
+
+	public static function instance(): ?self {
 		return self::$instance;
 	}
 
 	private function __construct() {
-		add_action( 'plugins_loaded', [ $this, 'init' ] );
-	}
+		// ترجمه روی init؛ زودتر از آن، وردپرس ۶.۷+ نوتیس just-in-time می‌دهد
+		add_action( 'init', [ $this, 'load_textdomain' ] );
 
-	public function init() {
-		if ( ! did_action( 'elementor/loaded' ) ) {
-			add_action( 'admin_notices', [ $this, 'missing_elementor_notice' ] );
+		$this->errors = Requirements::core_errors();
+
+		if ( $this->errors ) {
+			add_action( 'admin_notices', [ $this, 'render_errors' ] );
 			return;
 		}
 
-		add_action( 'elementor/elements/categories_registered', [ $this, 'register_category' ] );
-		add_action( 'elementor/widgets/register', [ $this, 'register_widgets' ] );
-		add_action( 'elementor/frontend/after_register_styles', [ $this, 'register_assets' ] );
+		( new Assets() )->hook();
+		( new Widgets_Manager() )->hook();
 	}
 
-	public function register_category( $elements_manager ) {
-		$elements_manager->add_category(
-			'tekto',
-			[
-				'title' => esc_html__( 'Tekto', 'tekto-core' ),
-				'icon'  => 'eicon-apps',
-			]
-		);
+	public function load_textdomain(): void {
+		load_plugin_textdomain( 'tekto-core', false, dirname( plugin_basename( TEKTO_CORE_FILE ) ) . '/languages' );
 	}
 
-	public function register_assets() {
-		wp_register_style(
-			'tekto-core-style',
-			TEKTO_CORE_URL . 'assets/css/tekto.css',
-			[],
-			TEKTO_CORE_VERSION
-		);
-	}
+	public function render_errors(): void {
+		if ( ! current_user_can( 'activate_plugins' ) ) {
+			return;
+		}
 
-	public function register_widgets( $widgets_manager ) {
-		require_once TEKTO_CORE_PATH . 'widgets/class-example-widget.php';
-		$widgets_manager->register( new Widgets\Example_Widget() );
-	}
-
-	public function missing_elementor_notice() {
-		echo '<div class="notice notice-warning"><p>' . esc_html__( 'Tekto Core requires Elementor to be installed and active.', 'tekto-core' ) . '</p></div>';
+		foreach ( $this->errors as $error ) {
+			printf( '<div class="notice notice-warning"><p>%s</p></div>', esc_html( $error ) );
+		}
 	}
 }

@@ -1,0 +1,80 @@
+<?php
+namespace Tekto_Core;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/**
+ * فهرست ویجت‌ها و وابستگی هرکدام.
+ *
+ * افزودن ویجت تازه = یک سطر در WIDGETS. ویجتی که وابستگی‌اش نیست ثبت
+ * نمی‌شود و مدیر یک بار در پیشخوان می‌بیند چرا.
+ */
+final class Widgets_Manager {
+
+	public const CATEGORY = 'tekto';
+
+	/** کلاس ویجت => وابستگی‌های اختیاری لازم */
+	private const WIDGETS = [
+		Widgets\Product_Price\Product_Price::class => [ 'woocommerce' ],
+	];
+
+	public function hook(): void {
+		add_action( 'elementor/elements/categories_registered', [ $this, 'register_category' ] );
+		add_action( 'elementor/widgets/register', [ $this, 'register_widgets' ] );
+		add_action( 'admin_notices', [ $this, 'render_skipped_notice' ] );
+	}
+
+	public function register_category( $elements_manager ): void {
+		$elements_manager->add_category(
+			self::CATEGORY,
+			[
+				'title' => esc_html__( 'تکتو', 'tekto-core' ),
+				'icon'  => 'eicon-apps',
+			]
+		);
+	}
+
+	public function register_widgets( $widgets_manager ): void {
+		foreach ( self::WIDGETS as $class => $dependencies ) {
+			$missing = array_values( array_filter( $dependencies, static function ( $dependency ) {
+				return ! Requirements::has( $dependency );
+			} ) );
+
+			if ( ! $missing ) {
+				$widgets_manager->register( new $class() );
+			}
+		}
+	}
+
+	public function render_skipped_notice(): void {
+		// فقط صفحهٔ افزونه‌ها، تا روی هر صفحهٔ پیشخوان مزاحم نشود
+		$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
+		if ( ! $screen || 'plugins' !== $screen->id || ! current_user_can( 'activate_plugins' ) ) {
+			return;
+		}
+
+		$missing = [];
+		foreach ( self::WIDGETS as $dependencies ) {
+			foreach ( $dependencies as $dependency ) {
+				if ( ! Requirements::has( $dependency ) ) {
+					$missing[ $dependency ] = Requirements::label( $dependency );
+				}
+			}
+		}
+
+		if ( $missing ) {
+			printf(
+				'<div class="notice notice-info"><p>%s</p></div>',
+				esc_html(
+					sprintf(
+						/* translators: %s: list of plugins */
+						__( 'برخی ویجت‌های Tekto Core غیرفعال‌اند چون این افزونه‌ها نصب یا به‌روز نیستند: %s', 'tekto-core' ),
+						implode( '، ', $missing )
+					)
+				)
+			);
+		}
+	}
+}
