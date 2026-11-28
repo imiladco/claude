@@ -4,6 +4,7 @@ product_id
 source_note
 heading_variable
 variable_mode
+show_prefix
 variable_prefix
 range_separator
 live_variation

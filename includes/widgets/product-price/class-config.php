@@ -79,7 +79,8 @@ final class Config {
 		$c->product_id = 'manual' === ( $s['product_source'] ?? 'auto' ) ? absint( $s['product_id'] ?? 0 ) : 0;
 
 		$c->variable_mode   = self::choice( $s['variable_mode'] ?? '', [ Price_Calculator::MODE_MIN, Price_Calculator::MODE_RANGE ], Price_Calculator::MODE_MIN );
-		$c->variable_prefix = self::text( $s['variable_prefix'] ?? '' );
+		// کلیدی که در صفحه‌های قدیمی ذخیره نشده یعنی «روشن» (رفتار قبلی)
+		$c->variable_prefix = self::on( $s['show_prefix'] ?? 'yes' ) ? self::text( $s['variable_prefix'] ?? '' ) : '';
 		$c->range_separator = self::text( $s['range_separator'] ?? '' );
 		$c->live_variation  = self::on( $s['live_variation'] ?? 'yes' );
 

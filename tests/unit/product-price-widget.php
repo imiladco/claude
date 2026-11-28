@@ -152,6 +152,10 @@ test( 'render: variable product prefix, range and live config', function () {
 	T::contains( 'data-tk-price="', $min );
 	T::contains( '&quot;productId&quot;:55', $min );
 
+	$off = render_with( price( [ 'current' => '100', 'is_variable' => true ] ), [ 'show_prefix' => '' ], 55 );
+	T::contains( '<span class="tk-price__prefix" hidden></span>', $off, 'prefix switched off' );
+	T::contains( '<span class="tk-price__prefix">از</span>', render_with( price( [ 'current' => '100', 'is_variable' => true ] ), [ 'show_prefix' => null ], 55 ), 'old pages without the key keep the prefix' );
+
 	T::not_contains( 'data-tk-price', render_with( price( [ 'current' => '100', 'is_variable' => true ] ), [ 'live_variation' => '' ], 55 ) );
 
 	$range = render_with( price( [ 'current' => '100', 'max' => '300', 'is_variable' => true ] ), [ 'variable_mode' => 'range' ] );

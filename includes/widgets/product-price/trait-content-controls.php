@@ -67,11 +67,18 @@ trait Content_Controls {
 			],
 		] );
 
+		$this->add_control( 'show_prefix', [
+			'label'     => esc_html__( 'نمایش پیشوند', 'tekto-core' ),
+			'type'      => Controls_Manager::SWITCHER,
+			'default'   => 'yes',
+			'condition' => [ 'variable_mode' => 'min' ],
+		] );
+
 		$this->add_control( 'variable_prefix', [
 			'label'     => esc_html__( 'پیشوند', 'tekto-core' ),
 			'type'      => Controls_Manager::TEXT,
 			'default'   => esc_html__( 'از', 'tekto-core' ),
-			'condition' => [ 'variable_mode' => 'min' ],
+			'condition' => [ 'variable_mode' => 'min', 'show_prefix' => 'yes' ],
 		] );
 
 		$this->add_control( 'range_separator', [
