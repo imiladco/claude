@@ -129,6 +129,7 @@
 				if ( id !== self.request ) {
 					return; // درخواست تازه‌تری در راه است
 				}
+				self.addStyles( data.styles );
 				self.stop();
 				self.wrapper.style.transform = '';
 				self.wrapper.innerHTML = data.html || '';
@@ -147,6 +148,25 @@
 					self.el.removeAttribute( 'aria-busy' );
 				}
 			} );
+	};
+
+	/**
+	 * CSS المان‌های اتمیِ قالب Listing که سرور فرستاده؛ فقط آن‌هایی که هنوز
+	 * در صفحه نیستند (بر اساس id یا href) به <head> اضافه می‌شوند.
+	 */
+	Slider.prototype.addStyles = function ( html ) {
+		if ( ! html ) {
+			return;
+		}
+		var tpl = document.createElement( 'template' );
+		tpl.innerHTML = html;
+		Array.prototype.forEach.call( tpl.content.querySelectorAll( 'link[rel="stylesheet"], style' ), function ( node ) {
+			var exists = ( node.id && document.getElementById( node.id ) ) ||
+				( node.href && document.querySelector( 'link[href="' + node.getAttribute( 'href' ) + '"]' ) );
+			if ( ! exists ) {
+				document.head.appendChild( node );
+			}
+		} );
 	};
 
 	/** ویجت‌های المنتورِ داخل کارت‌های تازه (اسلایدر تصویر، تب و…) را راه بینداز */

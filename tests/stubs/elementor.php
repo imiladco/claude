@@ -99,4 +99,8 @@ Plugin::$instance->frontend = new class() {
 };
 Plugin::$instance->documents = new class() {
 	public function get_current() { return null; }
+	public function get( $id ) {
+		if ( ! isset( $GLOBALS['el_docs'][ $id ] ) ) { return null; }
+		return new class( $GLOBALS['el_docs'][ $id ] ) { private $d; public function __construct( $d ) { $this->d = $d; } public function get_elements_data() { return $this->d; } };
+	}
 };

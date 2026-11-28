@@ -110,6 +110,18 @@ const tests = {
 		assert.equal( t.q( '.swiper-wrapper' ).textContent, 'NEW' );
 	},
 
+	async 'stylesheets from a reload are added once'() {
+		const css = '<link rel="stylesheet" id="local-31-css" href="https://shop.test/local-31.css">';
+		const t = page( markup( { settings: { sync_id: 's' } } ), { responses: [
+			{ html: '<div class="swiper-slide">A</div>', count: 1, styles: css },
+			{ html: '<div class="swiper-slide">B</div>', count: 1, styles: css },
+		] } );
+		await t.w.tektoProductSlider.reload( 's', {} );
+		await t.w.tektoProductSlider.reload( 's', {} );
+		assert.equal( t.w.document.querySelectorAll( '#local-31-css' ).length, 1 );
+		assert.equal( t.q( '#local-31-css' ).parentNode, t.w.document.head );
+	},
+
 	async 'empty result shows the empty message'() {
 		const t = page( markup( { settings: { sync_id: 's' } } ), { responses: [ { html: '', count: 0 } ] } );
 		await t.w.tektoProductSlider.reload( 's', { categories: [ 99 ] } );

@@ -79,6 +79,9 @@ class Product_Slider extends Widget_Base {
 			$slides = Items::render( $config, Items::posts( $config ) );
 		}
 
+		// CSS المان‌های اتمیِ قالب Listing، اگر مسیر عادی <head> آن را نیاورده باشد
+		$styles = $config->listing_id ? Listing_Styles::late_styles( $config->listing_id ) : '';
+
 		$data = [
 			'element' => $this->get_id(),
 			'post'    => $this->document_id(),
@@ -91,7 +94,7 @@ class Product_Slider extends Widget_Base {
 			'next' => $this->arrow_icon( $config->next_icon_type, $config->next_icon, 'chevron-left', $config->original_colors ),
 		];
 
-		echo Renderer::render( $config, $slides, $data, $arrows ); // phpcs:ignore WordPress.Security.EscapeOutput -- Renderer escapes; slides are Elementor/JetEngine output.
+		echo $styles . Renderer::render( $config, $slides, $data, $arrows ); // phpcs:ignore WordPress.Security.EscapeOutput -- Renderer escapes; slides are Elementor/JetEngine output.
 	}
 
 	/** سندی که ویجت داخلش ذخیره شده؛ مسیر ایجکس تنظیمات را از همان می‌خواند */

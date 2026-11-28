@@ -260,3 +260,37 @@ test( 'slider css: never gives display to <style> inside a slide', function () {
 		}
 	}
 } );
+
+/* ---------------- استایل قالب‌های اتمی ---------------- */
+
+test( 'listing styles: finds slider listings anywhere in the element tree', function () {
+	$tree = [
+		[ 'elType' => 'container', 'elements' => [
+			[ 'widgetType' => 'tekto-product-slider', 'settings' => [ 'listing_id' => '31' ] ],
+			[ 'elType' => 'e-flexbox', 'elements' => [
+				[ 'widgetType' => 'tekto-product-slider', 'settings' => [ 'listing_id' => 44 ] ],
+				[ 'widgetType' => 'tekto-product-slider', 'settings' => [ 'listing_id' => '31' ] ],
+				[ 'widgetType' => 'tekto-product-slider', 'settings' => [] ],
+				[ 'widgetType' => 'heading', 'settings' => [ 'listing_id' => 99 ] ],
+			] ],
+		] ],
+	];
+	T::eq( [ 31, 44 ], \Tekto_Core\Widgets\Product_Slider\Listing_Styles::listing_ids( $tree ) );
+} );
+
+test( 'listing styles: each listing declared to Elementor once, nested sliders too, no loop', function () {
+	\Tekto_Core\Widgets\Product_Slider\Listing_Styles::reset();
+	$declared = [];
+	add_action( 'elementor/post/render', function ( $id ) use ( &$declared ) { $declared[] = $id; } );
+	\Tekto_Core\Widgets\Product_Slider\Listing_Styles::hook();
+
+	// صفحهٔ ۱ اسلایدری با قالب ۳۱ دارد؛ خودِ قالب ۳۱ اسلایدری با قالب ۳۱ (حلقه) و ۴۴
+	$GLOBALS['el_docs'] = [
+		1  => [ [ 'widgetType' => 'tekto-product-slider', 'settings' => [ 'listing_id' => 31 ] ] ],
+		31 => [ [ 'widgetType' => 'tekto-product-slider', 'settings' => [ 'listing_id' => 31 ] ], [ 'widgetType' => 'tekto-product-slider', 'settings' => [ 'listing_id' => 44 ] ] ],
+		44 => [],
+	];
+	do_action( 'elementor/post/render', 1 );
+	do_action( 'elementor/post/render', 1 );
+	T::eq( [ 1, 31, 44, 1 ], $declared, 'page, its listing, the listing\'s nested listing — each once' );
+} );

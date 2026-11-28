@@ -58,8 +58,10 @@ final class Rest {
 		$slides  = Items::render( $config, Items::posts( $config, $filters ) );
 
 		$response = rest_ensure_response( [
-			'html'  => Renderer::slides( $slides ),
-			'count' => count( $slides ),
+			'html'   => Renderer::slides( $slides ),
+			'count'  => count( $slides ),
+			// CSS المان‌های اتمیِ قالب؛ اسکریپت فقط اگر در صفحه نباشد اضافه‌اش می‌کند
+			'styles' => Listing_Styles::late_styles( $config->listing_id ),
 		] );
 
 		// خروجی قالب می‌تواند به کاربر وابسته باشد (قیمت نقش‌محور، سبد، nonce)
