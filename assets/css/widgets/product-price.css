@@ -157,13 +157,3 @@
 		font-size: 11px;
 	}
 }
-
-/* راهنمای ویرایشگر؛ بیرون از ویرایشگر هرگز چاپ نمی‌شود */
-.tk-editor-notice {
-	margin-bottom: 8px;
-	padding: 6px 10px;
-	border-radius: 4px;
-	background: #fff8e5;
-	color: #6b5200;
-	font-size: 12px;
-}

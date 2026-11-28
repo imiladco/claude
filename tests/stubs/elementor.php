@@ -18,6 +18,8 @@ class Controls_Manager {
 	const URL         = 'url';
 	const ICONS       = 'icons';
 	const HOVER_ANIMATION = 'hover_animation';
+	const SELECT2     = 'select2';
+	const DATE_TIME   = 'date_time';
 }
 
 class Group_Control_Typography { public static function get_type() { return 'typography'; } }
@@ -48,6 +50,7 @@ abstract class Widget_Base {
 	public function add_responsive_control( $id, $args = [] ) { $this->log[] = [ 'responsive', $id, $args ]; }
 	public function add_group_control( $type, $args = [] ) { $this->log[] = [ 'group', $args['name'], $args ]; }
 	public function get_settings_for_display() { return $this->settings; }
+	public function get_id() { return 'w123'; }
 	public function render_public() { $this->render(); }
 	public $render_attrs = [];
 	public function add_link_attributes( $key, $url ) {

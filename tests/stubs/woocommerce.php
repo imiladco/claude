@@ -35,6 +35,14 @@ class WC_Product {
 	public function get_children() { return $this->children; }
 	public function variation_is_visible() { return $this->visible; }
 	public $sku = '';
+	public $status = 'publish';
+	public $parent = 0;
+	public $sale_to = null;     // ثانیهٔ یونیکس پایان فروش ویژه
+	public $is_visible = true;
+	public function get_parent_id() { return $this->parent; }
+	public function get_status() { return $this->status; }
+	public function is_visible() { return $this->is_visible; }
+	public function get_date_on_sale_to( $context = 'view' ) { return null === $this->sale_to ? null : ( new DateTime() )->setTimestamp( $this->sale_to ); }
 	public function get_type() { return $this->type; }
 	public function get_sku() { return $this->sku; }
 	public function get_permalink() { return 'https://shop.test/product/' . $this->id; }

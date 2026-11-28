@@ -1,0 +1,54 @@
+/**
+ * پایهٔ مشترک همهٔ ویجت‌های تکتو.
+ */
+
+/* ---------- آیکون ---------- */
+
+.tk-icon {
+	display: inline-flex;
+	flex-shrink: 0;
+	align-items: center;
+	justify-content: center;
+	line-height: 1;
+}
+
+.tk-icon svg {
+	display: block;
+	width: 1em;
+	height: 1em;
+}
+
+.tk-icon i {
+	font-size: 1em;
+	line-height: 1;
+}
+
+/*
+ * رنگ آیکون = color همان span. SVGهای آپلودی (مثلاً خروجی فیگما) رنگ را
+ * مستقیم روی هر path می‌گذارند (stroke="#2B7FFF" یا style)، پس هر رنگِ
+ * موجود به currentColor برگردانده می‌شود؛ none دست نمی‌خورد تا آیکون خطی
+ * توپر نشود. !important برای style درون SVG لازم است.
+ * کلاس is-original-colors (گزینهٔ «حفظ رنگ‌های اصلی») این را خاموش می‌کند.
+ */
+.tk-icon:not(.is-original-colors) svg:not([fill="none"]),
+.tk-icon:not(.is-original-colors) svg [fill]:not([fill="none"]),
+.tk-icon:not(.is-original-colors) svg [style*="fill"]:not([style*="fill:none"]):not([style*="fill: none"]) {
+	fill: currentColor !important;
+}
+
+.tk-icon:not(.is-original-colors) svg [stroke]:not([stroke="none"]),
+.tk-icon:not(.is-original-colors) svg[stroke]:not([stroke="none"]),
+.tk-icon:not(.is-original-colors) svg [style*="stroke"]:not([style*="stroke:none"]):not([style*="stroke: none"]) {
+	stroke: currentColor !important;
+}
+
+/* ---------- راهنمای ویرایشگر؛ بیرون از ویرایشگر هرگز چاپ نمی‌شود ---------- */
+
+.tk-editor-notice {
+	margin-bottom: 8px;
+	padding: 6px 10px;
+	border-radius: 4px;
+	background: #fff8e5;
+	color: #6b5200;
+	font-size: 12px;
+}

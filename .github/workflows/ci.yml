@@ -34,4 +34,6 @@ jobs:
           node-version: 20
       - run: npm ci
       - name: Script tests
-        run: node tests/js/run.mjs
+        run: |
+          node tests/js/run.mjs
+          node tests/js/timer.mjs

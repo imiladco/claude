@@ -39,6 +39,10 @@ final class Plugin {
 
 		( new Assets() )->hook();
 		( new Widgets_Manager() )->hook();
+
+		if ( Requirements::has( 'woocommerce' ) ) {
+			Products\Sale_Deadline::hook();
+		}
 	}
 
 	public function load_textdomain(): void {

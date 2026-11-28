@@ -69,7 +69,7 @@ test( 'button controls: every setting Config reads exists', function () {
 test( 'button: design defaults — text then store icon', function () {
 	$html = render_button();
 	T::contains( '<div class="tk-button-wrap"><button class="tk-button" type="button">', $html, 'no link = real <button>' );
-	T::contains( '<span class="tk-button__text">خرید کن!</span><span class="tk-button__icon" aria-hidden="true"><svg', $html );
+	T::contains( '<span class="tk-button__text">خرید کن!</span><span class="tk-icon tk-button__icon" aria-hidden="true"><svg', $html );
 } );
 
 test( 'button: link with target, nofollow, id, animation and icon before', function () {
@@ -162,10 +162,10 @@ test( 'button: add to cart without a product', function () {
 
 test( 'button: icon colours follow the control unless original colours are kept', function () {
 	$svg = [ 'icon_type' => 'design' ];
-	T::contains( '<span class="tk-button__icon" aria-hidden="true">', render_button( $svg ) );
-	T::contains( '<span class="tk-button__icon is-original-colors" aria-hidden="true">', render_button( $svg + [ 'icon_original_colors' => 'yes' ] ) );
+	T::contains( '<span class="tk-icon tk-button__icon" aria-hidden="true">', render_button( $svg ) );
+	T::contains( '<span class="tk-icon tk-button__icon is-original-colors" aria-hidden="true">', render_button( $svg + [ 'icon_original_colors' => 'yes' ] ) );
 
-	$css = file_get_contents( TEKTO_CORE_PATH . 'assets/css/widgets/button.css' );
+	$css = file_get_contents( TEKTO_CORE_PATH . 'assets/css/common.css' );
 	T::contains( 'svg [stroke]:not([stroke="none"])', $css, 'hard-coded stroke attributes are overridden' );
 	T::contains( 'svg [style*="stroke"]', $css, 'inline style strokes are overridden' );
 } );

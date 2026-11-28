@@ -25,9 +25,37 @@ function get_the_ID() { return $GLOBALS['wp_the_id']; }
 function get_queried_object() { return $GLOBALS['wp_queried']; }
 function esc_url( $url ) { return preg_match( '#^(https?:)?//|^/|^\?|^\##', (string) $url ) ? esc_attr( $url ) : ''; }
 function sanitize_html_class( $class ) { return preg_replace( '/[^A-Za-z0-9_-]/', '', (string) $class ); }
+function wc_get_page_permalink( $p ) { return 'https://shop.test/shop/'; }
 function get_option( $name, $default = false ) { return $GLOBALS['wp_options'][ $name ] ?? $default; }
 function wp_script_is( $handle, $list = 'enqueued' ) { return 'registered' === $list ? true : in_array( $handle, $GLOBALS['wp_enqueued'], true ); }
 function wp_enqueue_script( $handle ) { $GLOBALS['wp_enqueued'][] = $handle; }
+define( 'MINUTE_IN_SECONDS', 60 );
+define( 'HOUR_IN_SECONDS', 3600 );
+define( 'DAY_IN_SECONDS', 86400 );
+function wp_timezone() { return new DateTimeZone( $GLOBALS['wp_tz'] ); }
+function wp_timezone_string() { return $GLOBALS['wp_tz']; }
+function update_option( $name, $value ) { $GLOBALS['wp_options'][ $name ] = $value; return true; }
+function get_transient( $key ) { return $GLOBALS['wp_transients'][ $key ] ?? false; }
+function set_transient( $key, $value, $ttl = 0 ) { $GLOBALS['wp_transients'][ $key ] = $value; $GLOBALS['wp_transient_ttl'][ $key ] = $ttl; return true; }
+function add_action( $hook, $cb ) { $GLOBALS['wp_actions'][ $hook ][] = $cb; }
+function do_action( $hook, ...$args ) { foreach ( $GLOBALS['wp_actions'][ $hook ] ?? [] as $cb ) { $cb( ...$args ); } }
+function taxonomy_exists( $t ) { return true; }
+function get_terms( $args ) { return []; }
+function is_wp_error( $x ) { return false; }
+function has_term( $terms, $tax, $post ) { return (bool) array_intersect( (array) $terms, $GLOBALS['wp_terms'][ $post ] ?? [] ); }
+/** شبیه‌ساز get_posts فقط برای کوئری Sale_Deadline: فیلتر و مرتب‌سازی روی متای پایان فروش */
+function get_posts( $args ) {
+	$GLOBALS['wp_queries'][] = $args;
+	$rows = [];
+	foreach ( $GLOBALS['wc_products'] as $id => $p ) {
+		if ( ! in_array( 'variation' === $p->type ? 'product_variation' : 'product', (array) $args['post_type'], true ) || 'publish' !== $p->status ) { continue; }
+		$to = $p->sale_to;
+		if ( null === $to || $to <= $args['meta_query'][0]['value'] ) { continue; }
+		$rows[ $id ] = $to;
+	}
+	'ASC' === $args['order'] ? asort( $rows ) : arsort( $rows );
+	return array_slice( array_keys( $rows ), 0, $args['posts_per_page'] );
+}
 
 function add_filter( $hook, $cb ) { $GLOBALS['wp_filters'][ $hook ][] = $cb; }
 function remove_all_filters( $hook ) { unset( $GLOBALS['wp_filters'][ $hook ] ); }
@@ -49,4 +77,10 @@ function wp_reset_test_state(): void {
 	$GLOBALS['jet_current']  = null;
 	$GLOBALS['wp_options']   = [ 'woocommerce_enable_ajax_add_to_cart' => 'yes' ];
 	$GLOBALS['wp_enqueued']  = [];
+	$GLOBALS['wp_tz']        = 'Asia/Tehran';
+	$GLOBALS['wp_transients'] = [];
+	$GLOBALS['wp_transient_ttl'] = [];
+	$GLOBALS['wp_actions']   = [];
+	$GLOBALS['wp_terms']     = [];
+	$GLOBALS['wp_queries']   = [];
 }

@@ -85,7 +85,7 @@ final class Config {
 		$c->oos_mode   = self::choice( $s['oos_mode'] ?? '', [ self::OOS_LINK, self::OOS_DISABLED, self::OOS_HIDE ], self::OOS_LINK );
 		$c->oos_text   = self::text( $s['oos_text'] ?? '' );
 
-		$c->icon_type  = self::choice( $s['icon_type'] ?? '', [ self::ICON_NONE, self::ICON_DESIGN, self::ICON_CUSTOM ], self::ICON_DESIGN );
+		$c->icon_type  = \Tekto_Core\Support\Icons::type( $s['icon_type'] ?? '' );
 		$c->icon       = is_array( $s['icon'] ?? null ) ? $s['icon'] : [];
 		$c->icon_after = 'before' !== ( $s['icon_position'] ?? 'after' );
 

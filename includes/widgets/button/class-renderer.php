@@ -1,6 +1,8 @@
 <?php
 namespace Tekto_Core\Widgets\Button;
 
+use Tekto_Core\Support\Icons;
+
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
@@ -55,21 +57,11 @@ final class Renderer {
 		$html .= '>';
 
 		$text = $has_text ? '<span class="tk-button__text">' . esc_html( $a->text ) . '</span>' : '';
-		$icon = $has_icon ? '<span class="tk-button__icon' . ( $c->icon_original_colors ? ' is-original-colors' : '' ) . '" aria-hidden="true">' . $icon_html . '</span>' : '';
+		$icon = Icons::wrap( $icon_html, 'tk-button__icon', $c->icon_original_colors );
 
 		$html .= $c->icon_after ? $text . $icon : $icon . $text;
 		$html .= '</' . $a->tag . '>';
 
 		return '<div class="tk-button-wrap">' . $html . '</div>';
-	}
-
-	/**
-	 * آیکون پیش‌فرض طرح (فروشگاه).
-	 * بر پایهٔ آیکون building-store از Tabler Icons (MIT).
-	 */
-	public static function design_icon(): string {
-		return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false">'
-			. '<path d="M3 21h18"/><path d="M3 7v1a3 3 0 0 0 6 0V7m0 1a3 3 0 0 0 6 0V7m0 1a3 3 0 0 0 6 0V7H3l2-4h14l2 4"/>'
-			. '<path d="M5 21V10.85"/><path d="M19 21V10.85"/><path d="M9 21v-4a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v4"/></svg>';
 	}
 }

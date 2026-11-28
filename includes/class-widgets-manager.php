@@ -19,6 +19,7 @@ final class Widgets_Manager {
 	private const WIDGETS = [
 		Widgets\Product_Price\Product_Price::class => [ 'woocommerce' ],
 		Widgets\Button\Button::class               => [],
+		Widgets\Offer_Timer\Offer_Timer::class     => [],
 	];
 
 	public function hook(): void {

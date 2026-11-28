@@ -2,7 +2,7 @@
   "name": "tekto-core",
   "private": true,
   "scripts": {
-    "test": "php tests/run.php && node tests/js/run.mjs"
+    "test": "php tests/run.php && node tests/js/run.mjs && node tests/js/timer.mjs"
   },
   "devDependencies": {
     "jquery": "3.7.1",

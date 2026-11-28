@@ -2,6 +2,7 @@
 namespace Tekto_Core\Widgets\Button;
 
 use Tekto_Core\Products\Product_Resolver;
+use Tekto_Core\Support\Icons;
 use Tekto_Core\Widgets\Widget_Base;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -110,17 +111,6 @@ class Button extends Widget_Base {
 	}
 
 	private function icon_html( Config $config ): string {
-		if ( Config::ICON_DESIGN === $config->icon_type ) {
-			return Renderer::design_icon();
-		}
-
-		if ( Config::ICON_CUSTOM !== $config->icon_type ) {
-			return '';
-		}
-
-		ob_start();
-		\Elementor\Icons_Manager::render_icon( $config->icon, [ 'aria-hidden' => 'true' ] );
-
-		return (string) ob_get_clean();
+		return Icons::inner( $config->icon_type, $config->icon, 'store' );
 	}
 }

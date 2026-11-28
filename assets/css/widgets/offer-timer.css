@@ -1,0 +1,254 @@
+/**
+ * ویجت تایمر آفر — پیش‌فرض‌های طرح.
+ *
+ * چیدمان با grid-template-areas است و کنترل «چیدمان» فقط متغیرهای
+ * --tk-offer-* را برای هر دستگاه عوض می‌کند؛ پس همان مارکاپ در دسکتاپ یک
+ * ردیف و در موبایل دو ردیف است. کنترل‌های المنتور همیشه برنده‌اند.
+ */
+
+.tk-offer {
+	--tk-offer-accent: #fb2c36;
+	--tk-offer-text: #0c090c;
+	--tk-offer-line: #e7e4e7;
+
+	display: grid;
+	grid-template-areas: var(--tk-offer-areas, "title space timer divider link");
+	grid-template-columns: var(--tk-offer-cols, auto 1fr auto auto auto);
+	align-items: center;
+	column-gap: 16px;
+	row-gap: 16px;
+	box-sizing: border-box;
+	padding: 24px 28px;
+	border: 1px solid var(--tk-offer-accent);
+	border-radius: 8px;
+	background: #fff;
+	color: var(--tk-offer-text);
+	text-align: var(--tk-offer-text-align, start);
+}
+
+.tk-offer [hidden] {
+	display: none !important;
+}
+
+/* ---------- عنوان ---------- */
+
+.tk-offer__title {
+	display: flex;
+	grid-area: title;
+	align-items: center;
+	gap: 10px;
+	min-width: 0;
+	color: var(--tk-offer-accent);
+}
+
+.tk-offer__title-link {
+	display: inherit;
+	align-items: inherit;
+	gap: inherit;
+	color: inherit;
+	text-decoration: none;
+}
+
+.tk-offer__title-text {
+	margin: 0;
+	padding: 0;
+	color: inherit;
+	font-size: 20px;
+	font-weight: 600;
+	line-height: 1.4;
+}
+
+.tk-offer__title-icon {
+	font-size: 26px;
+}
+
+/* ---------- تایمر ---------- */
+
+.tk-offer__timer {
+	display: flex;
+	grid-area: timer;
+	align-items: center;
+	justify-content: var(--tk-offer-timer-justify, flex-start);
+	gap: 12px;
+	box-sizing: border-box;
+	padding: var(--tk-offer-timer-padding, 0);
+	border: var(--tk-offer-timer-border, 0);
+	border-radius: 12px;
+}
+
+.tk-offer__timer-icon {
+	color: var(--tk-offer-accent);
+	font-size: 16px;
+}
+
+.tk-offer__units {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+}
+
+/* گروه فقط برای پنهان کردن یک‌جای «عدد + جداکننده» است، نه چیدمان */
+.tk-offer__group {
+	display: contents;
+}
+
+.tk-offer__unit {
+	display: inline-flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 2px;
+	box-sizing: border-box;
+	line-height: 1.2;
+}
+
+.tk-offer__num {
+	display: inline-block;
+	min-width: 1.2em;
+	font-size: 14px;
+	font-weight: 500;
+	text-align: center;
+}
+
+.tk-offer__label {
+	color: #79697b;
+	font-size: 11px;
+}
+
+.tk-offer__sep {
+	font-size: 14px;
+	font-weight: 500;
+	line-height: 1;
+}
+
+.tk-offer__end {
+	font-size: 14px;
+	font-weight: 500;
+}
+
+/* ---------- جداکننده و لینک ---------- */
+
+.tk-offer__divider {
+	display: var(--tk-offer-divider, block);
+	grid-area: divider;
+	width: 1px;
+	height: 15px;
+	background: var(--tk-offer-line);
+}
+
+.tk-offer__link {
+	display: inline-flex;
+	grid-area: link;
+	align-items: center;
+	gap: 6px;
+	color: var(--tk-offer-text);
+	font-size: 13px;
+	font-weight: 700;
+	line-height: 1.4;
+	text-decoration: none;
+	white-space: nowrap;
+	transition: color 0.2s ease;
+}
+
+.tk-offer__link:hover,
+.tk-offer__link:focus,
+.tk-offer__link:visited {
+	color: var(--tk-offer-text);
+	text-decoration: none;
+}
+
+.tk-offer__link-full {
+	display: var(--tk-offer-link-full, inline);
+}
+
+.tk-offer__link-short {
+	display: var(--tk-offer-link-short, none);
+}
+
+.tk-offer__link-icon {
+	font-size: 16px;
+	transition: translate 0.2s ease;
+}
+
+[dir="rtl"] .tk-offer-flip-rtl-yes .tk-offer__link-icon,
+.rtl .tk-offer-flip-rtl-yes .tk-offer__link-icon {
+	transform: scaleX(-1);
+}
+
+/* ---------- حالت فوری ---------- */
+
+.tk-offer--urgent .tk-offer__num,
+.tk-offer--urgent .tk-offer__sep {
+	color: var(--tk-offer-accent);
+}
+
+@keyframes tk-offer-pulse {
+	0%, 100% { transform: scale(1); }
+	50% { transform: scale(1.18); }
+}
+
+.tk-offer-pulse-yes .tk-offer--urgent .tk-offer__timer-icon {
+	animation: tk-offer-pulse 1s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.tk-offer-pulse-yes .tk-offer--urgent .tk-offer__timer-icon {
+		animation: none;
+	}
+}
+
+/* ---------- موبایل ---------- */
+/*
+ * اندازه‌های طرح موبایل. چیدمان دو ردیفه از کنترل «چیدمان» می‌آید
+ * (mobile_default) که از نقطهٔ شکست واقعی سایت پیروی می‌کند؛ این‌ها فقط
+ * اندازه‌اند و کنترل‌های ریسپانسیو بر آن‌ها غلبه دارند.
+ */
+@media (max-width: 767px) {
+	.tk-offer {
+		/* اگر المنتور پیش‌فرض موبایل کنترل «چیدمان» را چاپ نکرده باشد */
+		--tk-offer-areas: "title link" "timer timer";
+		--tk-offer-cols: 1fr auto;
+		--tk-offer-divider: none;
+		--tk-offer-timer-border: 1px solid var(--tk-offer-line);
+		--tk-offer-timer-padding: 12px 16px;
+		--tk-offer-timer-justify: center;
+		--tk-offer-link-full: none;
+		--tk-offer-link-short: inline;
+
+		padding: 18px 16px;
+		border-radius: 12px;
+		row-gap: 18px;
+	}
+
+	.tk-offer__title-text {
+		font-size: 18px;
+	}
+
+	.tk-offer__num,
+	.tk-offer__sep,
+	.tk-offer__end {
+		font-size: 18px;
+	}
+
+	.tk-offer__units {
+		gap: 12px;
+	}
+
+	.tk-offer__timer {
+		gap: 16px;
+	}
+
+	.tk-offer__timer-icon {
+		font-size: 22px;
+	}
+
+	.tk-offer__link {
+		font-size: 16px;
+	}
+
+	.tk-offer__link-icon {
+		font-size: 20px;
+	}
+}

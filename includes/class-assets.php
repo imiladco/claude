@@ -12,15 +12,20 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 final class Assets {
 
+	/** پایهٔ مشترک (آیکون، راهنمای ویرایشگر)؛ همهٔ استایل‌های ویجت به آن وابسته‌اند */
+	private const COMMON = 'tekto-common';
+
 	/** هندل => مسیر نسبی */
 	private const STYLES = [
 		'tekto-product-price' => 'assets/css/widgets/product-price.css',
 		'tekto-button'        => 'assets/css/widgets/button.css',
+		'tekto-offer-timer'   => 'assets/css/widgets/offer-timer.css',
 	];
 
 	/** هندل => [مسیر نسبی, وابستگی‌ها] */
 	private const SCRIPTS = [
 		'tekto-product-price' => [ 'assets/js/widgets/product-price.js', [ 'jquery' ] ],
+		'tekto-offer-timer'   => [ 'assets/js/widgets/offer-timer.js', [] ],
 	];
 
 	public function hook(): void {
@@ -29,8 +34,10 @@ final class Assets {
 	}
 
 	public function register_styles(): void {
+		wp_register_style( self::COMMON, TEKTO_CORE_URL . 'assets/css/common.css', [], self::version( 'assets/css/common.css' ) );
+
 		foreach ( self::STYLES as $handle => $path ) {
-			wp_register_style( $handle, TEKTO_CORE_URL . $path, [], self::version( $path ) );
+			wp_register_style( $handle, TEKTO_CORE_URL . $path, [ self::COMMON ], self::version( $path ) );
 		}
 	}
 
