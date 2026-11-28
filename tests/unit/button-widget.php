@@ -159,3 +159,13 @@ test( 'button: add to cart without a product', function () {
 	T::contains( 'tk-editor-notice', $html );
 	T::contains( '<button class="tk-button"', $html, 'editor still shows a stylable button' );
 } );
+
+test( 'button: icon colours follow the control unless original colours are kept', function () {
+	$svg = [ 'icon_type' => 'design' ];
+	T::contains( '<span class="tk-button__icon" aria-hidden="true">', render_button( $svg ) );
+	T::contains( '<span class="tk-button__icon is-original-colors" aria-hidden="true">', render_button( $svg + [ 'icon_original_colors' => 'yes' ] ) );
+
+	$css = file_get_contents( TEKTO_CORE_PATH . 'assets/css/widgets/button.css' );
+	T::contains( 'svg [stroke]:not([stroke="none"])', $css, 'hard-coded stroke attributes are overridden' );
+	T::contains( 'svg [style*="stroke"]', $css, 'inline style strokes are overridden' );
+} );

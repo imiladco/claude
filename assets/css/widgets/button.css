@@ -69,9 +69,23 @@
 	height: 1em;
 }
 
-/* SVGهای کتابخانه با fill رنگ می‌گیرند؛ آیکون خطی طرح با stroke */
-.tk-button__icon svg:not([fill="none"]) {
-	fill: currentColor;
+/*
+ * رنگ آیکون = رنگ کنترل «آیکون». SVGهای آپلودی (مثلاً خروجی فیگما) رنگ را
+ * مستقیم روی هر path می‌گذارند (stroke="#2B7FFF" یا style)، پس هر رنگِ
+ * موجود به currentColor برگردانده می‌شود؛ none دست نمی‌خورد تا آیکون خطی
+ * توپر نشود. !important برای style درون SVG لازم است.
+ * گزینهٔ «حفظ رنگ‌های اصلی SVG» این را خاموش می‌کند (آیکون چندرنگ).
+ */
+.tk-button__icon:not(.is-original-colors) svg:not([fill="none"]),
+.tk-button__icon:not(.is-original-colors) svg [fill]:not([fill="none"]),
+.tk-button__icon:not(.is-original-colors) svg [style*="fill"]:not([style*="fill:none"]):not([style*="fill: none"]) {
+	fill: currentColor !important;
+}
+
+.tk-button__icon:not(.is-original-colors) svg [stroke]:not([stroke="none"]),
+.tk-button__icon:not(.is-original-colors) svg[stroke]:not([stroke="none"]),
+.tk-button__icon:not(.is-original-colors) svg [style*="stroke"]:not([style*="stroke:none"]):not([style*="stroke: none"]) {
+	stroke: currentColor !important;
 }
 
 .tk-button__icon i {

@@ -55,7 +55,7 @@ final class Renderer {
 		$html .= '>';
 
 		$text = $has_text ? '<span class="tk-button__text">' . esc_html( $a->text ) . '</span>' : '';
-		$icon = $has_icon ? '<span class="tk-button__icon" aria-hidden="true">' . $icon_html . '</span>' : '';
+		$icon = $has_icon ? '<span class="tk-button__icon' . ( $c->icon_original_colors ? ' is-original-colors' : '' ) . '" aria-hidden="true">' . $icon_html . '</span>' : '';
 
 		$html .= $c->icon_after ? $text . $icon : $icon . $text;
 		$html .= '</' . $a->tag . '>';

@@ -51,6 +51,9 @@ final class Config {
 	/** @var array مقدار کنترل ICONS المنتور */
 	public $icon = [];
 
+	/** @var bool رنگ‌های خودِ SVG حفظ شود (آیکون چندرنگ) */
+	public $icon_original_colors = false;
+
 	/** @var bool آیکون بعد از متن (در RTL یعنی سمت چپ) */
 	public $icon_after = true;
 
@@ -85,6 +88,8 @@ final class Config {
 		$c->icon_type  = self::choice( $s['icon_type'] ?? '', [ self::ICON_NONE, self::ICON_DESIGN, self::ICON_CUSTOM ], self::ICON_DESIGN );
 		$c->icon       = is_array( $s['icon'] ?? null ) ? $s['icon'] : [];
 		$c->icon_after = 'before' !== ( $s['icon_position'] ?? 'after' );
+
+		$c->icon_original_colors = 'yes' === ( $s['icon_original_colors'] ?? '' );
 
 		if ( self::ICON_CUSTOM === $c->icon_type && empty( $c->icon['value'] ) ) {
 			$c->icon_type = self::ICON_NONE;

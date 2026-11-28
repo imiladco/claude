@@ -219,12 +219,19 @@ trait Style_Controls {
 			'selectors'  => [ '{{WRAPPER}} .tk-button__icon' => 'font-size: {{SIZE}}{{UNIT}};' ],
 		] );
 
+		$this->add_control( 'icon_original_colors', [
+			'label'       => esc_html__( 'حفظ رنگ‌های اصلی SVG', 'tekto-core' ),
+			'type'        => Controls_Manager::SWITCHER,
+			'description' => esc_html__( 'برای آیکون چندرنگ. خاموش = رنگ آیکون از تنظیمات زیر می‌آید، حتی اگر SVG رنگ خودش را داشته باشد.', 'tekto-core' ),
+		] );
+
 		$this->add_control( 'icon_stroke', [
 			'label'       => esc_html__( 'ضخامت خط آیکون', 'tekto-core' ),
 			'type'        => Controls_Manager::SLIDER,
 			'range'       => [ 'px' => [ 'min' => 0.5, 'max' => 4, 'step' => 0.25 ] ],
 			'description' => esc_html__( 'برای آیکون‌های خطی مثل آیکون طرح.', 'tekto-core' ),
-			'selectors'   => [ '{{WRAPPER}} .tk-button__icon svg' => 'stroke-width: {{SIZE}};' ],
+			// روی خودِ pathها هم، چون SVGهای آپلودی stroke-width را آنجا می‌گذارند
+			'selectors'   => [ '{{WRAPPER}} .tk-button__icon svg, {{WRAPPER}} .tk-button__icon svg [stroke-width]' => 'stroke-width: {{SIZE}};' ],
 		] );
 
 		$this->start_controls_tabs( 'icon_tabs' );
@@ -234,6 +241,7 @@ trait Style_Controls {
 			'label'     => esc_html__( 'رنگ', 'tekto-core' ),
 			'type'      => Controls_Manager::COLOR,
 			'selectors' => [ '{{WRAPPER}} .tk-button__icon' => 'color: {{VALUE}};' ],
+			'condition' => [ 'icon_original_colors!' => 'yes' ],
 		] );
 		$this->end_controls_tab();
 
@@ -242,6 +250,7 @@ trait Style_Controls {
 			'label'     => esc_html__( 'رنگ', 'tekto-core' ),
 			'type'      => Controls_Manager::COLOR,
 			'selectors' => [ '{{WRAPPER}} .tk-button:hover .tk-button__icon, {{WRAPPER}} .tk-button:focus-visible .tk-button__icon' => 'color: {{VALUE}};' ],
+			'condition' => [ 'icon_original_colors!' => 'yes' ],
 		] );
 		$this->add_control( 'icon_hover_shift', [
 			'label'      => esc_html__( 'جابه‌جایی افقی', 'tekto-core' ),
