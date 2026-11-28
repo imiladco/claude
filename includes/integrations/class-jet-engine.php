@@ -58,4 +58,124 @@ final class Jet_Engine {
 
 		return is_object( $object ) ? $object : null;
 	}
+
+	/* ---------------- قالب‌های Listing ---------------- */
+
+	public const LISTING_POST_TYPE = 'jet-engine';
+
+	/**
+	 * قالب‌های Listing منتشرشده برای کنترل انتخاب (SELECT2 جست‌وجوپذیر).
+	 * قالب‌هایی که منبعشان محصول است اول می‌آیند و برچسب منبع می‌گیرند.
+	 *
+	 * @return array<int,string>
+	 */
+	public static function listing_options(): array {
+		if ( ! post_type_exists( self::LISTING_POST_TYPE ) ) {
+			return [];
+		}
+
+		$posts = get_posts( [
+			'post_type'      => self::LISTING_POST_TYPE,
+			'post_status'    => 'publish',
+			'posts_per_page' => 300,
+			'orderby'        => 'title',
+			'order'          => 'ASC',
+			'no_found_rows'  => true,
+		] );
+
+		$products = [];
+		$others   = [];
+		foreach ( $posts as $post ) {
+			$type  = self::listing_post_type( $post->ID );
+			$label = ( '' !== $post->post_title ? $post->post_title : '#' . $post->ID ) . ( '' !== $type ? ' — ' . $type : '' );
+
+			if ( 'product' === $type ) {
+				$products[ $post->ID ] = $label;
+			} else {
+				$others[ $post->ID ] = $label;
+			}
+		}
+
+		return $products + $others;
+	}
+
+	/** نوع پستِ منبع یک قالب Listing (اگر از نوع پست باشد) */
+	public static function listing_post_type( int $listing_id ): string {
+		$data = get_post_meta( $listing_id, '_listing_data', true );
+
+		if ( is_array( $data ) && ! empty( $data['post_type'] ) ) {
+			return (string) $data['post_type'];
+		}
+
+		$settings = get_post_meta( $listing_id, '_elementor_page_settings', true );
+
+		return is_array( $settings ) && ! empty( $settings['listing_post_type'] ) ? (string) $settings['listing_post_type'] : '';
+	}
+
+	/**
+	 * آیا این شناسه یک قالب Listing منتشرشده و بدون رمز است؟
+	 *
+	 * حیاتی از نظر امنیتی: شناسه می‌تواند از مسیر ایجکس بیاید و مستقیم به
+	 * رندر محتوا داده می‌شود؛ بدون این بررسی محتوای هر نوشتهٔ خصوصی یا
+	 * پیش‌نویس قابل خواندن می‌شد.
+	 */
+	public static function is_listing( int $listing_id ): bool {
+		if ( $listing_id <= 0 ) {
+			return false;
+		}
+
+		$post = get_post( $listing_id );
+
+		return $post instanceof \WP_Post
+			&& self::LISTING_POST_TYPE === $post->post_type
+			&& 'publish' === $post->post_status
+			&& '' === $post->post_password;
+	}
+
+	/**
+	 * رندر قالب Listing برای یک شیء (معمولاً محصول).
+	 *
+	 * همان روشی که در الماسارا روی سایت واقعی کار کرده: شیء جاری جت‌انجین
+	 * برای تگ‌ها و ویجت‌های پویای جت‌انجین (و ویجت‌های تکتو)، و $post سراسری
+	 * برای تگ‌های پویای خودِ المنتور. هر دو بعد از رندر برمی‌گردند، حتی اگر
+	 * رندر خطا بدهد.
+	 */
+	public static function render_listing( int $listing_id, \WP_Post $object ): string {
+		if ( ! self::is_listing( $listing_id ) || ! class_exists( '\Elementor\Plugin' ) ) {
+			return '';
+		}
+
+		global $post;
+		$original = $post;
+		$data     = self::is_active() && isset( jet_engine()->listings->data ) ? jet_engine()->listings->data : null;
+
+		$post = $object; // phpcs:ignore WordPress.WP.GlobalVariablesOverride
+		setup_postdata( $post );
+
+		if ( $data && method_exists( $data, 'set_current_object' ) ) {
+			$data->set_current_object( $object );
+		}
+
+		try {
+			$content = (string) \Elementor\Plugin::$instance->frontend->get_builder_content_for_display( $listing_id );
+		} finally {
+			if ( $data && method_exists( $data, 'reset_current_object' ) ) {
+				$data->reset_current_object();
+			}
+
+			$post = $original; // phpcs:ignore WordPress.WP.GlobalVariablesOverride
+			if ( $post instanceof \WP_Post ) {
+				setup_postdata( $post );
+			} else {
+				wp_reset_postdata();
+			}
+		}
+
+		if ( '' === trim( $content ) ) {
+			// قالبی که با المنتور ساخته نشده (مثلاً ویرایشگر بلوک جت‌انجین)
+			$content = (string) apply_filters( 'the_content', get_post_field( 'post_content', $listing_id ) );
+		}
+
+		return $content;
+	}
 }

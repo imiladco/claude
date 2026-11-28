@@ -37,3 +37,4 @@ jobs:
         run: |
           node tests/js/run.mjs
           node tests/js/timer.mjs
+          node tests/js/slider.mjs

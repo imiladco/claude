@@ -1,0 +1,220 @@
+/**
+ * ویجت اسلایدر محصولات.
+ *
+ * هستهٔ لازمِ سوایپر همین‌جاست تا به نام یا نسخهٔ استایل سوایپرِ المنتور
+ * وابسته نباشد. پیش از اجرای اسکریپت، اسلایدها با همان متغیرهای «تعداد در
+ * نما» و «فاصله» چیده می‌شوند؛ پس بارگذاری صفحه پرش ندارد.
+ */
+
+.tk-ps {
+	--tk-ps-per-view: 4;
+	--tk-ps-gap: 20px;
+	--tk-ps-bleed-y: 24px;
+	--tk-ps-bleed-x: 0px;
+	--tk-ps-arrows: flex;
+	--tk-ps-arrows-idle: 1;
+	--tk-ps-arrows-shift: 0px;
+	--tk-ps-arrows-x: -17px;
+	--tk-ps-arrows-y: 0px;
+	--tk-ps-accent: #ff491a;
+
+	position: relative;
+}
+
+/* ---------- قاب و هستهٔ سوایپر ---------- */
+
+/* فضای سایه: پدینگ داخلی + مارجین منفی برابر، تا هاور کارت بریده نشود
+   ولی جای اسلایدر در صفحه عوض نشود */
+.tk-ps__viewport {
+	position: relative;
+	z-index: 1;
+	box-sizing: content-box;
+	margin: calc(-1 * var(--tk-ps-bleed-y)) calc(-1 * var(--tk-ps-bleed-x));
+	padding: var(--tk-ps-bleed-y) var(--tk-ps-bleed-x);
+	overflow: hidden;
+	list-style: none;
+}
+
+.tk-ps .swiper-wrapper {
+	position: relative;
+	z-index: 1;
+	display: flex;
+	box-sizing: content-box;
+	width: 100%;
+	height: 100%;
+	transition-property: transform;
+}
+
+.tk-ps .swiper-slide {
+	position: relative;
+	flex-shrink: 0;
+	box-sizing: border-box;
+	height: 100%;
+	transition-property: transform;
+}
+
+/* پیش از اجرای اسکریپت: همان چیدمان با CSS */
+.tk-ps:not(.is-ready) .swiper-wrapper {
+	gap: var(--tk-ps-gap);
+}
+
+.tk-ps:not(.is-ready) .swiper-slide {
+	width: calc((100% - (var(--tk-ps-per-view) - 1) * var(--tk-ps-gap)) / var(--tk-ps-per-view));
+}
+
+.tk-ps-equal-yes .swiper-wrapper {
+	align-items: stretch;
+}
+
+.tk-ps-equal-yes .swiper-slide {
+	height: auto;
+}
+
+/* اسلاید ← سند قالب Listing (.elementor) ← کانتینر/سکشن بیرونیِ کارت.
+   هر دو لایه باید کش بیایند تا حاشیه و پس‌زمینهٔ کارت هم‌قد شوند. */
+.tk-ps-equal-yes .swiper-slide > * {
+	display: flex;
+	flex-direction: column;
+	height: 100%;
+}
+
+.tk-ps-equal-yes .swiper-slide > * > :only-child {
+	flex: 1 1 auto;
+}
+
+.tk-ps .swiper-grab {
+	cursor: grab;
+}
+
+/* ---------- فلش‌ها ---------- */
+
+/* لایه‌ای هم‌اندازهٔ اسلایدر؛ فلش‌ها با flex جا می‌گیرند */
+.tk-ps__nav {
+	position: absolute;
+	z-index: 3;
+	inset: 0;
+	display: var(--tk-ps-arrows);
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+	margin-inline: var(--tk-ps-arrows-x);
+	transform: translateY(var(--tk-ps-arrows-y));
+	pointer-events: none;
+}
+
+.tk-ps__arrow {
+	display: inline-flex;
+	flex-shrink: 0;
+	align-items: center;
+	justify-content: center;
+	box-sizing: border-box;
+	width: 35px;
+	height: 35px;
+	margin: 0;
+	padding: 0;
+	border: 0 solid transparent;
+	border-radius: 6px;
+	background-color: var(--tk-ps-accent);
+	color: #fff;
+	font-size: 18px;
+	line-height: 1;
+	cursor: pointer;
+	opacity: var(--tk-ps-arrows-idle);
+	pointer-events: auto;
+	transition: opacity 0.25s ease, transform 0.25s ease, background-color 0.2s ease, color 0.2s ease;
+	-webkit-tap-highlight-color: transparent;
+}
+
+/* حالت «هنگام هاور»: پنهان و کمی به داخل؛ با هاور یا فوکوس کیبورد ظاهر */
+.tk-ps__arrow--prev {
+	transform: translateX(calc(var(--tk-ps-arrows-shift) * -1));
+}
+
+.tk-ps__arrow--next {
+	transform: translateX(var(--tk-ps-arrows-shift));
+}
+
+.rtl .tk-ps__arrow--prev,
+[dir="rtl"] .tk-ps__arrow--prev {
+	transform: translateX(var(--tk-ps-arrows-shift));
+}
+
+.rtl .tk-ps__arrow--next,
+[dir="rtl"] .tk-ps__arrow--next {
+	transform: translateX(calc(var(--tk-ps-arrows-shift) * -1));
+}
+
+.tk-ps:hover .tk-ps__arrow,
+.tk-ps:focus-within .tk-ps__arrow {
+	opacity: 1;
+	transform: none;
+}
+
+/* صفحهٔ لمسی هاور ندارد؛ فلشِ «هنگام هاور» آنجا هرگز دیده نمی‌شد */
+@media (hover: none) {
+	.tk-ps__arrow {
+		opacity: 1;
+		transform: none;
+	}
+}
+
+.tk-ps__arrow:hover,
+.tk-ps__arrow:focus {
+	background-color: var(--tk-ps-accent);
+	color: #fff;
+}
+
+.tk-ps__arrow:focus-visible {
+	outline: 2px solid var(--tk-ps-accent);
+	outline-offset: 2px;
+}
+
+.tk-ps__arrow.is-disabled {
+	opacity: 0.35;
+	cursor: default;
+}
+
+.tk-ps-disabled-hide .tk-ps__arrow.is-disabled {
+	visibility: hidden;
+}
+
+/* سوایپر وقتی همهٔ کارت‌ها جا شوند فلش‌ها را قفل می‌کند */
+.tk-ps__arrow.swiper-button-lock,
+.tk-ps--empty .tk-ps__nav,
+.tk-ps:not(.is-ready) .tk-ps__nav {
+	display: none;
+}
+
+/* آیکون‌های طرح «به سمت جلو» برای راست‌به‌چپ کشیده شده‌اند */
+body:not(.rtl) .tk-ps__arrow-icon.is-design svg {
+	transform: scaleX(-1);
+}
+
+/* ---------- وضعیت‌ها ---------- */
+
+.tk-ps [hidden] {
+	display: none !important;
+}
+
+.tk-ps__empty {
+	padding: 32px 16px;
+	color: #79697b;
+	text-align: center;
+}
+
+.tk-ps.is-loading .tk-ps__viewport {
+	opacity: 0.45;
+	pointer-events: none;
+	transition: opacity 0.2s ease;
+}
+
+.tk-ps__placeholder {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	min-height: 280px;
+	border: 1px dashed #d6d1d6;
+	border-radius: 12px;
+	color: #79697b;
+	font-size: 13px;
+}

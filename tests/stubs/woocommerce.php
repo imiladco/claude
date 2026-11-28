@@ -95,6 +95,8 @@ function jet_engine() {
 					public function __construct() {
 						$this->data = new class() {
 							public function get_current_object() { return $GLOBALS['jet_current']; }
+							public function set_current_object( $o ) { $GLOBALS['jet_stack'][] = $GLOBALS['jet_current']; $GLOBALS['jet_current'] = $o; }
+							public function reset_current_object() { $GLOBALS['jet_current'] = array_pop( $GLOBALS['jet_stack'] ); }
 						};
 					}
 				};

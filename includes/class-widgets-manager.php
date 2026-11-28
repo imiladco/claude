@@ -20,6 +20,7 @@ final class Widgets_Manager {
 		Widgets\Product_Price\Product_Price::class => [ 'woocommerce' ],
 		Widgets\Button\Button::class               => [],
 		Widgets\Offer_Timer\Offer_Timer::class     => [],
+		Widgets\Product_Slider\Product_Slider::class => [ 'woocommerce', 'jet-engine' ],
 	];
 
 	public function hook(): void {

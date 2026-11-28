@@ -48,7 +48,24 @@ abstract class Widget_Base {
 	public function end_controls_tab() { $this->log[] = [ 'end_tab', null, [] ]; }
 	public function add_control( $id, $args = [] ) { $this->log[] = [ 'control', $id, $args ]; }
 	public function add_responsive_control( $id, $args = [] ) { $this->log[] = [ 'responsive', $id, $args ]; }
-	public function add_group_control( $type, $args = [] ) { $this->log[] = [ 'group', $args['name'], $args ]; }
+	/**
+	 * زیرفیلدهایی که المنتور واقعاً برای هر گروه می‌سازد. نام کنترلی که با
+	 * یکی از این‌ها یکی باشد در المنتور «Cannot redeclare control» می‌دهد.
+	 */
+	public const GROUP_FIELDS = [
+		'typography'  => [ 'typography', 'font_family', 'font_size', 'font_weight', 'text_transform', 'font_style', 'text_decoration', 'line_height', 'letter_spacing', 'word_spacing' ],
+		'background'  => [ 'background', 'color', 'color_stop', 'color_b', 'color_b_stop', 'gradient_type', 'gradient_angle', 'gradient_position', 'image', 'position', 'attachment', 'repeat', 'size' ],
+		'border'      => [ 'border', 'width', 'color' ],
+		'box-shadow'  => [ 'box_shadow_type', 'box_shadow', 'box_shadow_position' ],
+		'text-shadow' => [ 'text_shadow_type', 'text_shadow' ],
+	];
+
+	public function add_group_control( $type, $args = [] ) {
+		$this->log[] = [ 'group', $args['name'], $args ];
+		foreach ( self::GROUP_FIELDS[ $type ] ?? [] as $field ) {
+			$this->log[] = [ 'group_field', $args['name'] . '_' . $field, [] ];
+		}
+	}
 	public function get_settings_for_display() { return $this->settings; }
 	public function get_id() { return 'w123'; }
 	public function render_public() { $this->render(); }
@@ -65,8 +82,21 @@ class Plugin {
 	public static $instance;
 	public $editor;
 	public $preview;
+	public $frontend;
+	public $documents;
 }
 
 Plugin::$instance          = new Plugin();
 Plugin::$instance->editor  = new class() { public $edit = false; public function is_edit_mode() { return $this->edit; } };
 Plugin::$instance->preview = new class() { public function is_preview_mode() { return false; } };
+/** رندر قالب: شناسهٔ قالب و شیء جاری جت‌انجین را چاپ می‌کند تا تست ببیند چه چیزی با چه کانتکستی رندر شد */
+Plugin::$instance->frontend = new class() {
+	public function get_builder_content_for_display( $id ) {
+		$obj = $GLOBALS['jet_current'];
+		$GLOBALS['el_rendered'][] = [ $id, $obj ? $obj->ID : null, $GLOBALS['post']->ID ?? null ];
+		return '<div class="elementor elementor-' . $id . '">card ' . ( $obj ? $obj->ID : '?' ) . '</div>';
+	}
+};
+Plugin::$instance->documents = new class() {
+	public function get_current() { return null; }
+};

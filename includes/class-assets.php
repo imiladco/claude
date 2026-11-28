@@ -20,12 +20,14 @@ final class Assets {
 		'tekto-product-price' => 'assets/css/widgets/product-price.css',
 		'tekto-button'        => 'assets/css/widgets/button.css',
 		'tekto-offer-timer'   => 'assets/css/widgets/offer-timer.css',
+		'tekto-product-slider' => 'assets/css/widgets/product-slider.css',
 	];
 
 	/** هندل => [مسیر نسبی, وابستگی‌ها] */
 	private const SCRIPTS = [
 		'tekto-product-price' => [ 'assets/js/widgets/product-price.js', [ 'jquery' ] ],
 		'tekto-offer-timer'   => [ 'assets/js/widgets/offer-timer.js', [] ],
+		'tekto-product-slider' => [ 'assets/js/widgets/product-slider.js', [] ],
 	];
 
 	public function hook(): void {
