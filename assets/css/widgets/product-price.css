@@ -108,7 +108,55 @@
 }
 
 /* ---------- موبایل ---------- */
-/* طرح موبایل هنوز نرسیده؛ تا آن موقع همان پیش‌فرض‌های دسکتاپ. */
+/*
+ * قیمت فعلی بالا، بج + قیمت پیشین زیرش، هر دو از راست.
+ * ترتیب DOM ثابت است (گروه پیشین اول)؛ column-reverse جایشان را عوض می‌کند.
+ * ۷۶۷px همان نقطهٔ شکست پیش‌فرض موبایل المنتور است؛ کنترل‌های ریسپانسیو
+ * ویجت از نقطهٔ شکست واقعی سایت پیروی می‌کنند و بر این‌ها غلبه دارند.
+ */
+@media (max-width: 767px) {
+	.tk-price {
+		flex-direction: column-reverse;
+		align-items: flex-start;
+		justify-content: flex-start;
+		gap: 8px;
+	}
+
+	.tk-price__old-group {
+		gap: 8px;
+	}
+
+	.tk-price__current,
+	.tk-price__range {
+		gap: 6px;
+	}
+
+	.tk-price__badge {
+		height: 16px;
+		padding: 0 8px;
+		border-radius: 3px;
+		font-size: 12px;
+	}
+
+	.tk-price__old {
+		font-size: 12px;
+		text-decoration-thickness: 1px;
+	}
+
+	.tk-price__current .tk-price__amount {
+		font-size: 15px;
+	}
+
+	.tk-price__current .tk-price__currency {
+		font-size: 13px;
+	}
+
+	.tk-price__prefix,
+	.tk-price__separator,
+	.tk-price__message {
+		font-size: 11px;
+	}
+}
 
 /* راهنمای ویرایشگر؛ بیرون از ویرایشگر هرگز چاپ نمی‌شود */
 .tk-editor-notice {
