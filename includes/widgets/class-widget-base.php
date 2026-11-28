@@ -16,21 +16,15 @@ abstract class Widget_Base extends \Elementor\Widget_Base {
 		return [ Widgets_Manager::CATEGORY ];
 	}
 
-	/**
-	 * بدون دیواید اضافهٔ elementor-widget-container (المنتور ۳.۲۴+)؛
-	 * در نسخه‌های قدیمی‌تر المنتور این متد صدا زده نمی‌شود و بی‌اثر است.
+	/*
+	 * عمداً has_widget_inner_wrapper() و is_dynamic_content() بازتعریف
+	 * نمی‌شوند:
+	 *  - has_widget_inner_wrapper = false ویجت را به پشتهٔ کنترل
+	 *    «common-optimized» می‌برد. افزونه‌هایی که به تب Advanced کنترل
+	 *    اضافه می‌کنند (مثل Dynamic Visibility جت‌انجین) فقط به «common»
+	 *    قلاب می‌زنند و پنل المنتور روی لودینگ می‌ماند.
+	 *  - is_dynamic_content در المنتور به‌طور پیش‌فرض true است.
 	 */
-	public function has_widget_inner_wrapper(): bool {
-		return false;
-	}
-
-	/**
-	 * خروجی وابسته به محتوا (محصول، کاربر، لیستینگ) است؛ کش عنصر المنتور
-	 * نباید آن را بین صفحه‌ها یا آیتم‌های لیستینگ جابه‌جا کند.
-	 */
-	protected function is_dynamic_content(): bool {
-		return true;
-	}
 
 	protected function is_edit_mode(): bool {
 		$elementor = \Elementor\Plugin::$instance;

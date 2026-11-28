@@ -51,7 +51,23 @@ class Product_Price extends Widget_Base {
 		$this->register_style_controls();
 	}
 
+	/**
+	 * المنتور رندر چند ویجت را در یک درخواست ایجکسِ مشترک می‌فرستد؛ یک
+	 * خطای PHP اینجا پاسخ همه را خراب می‌کند و همهٔ ویجت‌های صفحه روی
+	 * لودینگ می‌مانند. پس هیچ خطایی از این ویجت بیرون نمی‌رود.
+	 */
 	protected function render(): void {
+		try {
+			$this->render_price();
+		} catch ( \Throwable $e ) {
+			if ( defined( 'WP_DEBUG' ) && WP_DEBUG ) {
+				error_log( 'Tekto Core product price: ' . $e->getMessage() . ' @ ' . $e->getFile() . ':' . $e->getLine() ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions
+			}
+			$this->editor_notice( __( 'خطا در نمایش قیمت؛ جزئیات در debug.log.', 'tekto-core' ) );
+		}
+	}
+
+	private function render_price(): void {
 		$config  = Config::from_settings( $this->get_settings_for_display() );
 		$product = Product_Resolver::resolve( $config->product_id );
 

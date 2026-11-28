@@ -36,19 +36,25 @@ final class Jet_Engine {
 			return null;
 		}
 
-		$engine = jet_engine();
+		// خطای جت‌انجین (مثلاً تغییر API در نسخهٔ تازه) نباید ویجت را بشکند؛
+		// در بدترین حالت منبع «خودکار» به محصول صفحه برمی‌گردد
+		try {
+			$engine = jet_engine();
 
-		if ( ! is_object( $engine ) || empty( $engine->listings ) || empty( $engine->listings->data ) ) {
+			if ( ! is_object( $engine ) || empty( $engine->listings ) || empty( $engine->listings->data ) ) {
+				return null;
+			}
+
+			$data = $engine->listings->data;
+
+			if ( ! method_exists( $data, 'get_current_object' ) ) {
+				return null;
+			}
+
+			$object = $data->get_current_object();
+		} catch ( \Throwable $e ) {
 			return null;
 		}
-
-		$data = $engine->listings->data;
-
-		if ( ! method_exists( $data, 'get_current_object' ) ) {
-			return null;
-		}
-
-		$object = $data->get_current_object();
 
 		return is_object( $object ) ? $object : null;
 	}

@@ -191,3 +191,20 @@ test( 'widget: renders the JetEngine listing product', function () {
 	$w->render_public();
 	T::contains( '۵.۰۰۰', ob_get_clean() );
 } );
+
+test( 'widget: a failure inside render never escapes', function () {
+	add_filter( 'tekto_core/product_price/data', function () { throw new RuntimeException( 'boom' ); } );
+	$GLOBALS['jet_current'] = new WC_Product( 71, [ 'price' => '1', 'regular' => '1' ] );
+	$w = new Product_Price();
+	$w->settings = default_settings();
+	ob_start();
+	$w->render_public();
+	T::eq( '', ob_get_clean(), 'frontend shows nothing' );
+
+	\Elementor\Plugin::$instance->editor->edit = true;
+	ob_start();
+	$w->render_public();
+	$html = ob_get_clean();
+	\Elementor\Plugin::$instance->editor->edit = false;
+	T::contains( 'tk-editor-notice', $html, 'editor sees a notice' );
+} );
