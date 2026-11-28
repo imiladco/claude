@@ -18,6 +18,7 @@ final class Widgets_Manager {
 	/** کلاس ویجت => وابستگی‌های اختیاری لازم */
 	private const WIDGETS = [
 		Widgets\Product_Price\Product_Price::class => [ 'woocommerce' ],
+		Widgets\Button\Button::class               => [],
 	];
 
 	public function hook(): void {

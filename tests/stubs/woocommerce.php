@@ -34,6 +34,14 @@ class WC_Product {
 	public function exists() { return true; }
 	public function get_children() { return $this->children; }
 	public function variation_is_visible() { return $this->visible; }
+	public $sku = '';
+	public function get_type() { return $this->type; }
+	public function get_sku() { return $this->sku; }
+	public function get_permalink() { return 'https://shop.test/product/' . $this->id; }
+	public function add_to_cart_url() { return 'simple' === $this->type ? '?add-to-cart=' . $this->id : $this->get_permalink(); }
+	public function add_to_cart_text() { return 'simple' === $this->type ? 'افزودن به سبد' : 'انتخاب گزینه‌ها'; }
+	public function add_to_cart_description() { return 'افزودن «محصول ' . $this->id . '» به سبد'; }
+	public function supports( $feature ) { return 'ajax_add_to_cart' === $feature && 'simple' === $this->type; }
 
 	/** همان رفتار ووکامرس: کمینه/بیشینه روی گزینه‌های قابل‌نمایش، با مالیات */
 	public function get_variation_price( $which = 'min', $for_display = false ) {

@@ -1,0 +1,123 @@
+/**
+ * ویجت دکمه — پیش‌فرض‌های طرح.
+ * کنترل‌های المنتور با انتخابگر {{WRAPPER}} قوی‌ترند و همیشه برنده‌اند.
+ */
+
+.tk-button-wrap {
+	display: flex;
+	justify-content: var(--tk-button-justify, flex-start);
+}
+
+.tk-button {
+	--tk-button-text: #0c090c;
+	--tk-button-bg: #fff;
+	--tk-button-icon: #2b7fff;
+
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 28px;
+	box-sizing: border-box;
+	width: var(--tk-button-width, auto);
+	margin: 0;
+	padding: 22px 34px;
+	border: 0 solid transparent;
+	border-radius: 20px;
+	background: var(--tk-button-bg);
+	color: var(--tk-button-text);
+	font: inherit;
+	font-size: 28px;
+	line-height: 1.4;
+	text-align: center;
+	text-decoration: none;
+	cursor: pointer;
+	transition: all 0.25s ease;
+	-webkit-tap-highlight-color: transparent;
+}
+
+/* پوسته‌ها معمولاً به a و button رنگ و پس‌زمینه می‌دهند */
+.tk-button:hover,
+.tk-button:focus,
+.tk-button:visited {
+	color: var(--tk-button-text);
+	text-decoration: none;
+}
+
+.tk-button:focus-visible {
+	outline: 2px solid var(--tk-button-icon);
+	outline-offset: 2px;
+}
+
+.tk-button__text {
+	white-space: nowrap;
+}
+
+.tk-button__icon {
+	display: inline-flex;
+	flex-shrink: 0;
+	align-items: center;
+	justify-content: center;
+	color: var(--tk-button-icon);
+	font-size: 38px;
+	line-height: 1;
+	transition: all 0.25s ease;
+}
+
+.tk-button__icon svg {
+	display: block;
+	width: 1em;
+	height: 1em;
+}
+
+/* SVGهای کتابخانه با fill رنگ می‌گیرند؛ آیکون خطی طرح با stroke */
+.tk-button__icon svg:not([fill="none"]) {
+	fill: currentColor;
+}
+
+.tk-button__icon i {
+	font-size: 1em;
+	line-height: 1;
+}
+
+[dir="rtl"] .tk-button-flip-rtl-yes .tk-button__icon,
+.rtl .tk-button-flip-rtl-yes .tk-button__icon {
+	transform: scaleX(-1);
+}
+
+.tk-button--icon-only {
+	padding: 22px;
+}
+
+/* ---------- وضعیت‌ها ---------- */
+
+.tk-button.is-disabled {
+	opacity: 0.5;
+	cursor: not-allowed;
+	pointer-events: none;
+}
+
+/* ووکامرس هنگام افزودن کلاس loading و پس از آن added می‌گذارد */
+.tk-button.loading {
+	opacity: 0.6;
+	cursor: wait;
+	pointer-events: none;
+}
+
+/* ووکامرس روی .added آیکون تیک با ::after می‌گذارد؛ در این طرح لازم نیست */
+.tk-button.added::after,
+.tk-button.loading::after {
+	display: none;
+}
+
+.tk-button-hide-view-cart-yes .added_to_cart {
+	display: none !important;
+}
+
+.tk-editor-notice {
+	margin-bottom: 8px;
+	padding: 6px 10px;
+	border-radius: 4px;
+	background: #fff8e5;
+	color: #6b5200;
+	font-size: 12px;
+}

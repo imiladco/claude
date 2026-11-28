@@ -15,12 +15,20 @@ class Controls_Manager {
 	const SLIDER      = 'slider';
 	const COLOR       = 'color';
 	const DIMENSIONS  = 'dimensions';
+	const URL         = 'url';
+	const ICONS       = 'icons';
+	const HOVER_ANIMATION = 'hover_animation';
 }
 
 class Group_Control_Typography { public static function get_type() { return 'typography'; } }
 class Group_Control_Background { public static function get_type() { return 'background'; } }
 class Group_Control_Border { public static function get_type() { return 'border'; } }
 class Group_Control_Box_Shadow { public static function get_type() { return 'box-shadow'; } }
+class Group_Control_Text_Shadow { public static function get_type() { return 'text-shadow'; } }
+
+class Icons_Manager {
+	public static function render_icon( $icon, $attrs = [] ) { echo '<i class="' . $icon['value'] . '" aria-hidden="true"></i>'; }
+}
 
 /**
  * ضبط‌کنندهٔ کنترل‌ها: به‌جای ساختن پنل، ترتیب فراخوانی‌ها را نگه می‌دارد
@@ -41,6 +49,13 @@ abstract class Widget_Base {
 	public function add_group_control( $type, $args = [] ) { $this->log[] = [ 'group', $args['name'], $args ]; }
 	public function get_settings_for_display() { return $this->settings; }
 	public function render_public() { $this->render(); }
+	public $render_attrs = [];
+	public function add_link_attributes( $key, $url ) {
+		$this->render_attrs[ $key ]['href'] = [ $url['url'] ];
+		if ( ! empty( $url['is_external'] ) ) { $this->render_attrs[ $key ]['target'] = [ '_blank' ]; }
+		if ( ! empty( $url['nofollow'] ) ) { $this->render_attrs[ $key ]['rel'] = [ 'nofollow' ]; }
+	}
+	public function get_render_attributes( $key = '' ) { return $this->render_attrs[ $key ] ?? null; }
 }
 
 class Plugin {

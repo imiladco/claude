@@ -15,6 +15,7 @@ final class Assets {
 	/** هندل => مسیر نسبی */
 	private const STYLES = [
 		'tekto-product-price' => 'assets/css/widgets/product-price.css',
+		'tekto-button'        => 'assets/css/widgets/button.css',
 	];
 
 	/** هندل => [مسیر نسبی, وابستگی‌ها] */
