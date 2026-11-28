@@ -82,13 +82,13 @@ function get_woocommerce_currency_symbol() { return $GLOBALS['wc_settings']['sym
 
 /* ---------- جت‌انجین ---------- */
 
-define( 'JET_ENGINE_VERSION', '3.7.0' );
 
 function jet_engine() {
 	static $engine = null;
 	if ( null === $engine ) {
 		$engine = new class() {
 			public $listings;
+			public function get_version() { return $GLOBALS['jet_version'] ?? '3.7.0'; }
 			public function __construct() {
 				$this->listings = new class() {
 					public $data;

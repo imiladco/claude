@@ -14,12 +14,34 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 final class Jet_Engine {
 
+	/**
+	 * فقط تابع jet_engine() ملاک است. جت‌انجین نسخه‌اش را با متد
+	 * get_version() می‌دهد و نمی‌شود روی ثابت JET_ENGINE_VERSION حساب کرد؛
+	 * بررسی قبلی همین ثابت را می‌خواست و روی سایت واقعی جت‌انجین را
+	 * «نصب‌نشده» می‌دید.
+	 */
 	public static function is_active(): bool {
-		return function_exists( 'jet_engine' ) && defined( 'JET_ENGINE_VERSION' );
+		return function_exists( 'jet_engine' );
 	}
 
+	/** نسخهٔ جت‌انجین؛ رشتهٔ خالی یعنی معلوم نیست */
 	public static function version(): string {
-		return defined( 'JET_ENGINE_VERSION' ) ? (string) JET_ENGINE_VERSION : '0';
+		if ( defined( 'JET_ENGINE_VERSION' ) ) {
+			return (string) JET_ENGINE_VERSION;
+		}
+
+		if ( self::is_active() ) {
+			try {
+				$engine = jet_engine();
+				if ( is_object( $engine ) && method_exists( $engine, 'get_version' ) ) {
+					return (string) $engine->get_version();
+				}
+			} catch ( \Throwable $e ) {
+				return '';
+			}
+		}
+
+		return '';
 	}
 
 	/**

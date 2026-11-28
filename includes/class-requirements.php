@@ -57,8 +57,13 @@ final class Requirements {
 					&& version_compare( WC_VERSION, self::MIN_WC, '>=' );
 
 			case 'jet-engine':
-				return Integrations\Jet_Engine::is_active()
-					&& version_compare( Integrations\Jet_Engine::version(), self::MIN_JET, '>=' );
+				if ( ! Integrations\Jet_Engine::is_active() ) {
+					return false;
+				}
+				// نسخهٔ نامعلوم = بپذیر؛ ردِ اشتباهِ یک جت‌انجین سالم بدتر از
+				// پذیرفتن نسخه‌ای است که به‌هرحال API آن با try و method_exists محافظت شده
+				$version = Integrations\Jet_Engine::version();
+				return '' === $version || version_compare( $version, self::MIN_JET, '>=' );
 		}
 
 		return false;

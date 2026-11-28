@@ -134,3 +134,16 @@ test( 'resolver: non-product objects are skipped', function () {
 	$GLOBALS['wp_the_id'] = 32; // صفحه‌ای که محصول نیست
 	T::eq( null, Product_Resolver::resolve() );
 } );
+
+test( 'jetengine: detected without a version constant, version from get_version()', function () {
+	T::false( defined( 'JET_ENGINE_VERSION' ), 'stub mirrors real JetEngine: no constant' );
+	T::true( \Tekto_Core\Integrations\Jet_Engine::is_active() );
+	T::eq( '3.7.0', \Tekto_Core\Integrations\Jet_Engine::version() );
+	T::true( \Tekto_Core\Requirements::has( 'jet-engine' ) );
+
+	$GLOBALS['jet_version'] = '2.9.0';
+	T::false( \Tekto_Core\Requirements::has( 'jet-engine' ), 'too old' );
+	$GLOBALS['jet_version'] = '';
+	T::true( \Tekto_Core\Requirements::has( 'jet-engine' ), 'unknown version accepted' );
+	unset( $GLOBALS['jet_version'] );
+} );
