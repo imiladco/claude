@@ -246,3 +246,17 @@ test( 'slider controls: balanced, unique, match fixture, Config keys exist', fun
 		T::true( isset( $names[ $key ] ), "Config reads unknown setting {$key}" );
 	}
 } );
+
+test( 'slider css: never gives display to <style> inside a slide', function () {
+	// در ویرایشگر، CSS قالب Listing به‌صورت <style> داخل هر اسلاید می‌آید
+	$css = file_get_contents( TEKTO_CORE_PATH . 'assets/css/widgets/product-slider.css' );
+	$css = preg_replace( '#/\*.*?\*/#s', '', $css );
+	preg_match_all( '/([^{}]+)\{[^}]*display\s*:/', $css, $m );
+	foreach ( $m[1] as $selector ) {
+		foreach ( explode( ',', $selector ) as $one ) {
+			if ( preg_match( '/swiper-slide\s*>\s*(\*|:)/', $one ) ) {
+				T::contains( ':not(style)', $one, 'slide child selector must exclude <style>: ' . trim( $one ) );
+			}
+		}
+	}
+} );

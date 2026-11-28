@@ -70,15 +70,21 @@
 	height: auto;
 }
 
-/* اسلاید ← سند قالب Listing (.elementor) ← کانتینر/سکشن بیرونیِ کارت.
-   هر دو لایه باید کش بیایند تا حاشیه و پس‌زمینهٔ کارت هم‌قد شوند. */
-.tk-ps-equal-yes .swiper-slide > * {
+/*
+ * اسلاید ← سند قالب Listing (.elementor) ← کانتینر/سکشن بیرونیِ کارت.
+ * هر دو لایه باید کش بیایند تا حاشیه و پس‌زمینهٔ کارت هم‌قد شوند.
+ *
+ * هرگز «> *» خالی: در ویرایشگر، المنتور CSS قالب را با یک <style> داخل
+ * همان اسلاید می‌گذارد و display دادن به <style> متن CSS را روی کارت نشان
+ * می‌دهد (همین باگ یک بار رخ داد).
+ */
+.tk-ps-equal-yes .swiper-slide > :not(style):not(script):not(link):not(template) {
 	display: flex;
 	flex-direction: column;
 	height: 100%;
 }
 
-.tk-ps-equal-yes .swiper-slide > * > :only-child {
+.tk-ps-equal-yes .swiper-slide > :not(style):not(script):not(link):not(template) > :not(style):not(script):not(link):not(template):only-of-type {
 	flex: 1 1 auto;
 }
 
