@@ -99,8 +99,16 @@ final class Listing_Styles {
 	 *
 	 * اجرای دوبارهٔ after_enqueue_post_styles امن است: مدیر استایل‌های اتمی
 	 * المنتور فقط سندهایی را که هنوز صف نشده‌اند اضافه می‌کند.
+	 *
+	 * در ویرایشگر فقط فایل خودِ قالب (local-{id}-…) چاپ می‌شود. فایل‌های
+	 * مشترک مثل base-desktop (استایل پایهٔ همهٔ المان‌های اتمی) را ویرایشگر
+	 * خودش دارد؛ چاپ دوباره‌شان وسط صفحه، چون دیرتر از استایل‌های زندهٔ
+	 * ویرایشگر می‌آمد، استایل المان‌های اتمی بقیهٔ صفحه را بازنویسی می‌کرد و
+	 * ویجت‌های صفحه به‌هم می‌ریختند (همین باگ یک بار رخ داد).
+	 *
+	 * @param bool $editing رندر داخل ویرایشگر یا پیش‌نمایش آن
 	 */
-	public static function late_styles( int $listing_id ): string {
+	public static function late_styles( int $listing_id, bool $editing = false ): string {
 		if ( $listing_id <= 0 || ! function_exists( 'wp_styles' ) ) {
 			return '';
 		}
@@ -119,7 +127,7 @@ final class Listing_Styles {
 
 		do_action( 'elementor/frontend/after_enqueue_post_styles' );
 
-		$new = array_values( array_diff( $styles->queue, $before ) );
+		$new = self::printable( array_values( array_diff( $styles->queue, $before ) ), $listing_id, $editing );
 		if ( ! $new ) {
 			return '';
 		}
@@ -128,6 +136,24 @@ final class Listing_Styles {
 		wp_print_styles( $new );
 
 		return (string) ob_get_clean();
+	}
+
+	/**
+	 * کدام هندل‌های تازه چاپ شوند.
+	 *
+	 * @param string[] $handles
+	 * @return string[]
+	 */
+	public static function printable( array $handles, int $listing_id, bool $editing ): array {
+		if ( ! $editing ) {
+			return $handles;
+		}
+
+		$own = 'local-' . $listing_id . '-';
+
+		return array_values( array_filter( $handles, static function ( $handle ) use ( $own ) {
+			return 0 === strpos( (string) $handle, $own );
+		} ) );
 	}
 
 	/** برای تست */

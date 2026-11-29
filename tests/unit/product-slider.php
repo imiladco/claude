@@ -294,3 +294,9 @@ test( 'listing styles: each listing declared to Elementor once, nested sliders t
 	do_action( 'elementor/post/render', 1 );
 	T::eq( [ 1, 31, 44, 1 ], $declared, 'page, its listing, the listing\'s nested listing — each once' );
 } );
+
+test( 'listing styles: in the editor only the listing\'s own stylesheet is printed', function () {
+	$new = [ 'base-desktop', 'local-31-frontend-desktop', 'base-mobile', 'global-classes-frontend-desktop', 'local-310-frontend-desktop', 'local-32-preview-desktop' ];
+	T::eq( [ 'local-31-frontend-desktop' ], \Tekto_Core\Widgets\Product_Slider\Listing_Styles::printable( $new, 31, true ), 'shared base styles would override the editor\'s live styles' );
+	T::eq( $new, \Tekto_Core\Widgets\Product_Slider\Listing_Styles::printable( $new, 31, false ), 'live site: everything the listing needs' );
+} );

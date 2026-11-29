@@ -80,7 +80,7 @@ class Product_Slider extends Widget_Base {
 		}
 
 		// CSS المان‌های اتمیِ قالب Listing، اگر مسیر عادی <head> آن را نیاورده باشد
-		$styles = $config->listing_id ? Listing_Styles::late_styles( $config->listing_id ) : '';
+		$styles = $config->listing_id ? Listing_Styles::late_styles( $config->listing_id, $this->is_edit_mode() ) : '';
 
 		$data = [
 			'element' => $this->get_id(),
