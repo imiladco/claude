@@ -94,11 +94,35 @@ trait List_Controls {
 				'row'  => [ 'title' => esc_html__( 'ردیف تمام‌عرض زیر لیست', 'tekto-core' ), 'icon' => 'eicon-h-align-stretch' ],
 			],
 			'selectors_dictionary' => [
-				'tile' => '--tk-pl-more-span: auto; --tk-pl-more-min: 0px;',
-				'row'  => '--tk-pl-more-span: 1 / -1; --tk-pl-more-min: var(--tk-pl-more-row-height, 50px);',
+				'tile' => '--tk-pl-more-span: span var(--tk-pl-more-cols, 1); --tk-pl-more-auto: auto;',
+				'row'  => '--tk-pl-more-span: 1 / -1; --tk-pl-more-auto: 50px;',
 			],
 			'selectors'            => [ '{{WRAPPER}} .tk-pl' => '{{VALUE}}' ],
 			'description'          => esc_html__( 'برای هر دستگاه جدا؛ طبق طرح، دسکتاپ کاشی و موبایل ردیف.', 'tekto-core' ),
+			'condition'            => [ 'show_more' => 'yes' ],
+		] );
+
+		$this->add_responsive_control( 'more_cols', [
+			'label'       => esc_html__( 'عرض کاشی (ستون)', 'tekto-core' ),
+			'type'        => Controls_Manager::NUMBER,
+			'min'         => 1,
+			'max'         => 8,
+			'description' => esc_html__( 'در حالت کاشی، چند ستون جا بگیرد.', 'tekto-core' ),
+			'selectors'   => [ '{{WRAPPER}} .tk-pl' => '--tk-pl-more-cols: {{VALUE}};' ],
+			'condition'   => [ 'show_more' => 'yes' ],
+		] );
+
+		$this->add_responsive_control( 'more_position', [
+			'label'                => esc_html__( 'ترتیب', 'tekto-core' ),
+			'type'                 => Controls_Manager::CHOOSE,
+			'default'              => 'last',
+			'toggle'               => false,
+			'options'              => [
+				'first' => [ 'title' => esc_html__( 'اولین خانه', 'tekto-core' ), 'icon' => 'eicon-v-align-top' ],
+				'last'  => [ 'title' => esc_html__( 'آخرین خانه', 'tekto-core' ), 'icon' => 'eicon-v-align-bottom' ],
+			],
+			'selectors_dictionary' => [ 'first' => '-1', 'last' => '0' ],
+			'selectors'            => [ '{{WRAPPER}} .tk-pl__more' => 'order: {{VALUE}};' ],
 			'condition'            => [ 'show_more' => 'yes' ],
 		] );
 
@@ -176,18 +200,18 @@ trait List_Controls {
 			'condition' => [ 'show_more' => 'yes' ],
 		] );
 
-		$this->add_group_control( Group_Control_Typography::get_type(), [
-			'name'     => 'more_typography',
-			'selector' => '{{WRAPPER}} .tk-pl__more',
+		$this->add_control( 'heading_more_box', [
+			'label' => esc_html__( 'کادر', 'tekto-core' ),
+			'type'  => Controls_Manager::HEADING,
 		] );
 
 		$this->add_responsive_control( 'more_row_height', [
-			'label'       => esc_html__( 'ارتفاع در حالت ردیف', 'tekto-core' ),
+			'label'       => esc_html__( 'ارتفاع', 'tekto-core' ),
 			'type'        => Controls_Manager::SLIDER,
-			'size_units'  => [ 'px' ],
-			'range'       => [ 'px' => [ 'min' => 30, 'max' => 200 ] ],
-			'description' => esc_html__( 'در حالت کاشی، هم‌ارتفاع کارت‌های همان ردیف است.', 'tekto-core' ),
-			'selectors'   => [ '{{WRAPPER}} .tk-pl' => '--tk-pl-more-row-height: {{SIZE}}{{UNIT}};' ],
+			'size_units'  => [ 'px', 'em', 'vh' ],
+			'range'       => [ 'px' => [ 'min' => 24, 'max' => 400 ] ],
+			'description' => esc_html__( 'برای هر دستگاه جدا. خالی: در حالت کاشی هم‌قد کارت‌های همان ردیف، در حالت ردیف ۵۰ پیکسل.', 'tekto-core' ),
+			'selectors'   => [ '{{WRAPPER}} .tk-pl' => '--tk-pl-more-h: {{SIZE}}{{UNIT}};' ],
 		] );
 
 		$this->add_responsive_control( 'more_justify', [
@@ -199,6 +223,24 @@ trait List_Controls {
 				'flex-end'   => [ 'title' => esc_html__( 'انتها', 'tekto-core' ), 'icon' => 'eicon-h-align-left' ],
 			],
 			'selectors' => [ '{{WRAPPER}} .tk-pl__more' => 'justify-content: {{VALUE}};' ],
+		] );
+
+		$this->add_control( 'heading_more_text', [
+			'label'     => esc_html__( 'متن', 'tekto-core' ),
+			'type'      => Controls_Manager::HEADING,
+			'separator' => 'before',
+		] );
+
+		$this->add_group_control( Group_Control_Typography::get_type(), [
+			'name'     => 'more_typography',
+			'selector' => '{{WRAPPER}} .tk-pl__more',
+		] );
+
+		$this->add_control( 'heading_more_icon', [
+			'label'     => esc_html__( 'آیکون', 'tekto-core' ),
+			'type'      => Controls_Manager::HEADING,
+			'separator' => 'before',
+			'condition' => [ 'more_icon_type!' => 'none' ],
 		] );
 
 		$this->add_responsive_control( 'more_icon_size', [
@@ -217,6 +259,12 @@ trait List_Controls {
 			'range'      => [ 'px' => [ 'min' => 0, 'max' => 40 ] ],
 			'selectors'  => [ '{{WRAPPER}} .tk-pl__more' => 'gap: {{SIZE}}{{UNIT}};' ],
 			'condition'  => [ 'more_icon_type!' => 'none' ],
+		] );
+
+		$this->add_control( 'heading_more_states', [
+			'label'     => esc_html__( 'رنگ‌ها و افکت هاور', 'tekto-core' ),
+			'type'      => Controls_Manager::HEADING,
+			'separator' => 'before',
 		] );
 
 		$this->start_controls_tabs( 'more_tabs' );
@@ -259,6 +307,14 @@ trait List_Controls {
 			] );
 
 			if ( 'hover' === $state ) {
+				$this->add_control( 'more_hover_lift', [
+					'label'      => esc_html__( 'بالا آمدن', 'tekto-core' ),
+					'type'       => Controls_Manager::SLIDER,
+					'size_units' => [ 'px' ],
+					'range'      => [ 'px' => [ 'min' => -12, 'max' => 12 ] ],
+					'selectors'  => [ '{{WRAPPER}} .tk-pl__more:hover' => 'transform: translateY({{SIZE}}{{UNIT}});' ],
+				] );
+
 				$this->add_control( 'more_hover_shift', [
 					'label'      => esc_html__( 'جابه‌جایی آیکون', 'tekto-core' ),
 					'type'       => Controls_Manager::SLIDER,

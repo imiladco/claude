@@ -17,6 +17,8 @@ show_more
 more_text
 more_link
 more_layout
+more_cols
+more_position
 more_icon_type
 more_icon
 more_icon_position
@@ -27,11 +29,15 @@ column_gap
 row_gap
 equal_height
 section_style_more
-more_typography
+heading_more_box
 more_row_height
 more_justify
+heading_more_text
+more_typography
+heading_more_icon
 more_icon_size
 more_icon_gap
+heading_more_states
 more_color
 more_icon_color
 more_background
@@ -42,6 +48,7 @@ more_icon_color_hover
 more_background_hover
 more_edge_color_hover
 more_shadow_hover
+more_hover_lift
 more_hover_shift
 more_border
 more_radius

@@ -8,8 +8,8 @@
 
 .tk-pl {
 	--tk-pl-cols: 3;
-	--tk-pl-more-span: auto;
-	--tk-pl-more-min: 0px;
+	--tk-pl-more-span: span var(--tk-pl-more-cols, 1);
+	--tk-pl-more-auto: auto;
 	--tk-pl-accent: #fe9a00;
 }
 
@@ -46,8 +46,11 @@
 	justify-content: center;
 	gap: 10px;
 	box-sizing: border-box;
-	min-height: var(--tk-pl-more-min);
-	padding: 16px 20px;
+	/* ارتفاع واقعی (نه حداقل): مقدار کنترل، وگرنه کاشی هم‌قد ردیف و ردیف ۵۰px.
+	   پدینگ عمودی صفر است تا ارتفاع‌های کم هم ممکن باشد؛ محتوا با flex وسط است */
+	height: var(--tk-pl-more-h, var(--tk-pl-more-auto));
+	min-height: 0;
+	padding: 0 20px;
 	border: 0 solid transparent;
 	border-radius: 8px;
 	background-color: var(--tk-pl-accent);
@@ -59,7 +62,7 @@
 	line-height: 1.4;
 	text-align: center;
 	text-decoration: none;
-	transition: background-color 0.25s ease, color 0.25s ease, box-shadow 0.25s ease;
+	transition: background-color 0.25s ease, color 0.25s ease, box-shadow 0.25s ease, transform 0.25s ease;
 }
 
 .tk-pl__more:hover,
@@ -124,7 +127,7 @@ body:not(.rtl) .tk-pl__more-icon.is-design svg {
 	.tk-pl {
 		--tk-pl-cols: 1;
 		--tk-pl-more-span: 1 / -1;
-		--tk-pl-more-min: var(--tk-pl-more-row-height, 50px);
+		--tk-pl-more-auto: 50px;
 	}
 
 	.tk-pl__grid {
