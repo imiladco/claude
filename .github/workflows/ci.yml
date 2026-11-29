@@ -39,3 +39,4 @@ jobs:
           node tests/js/timer.mjs
           node tests/js/slider.mjs
           node tests/js/header.mjs
+          node tests/js/brands.mjs

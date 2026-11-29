@@ -1,0 +1,221 @@
+/**
+ * ویجت برندها — پیش‌فرض‌های طرح.
+ *
+ * لوگوها با متغیرهای --tk-brands-gray و --tk-brands-opacity روی هر کادر
+ * سیاه‌وسفید/کم‌رنگ می‌شوند؛ حالت «پررنگ» (برند وسط یا هاور) فقط همان
+ * متغیرها را عوض می‌کند، پس کنترل‌های استایل و حالت‌ها با هم جمع می‌شوند.
+ */
+
+.tk-brands {
+	--tk-brands-per-view: 6;
+	--tk-brands-gap: 20px;
+	--tk-brands-fade: 80px;
+	--tk-brands-gray: 100%;
+	--tk-brands-opacity: 0.8;
+	--tk-brands-line: #e7e4e7;
+	--tk-brands-text: #0c090c;
+
+	display: flex;
+	flex-direction: column;
+	row-gap: 28px;
+	min-width: 0;
+}
+
+/* ---------- سطر عنوان ---------- */
+
+.tk-brands__head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 16px;
+}
+
+.tk-brands__heading {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	min-width: 0;
+}
+
+.tk-brands__icon {
+	color: #ff9b00;
+	font-size: 24px;
+}
+
+.tk-brands__title {
+	margin: 0;
+	padding: 0;
+	color: var(--tk-brands-text);
+	font-size: 20px;
+	font-weight: 700;
+	line-height: 1.4;
+}
+
+.tk-brands__nav {
+	display: flex;
+	flex-shrink: 0;
+	gap: 8px;
+}
+
+/* دوکلاسه تا استایل سراسری دکمهٔ پوسته/کیت المنتور نشت نکند */
+.tk-brands .tk-brands__arrow {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	box-sizing: border-box;
+	width: 40px;
+	height: 40px;
+	margin: 0;
+	padding: 0;
+	border: 1px solid #e8e8e8;
+	border-radius: 8px;
+	background: #fff;
+	box-shadow: none;
+	color: var(--tk-brands-text);
+	font-size: 18px;
+	line-height: 1;
+	cursor: pointer;
+	transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+	-webkit-appearance: none;
+	appearance: none;
+}
+
+.tk-brands .tk-brands__arrow:hover,
+.tk-brands .tk-brands__arrow:focus {
+	background: #fff;
+	color: var(--tk-brands-text);
+}
+
+.tk-brands .tk-brands__arrow:focus:not(:focus-visible) {
+	outline: none;
+}
+
+.tk-brands .tk-brands__arrow.is-disabled {
+	opacity: 0.4;
+	cursor: default;
+}
+
+.tk-brands .tk-brands__arrow.swiper-button-lock {
+	display: none;
+}
+
+/* آیکون‌های طرح «به سمت جلو» برای راست‌به‌چپ کشیده شده‌اند */
+body:not(.rtl) .tk-brands__arrow-icon.is-design svg {
+	transform: scaleX(-1);
+}
+
+/* ---------- اسلایدر (هستهٔ لازم سوایپر + محو لبه‌ها) ---------- */
+
+.tk-brands__viewport {
+	position: relative;
+	overflow: hidden;
+	-webkit-mask-image: linear-gradient(to right, transparent 0, #000 var(--tk-brands-fade), #000 calc(100% - var(--tk-brands-fade)), transparent 100%);
+	mask-image: linear-gradient(to right, transparent 0, #000 var(--tk-brands-fade), #000 calc(100% - var(--tk-brands-fade)), transparent 100%);
+}
+
+.tk-brands .swiper-wrapper {
+	position: relative;
+	display: flex;
+	box-sizing: content-box;
+	width: 100%;
+	align-items: center;
+	transition-property: transform;
+}
+
+.tk-brands .swiper-slide {
+	position: relative;
+	flex-shrink: 0;
+	box-sizing: border-box;
+	transition-property: transform;
+}
+
+/* پیش از اجرای اسکریپت: همان چیدمان با CSS، بدون پرش */
+.tk-brands:not(.is-ready) .swiper-wrapper {
+	gap: var(--tk-brands-gap);
+}
+
+.tk-brands:not(.is-ready) .swiper-slide {
+	width: calc((100% - (var(--tk-brands-per-view) - 1) * var(--tk-brands-gap)) / var(--tk-brands-per-view));
+}
+
+/* ---------- هر برند ---------- */
+
+.tk-brands__item {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	box-sizing: border-box;
+	height: 64px;
+	padding: 12px 20px;
+	border: 1px solid transparent;
+	border-radius: 6px;
+	background-color: transparent;
+	color: #727272;
+	text-decoration: none;
+	transition: border-color 0.35s ease, background-color 0.35s ease, box-shadow 0.35s ease;
+}
+
+.tk-brands__logo {
+	display: block;
+	width: auto;
+	max-width: 100%;
+	height: auto;
+	max-height: 40px;
+	object-fit: contain;
+	filter: grayscale(var(--tk-brands-gray));
+	opacity: var(--tk-brands-opacity);
+	transition: filter 0.35s ease, opacity 0.35s ease;
+}
+
+.tk-brands__name {
+	font-size: 16px;
+	font-weight: 700;
+	white-space: nowrap;
+	opacity: var(--tk-brands-opacity);
+}
+
+/* پررنگ: برند وسط (حالت پیش‌فرض) و هر برند زیر ماوس یا فوکوس کیبورد */
+.tk-brands--highlight-center .swiper-slide-active .tk-brands__item,
+.tk-brands--highlight-center .tk-brands__item:hover,
+.tk-brands--highlight-center .tk-brands__item:focus-visible,
+.tk-brands--highlight-hover .tk-brands__item:hover,
+.tk-brands--highlight-hover .tk-brands__item:focus-visible {
+	--tk-brands-gray: 0%;
+	--tk-brands-opacity: 1;
+
+	border-color: var(--tk-brands-line);
+	background-color: #fff;
+	color: var(--tk-brands-text);
+}
+
+.tk-brands--highlight-none {
+	--tk-brands-gray: 0%;
+	--tk-brands-opacity: 1;
+}
+
+.tk-brands__item:focus-visible {
+	outline: 2px solid #ff9b00;
+	outline-offset: 2px;
+}
+
+/* ---------- موبایل ---------- */
+@media (max-width: 767px) {
+	.tk-brands {
+		--tk-brands-fade: 40px;
+
+		row-gap: 20px;
+	}
+
+	.tk-brands__title {
+		font-size: 18px;
+	}
+
+	.tk-brands__item {
+		height: 56px;
+		padding: 10px 14px;
+	}
+
+	.tk-brands__logo {
+		max-height: 32px;
+	}
+}

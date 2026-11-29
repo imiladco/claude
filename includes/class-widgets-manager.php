@@ -23,6 +23,7 @@ final class Widgets_Manager {
 		Widgets\Product_Slider\Product_Slider::class => [ 'woocommerce', 'jet-engine' ],
 		Widgets\Section_Header\Section_Header::class => [ 'woocommerce' ],
 		Widgets\Sort_Header\Sort_Header::class       => [ 'woocommerce' ],
+		Widgets\Brands\Brands::class                 => [ 'woocommerce' ],
 	];
 
 	public function hook(): void {

@@ -75,13 +75,28 @@ function get_term( $id, $tax ) {
 	return in_array( (int) $id, $GLOBALS['wp_term_ids'], true ) ? (object) [ 'term_id' => (int) $id ] : null;
 }
 function get_term_link( $term ) { return 'https://shop.test/product-category/' . $term->term_id . '/'; }
-function test_term( int $id, string $name, int $count = 1, int $parent = 0 ) {
-	$GLOBALS['wp_term_data'][ $id ] = (object) [ 'term_id' => $id, 'name' => $name, 'count' => $count, 'parent' => $parent ];
+function test_term( int $id, string $name, int $count = 1, int $parent = 0, string $slug = '' ) {
+	$GLOBALS['wp_term_data'][ $id ] = (object) [ 'term_id' => $id, 'name' => $name, 'count' => $count, 'parent' => $parent, 'slug' => '' !== $slug ? $slug : 'term-' . $id ];
 	$GLOBALS['wp_term_ids'][] = $id;
 }
 function esc_attr__( $t, $d = '' ) { return esc_attr( $t ); }
 function rest_url( $path ) { return 'https://shop.test/wp-json/' . $path; }
-function get_terms( $args ) { return array_values( $GLOBALS['wp_term_data'] ?? [] ); }
+function get_terms( $args ) {
+	$terms = array_values( $GLOBALS['wp_term_data'] ?? [] );
+	if ( ! empty( $args['include'] ) ) {
+		$terms = array_values( array_filter( $terms, function ( $t ) use ( $args ) { return in_array( $t->term_id, $args['include'], true ); } ) );
+	}
+	if ( ! empty( $args['hide_empty'] ) ) {
+		$terms = array_values( array_filter( $terms, function ( $t ) { return $t->count > 0; } ) );
+	}
+	return $terms;
+}
+function get_term_meta( $id, $key, $single = false ) { return $GLOBALS['wp_term_meta'][ $id ][ $key ] ?? ''; }
+function wp_get_attachment_image( $id, $size, $icon = false, $attr = [] ) {
+	$a = '';
+	foreach ( $attr as $k => $v ) { $a .= ' ' . $k . '="' . esc_attr( $v ) . '"'; }
+	return '<img src="https://shop.test/logo-' . (int) $id . '-' . $size . '.png"' . $a . '>';
+}
 function is_wp_error( $x ) { return false; }
 function has_term( $terms, $tax, $post ) { return (bool) array_intersect( (array) $terms, $GLOBALS['wp_terms'][ $post ] ?? [] ); }
 /** شبیه‌ساز get_posts فقط برای کوئری Sale_Deadline: فیلتر و مرتب‌سازی روی متای پایان فروش */
@@ -133,4 +148,5 @@ function wp_reset_test_state(): void {
 	$GLOBALS['el_rendered']  = [];
 	$GLOBALS['wc_on_sale']   = [];
 	$GLOBALS['wp_term_data'] = [];
+	$GLOBALS['wp_term_meta'] = [];
 }
