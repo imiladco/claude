@@ -16,15 +16,17 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 class Section_Header extends Widget_Base {
 
-	use Content_Controls;
-	use Style_Controls;
+	use \Tekto_Core\Widgets\Header\Content_Controls;
+	use \Tekto_Core\Widgets\Header\Style_Controls;
+	use Tabs_Content_Controls;
+	use Tabs_Style_Controls;
 
 	public function get_name(): string {
 		return 'tekto-section-header';
 	}
 
 	public function get_title(): string {
-		return esc_html__( 'سربرگ بخش', 'tekto-core' );
+		return esc_html__( 'سربرگ فیلتر اسلایدر محصولات', 'tekto-core' );
 	}
 
 	public function get_icon(): string {
@@ -56,28 +58,12 @@ class Section_Header extends Widget_Base {
 				'link_icon' => Icons::wrap( Icons::inner( $config->link_icon_type, $config->link_icon, 'chevron-left' ), 'tk-sh__link-icon', $config->original_colors ),
 			];
 
-			echo Renderer::render( $config, Tabs::build( $config ), $icons, $this->link_attributes( $config->link ) ); // phpcs:ignore WordPress.Security.EscapeOutput -- Renderer escapes.
+			echo Renderer::render( $config, Tabs::build( $config ), $icons, $this->link_attrs( 'tk_sh_link', $config->link ) ); // phpcs:ignore WordPress.Security.EscapeOutput -- Renderer escapes.
 		} catch ( \Throwable $e ) {
 			if ( defined( 'WP_DEBUG' ) && WP_DEBUG ) {
 				error_log( 'Tekto Core section header: ' . $e->getMessage() . ' @ ' . $e->getFile() . ':' . $e->getLine() ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions
 			}
 			$this->editor_notice( __( 'خطا در نمایش سربرگ؛ جزئیات در debug.log.', 'tekto-core' ) );
 		}
-	}
-
-	/** @return array<string,string> */
-	private function link_attributes( array $link ): array {
-		if ( ! $link ) {
-			return [];
-		}
-
-		$this->add_link_attributes( 'tk_sh_link', $link );
-
-		$attrs = [];
-		foreach ( (array) $this->get_render_attributes( 'tk_sh_link' ) as $name => $values ) {
-			$attrs[ $name ] = implode( ' ', (array) $values );
-		}
-
-		return $attrs;
 	}
 }

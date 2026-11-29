@@ -22,7 +22,31 @@ final class Items {
 	 *
 	 * @param array{categories?:int[]} $filters
 	 */
+	/**
+	 * پیکربندی مؤثر پس از فیلترهای همگام.
+	 *
+	 * ترتیب جایگزین می‌شود (سربرگ ترتیب)، ولی «فقط تخفیف‌دار» فقط می‌تواند
+	 * محدودتر کند: اگر خودِ اسلایدر تخفیف‌دار است، گزینهٔ «جدیدترین» سربرگ آن
+	 * را به همهٔ محصولات باز نمی‌کند.
+	 */
+	public static function effective( Config $c, array $filters ): Config {
+		if ( ! isset( $filters['orderby'] ) && empty( $filters['on_sale'] ) ) {
+			return $c;
+		}
+
+		$e = clone $c;
+		if ( isset( $filters['orderby'] ) ) {
+			$e->orderby = $filters['orderby'];
+			$e->order   = in_array( $filters['orderby'], [ 'title', 'price' ], true ) ? 'ASC' : 'DESC';
+		}
+		$e->on_sale = $c->on_sale || ! empty( $filters['on_sale'] );
+
+		return $e;
+	}
+
 	public static function query_args( Config $c, array $filters = [] ): array {
+		$c = self::effective( $c, $filters );
+
 		$hidden = [ 'exclude-from-catalog' ];
 		if ( $c->hide_out_of_stock ) {
 			$hidden[] = 'outofstock';
@@ -119,6 +143,7 @@ final class Items {
 	 */
 	public static function posts( Config $c, array $filters = [] ): array {
 		$args = self::query_args( $c, $filters );
+		$c    = self::effective( $c, $filters );
 		$wc   = function_exists( 'WC' ) && isset( WC()->query ) && 'rand' !== $c->orderby;
 
 		if ( $wc ) {
@@ -162,10 +187,20 @@ final class Items {
 	 * دسته‌ها باید ترم واقعی product_cat باشند و حداکثر ۲۰ تا؛ بدون این،
 	 * با پیمایش شناسه‌ها می‌شد برای هر عدد دلخواه یک کوئری تازه ساخت.
 	 *
-	 * @return array{categories?:int[]}
+	 * ترتیب باید یکی از گزینه‌های مجاز Config باشد و «تخفیف‌دار» فقط بله/نه.
+	 *
+	 * @return array{categories?:int[],orderby?:string,on_sale?:bool}
 	 */
 	public static function sanitize_filters( array $raw ): array {
 		$filters = [];
+
+		if ( isset( $raw['orderby'] ) && in_array( $raw['orderby'], Config::ORDERBY, true ) ) {
+			$filters['orderby'] = (string) $raw['orderby'];
+		}
+
+		if ( isset( $raw['on_sale'] ) ) {
+			$filters['on_sale'] = in_array( strtolower( (string) $raw['on_sale'] ), [ '1', 'true', 'yes' ], true );
+		}
 
 		$ids = array_slice( array_values( array_unique( array_filter( array_map( 'absint', (array) ( $raw['categories'] ?? [] ) ) ) ) ), 0, 20 );
 		$ids = array_values( array_filter( $ids, static function ( $id ) {

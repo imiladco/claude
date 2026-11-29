@@ -80,8 +80,8 @@ class Offer_Timer extends Widget_Base {
 		];
 
 		$links = [
-			'title' => $this->link_attributes( 'tk_title_link', $config->title_link ),
-			'link'  => $this->link_attributes( 'tk_link', $config->link ),
+			'title' => $this->link_attrs( 'tk_title_link', $config->title_link ),
+			'link'  => $this->link_attrs( 'tk_link', $config->link ),
 		];
 
 		echo ( new Renderer( $config ) )->render( $schedule, $now, $this->get_id(), $icons, $links, $preview ); // phpcs:ignore WordPress.Security.EscapeOutput -- Renderer escapes; icons are static SVG or Elementor output.
@@ -112,21 +112,5 @@ class Offer_Timer extends Widget_Base {
 		$tz = function_exists( 'wp_timezone' ) ? wp_timezone() : new \DateTimeZone( 'UTC' );
 
 		return ( new \DateTimeImmutable( '2024-01-01 00:00:00', $tz ) )->getTimestamp();
-	}
-
-	/** @return array<string,string> */
-	private function link_attributes( string $key, array $link ): array {
-		if ( ! $link ) {
-			return [];
-		}
-
-		$this->add_link_attributes( $key, $link );
-
-		$attrs = [];
-		foreach ( (array) $this->get_render_attributes( $key ) as $name => $values ) {
-			$attrs[ $name ] = implode( ' ', (array) $values );
-		}
-
-		return $attrs;
 	}
 }

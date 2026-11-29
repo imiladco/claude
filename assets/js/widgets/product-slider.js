@@ -12,6 +12,9 @@
  *       detail: { sync: 'offers', filters: { categories: [ 12, 15 ] } }
  *   } ) );
  *
+ *   فیلترها ادغام می‌شوند: { orderby: 'price', on_sale: false } از سربرگ
+ *   ترتیب، دستهٔ انتخاب‌شده از سربرگ فیلتر را پاک نمی‌کند.
+ *
  *   // یا مستقیم
  *   tektoProductSlider.reload( 'offers', { categories: [ 12 ] } );
  *
@@ -33,6 +36,9 @@
 		this.next = el.querySelector( '.tk-ps__arrow--next' );
 		this.empty = el.querySelector( '.tk-ps__empty' );
 		this.request = 0;
+		// وضعیت فیلترهای همگام؛ هر سربرگ کلیدهای خودش را عوض می‌کند
+		// (دسته: categories، ترتیب: orderby و on_sale) و بقیه حفظ می‌شوند
+		this.state = {};
 		this.start();
 	}
 
@@ -106,12 +112,23 @@
 		var self = this;
 		var id = ++this.request;
 		var params = new URLSearchParams();
+		var key;
+
+		for ( key in filters || {} ) {
+			this.state[ key ] = filters[ key ];
+		}
 
 		params.set( 'post_id', this.cfg.post );
 		params.set( 'element_id', this.cfg.element );
-		( ( filters && filters.categories ) || [] ).forEach( function ( cat ) {
+		( this.state.categories || [] ).forEach( function ( cat ) {
 			params.append( 'categories[]', cat );
 		} );
+		if ( this.state.orderby ) {
+			params.set( 'orderby', this.state.orderby );
+		}
+		if ( this.state.on_sale ) {
+			params.set( 'on_sale', '1' );
+		}
 
 		this.el.classList.add( 'is-loading' );
 		this.el.setAttribute( 'aria-busy', 'true' );

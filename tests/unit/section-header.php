@@ -45,9 +45,11 @@ test( 'section header: design defaults', function () {
 	T::contains( 'tk-icon tk-sh__icon', $html );
 	T::contains( '<a class="tk-sh__link" href="https://shop.test/shop/" data-default-href="https://shop.test/shop/">', $html );
 	T::contains( '<span class="tk-sh__link-full">مشاهده همه</span><span class="tk-sh__link-short">همه</span>', $html );
-	T::contains( '<div class="tk-sh__tabs" role="tablist" aria-label="جدید ترین ها">', $html );
-	T::contains( '<button type="button" role="tab" class="tk-sh__tab is-active" aria-selected="true" tabindex="0" data-cat="0" data-href="https://shop.test/shop/">همه دسته ها</button>', $html );
-	T::contains( 'aria-selected="false" tabindex="-1" data-cat="10" data-href="https://shop.test/product-category/10/">ابزار اندازه گیری</button>', $html );
+	T::contains( '<div class="tk-sh__options tk-sh__options--tabs tk-sh__tabs" role="tablist" aria-label="جدید ترین ها">', $html );
+	T::contains( '<button type="button" role="tab" class="tk-sh__option tk-sh__tab is-active" aria-selected="true" tabindex="0" data-filters="{&quot;categories&quot;:[]}" data-href="https://shop.test/shop/"><span class="tk-sh__label">همه دسته ها</span></button>', $html );
+	T::contains( 'aria-selected="false" tabindex="-1" data-filters="{&quot;categories&quot;:[10]}" data-href="https://shop.test/product-category/10/"><span class="tk-sh__label">ابزار اندازه گیری</span></button>', $html );
+	T::contains( '<span class="tk-sh__indicator" aria-hidden="true"></span></div>', $html );
+	T::contains( 'class="tk-sh tk-sh--tabs"', $html );
 	T::contains( '&quot;sync&quot;:&quot;newest&quot;', $html );
 } );
 
@@ -55,17 +57,18 @@ test( 'section header: without a sync id the tabs are links to the categories', 
 	sh_terms();
 	$html = sh_render( [ 'categories' => [ 11 ] ] );
 	T::not_contains( 'role="tablist"', $html );
-	T::contains( '<a class="tk-sh__tab" href="https://shop.test/product-category/11/">لحیم کاری</a>', $html );
+	T::contains( '<a class="tk-sh__option tk-sh__tab" href="https://shop.test/product-category/11/"><span class="tk-sh__label">لحیم کاری</span></a>', $html );
 } );
 
 test( 'section header: tab options', function () {
 	sh_terms();
 	T::not_contains( 'ابزار دستی', sh_render( [ 'categories' => [ 10, 12 ], 'hide_empty' => 'yes', 'sync_id' => 's' ] ), 'empty category hidden' );
-	T::not_contains( 'data-cat="0"', sh_render( [ 'categories' => [ 10 ], 'show_all' => '', 'sync_id' => 's' ] ) );
-	T::contains( '>همه<', sh_render( [ 'categories' => [ 10 ], 'all_text' => 'همه', 'sync_id' => 's' ] ) );
+	T::not_contains( '{&quot;categories&quot;:[]}', sh_render( [ 'categories' => [ 10 ], 'show_all' => '', 'sync_id' => 's' ] ) );
+	T::contains( '{&quot;categories&quot;:[10]}', sh_render( [ 'categories' => [ 10 ], 'show_all' => '', 'sync_id' => 's' ] ) );
+	T::contains( '<span class="tk-sh__label">همه</span>', sh_render( [ 'categories' => [ 10 ], 'all_text' => 'همه', 'sync_id' => 's' ] ) );
 	T::not_contains( 'tk-sh__tabs', sh_render( [ 'categories' => [ 10 ], 'show_tabs' => '' ] ) );
 	T::contains( '>کابل & سیم<', html_entity_decode( sh_render( [ 'categories' => [ 13 ], 'sync_id' => 's' ] ) ), 'entities decoded once' );
-	T::not_contains( 'data-cat="999"', sh_render( [ 'categories' => [ 999 ], 'sync_id' => 's' ] ), 'deleted category skipped' );
+	T::not_contains( '[999]', sh_render( [ 'categories' => [ 999 ], 'sync_id' => 's' ] ), 'deleted category skipped' );
 	T::not_contains( 'tk-sh__desc', sh_render( [ 'description' => '' ] ) );
 	T::not_contains( 'tk-sh__divider', sh_render( [ 'show_divider' => '' ] ) );
 	T::not_contains( 'tk-sh__link', sh_render( [ 'show_link' => '' ] ) );

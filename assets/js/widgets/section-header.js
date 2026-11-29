@@ -1,111 +1,227 @@
 /**
- * ویجت سربرگ بخش — تب‌های دسته‌بندی.
+ * سربرگ‌های اسلایدر (فیلتر دسته و ترتیب) — یک اسکریپت برای هر دو.
  *
- * کلیک روی تب رویداد tekto:sync را با شناسهٔ همگام‌سازی و دستهٔ تب
- * می‌فرستد؛ اسلایدرهای هم‌شناسه گوش می‌دهند (product-slider.js). تب «همه»
- * دستهٔ خالی می‌فرستد، یعنی «برگرد به تنظیمات خودِ اسلایدر». تا اسلایدر
- * tekto:sync-loaded نفرستد، تب‌ها حالت «در حال بارگذاری» دارند.
+ * هر گزینه فیلترهای خودش را در data-filters دارد؛ کلیک همان را با
+ * tekto:sync می‌فرستد و اسلایدرهای هم‌شناسه (product-slider.js) فیلترها
+ * را با هم ادغام می‌کنند، پس سربرگ دسته و سربرگ ترتیب یک اسلایدر را با هم
+ * کنترل می‌کنند.
+ *
+ * انیمیشن: یک نشانگر (خط زیر تب یا قرصِ دور گزینه) نرم به گزینهٔ تازه
+ * می‌لغزد و رنگ متن از همان سمتی که نشانگر می‌آید در متن «جوهر» می‌شود.
+ * تا اسلایدر پاسخ ندهد، روی نشانگر درخششی رد می‌شود.
  */
 ( function () {
 	'use strict';
 
+	var headers = [];
+	var frame = window.requestAnimationFrame ? window.requestAnimationFrame.bind( window ) : function ( fn ) {
+		return setTimeout( fn, 16 );
+	};
+
+	function json( text, fallback ) {
+		try {
+			return JSON.parse( text );
+		} catch ( e ) {
+			return fallback;
+		}
+	}
+
 	function Header( el ) {
 		this.el = el;
-		this.cfg = JSON.parse( el.getAttribute( 'data-tk-sh' ) || '{}' );
-		this.list = el.querySelector( '.tk-sh__tabs[role="tablist"]' );
-		this.tabs = this.list ? Array.prototype.slice.call( this.list.querySelectorAll( '.tk-sh__tab[role="tab"]' ) ) : [];
+		this.cfg = json( el.getAttribute( 'data-tk-sh' ), {} );
+		this.box = el.querySelector( '.tk-sh__options' );
 		this.link = el.querySelector( 'a.tk-sh__link' );
 
-		if ( ! this.tabs.length || ! this.cfg.sync ) {
+		if ( ! this.box ) {
+			return;
+		}
+
+		this.options = Array.prototype.slice.call( this.box.querySelectorAll( '.tk-sh__option' ) );
+		this.indicator = this.box.querySelector( '.tk-sh__indicator' );
+		this.interactive = !! this.cfg.sync && this.box.getAttribute( 'role' ) === 'tablist';
+
+		this.setupIndicator();
+
+		if ( ! this.interactive ) {
 			return;
 		}
 
 		var self = this;
-		this.list.addEventListener( 'click', function ( e ) {
-			var tab = e.target.closest( '.tk-sh__tab[role="tab"]' );
-			if ( tab ) {
-				self.select( tab, true );
+
+		// گزینهٔ پیش‌فرضِ سربرگ با تنظیمات خودِ اسلایدر فرق دارد: یک بار اعمالش کن
+		if ( this.cfg.applyOnLoad && this.active() ) {
+			setTimeout( function () {
+				self.busy( true );
+				document.dispatchEvent( new CustomEvent( 'tekto:sync', {
+					detail: { sync: self.cfg.sync, filters: self.filters( self.active() ), source: self.el },
+				} ) );
+			}, 0 );
+		}
+
+		this.box.addEventListener( 'click', function ( e ) {
+			var option = e.target.closest( '.tk-sh__option' );
+			if ( option ) {
+				self.select( option, true );
 			}
 		} );
-		this.list.addEventListener( 'keydown', function ( e ) {
+		this.box.addEventListener( 'keydown', function ( e ) {
 			self.key( e );
 		} );
 	}
 
-	Header.prototype.cat = function ( tab ) {
-		return parseInt( tab.getAttribute( 'data-cat' ), 10 ) || 0;
+	Header.prototype.active = function () {
+		return this.box.querySelector( '.tk-sh__option.is-active' );
 	};
 
-	/** فقط ظاهر؛ برای هم‌گام شدن با سربرگ دیگری با همان شناسه هم استفاده می‌شود */
-	Header.prototype.mark = function ( tab ) {
-		this.tabs.forEach( function ( t ) {
-			var on = t === tab;
-			t.classList.toggle( 'is-active', on );
-			t.setAttribute( 'aria-selected', on ? 'true' : 'false' );
-			t.tabIndex = on ? 0 : -1;
+	Header.prototype.filters = function ( option ) {
+		return json( option.getAttribute( 'data-filters' ), {} );
+	};
+
+	/* ---------- نشانگر لغزان ---------- */
+
+	Header.prototype.setupIndicator = function () {
+		if ( ! this.indicator ) {
+			return;
+		}
+		var self = this;
+
+		// جای اول بدون انیمیشن، بعد انیمیشن روشن
+		this.box.classList.add( 'has-indicator', 'is-instant' );
+		frame( function () {
+			frame( function () {
+				self.box.classList.remove( 'is-instant' );
+			} );
 		} );
 
-		if ( this.link && this.cfg.followLink ) {
-			this.link.setAttribute( 'href', tab.getAttribute( 'data-href' ) || this.link.getAttribute( 'data-default-href' ) || this.link.getAttribute( 'href' ) );
+		var heading = this.el.querySelector( '.tk-sh__heading' );
+		var again = function () {
+			self.place();
+			// گزینه‌هایی که زیر عنوان شکسته‌اند خط جداکننده لازم ندارند
+			if ( heading && self.box.parentNode === heading ) {
+				var title = heading.querySelector( '.tk-sh__title' );
+				heading.classList.toggle( 'is-wrapped', !! title && self.box.offsetTop > title.offsetTop + title.offsetHeight / 2 );
+			}
+		};
+		again();
+		if ( window.ResizeObserver ) {
+			new ResizeObserver( again ).observe( this.box );
 		}
-
-		// تب انتخاب‌شده در نوار اسکرول‌دار موبایل دیده شود
-		try {
-			tab.scrollIntoView( { block: 'nearest', inline: 'nearest', behavior: 'smooth' } );
-		} catch ( e ) {}
+		window.addEventListener( 'resize', again );
+		if ( document.fonts && document.fonts.ready ) {
+			document.fonts.ready.then( again );
+		}
 	};
 
-	Header.prototype.select = function ( tab, focus ) {
-		if ( focus ) {
-			tab.focus();
+	/** نشانگر را روی گزینهٔ فعال بگذار (موقعیت نسبت به محتوای قابل اسکرول) */
+	Header.prototype.place = function () {
+		var option = this.active();
+		if ( ! this.indicator || ! option ) {
+			return;
 		}
-		if ( tab.classList.contains( 'is-active' ) ) {
+		var s = this.indicator.style;
+		s.width = option.offsetWidth + 'px';
+		s.height = this.box.classList.contains( 'tk-sh__options--pills' ) ? option.offsetHeight + 'px' : '';
+		s.transform = 'translate(' + option.offsetLeft + 'px, ' + ( this.box.classList.contains( 'tk-sh__options--pills' ) ? option.offsetTop : 0 ) + 'px)';
+	};
+
+	/* ---------- انتخاب ---------- */
+
+	/** فقط ظاهر؛ برای هم‌گام شدن با سربرگ دیگری با همان شناسه هم استفاده می‌شود */
+	Header.prototype.mark = function ( option ) {
+		var previous = this.active();
+		if ( previous === option ) {
 			return;
 		}
 
-		this.mark( tab );
+		this.options.forEach( function ( o ) {
+			var on = o === option;
+			o.classList.toggle( 'is-active', on );
+			o.setAttribute( 'aria-selected', on ? 'true' : 'false' );
+			o.tabIndex = on ? 0 : -1;
+		} );
+
+		this.ink( option, previous );
+		this.place();
+
+		if ( this.link && this.cfg.followLink && option.hasAttribute( 'data-href' ) ) {
+			this.link.setAttribute( 'href', option.getAttribute( 'data-href' ) || this.link.getAttribute( 'data-default-href' ) );
+		}
+
+		try {
+			option.scrollIntoView( { block: 'nearest', inline: 'nearest', behavior: 'smooth' } );
+		} catch ( e ) {}
+	};
+
+	/** رنگ متن از سمتی که نشانگر می‌آید در متن پر می‌شود */
+	Header.prototype.ink = function ( option, previous ) {
+		if ( ! previous ) {
+			return;
+		}
+		var from = option.getBoundingClientRect().left < previous.getBoundingClientRect().left ? 'right' : 'left';
+		var classes = [ 'ink-from-left', 'ink-from-right' ];
+
+		this.options.forEach( function ( o ) {
+			o.classList.remove.apply( o.classList, classes );
+		} );
+		void option.offsetWidth; // اجرای دوبارهٔ انیمیشن روی همان گزینه
+		option.classList.add( 'ink-from-' + from );
+
+		var done = function () {
+			option.classList.remove.apply( option.classList, classes );
+		};
+		option.addEventListener( 'animationend', done, { once: true } );
+		setTimeout( done, 900 );
+	};
+
+	Header.prototype.select = function ( option, focus ) {
+		if ( focus ) {
+			option.focus();
+		}
+		if ( option.classList.contains( 'is-active' ) ) {
+			return;
+		}
+
+		this.mark( option );
 		this.busy( true );
 
-		var cat = this.cat( tab );
 		document.dispatchEvent( new CustomEvent( 'tekto:sync', {
-			detail: { sync: this.cfg.sync, filters: { categories: cat ? [ cat ] : [] }, source: this.el },
+			detail: { sync: this.cfg.sync, filters: this.filters( option ), source: this.el },
 		} ) );
 	};
 
 	Header.prototype.busy = function ( on ) {
 		var self = this;
 		clearTimeout( this.timer );
-		this.list.classList.toggle( 'is-busy', on );
+		this.box.classList.toggle( 'is-busy', on );
 		if ( on ) {
-			this.list.setAttribute( 'aria-busy', 'true' );
-			// اگر هیچ اسلایدری پاسخ ندهد (شناسهٔ اشتباه)، تب قفل نماند
+			this.box.setAttribute( 'aria-busy', 'true' );
+			// اگر هیچ اسلایدری پاسخ ندهد (شناسهٔ اشتباه)، حالت انتظار نماند
 			this.timer = setTimeout( function () {
 				self.busy( false );
 			}, 10000 );
 		} else {
-			this.list.removeAttribute( 'aria-busy' );
+			this.box.removeAttribute( 'aria-busy' );
 		}
 	};
 
 	/** کیبورد طبق الگوی tablist: فلش‌ها (با توجه به راست‌به‌چپ)، Home و End */
 	Header.prototype.key = function ( e ) {
-		var i = this.tabs.indexOf( document.activeElement );
+		var i = this.options.indexOf( document.activeElement );
 		if ( i === -1 ) {
 			return;
 		}
 
-		// ویژگی dir نزدیک‌ترین والد؛ اگر نبود، جهت محاسبه‌شدهٔ CSS
 		var holder = this.el.closest( '[dir]' );
 		var rtl = holder ? holder.getAttribute( 'dir' ).toLowerCase() === 'rtl' : getComputedStyle( this.el ).direction === 'rtl';
-		var next = { ArrowRight: rtl ? -1 : 1, ArrowLeft: rtl ? 1 : -1 }[ e.key ];
+		var step = { ArrowRight: rtl ? -1 : 1, ArrowLeft: rtl ? 1 : -1 }[ e.key ];
 		var target = null;
 
-		if ( next ) {
-			target = this.tabs[ ( i + next + this.tabs.length ) % this.tabs.length ];
+		if ( step ) {
+			target = this.options[ ( i + step + this.options.length ) % this.options.length ];
 		} else if ( e.key === 'Home' ) {
-			target = this.tabs[ 0 ];
+			target = this.options[ 0 ];
 		} else if ( e.key === 'End' ) {
-			target = this.tabs[ this.tabs.length - 1 ];
+			target = this.options[ this.options.length - 1 ];
 		}
 
 		if ( target ) {
@@ -114,7 +230,17 @@
 		}
 	};
 
-	var headers = [];
+	/** گزینه‌ای که همهٔ فیلترهایش با رویداد یکی است (کلیدهای دیگر مهم نیستند) */
+	Header.prototype.matching = function ( filters ) {
+		var self = this;
+		return this.options.filter( function ( o ) {
+			var own = self.filters( o );
+			var keys = Object.keys( own );
+			return keys.length && keys.every( function ( k ) {
+				return k in filters && JSON.stringify( own[ k ] ) === JSON.stringify( filters[ k ] );
+			} );
+		} )[ 0 ];
+	};
 
 	function init( root ) {
 		var scope = root && root.querySelectorAll ? root : document;
@@ -130,33 +256,32 @@
 
 	document.addEventListener( 'tekto:sync-loaded', function ( e ) {
 		headers.forEach( function ( h ) {
-			if ( h.list && e.detail && h.cfg.sync === e.detail.sync ) {
+			if ( h.interactive && e.detail && h.cfg.sync === e.detail.sync ) {
 				h.busy( false );
 			}
 		} );
 	} );
 
-	// چند سربرگ با یک شناسه: تب فعالشان یکی بماند
+	// چند سربرگ با یک شناسه و همان نوع فیلتر: گزینهٔ فعالشان یکی بماند
 	document.addEventListener( 'tekto:sync', function ( e ) {
 		var d = e.detail || {};
-		var cat = ( d.filters && d.filters.categories && d.filters.categories[ 0 ] ) || 0;
 		headers.forEach( function ( h ) {
-			if ( h.el === d.source || ! h.list || h.cfg.sync !== d.sync ) {
+			if ( h.el === d.source || ! h.interactive || h.cfg.sync !== d.sync ) {
 				return;
 			}
-			var tab = h.tabs.filter( function ( t ) {
-				return h.cat( t ) === cat;
-			} )[ 0 ];
-			if ( tab ) {
-				h.mark( tab );
+			var option = h.matching( d.filters || {} );
+			if ( option ) {
+				h.mark( option );
 			}
 		} );
 	} );
 
 	window.addEventListener( 'elementor/frontend/init', function () {
 		if ( window.elementorFrontend && window.elementorFrontend.hooks ) {
-			window.elementorFrontend.hooks.addAction( 'frontend/element_ready/tekto-section-header.default', function ( $scope ) {
-				init( $scope[ 0 ] );
+			[ 'tekto-section-header', 'tekto-sort-header' ].forEach( function ( name ) {
+				window.elementorFrontend.hooks.addAction( 'frontend/element_ready/' + name + '.default', function ( $scope ) {
+					init( $scope[ 0 ] );
+				} );
 			} );
 		}
 	} );

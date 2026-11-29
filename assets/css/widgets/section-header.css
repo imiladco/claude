@@ -99,12 +99,155 @@
 	font-size: 16px;
 }
 
-/* ---------- تب‌ها ---------- */
+/* ---------- گزینه‌ها (تب دسته / قرص ترتیب) ---------- */
 
-/* خط زیر همهٔ تب‌ها و خط تب فعال هر دو سایهٔ داخلی‌اند، پس روی هم
-   می‌افتند و با اسکرول افقی هم درست می‌مانند */
-.tk-sh__tabs {
+.tk-sh__options {
+	--tk-sh-idle: var(--tk-sh-muted);
+	--tk-sh-active: var(--tk-sh-accent);
+	--tk-sh-ease: cubic-bezier(0.65, 0, 0.35, 1);
+
+	position: relative;
 	display: flex;
+}
+
+/* انتخابگر دوکلاسه: استایل سراسری دکمهٔ پوسته/کیت المنتور (مثل
+   .elementor-kit-5 button) نباید به گزینه‌ها پس‌زمینه و حاشیه بدهد */
+.tk-sh .tk-sh__option {
+	position: relative;
+	z-index: 1;
+	display: inline-flex;
+	flex: 0 0 auto;
+	align-items: center;
+	justify-content: center;
+	box-sizing: border-box;
+	min-height: 0;
+	margin: 0;
+	border: 0;
+	border-radius: 0;
+	background: transparent;
+	box-shadow: none;
+	color: var(--tk-sh-idle);
+	font: inherit;
+	font-size: 14px;
+	font-weight: 400;
+	letter-spacing: normal;
+	line-height: 1.5;
+	text-decoration: none;
+	text-transform: none;
+	white-space: nowrap;
+	cursor: pointer;
+	transition: color 0.3s ease;
+	-webkit-appearance: none;
+	appearance: none;
+}
+
+.tk-sh .tk-sh__option:hover,
+.tk-sh .tk-sh__option:focus {
+	background: transparent;
+	color: var(--tk-sh-text);
+	text-decoration: none;
+}
+
+.tk-sh .tk-sh__option.is-active {
+	color: var(--tk-sh-active);
+}
+
+.tk-sh .tk-sh__option:focus-visible {
+	outline: 2px solid var(--tk-sh-accent);
+	outline-offset: -2px;
+}
+
+/* پوسته‌ها روی :focus دکمه حاشیهٔ سیاه می‌کشند؛ با کلیک ماوس لازم نیست
+   (حلقهٔ فوکوس کیبورد بالا سر جایش است) */
+.tk-sh .tk-sh__option:focus:not(:focus-visible) {
+	outline: none;
+}
+
+/* نشانگر لغزان؛ جای دقیقش را اسکریپت می‌دهد (بدون اسکریپت، حالت پشتیبان پایین) */
+.tk-sh__indicator {
+	position: absolute;
+	top: 0;
+	left: 0;
+	display: none;
+	box-sizing: border-box;
+	pointer-events: none;
+	transition: transform 0.45s var(--tk-sh-ease), width 0.45s var(--tk-sh-ease), height 0.45s var(--tk-sh-ease);
+	will-change: transform, width;
+}
+
+.tk-sh__options.has-indicator .tk-sh__indicator {
+	display: block;
+}
+
+.tk-sh__options.is-instant .tk-sh__indicator {
+	transition: none;
+}
+
+/* «جوهر»: رنگ فعال از سمتی که نشانگر می‌آید در متن پر می‌شود */
+.tk-sh__option.ink-from-left .tk-sh__label,
+.tk-sh__option.ink-from-right .tk-sh__label {
+	background-size: 200% 100%;
+	-webkit-background-clip: text;
+	background-clip: text;
+	color: transparent;
+	-webkit-text-fill-color: transparent;
+	animation: 0.45s var(--tk-sh-ease) forwards;
+}
+
+.tk-sh__option.ink-from-right .tk-sh__label {
+	background-image: linear-gradient(to left, var(--tk-sh-active) 50%, var(--tk-sh-idle) 50%);
+	background-position: 0 0;
+	animation-name: tk-sh-ink-from-right;
+}
+
+.tk-sh__option.ink-from-left .tk-sh__label {
+	background-image: linear-gradient(to right, var(--tk-sh-active) 50%, var(--tk-sh-idle) 50%);
+	background-position: 100% 0;
+	animation-name: tk-sh-ink-from-left;
+}
+
+@keyframes tk-sh-ink-from-right {
+	to { background-position: 100% 0; }
+}
+
+@keyframes tk-sh-ink-from-left {
+	to { background-position: 0 0; }
+}
+
+/* در انتظار پاسخ اسلایدر: درخشش روی نشانگر */
+.tk-sh__options.is-busy .tk-sh__indicator {
+	background-image: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.75), transparent);
+	background-repeat: no-repeat;
+	background-size: 45% 100%;
+	animation: tk-sh-shimmer 0.9s linear infinite;
+}
+
+@keyframes tk-sh-shimmer {
+	from { background-position: -60% 0; }
+	to { background-position: 160% 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.tk-sh__indicator {
+		transition: none;
+	}
+
+	.tk-sh__option .tk-sh__label {
+		animation: none !important;
+		color: inherit !important;
+		-webkit-text-fill-color: currentColor !important;
+		background: none !important;
+	}
+
+	.tk-sh__options.is-busy .tk-sh__indicator {
+		animation: none;
+	}
+}
+
+/* ---------- تب‌های دسته ---------- */
+
+/* خط زیر همهٔ تب‌ها سایهٔ داخلی است؛ با اسکرول افقی هم درست می‌ماند */
+.tk-sh__options--tabs {
 	flex-wrap: nowrap;
 	column-gap: 36px;
 	row-gap: 8px;
@@ -116,59 +259,67 @@
 	-webkit-overflow-scrolling: touch;
 }
 
-.tk-sh__tabs::-webkit-scrollbar {
+.tk-sh__options--tabs::-webkit-scrollbar {
 	display: none;
 }
 
-/* انتخابگر دوکلاسه: استایل سراسری دکمهٔ پوسته/کیت المنتور (مثل
-   .elementor-kit-5 button) نباید به تب‌ها پس‌زمینه و حاشیه بدهد */
-.tk-sh .tk-sh__tab {
-	display: inline-flex;
-	flex: 0 0 auto;
-	align-items: center;
-	box-sizing: border-box;
-	min-height: 0;
-	margin: 0;
+.tk-sh .tk-sh__options--tabs .tk-sh__option {
 	padding: 0 2px 14px;
-	border: 0;
-	border-radius: 0;
-	background: transparent;
-	box-shadow: none;
-	color: var(--tk-sh-muted);
-	font: inherit;
-	font-size: 14px;
-	font-weight: 400;
-	letter-spacing: normal;
-	line-height: 1.5;
-	text-decoration: none;
-	text-transform: none;
-	white-space: nowrap;
-	cursor: pointer;
 	scroll-snap-align: start;
-	transition: color 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
-	-webkit-appearance: none;
-	appearance: none;
 }
 
-.tk-sh .tk-sh__tab:hover,
-.tk-sh .tk-sh__tab:focus {
-	background: transparent;
-	color: var(--tk-sh-text);
-	text-decoration: none;
+.tk-sh__options--tabs .tk-sh__indicator {
+	top: auto;
+	bottom: 0;
+	height: var(--tk-sh-indicator-width);
+	border-radius: var(--tk-sh-indicator-width);
+	background-color: var(--tk-sh-indicator);
 }
 
-.tk-sh .tk-sh__tab:focus-visible {
-	outline: 2px solid var(--tk-sh-accent);
-	outline-offset: -2px;
-}
-
-.tk-sh .tk-sh__tab.is-active {
+/* بدون اسکریپت: خط زیر خودِ تب فعال */
+.tk-sh .tk-sh__options--tabs:not(.has-indicator) .tk-sh__option.is-active {
 	box-shadow: inset 0 calc(-1 * var(--tk-sh-indicator-width)) 0 var(--tk-sh-indicator);
-	color: var(--tk-sh-accent);
 }
 
-.tk-sh__tabs.is-busy .tk-sh__tab.is-active {
-	opacity: 0.6;
+/* ---------- قرص‌های ترتیب ---------- */
+
+.tk-sh__options--pills {
+	--tk-sh-active: var(--tk-sh-text);
+	--tk-sh-pill-border: #e7e4e7;
+	--tk-sh-pill-bg: transparent;
+
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 4px;
+}
+
+.tk-sh .tk-sh__options--pills .tk-sh__option {
+	padding: 9px 18px;
+	border: 1px solid transparent;
+	border-radius: 8px;
+}
+
+.tk-sh__options--pills .tk-sh__indicator {
+	z-index: 0;
+	border: 1px solid var(--tk-sh-pill-border);
+	border-radius: 8px;
+	background-color: var(--tk-sh-pill-bg);
+}
+
+/* بدون اسکریپت: کادر دور خودِ گزینهٔ فعال */
+.tk-sh .tk-sh__options--pills:not(.has-indicator) .tk-sh__option.is-active {
+	border-color: var(--tk-sh-pill-border);
+	background-color: var(--tk-sh-pill-bg);
+}
+
+/* قرص‌ها کنار عنوان می‌نشینند، جای توضیح. وقتی جا نیست زیر عنوان
+   می‌روند و خط جداکننده (که تنها ته سطر اول می‌ماند) پنهان می‌شود */
+.tk-sh--pills .tk-sh__options--pills {
+	display: var(--tk-sh-options, flex);
+}
+
+.tk-sh--pills .tk-sh__heading.is-wrapped .tk-sh__divider {
+	display: none;
 }
 
 /* ---------- موبایل ---------- */
@@ -179,11 +330,12 @@
 		--tk-sh-divider: none;
 		--tk-sh-link-full: none;
 		--tk-sh-link-short: inline;
+		--tk-sh-options: none;
 
 		row-gap: 24px;
 	}
 
-	.tk-sh__tabs {
+	.tk-sh__options--tabs {
 		column-gap: 28px;
 	}
 }

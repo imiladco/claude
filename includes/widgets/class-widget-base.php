@@ -39,4 +39,26 @@ abstract class Widget_Base extends \Elementor\Widget_Base {
 			printf( '<div class="tk-editor-notice">%s</div>', esc_html( $message ) );
 		}
 	}
+
+	/**
+	 * ویژگی‌های لینک را خودِ المنتور می‌سازد تا target، nofollow، ویژگی‌های
+	 * سفارشی و لینک‌های پویا (مثل باز کردن پاپ‌آپ) درست کار کنند.
+	 *
+	 * @param array $link مقدار کنترل URL المنتور
+	 * @return array<string,string>
+	 */
+	protected function link_attrs( string $key, array $link ): array {
+		if ( '' === trim( (string) ( $link['url'] ?? '' ) ) ) {
+			return [];
+		}
+
+		$this->add_link_attributes( $key, $link );
+
+		$attrs = [];
+		foreach ( (array) $this->get_render_attributes( $key ) as $name => $values ) {
+			$attrs[ $name ] = implode( ' ', (array) $values );
+		}
+
+		return $attrs;
+	}
 }

@@ -20,6 +20,13 @@ class Controls_Manager {
 	const HOVER_ANIMATION = 'hover_animation';
 	const SELECT2     = 'select2';
 	const DATE_TIME   = 'date_time';
+	const REPEATER    = 'repeater';
+}
+
+class Repeater {
+	private $controls = [];
+	public function add_control( $id, $args = [] ) { $this->controls[ $id ] = $args + [ 'name' => $id ]; }
+	public function get_controls() { return $this->controls; }
 }
 
 class Group_Control_Typography { public static function get_type() { return 'typography'; } }

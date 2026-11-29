@@ -10,7 +10,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * بارگذاری دوبارهٔ اسلایدها با فیلتر — برای همگام‌سازی با ویجت‌های دیگر.
  *
- *   GET /wp-json/tekto/v1/product-slider?post_id=…&element_id=…&categories[]=…
+ *   GET /wp-json/tekto/v1/product-slider?post_id=…&element_id=…&categories[]=…&orderby=…&on_sale=1
  *
  * فقط «کدام ویجت» و «فیلترها» از مرورگر می‌آید؛ قالب Listing، تعداد و
  * مرتب‌سازی از تنظیمات ذخیره‌شدهٔ همان ویجت.
@@ -34,6 +34,8 @@ final class Rest {
 				'post_id'    => [ 'required' => true, 'sanitize_callback' => 'absint' ],
 				'element_id' => [ 'required' => true, 'sanitize_callback' => 'sanitize_key' ],
 				'categories' => [ 'default' => [] ],
+				'orderby'    => [ 'default' => null ],
+				'on_sale'    => [ 'default' => null ],
 			],
 		] );
 	}
@@ -54,7 +56,13 @@ final class Rest {
 		}
 
 		$config  = Config::from_settings( $settings );
-		$filters = Items::sanitize_filters( [ 'categories' => (array) $request->get_param( 'categories' ) ] );
+		$filters = Items::sanitize_filters( array_filter( [
+			'categories' => (array) $request->get_param( 'categories' ),
+			'orderby'    => $request->get_param( 'orderby' ),
+			'on_sale'    => $request->get_param( 'on_sale' ),
+		], static function ( $v ) {
+			return null !== $v;
+		} ) );
 		$slides  = Items::render( $config, Items::posts( $config, $filters ) );
 
 		$response = rest_ensure_response( [

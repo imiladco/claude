@@ -30,7 +30,7 @@ function page( html, { slider = false } = {} ) {
 	w.eval( headerSrc );
 	w.tektoSectionHeader.init();
 	const q = ( s, r = w.document ) => r.querySelector( s );
-	return { w, events, fetched, q, tabs: ( r = w.document ) => [ ...r.querySelectorAll( '.tk-sh__tab' ) ] };
+	return { w, events, fetched, q, tabs: ( r = w.document ) => [ ...r.querySelectorAll( '.tk-sh--tabs .tk-sh__option' ) ], pills: ( r = w.document ) => [ ...r.querySelectorAll( '.tk-sh--pills .tk-sh__option' ) ] };
 }
 
 const tests = {
@@ -63,7 +63,7 @@ const tests = {
 
 	'busy until the slider reports back'() {
 		const t = page( markup( {} ) );
-		const list = t.q( '.tk-sh__tabs' );
+		const list = t.q( '.tk-sh__options' );
 		t.tabs()[ 1 ].click();
 		assert.ok( list.classList.contains( 'is-busy' ) );
 		t.w.document.dispatchEvent( new t.w.CustomEvent( 'tekto:sync-loaded', { detail: { sync: 'other' } } ) );
@@ -103,7 +103,60 @@ const tests = {
 		assert.equal( t.fetched.length, 1 );
 		assert.deepEqual( new URL( t.fetched[ 0 ] ).searchParams.getAll( 'categories[]' ), [ '11' ] );
 		assert.equal( t.q( '.tk-ps .swiper-wrapper' ).textContent, 'X' );
-		assert.ok( ! t.q( '.tk-sh__tabs' ).classList.contains( 'is-busy' ), 'slider reported back' );
+		assert.ok( ! t.q( '.tk-sh__options' ).classList.contains( 'is-busy' ), 'slider reported back' );
+	},
+
+	'indicator is set up and follows the active option; ink class on change'() {
+		const t = page( markup( {} ) );
+		const box = t.q( '.tk-sh__options' );
+		assert.ok( box.classList.contains( 'has-indicator' ), 'JS indicator replaces the CSS fallback' );
+		const ind = t.q( '.tk-sh__indicator' );
+		assert.match( ind.style.transform, /^translate\(/ );
+		const tab = t.tabs()[ 2 ];
+		tab.click();
+		assert.ok( tab.classList.contains( 'ink-from-left' ) || tab.classList.contains( 'ink-from-right' ), 'ink animation started' );
+		tab.dispatchEvent( new t.w.Event( 'animationend' ) );
+		assert.ok( ! tab.classList.contains( 'ink-from-left' ) && ! tab.classList.contains( 'ink-from-right' ), 'cleaned up' );
+	},
+
+	'sort header sends its order filters'() {
+		const t = page( markup( { sort: true, no_tabs: true } ) );
+		const [ sale, newest, cheap ] = t.pills();
+		assert.ok( newest.classList.contains( 'is-active' ) );
+		cheap.click();
+		assert.deepEqual( t.events, [ { sync: 's', filters: { orderby: 'price', on_sale: false } } ] );
+		sale.click();
+		assert.deepEqual( t.events[ 1 ], { sync: 's', filters: { orderby: 'date', on_sale: true } } );
+	},
+
+	async 'category + sort headers on one slider: filters merge'() {
+		const t = page( markup( { sort: true, slider: true } ), { slider: true } );
+		t.tabs()[ 1 ].click();               // دستهٔ ۱۰
+		await tick( 30 );
+		t.pills()[ 2 ].click();               // ارزان‌ترین
+		await tick( 30 );
+		const last = new URL( t.fetched[ t.fetched.length - 1 ] ).searchParams;
+		assert.deepEqual( last.getAll( 'categories[]' ), [ '10' ], 'category kept when sorting' );
+		assert.equal( last.get( 'orderby' ), 'price' );
+		assert.equal( last.get( 'on_sale' ), null );
+
+		t.pills()[ 0 ].click();               // فروش ویژه
+		await tick( 30 );
+		const sale = new URL( t.fetched[ t.fetched.length - 1 ] ).searchParams;
+		assert.equal( sale.get( 'on_sale' ), '1' );
+		assert.deepEqual( sale.getAll( 'categories[]' ), [ '10' ] );
+
+		t.tabs()[ 0 ].click();               // همه
+		await tick( 30 );
+		const all = new URL( t.fetched[ t.fetched.length - 1 ] ).searchParams;
+		assert.deepEqual( all.getAll( 'categories[]' ), [], '«all» clears the category' );
+		assert.equal( all.get( 'on_sale' ), '1', 'and keeps the sort' );
+	},
+
+	async 'apply on load sends the default option once'() {
+		const t = page( markup( { sort: true, no_tabs: true, apply: true } ) );
+		await tick( 10 );
+		assert.deepEqual( t.events, [ { sync: 's', filters: { orderby: 'date', on_sale: false } } ] );
 	},
 };
 

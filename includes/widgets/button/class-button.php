@@ -76,7 +76,7 @@ class Button extends Widget_Base {
 			}
 		}
 
-		$action = Action::build( $config, $this->link_attributes( $config ), $product );
+		$action = Action::build( $config, ( Config::ACTION_LINK === $config->action ? $this->link_attrs( 'tk_link', $config->link ) : [] ), $product );
 
 		if ( ! $action ) {
 			return;
@@ -87,27 +87,6 @@ class Button extends Widget_Base {
 		}
 
 		echo Renderer::render( $config, $action, $this->icon_html( $config ) ); // phpcs:ignore WordPress.Security.EscapeOutput -- Renderer escapes; icon HTML comes from Elementor or a static SVG.
-	}
-
-	/**
-	 * ویژگی‌های لینک را خودِ المنتور می‌سازد تا target، nofollow،
-	 * ویژگی‌های سفارشی و لینک‌های پویا (مثل باز کردن پاپ‌آپ) درست کار کنند.
-	 *
-	 * @return array<string,string>
-	 */
-	private function link_attributes( Config $config ): array {
-		if ( Config::ACTION_LINK !== $config->action || '' === $config->link['url'] ) {
-			return [];
-		}
-
-		$this->add_link_attributes( 'tk_link', $config->link );
-
-		$attrs = [];
-		foreach ( (array) $this->get_render_attributes( 'tk_link' ) as $name => $values ) {
-			$attrs[ $name ] = implode( ' ', (array) $values );
-		}
-
-		return $attrs;
 	}
 
 	private function icon_html( Config $config ): string {
