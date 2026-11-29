@@ -32,12 +32,23 @@ final class Icons {
 		'box'          => '<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3"/><path d="M12 12l8-4.5"/><path d="M12 12v9"/><path d="M12 12L4 7.5"/>',
 		'award'        => '<path d="M6 9a6 6 0 1 0 12 0a6 6 0 1 0-12 0"/><path d="M12 15l3.4 5.89l1.598-3.233l3.598.232l-3.4-5.889"/><path d="M6.802 12l-3.4 5.89l3.598-.233l1.598 3.232l3.4-5.889"/>',
 		'gauge'        => '<path d="M5.636 18.364a9 9 0 1 1 12.728 0"/><path d="M12 13l3-3"/>',
+		'shield-check' => '<path d="M12 3a12 12 0 0 0 8.5 3a12 12 0 0 1-8.5 15a12 12 0 0 1-8.5-15a12 12 0 0 0 8.5-3"/><path class="tk-icon-accent" d="M9 12l2 2l4-4"/>',
+		'truck'        => '<path d="M5 17a2 2 0 1 0 4 0a2 2 0 1 0-4 0"/><path d="M15 17a2 2 0 1 0 4 0a2 2 0 1 0-4 0"/><path d="M5 17H3V6a1 1 0 0 1 1-1h9v12m-4 0h6m4 0h2v-6h-8m0-5h5l3 5"/>',
+		'headset'      => '<path d="M4 14v-3a8 8 0 1 1 16 0v3"/><path class="tk-icon-accent" d="M18 19c0 1.657-2.686 3-6 3"/><path d="M4 14a2 2 0 0 1 2-2h1a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-3z"/><path d="M15 14a2 2 0 0 1 2-2h1a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3z"/>',
+		'credit-card'  => '<path d="M3 8a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3z"/><path d="M3 10h18"/><path class="tk-icon-accent" d="M7 15h.01"/><path class="tk-icon-accent" d="M11 15h2"/>',
+		'return'       => '<path class="tk-icon-accent" d="M9 14l-4-4l4-4"/><path d="M5 10h11a4 4 0 1 1 0 8h-1"/>',
+		'lock'         => '<path d="M5 13a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-6z"/><path class="tk-icon-accent" d="M11 16a1 1 0 1 0 2 0a1 1 0 0 0-2 0"/><path d="M8 11V7a4 4 0 1 1 8 0v4"/>',
 		'flame'        => '<path d="M12 12c2-2.96 0-7-1-8 0 3.038-1.773 4.741-3 6-1.226 1.26-2 3.24-2 5a6 6 0 1 0 12 0c0-1.532-1.056-3.94-2-5-1.786 3-2.791 3-4 2z"/>',
 	];
 
 	/** SVG خام یک آیکون طرح */
 	public static function design( string $name ): string {
 		return isset( self::PATHS[ $name ] ) ? self::SVG_OPEN . self::PATHS[ $name ] . '</svg>' : '';
+	}
+
+	/** نام همهٔ آیکون‌های طرح */
+	public static function names(): array {
+		return array_keys( self::PATHS );
 	}
 
 	/** نام‌های معتبر برای کنترل انتخاب نوع آیکون */

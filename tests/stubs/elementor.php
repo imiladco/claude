@@ -21,6 +21,8 @@ class Controls_Manager {
 	const SELECT2     = 'select2';
 	const DATE_TIME   = 'date_time';
 	const REPEATER    = 'repeater';
+	const MEDIA       = 'media';
+	const TEXTAREA    = 'textarea';
 }
 
 class Repeater {

@@ -97,6 +97,7 @@ function wp_get_attachment_image( $id, $size, $icon = false, $attr = [] ) {
 	foreach ( $attr as $k => $v ) { $a .= ' ' . $k . '="' . esc_attr( $v ) . '"'; }
 	return '<img src="https://shop.test/logo-' . (int) $id . '-' . $size . '.png"' . $a . '>';
 }
+function wp_kses( $html, $allowed ) { return strip_tags( (string) $html, '<' . implode( '><', array_keys( $allowed ) ) . '>' ); }
 function is_wp_error( $x ) { return false; }
 function has_term( $terms, $tax, $post ) { return (bool) array_intersect( (array) $terms, $GLOBALS['wp_terms'][ $post ] ?? [] ); }
 /** شبیه‌ساز get_posts فقط برای کوئری Sale_Deadline: فیلتر و مرتب‌سازی روی متای پایان فروش */

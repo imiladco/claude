@@ -52,3 +52,11 @@
 	color: #6b5200;
 	font-size: 12px;
 }
+
+/*
+ * آیکون‌های دورنگ طرح تکتو: بخش تأکیدی (مثلاً تیک سپر) کلاس
+ * tk-icon-accent دارد و رنگش از --tk-icon-accent می‌آید؛ بدون آن هم‌رنگ آیکون.
+ */
+.tk-icon:not(.is-original-colors) svg .tk-icon-accent {
+	stroke: var(--tk-icon-accent, currentColor) !important;
+}

@@ -24,6 +24,7 @@ final class Assets {
 		'tekto-section-header' => 'assets/css/widgets/section-header.css',
 		'tekto-brands'         => 'assets/css/widgets/brands.css',
 		'tekto-product-list'   => 'assets/css/widgets/product-list.css',
+		'tekto-icon-box'       => 'assets/css/widgets/icon-box.css',
 	];
 
 	/** هندل => [مسیر نسبی, وابستگی‌ها] */
