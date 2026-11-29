@@ -123,4 +123,5 @@ function wp_reset_test_state(): void {
 	$GLOBALS['wp_meta']      = [];
 	$GLOBALS['wp_term_ids']  = [];
 	$GLOBALS['el_rendered']  = [];
+	$GLOBALS['wc_on_sale']   = [];
 }

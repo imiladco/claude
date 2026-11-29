@@ -36,6 +36,15 @@ final class Config {
 	/** @var bool */
 	public $hide_out_of_stock = false;
 
+	/** @var int[] دسته‌های انتخاب‌شده؛ خالی = همه */
+	public $categories = [];
+
+	/** @var bool زیرشاخه‌های دسته‌های انتخابی هم */
+	public $include_children = true;
+
+	/** @var bool فقط محصولات تخفیف‌دار (با گزینه‌های محصول متغیر) */
+	public $on_sale = false;
+
 	/** @var array<string,array{perView:float,perGroup:int,gap:int}> هر دستگاه */
 	public $devices = [];
 
@@ -90,6 +99,9 @@ final class Config {
 		$c->orderby           = in_array( $s['orderby'] ?? '', self::ORDERBY, true ) ? $s['orderby'] : 'date';
 		$c->order             = 'ASC' === strtoupper( (string) ( $s['order'] ?? 'DESC' ) ) ? 'ASC' : 'DESC';
 		$c->hide_out_of_stock = self::on( $s['hide_out_of_stock'] ?? '' );
+		$c->categories        = array_values( array_unique( array_filter( array_map( 'absint', (array) ( $s['categories'] ?? [] ) ) ) ) );
+		$c->include_children  = self::on( $s['include_children'] ?? 'yes' );
+		$c->on_sale           = self::on( $s['on_sale'] ?? '' );
 
 		$per_view  = Responsive::resolve( $s, 'slides_per_view', $devices, self::PER_VIEW_DEFAULTS, static function ( $v ) {
 			return max( 1.0, min( 12.0, round( (float) $v, 2 ) ) );

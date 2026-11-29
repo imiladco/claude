@@ -67,6 +67,8 @@ class WC_Product {
 	}
 }
 
+function wc_get_product_ids_on_sale() { return $GLOBALS['wc_on_sale'] ?? []; }
+
 function wc_get_product( $id ) {
 	return $GLOBALS['wc_products'][ (int) $id ] ?? false;
 }

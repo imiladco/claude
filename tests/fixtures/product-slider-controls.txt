@@ -5,6 +5,9 @@ section_items
 posts_per_page
 orderby
 order
+categories
+include_children
+on_sale
 hide_out_of_stock
 empty_text
 section_slider

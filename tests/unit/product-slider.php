@@ -300,3 +300,60 @@ test( 'listing styles: in the editor only the listing\'s own stylesheet is print
 	T::eq( [ 'local-31-frontend-desktop' ], \Tekto_Core\Widgets\Product_Slider\Listing_Styles::printable( $new, 31, true ), 'shared base styles would override the editor\'s live styles' );
 	T::eq( $new, \Tekto_Core\Widgets\Product_Slider\Listing_Styles::printable( $new, 31, false ), 'live site: everything the listing needs' );
 } );
+
+/* ---------------- فیلتر دسته و تخفیف ---------------- */
+
+test( 'terms: full tree, path labels, counts, orphans and loops handled', function () {
+	$t = function ( $id, $parent, $name, $count = 0 ) { return (object) [ 'term_id' => $id, 'parent' => $parent, 'name' => $name, 'count' => $count ]; };
+	$out = \Tekto_Core\Support\Terms::build( [
+		$t( 3, 1, 'انبردست', 4 ),
+		$t( 1, 0, 'ابزار', 10 ),
+		$t( 2, 0, 'برق &amp; نور', 6 ),
+		$t( 4, 3, 'عایق‌دار', 2 ),
+		$t( 5, 99, 'یتیم', 1 ),        // والد حذف‌شده
+		$t( 6, 7, 'حلقه‌الف' ), $t( 7, 6, 'حلقه‌ب' ), // دادهٔ خراب
+	] );
+	T::eq( 'ابزار (10)', $out[1] );
+	T::eq( 'ابزار › انبردست (4)', $out[3] );
+	T::eq( 'ابزار › انبردست › عایق‌دار (2)', $out[4] );
+	T::eq( 'برق & نور (6)', $out[2], 'entities decoded' );
+	T::eq( 'یتیم (1)', $out[5], 'orphan becomes a root' );
+	T::eq( [ 1, 3, 4, 2, 5 ], array_keys( $out ), 'tree order: parent, then its children; looped data skipped' );
+} );
+
+test( 'items: widget categories with or without sub-categories', function () {
+	$c    = Config::from_settings( [ 'categories' => [ '12', 15, '12', 'x' ] ], PS_DEVICES );
+	$args = Items::query_args( $c );
+	T::eq( [ 12, 15 ], $c->categories );
+	T::eq( 'AND', $args['tax_query']['relation'] );
+	T::eq( [ 12, 15 ], $args['tax_query'][1]['terms'] );
+	T::true( $args['tax_query'][1]['include_children'] );
+
+	$c = Config::from_settings( [ 'categories' => [ 12 ], 'include_children' => '' ], PS_DEVICES );
+	T::false( Items::query_args( $c )['tax_query'][1]['include_children'] );
+
+	T::false( isset( Items::query_args( Config::from_settings( [], PS_DEVICES ) )['tax_query']['relation'] ), 'no categories: only catalog visibility' );
+} );
+
+test( 'items: on sale only, including variable products, empty means none', function () {
+	// ووکامرس گزینه (101) و والدش (100) هر دو را برمی‌گرداند
+	$GLOBALS['wc_on_sale'] = [ 7, 100, 101, '7' ];
+	$args = Items::query_args( Config::from_settings( [ 'on_sale' => 'yes' ], PS_DEVICES ) );
+	T::eq( [ 7, 100, 101 ], $args['post__in'] );
+	T::eq( 'product', $args['post_type'], 'variations never become their own cards' );
+
+	$GLOBALS['wc_on_sale'] = [];
+	T::eq( [ 0 ], Items::query_args( Config::from_settings( [ 'on_sale' => 'yes' ], PS_DEVICES ) )['post__in'], 'no sales = no products, not all products' );
+
+	T::false( isset( Items::query_args( Config::from_settings( [], PS_DEVICES ) )['post__in'] ) );
+} );
+
+test( 'items: category + on sale + sync filter all combine (AND)', function () {
+	$GLOBALS['wc_on_sale'] = [ 5, 6 ];
+	$args = Items::query_args( Config::from_settings( [ 'categories' => [ 12 ], 'on_sale' => 'yes' ], PS_DEVICES ), [ 'categories' => [ 30 ] ] );
+	T::eq( [ 5, 6 ], $args['post__in'] );
+	T::eq( 'AND', $args['tax_query']['relation'] );
+	T::eq( [ 12 ], $args['tax_query'][1]['terms'], 'widget categories' );
+	T::eq( [ 30 ], $args['tax_query'][2]['terms'], 'sync narrows inside them' );
+	T::eq( 4, count( $args['tax_query'] ), 'relation + visibility + widget + sync' );
+} );

@@ -3,6 +3,7 @@ namespace Tekto_Core\Widgets\Product_Slider;
 
 use Elementor\Controls_Manager;
 use Tekto_Core\Integrations\Jet_Engine;
+use Tekto_Core\Support\Terms;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -82,6 +83,29 @@ trait Content_Controls {
 				'ASC'  => esc_html__( 'صعودی', 'tekto-core' ),
 			],
 			'condition' => [ 'orderby' => [ 'date', 'title', 'menu_order' ] ],
+		] );
+
+		$this->add_control( 'categories', [
+			'label'       => esc_html__( 'دسته‌بندی‌ها', 'tekto-core' ),
+			'type'        => Controls_Manager::SELECT2,
+			'multiple'    => true,
+			'label_block' => true,
+			'options'     => Terms::hierarchical_options( 'product_cat' ),
+			'separator'   => 'before',
+			'description' => esc_html__( 'برای جست‌وجو تایپ کنید (نام والد هم پیدا می‌شود). هر تعداد دسته، اصلی یا زیرشاخه. خالی = همهٔ دسته‌ها.', 'tekto-core' ),
+		] );
+
+		$this->add_control( 'include_children', [
+			'label'       => esc_html__( 'زیرشاخه‌ها هم', 'tekto-core' ),
+			'type'        => Controls_Manager::SWITCHER,
+			'default'     => 'yes',
+			'description' => esc_html__( 'با انتخاب یک دستهٔ اصلی، محصولات زیرشاخه‌هایش هم نمایش داده شوند.', 'tekto-core' ),
+		] );
+
+		$this->add_control( 'on_sale', [
+			'label'       => esc_html__( 'فقط محصولات تخفیف‌دار', 'tekto-core' ),
+			'type'        => Controls_Manager::SWITCHER,
+			'description' => esc_html__( 'محصول متغیر وقتی یکی از گزینه‌هایش تخفیف داشته باشد هم نمایش داده می‌شود. با دسته‌بندی‌ها ترکیب می‌شود.', 'tekto-core' ),
 		] );
 
 		$this->add_control( 'hide_out_of_stock', [

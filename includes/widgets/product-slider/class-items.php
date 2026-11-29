@@ -39,6 +39,18 @@ final class Items {
 			],
 		];
 
+		// دسته‌های تنظیم‌شده در خودِ ویجت
+		if ( $c->categories ) {
+			$tax[] = [
+				'taxonomy'         => 'product_cat',
+				'field'            => 'term_id',
+				'terms'            => $c->categories,
+				'include_children' => $c->include_children,
+			];
+		}
+
+		// دسته‌ای که ویجت همگام (مثلاً فیلتر) فرستاده؛ با دسته‌های ویجت AND
+		// می‌شود، یعنی فقط داخل همان محدوده را باریک‌تر می‌کند
 		if ( ! empty( $filters['categories'] ) ) {
 			$tax[] = [
 				'taxonomy'         => 'product_cat',
@@ -46,6 +58,9 @@ final class Items {
 				'terms'            => array_values( array_map( 'absint', $filters['categories'] ) ),
 				'include_children' => true,
 			];
+		}
+
+		if ( count( $tax ) > 1 ) {
 			$tax = array_merge( [ 'relation' => 'AND' ], $tax );
 		}
 
@@ -60,6 +75,10 @@ final class Items {
 			'order'               => $c->order,
 		];
 
+		if ( $c->on_sale ) {
+			$args['post__in'] = self::on_sale_ids();
+		}
+
 		/**
 		 * نقطهٔ توسعهٔ کوئری (مثلاً برای فیلترهای همگام آینده).
 		 *
@@ -68,6 +87,25 @@ final class Items {
 		 * @param array  $filters
 		 */
 		return (array) apply_filters( 'tekto_core/product_slider/query_args', $args, $c, $filters );
+	}
+
+	/**
+	 * شناسهٔ محصولات تخفیف‌دار، از فهرست خودِ ووکامرس.
+	 *
+	 * wc_get_product_ids_on_sale هم محصول ساده را می‌دهد، هم گزینهٔ
+	 * تخفیف‌دار و هم والد آن گزینه؛ پس محصول متغیری که فقط یکی از
+	 * گزینه‌هایش تخفیف دارد هم پیدا می‌شود (کوئری فقط نوع product را
+	 * می‌خواهد، پس خودِ گزینه‌ها کارت جدا نمی‌شوند). ووکامرس این فهرست را
+	 * کش می‌کند و با شروع/پایان فروش زمان‌بندی‌شده و ذخیرهٔ محصول تازه‌اش
+	 * می‌کند. فهرست خالی = [0]، یعنی «هیچ»، نه «همه».
+	 *
+	 * @return int[]
+	 */
+	public static function on_sale_ids(): array {
+		$ids = function_exists( 'wc_get_product_ids_on_sale' ) ? array_map( 'absint', (array) wc_get_product_ids_on_sale() ) : [];
+		$ids = array_values( array_unique( array_filter( $ids ) ) );
+
+		return $ids ?: [ 0 ];
 	}
 
 	/**

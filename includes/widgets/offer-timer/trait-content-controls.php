@@ -66,7 +66,7 @@ trait Content_Controls {
 			'type'        => Controls_Manager::SELECT2,
 			'multiple'    => true,
 			'label_block' => true,
-			'options'     => self::category_options(),
+			'options'     => \Tekto_Core\Support\Terms::hierarchical_options( 'product_cat' ),
 			'condition'   => [ 'source' => 'sale', 'sale_scope' => 'categories' ],
 		] );
 
@@ -427,25 +427,6 @@ trait Content_Controls {
 			'skin'      => 'inline',
 			'condition' => $condition + [ $prefix . '_icon_type' => 'custom' ],
 		] );
-	}
-
-	/** @return array<int,string> */
-	private static function category_options(): array {
-		if ( ! taxonomy_exists( 'product_cat' ) ) {
-			return [];
-		}
-
-		$terms = get_terms( [ 'taxonomy' => 'product_cat', 'hide_empty' => false, 'number' => 300 ] );
-		if ( is_wp_error( $terms ) ) {
-			return [];
-		}
-
-		$options = [];
-		foreach ( $terms as $term ) {
-			$options[ $term->term_id ] = $term->name;
-		}
-
-		return $options;
 	}
 
 	private static function timezone_note(): string {
