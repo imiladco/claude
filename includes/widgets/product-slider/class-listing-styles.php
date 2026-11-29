@@ -63,7 +63,7 @@ final class Listing_Styles {
 		$ids = [];
 
 		foreach ( $elements as $element ) {
-			if ( Rest::WIDGET === ( $element['widgetType'] ?? '' ) ) {
+			if ( in_array( $element['widgetType'] ?? '', [ Rest::WIDGET, Rest::LIST ], true ) ) {
 				$id = absint( $element['settings']['listing_id'] ?? 0 );
 				if ( $id ) {
 					$ids[ $id ] = $id;

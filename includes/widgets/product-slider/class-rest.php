@@ -8,7 +8,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * بارگذاری دوبارهٔ اسلایدها با فیلتر — برای همگام‌سازی با ویجت‌های دیگر.
+ * بارگذاری دوبارهٔ کارت‌ها با فیلتر — برای همگام‌سازی اسلایدر و لیست محصولات
+ * با سربرگ‌ها.
  *
  *   GET /wp-json/tekto/v1/product-slider?post_id=…&element_id=…&categories[]=…&orderby=…&on_sale=1
  *
@@ -20,6 +21,7 @@ final class Rest {
 	public const NAMESPACE = 'tekto/v1';
 	public const ROUTE     = '/product-slider';
 	public const WIDGET    = 'tekto-product-slider';
+	public const LIST      = 'tekto-product-list';
 
 	public static function hook(): void {
 		add_action( 'rest_api_init', [ self::class, 'register' ] );
@@ -50,12 +52,13 @@ final class Rest {
 			return new \WP_Error( 'too_many_requests', __( 'درخواست‌های بیش از حد؛ کمی بعد دوباره تلاش کنید.', 'tekto-core' ), [ 'status' => 429 ] );
 		}
 
-		$settings = Element_Settings::find( (int) $request->get_param( 'post_id' ), (string) $request->get_param( 'element_id' ), self::WIDGET );
-		if ( null === $settings ) {
+		$found = Element_Settings::find_any( (int) $request->get_param( 'post_id' ), (string) $request->get_param( 'element_id' ), [ self::WIDGET, self::LIST ] );
+		if ( null === $found ) {
 			return new \WP_Error( 'widget_not_found', __( 'این ویجت پیدا نشد.', 'tekto-core' ), [ 'status' => 404 ] );
 		}
 
-		$config  = Config::from_settings( $settings );
+		$is_list = self::LIST === $found['type'];
+		$config  = $is_list ? \Tekto_Core\Widgets\Product_List\Config::from_settings( $found['settings'] ) : Config::from_settings( $found['settings'] );
 		$filters = Items::sanitize_filters( array_filter( [
 			'categories' => (array) $request->get_param( 'categories' ),
 			'orderby'    => $request->get_param( 'orderby' ),
@@ -66,7 +69,7 @@ final class Rest {
 		$slides  = Items::render( $config, Items::posts( $config, $filters ) );
 
 		$response = rest_ensure_response( [
-			'html'   => Renderer::slides( $slides ),
+			'html'   => $is_list ? \Tekto_Core\Widgets\Product_List\Renderer::items( $slides ) : Renderer::slides( $slides ),
 			'count'  => count( $slides ),
 			// CSS المان‌های اتمیِ قالب؛ اسکریپت فقط اگر در صفحه نباشد اضافه‌اش می‌کند
 			'styles' => Listing_Styles::late_styles( $config->listing_id ),

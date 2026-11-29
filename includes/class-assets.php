@@ -23,6 +23,7 @@ final class Assets {
 		'tekto-product-slider' => 'assets/css/widgets/product-slider.css',
 		'tekto-section-header' => 'assets/css/widgets/section-header.css',
 		'tekto-brands'         => 'assets/css/widgets/brands.css',
+		'tekto-product-list'   => 'assets/css/widgets/product-list.css',
 	];
 
 	/** هندل => [مسیر نسبی, وابستگی‌ها] */
@@ -32,6 +33,7 @@ final class Assets {
 		'tekto-product-slider' => [ 'assets/js/widgets/product-slider.js', [] ],
 		'tekto-section-header' => [ 'assets/js/widgets/section-header.js', [] ],
 		'tekto-brands'         => [ 'assets/js/widgets/brands.js', [] ],
+		'tekto-product-list'   => [ 'assets/js/widgets/product-list.js', [] ],
 	];
 
 	public function hook(): void {

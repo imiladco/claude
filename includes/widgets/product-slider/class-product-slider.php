@@ -20,6 +20,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 class Product_Slider extends Widget_Base {
 
+	use \Tekto_Core\Products\Query_Controls;
 	use Content_Controls;
 	use Style_Controls;
 

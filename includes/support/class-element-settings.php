@@ -18,6 +18,18 @@ final class Element_Settings {
 	 * @return array|null null یعنی سند عمومی نیست یا ویجتی با این شناسه و نوع در آن نیست
 	 */
 	public static function find( int $post_id, string $element_id, string $widget_type ): ?array {
+		$found = self::find_any( $post_id, $element_id, [ $widget_type ] );
+
+		return $found ? $found['settings'] : null;
+	}
+
+	/**
+	 * مثل find، ولی ویجت می‌تواند یکی از چند نوع باشد.
+	 *
+	 * @param string[] $widget_types
+	 * @return array{type:string,settings:array}|null
+	 */
+	public static function find_any( int $post_id, string $element_id, array $widget_types ): ?array {
 		if ( $post_id <= 0 || '' === $element_id || ! class_exists( '\Elementor\Plugin' ) ) {
 			return null;
 		}
@@ -38,7 +50,13 @@ final class Element_Settings {
 			return null;
 		}
 
-		$data = self::locate( (array) $document->get_elements_data(), $element_id, $widget_type );
+		$data = null;
+		foreach ( $widget_types as $type ) {
+			$data = self::locate( (array) $document->get_elements_data(), $element_id, $type );
+			if ( null !== $data ) {
+				break;
+			}
+		}
 		if ( null === $data ) {
 			return null;
 		}
@@ -47,7 +65,7 @@ final class Element_Settings {
 		// می‌کند؛ با دادهٔ خام هر تنظیمی که کاربر دست نزده بود گم می‌شد
 		$instance = \Elementor\Plugin::$instance->elements_manager->create_element_instance( $data );
 
-		return $instance ? $instance->get_settings_for_display() : null;
+		return $instance ? [ 'type' => (string) $data['widgetType'], 'settings' => $instance->get_settings_for_display() ] : null;
 	}
 
 	/** جست‌وجوی بازگشتی درخت المان‌ها؛ نوع ویجت هم باید بخواند */

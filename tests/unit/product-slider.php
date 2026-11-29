@@ -239,7 +239,7 @@ test( 'slider controls: balanced, unique, match fixture, Config keys exist', fun
 	}
 	T::eq( array_filter( explode( "\n", (string) file_get_contents( $file ) ) ), $list );
 
-	$src = file_get_contents( TEKTO_CORE_PATH . 'includes/widgets/product-slider/class-config.php' );
+	$src = file_get_contents( TEKTO_CORE_PATH . 'includes/widgets/product-slider/class-config.php' ) . file_get_contents( TEKTO_CORE_PATH . 'includes/products/class-query-options.php' );
 	preg_match_all( "/\\\$s\['([a-z_]+)'\]/", $src, $m );
 	preg_match_all( "/resolve\( \\\$s, '([a-z_]+)'/", $src, $r );
 	foreach ( array_unique( array_merge( $m[1], $r[1] ) ) as $key ) {

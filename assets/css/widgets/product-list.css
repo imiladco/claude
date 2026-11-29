@@ -1,0 +1,134 @@
+/**
+ * ویجت لیست محصولات — پیش‌فرض‌های طرح.
+ *
+ * تعداد کارت هر دستگاه با یک <style> درون‌خطی کنار ویجت پنهان/نمایان
+ * می‌شود (Renderer::count_css). «مشاهده همه» آخرین خانهٔ گرید است: در حالت
+ * کاشی هم‌اندازهٔ کارت‌ها، در حالت ردیف تمام‌عرض.
+ */
+
+.tk-pl {
+	--tk-pl-cols: 3;
+	--tk-pl-more-span: auto;
+	--tk-pl-more-min: 0px;
+	--tk-pl-accent: #fe9a00;
+}
+
+.tk-pl [hidden] {
+	display: none !important;
+}
+
+.tk-pl__grid {
+	display: grid;
+	grid-template-columns: repeat(var(--tk-pl-cols), minmax(0, 1fr));
+	align-items: stretch;
+	column-gap: 40px;
+	row-gap: 40px;
+}
+
+/* هم‌ارتفاع: خانهٔ گرید ← سند قالب Listing ← کانتینر بیرونی کارت.
+   هرگز «> *» خالی: در ویرایشگر <style> قالب داخل همین خانه است */
+.tk-pl-equal-yes .tk-pl__item > :not(style):not(script):not(link):not(template) {
+	display: flex;
+	flex-direction: column;
+	height: 100%;
+}
+
+.tk-pl-equal-yes .tk-pl__item > :not(style):not(script):not(link):not(template) > :not(style):not(script):not(link):not(template):only-of-type {
+	flex: 1 1 auto;
+}
+
+/* ---------- مشاهده همه ---------- */
+
+.tk-pl__more {
+	display: flex;
+	grid-column: var(--tk-pl-more-span);
+	align-items: center;
+	justify-content: center;
+	gap: 10px;
+	box-sizing: border-box;
+	min-height: var(--tk-pl-more-min);
+	padding: 16px 20px;
+	border: 0 solid transparent;
+	border-radius: 8px;
+	background-color: var(--tk-pl-accent);
+	background-position: center;
+	background-size: cover;
+	color: #fff;
+	font-size: 16px;
+	font-weight: 700;
+	line-height: 1.4;
+	text-align: center;
+	text-decoration: none;
+	transition: background-color 0.25s ease, color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.tk-pl__more:hover,
+.tk-pl__more:focus,
+.tk-pl__more:visited {
+	color: #fff;
+	text-decoration: none;
+}
+
+.tk-pl__more:focus-visible {
+	outline: 2px solid var(--tk-pl-accent);
+	outline-offset: 3px;
+}
+
+.tk-pl__more-icon {
+	font-size: 18px;
+	transition: translate 0.2s ease;
+}
+
+body:not(.rtl) .tk-pl__more-icon.is-design svg {
+	transform: scaleX(-1);
+}
+
+/* ---------- وضعیت‌ها ---------- */
+
+.tk-pl.is-loading .tk-pl__grid {
+	opacity: 0.45;
+	pointer-events: none;
+	transition: opacity 0.2s ease;
+}
+
+.tk-pl__empty {
+	padding: 32px 16px;
+	color: #79697b;
+	text-align: center;
+}
+
+.tk-pl__placeholder {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	min-height: 140px;
+	border: 1px dashed #d6d1d6;
+	border-radius: 8px;
+	color: #79697b;
+	font-size: 13px;
+}
+
+/* اگر المنتور پیش‌فرض‌های تبلت/موبایل را چاپ نکرده باشد */
+@media (max-width: 1024px) {
+	.tk-pl {
+		--tk-pl-cols: 2;
+	}
+
+	.tk-pl__grid {
+		column-gap: 24px;
+		row-gap: 24px;
+	}
+}
+
+@media (max-width: 767px) {
+	.tk-pl {
+		--tk-pl-cols: 1;
+		--tk-pl-more-span: 1 / -1;
+		--tk-pl-more-min: var(--tk-pl-more-row-height, 50px);
+	}
+
+	.tk-pl__grid {
+		column-gap: 15px;
+		row-gap: 15px;
+	}
+}

@@ -40,3 +40,4 @@ jobs:
           node tests/js/slider.mjs
           node tests/js/header.mjs
           node tests/js/brands.mjs
+          node tests/js/list.mjs

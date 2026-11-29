@@ -59,7 +59,8 @@ trait Content_Controls {
 		$this->end_controls_section();
 	}
 
-	private function register_link_section(): void {
+	/** @param array{show?:string} $args show = پیش‌فرض کلید نمایش ('yes' یا '') */
+	private function register_link_section( array $args = [] ): void {
 		$this->start_controls_section( 'section_link', [
 			'label' => esc_html__( 'لینک «مشاهده همه»', 'tekto-core' ),
 		] );
@@ -67,7 +68,7 @@ trait Content_Controls {
 		$this->add_control( 'show_link', [
 			'label'   => esc_html__( 'نمایش', 'tekto-core' ),
 			'type'    => Controls_Manager::SWITCHER,
-			'default' => 'yes',
+			'default' => $args['show'] ?? 'yes',
 		] );
 
 		$this->add_control( 'link_text', [

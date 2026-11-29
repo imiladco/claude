@@ -2,6 +2,7 @@
 namespace Tekto_Core\Widgets\Product_Slider;
 
 use Tekto_Core\Integrations\Jet_Engine;
+use Tekto_Core\Products\Query_Options;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -29,7 +30,7 @@ final class Items {
 	 * محدودتر کند: اگر خودِ اسلایدر تخفیف‌دار است، گزینهٔ «جدیدترین» سربرگ آن
 	 * را به همهٔ محصولات باز نمی‌کند.
 	 */
-	public static function effective( Config $c, array $filters ): Config {
+	public static function effective( Query_Options $c, array $filters ): Query_Options {
 		if ( ! isset( $filters['orderby'] ) && empty( $filters['on_sale'] ) ) {
 			return $c;
 		}
@@ -44,7 +45,7 @@ final class Items {
 		return $e;
 	}
 
-	public static function query_args( Config $c, array $filters = [] ): array {
+	public static function query_args( Query_Options $c, array $filters = [] ): array {
 		$c = self::effective( $c, $filters );
 
 		$hidden = [ 'exclude-from-catalog' ];
@@ -141,7 +142,7 @@ final class Items {
 	 *
 	 * @return \WP_Post[]
 	 */
-	public static function posts( Config $c, array $filters = [] ): array {
+	public static function posts( Query_Options $c, array $filters = [] ): array {
 		$args = self::query_args( $c, $filters );
 		$c    = self::effective( $c, $filters );
 		$wc   = function_exists( 'WC' ) && isset( WC()->query ) && 'rand' !== $c->orderby;
@@ -169,7 +170,7 @@ final class Items {
 	 * @param \WP_Post[] $posts
 	 * @return string[]
 	 */
-	public static function render( Config $c, array $posts ): array {
+	public static function render( Query_Options $c, array $posts ): array {
 		$slides = [];
 		foreach ( $posts as $post ) {
 			$html = Jet_Engine::render_listing( $c->listing_id, $post );
@@ -194,7 +195,7 @@ final class Items {
 	public static function sanitize_filters( array $raw ): array {
 		$filters = [];
 
-		if ( isset( $raw['orderby'] ) && in_array( $raw['orderby'], Config::ORDERBY, true ) ) {
+		if ( isset( $raw['orderby'] ) && in_array( $raw['orderby'], Query_Options::ORDERBY, true ) ) {
 			$filters['orderby'] = (string) $raw['orderby'];
 		}
 
