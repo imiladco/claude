@@ -23,11 +23,15 @@ sync_note
 section_style_head
 rows_gap
 heading_gap
+icon_gap
+divider_gap_before
+divider_gap_after
 link_variant
 section_style_text
 title_typography
 title_color
 divider_color
+divider_width
 divider_height
 heading_icon_style
 icon_size

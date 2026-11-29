@@ -27,18 +27,43 @@
 	gap: 16px;
 }
 
+/*
+ * فاصله‌های سطر عنوان جدا از هم قابل تنظیم‌اند، پس با margin هر جزء ساخته
+ * می‌شوند نه column-gap یکسان:
+ *   آیکون ↔ عنوان       --tk-sh-icon-gap
+ *   عنوان ↔ خط          --tk-sh-divider-before
+ *   خط ↔ توضیح/گزینه‌ها  --tk-sh-divider-after
+ * هرکدام تنظیم نشود، --tk-sh-gap (فاصلهٔ پایه) را می‌گیرد.
+ */
+.tk-sh {
+	--tk-sh-gap: 12px;
+}
+
+.tk-sh--pills {
+	--tk-sh-icon-gap: 8px;
+	--tk-sh-divider-before: 24px;
+	--tk-sh-divider-after: 8px;
+}
+
 .tk-sh__heading {
 	display: flex;
 	flex-wrap: wrap;
 	align-items: center;
-	column-gap: 12px;
+	column-gap: 0;
 	row-gap: 4px;
 	min-width: 0;
 }
 
 .tk-sh__icon {
+	margin-inline-end: var(--tk-sh-icon-gap, var(--tk-sh-gap));
 	color: #ff9b00;
 	font-size: 22px;
+}
+
+/* بدون خط جداکننده، فاصلهٔ عنوان تا توضیح/گزینه‌ها همان «عنوان ↔ خط» است */
+.tk-sh__title + .tk-sh__desc,
+.tk-sh__title + .tk-sh__options {
+	margin-inline-start: var(--tk-sh-divider-before, var(--tk-sh-gap));
 }
 
 .tk-sh__title {
@@ -52,9 +77,17 @@
 
 .tk-sh__divider {
 	display: var(--tk-sh-divider, block);
+	flex-shrink: 0;
 	width: 1px;
 	height: 20px;
+	margin-inline-start: var(--tk-sh-divider-before, var(--tk-sh-gap));
+	margin-inline-end: var(--tk-sh-divider-after, var(--tk-sh-gap));
 	background-color: var(--tk-sh-track);
+}
+
+/* گزینه‌های شکسته زیر عنوان: فاصلهٔ افقیِ کنار خط لازم نیست */
+.tk-sh__heading.is-wrapped .tk-sh__options {
+	margin-inline-start: 0;
 }
 
 .tk-sh__desc {
@@ -252,6 +285,8 @@
 	column-gap: 36px;
 	row-gap: 8px;
 	overflow-x: auto;
+	/* هرگز اسکرول عمودی: خط فعال باید دقیقاً روی خط زیر تب‌ها بماند */
+	overflow-y: hidden;
 	overscroll-behavior-x: contain;
 	scroll-snap-type: x proximity;
 	scrollbar-width: none;
@@ -269,10 +304,8 @@
 }
 
 .tk-sh__options--tabs .tk-sh__indicator {
-	top: auto;
-	bottom: 0;
 	height: var(--tk-sh-indicator-width);
-	border-radius: var(--tk-sh-indicator-width);
+	border-radius: 0;
 	background-color: var(--tk-sh-indicator);
 }
 

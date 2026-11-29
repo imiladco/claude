@@ -119,9 +119,26 @@
 			return;
 		}
 		var s = this.indicator.style;
+		var pills = this.box.classList.contains( 'tk-sh__options--pills' );
+
 		s.width = option.offsetWidth + 'px';
-		s.height = this.box.classList.contains( 'tk-sh__options--pills' ) ? option.offsetHeight + 'px' : '';
-		s.transform = 'translate(' + option.offsetLeft + 'px, ' + ( this.box.classList.contains( 'tk-sh__options--pills' ) ? option.offsetTop : 0 ) + 'px)';
+		s.height = pills ? option.offsetHeight + 'px' : '';
+
+		// قرص: روی خودِ گزینه. خط در حالت یک‌ردیفه با CSS دقیقاً پایین نوار (روی
+		// خط زیر تب‌ها) می‌نشیند؛ محاسبه با offset گرد می‌شود و نیم پیکسل جابه‌جا
+		// می‌افتاد. فقط در حالت چندردیفه زیر ردیف خودِ تب محاسبه می‌شود.
+		var y = 0;
+		if ( pills ) {
+			y = option.offsetTop;
+		} else if ( getComputedStyle( this.box ).flexWrap === 'wrap' ) {
+			s.top = '0';
+			s.bottom = 'auto';
+			y = option.offsetTop + option.offsetHeight - this.indicator.offsetHeight;
+		} else {
+			s.top = 'auto';
+			s.bottom = '0';
+		}
+		s.transform = 'translate(' + option.offsetLeft + 'px, ' + y + 'px)';
 	};
 
 	/* ---------- انتخاب ---------- */
@@ -147,9 +164,30 @@
 			this.link.setAttribute( 'href', option.getAttribute( 'data-href' ) || this.link.getAttribute( 'data-default-href' ) );
 		}
 
-		try {
-			option.scrollIntoView( { block: 'nearest', inline: 'nearest', behavior: 'smooth' } );
-		} catch ( e ) {}
+		this.reveal( option );
+	};
+
+	/**
+	 * گزینه را در نوار اسکرول‌دار نشان بده — فقط افقی و فقط خودِ نوار.
+	 *
+	 * scrollIntoView اینجا ممنوع است: نوار با overflow-x اسکرول‌پذیر عمودی هم
+	 * می‌شود و با فونت‌های فارسیِ خط‌ارتفاع‌بلند یکی دو پیکسل سرریز دارد؛
+	 * scrollIntoView نوار را بالا می‌برد، خط فعال (که با محتوا جابه‌جا می‌شود)
+	 * از خط زیر تب‌ها جدا می‌افتد، و صفحه هم بی‌دلیل اسکرول می‌خورد.
+	 */
+	Header.prototype.reveal = function ( option ) {
+		var box = this.box.getBoundingClientRect();
+		var r = option.getBoundingClientRect();
+		var pad = 16;
+		var dx = r.left < box.left ? r.left - box.left - pad : ( r.right > box.right ? r.right - box.right + pad : 0 );
+
+		if ( dx && this.box.scrollBy ) {
+			try {
+				this.box.scrollBy( { left: dx, behavior: 'smooth' } );
+			} catch ( e ) {
+				this.box.scrollLeft += dx;
+			}
+		}
 	};
 
 	/** رنگ متن از سمتی که نشانگر می‌آید در متن پر می‌شود */

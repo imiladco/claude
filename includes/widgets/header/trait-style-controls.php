@@ -29,12 +29,31 @@ trait Style_Controls {
 		] );
 
 		$this->add_responsive_control( 'heading_gap', [
-			'label'      => esc_html__( 'فاصلهٔ آیکون، عنوان و توضیح', 'tekto-core' ),
-			'type'       => Controls_Manager::SLIDER,
-			'size_units' => [ 'px', 'em' ],
-			'range'      => [ 'px' => [ 'min' => 0, 'max' => 60 ] ],
-			'selectors'  => [ '{{WRAPPER}} .tk-sh__heading' => 'column-gap: {{SIZE}}{{UNIT}};' ],
+			'label'       => esc_html__( 'فاصلهٔ پایهٔ سطر عنوان', 'tekto-core' ),
+			'type'        => Controls_Manager::SLIDER,
+			'size_units'  => [ 'px', 'em' ],
+			'range'       => [ 'px' => [ 'min' => 0, 'max' => 60 ] ],
+			'description' => esc_html__( 'برای همهٔ فاصله‌های زیر، مگر آنکه جدا تنظیم شوند.', 'tekto-core' ),
+			'selectors'   => [ '{{WRAPPER}} .tk-sh' => '--tk-sh-gap: {{SIZE}}{{UNIT}};' ],
 		] );
+
+		$gaps = [
+			'icon_gap'            => [ __( 'آیکون ↔ عنوان', 'tekto-core' ), '--tk-sh-icon-gap', [ 'icon_type!' => 'none' ] ],
+			'divider_gap_before'  => [ __( 'عنوان ↔ خط جداکننده', 'tekto-core' ), '--tk-sh-divider-before', [] ],
+			'divider_gap_after'   => [ $with_description ? __( 'خط جداکننده ↔ توضیح', 'tekto-core' ) : __( 'خط جداکننده ↔ گزینه‌ها', 'tekto-core' ), '--tk-sh-divider-after', [ 'show_divider' => 'yes' ] ],
+		];
+
+		foreach ( $gaps as $name => [ $label, $var, $condition ] ) {
+			$this->add_responsive_control( $name, [
+				'label'      => esc_html( $label ),
+				'type'       => Controls_Manager::SLIDER,
+				'size_units' => [ 'px', 'em' ],
+				'range'      => [ 'px' => [ 'min' => 0, 'max' => 100 ] ],
+				'selectors'  => [ '{{WRAPPER}} .tk-sh' => $var . ': {{SIZE}}{{UNIT}};' ],
+				'condition'  => $condition,
+			] );
+		}
+
 
 		if ( $with_description ) {
 			$this->add_responsive_control( 'desc_display', [
@@ -103,6 +122,15 @@ trait Style_Controls {
 			'type'      => Controls_Manager::COLOR,
 			'separator' => 'before',
 			'selectors' => [ '{{WRAPPER}} .tk-sh__divider' => 'background-color: {{VALUE}};' ],
+		] );
+
+		$this->add_responsive_control( 'divider_width', [
+			'label'      => esc_html__( 'ضخامت خط', 'tekto-core' ),
+			'type'       => Controls_Manager::SLIDER,
+			'size_units' => [ 'px' ],
+			'range'      => [ 'px' => [ 'min' => 1, 'max' => 8 ] ],
+			'selectors'  => [ '{{WRAPPER}} .tk-sh__divider' => 'width: {{SIZE}}{{UNIT}};' ],
+			'condition'  => [ 'show_divider' => 'yes' ],
 		] );
 
 		$this->add_responsive_control( 'divider_height', [

@@ -88,8 +88,8 @@ trait Tabs_Content_Controls {
 				'wrap'   => [ 'title' => esc_html__( 'چند ردیف', 'tekto-core' ), 'icon' => 'eicon-wrap' ],
 			],
 			'selectors_dictionary' => [
-				'scroll' => 'flex-wrap: nowrap; overflow-x: auto;',
-				'wrap'   => 'flex-wrap: wrap; overflow-x: visible;',
+				'scroll' => 'flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden;',
+				'wrap'   => 'flex-wrap: wrap; overflow: visible;',
 			],
 			'selectors'            => [ '{{WRAPPER}} .tk-sh__tabs' => '{{VALUE}}' ],
 			'condition'            => [ 'show_tabs' => 'yes' ],
