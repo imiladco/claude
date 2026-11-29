@@ -70,10 +70,18 @@ function get_post_meta( $id, $key, $single = false ) { return $GLOBALS['wp_meta'
 function get_post_field( $field, $id ) { return ''; }
 function setup_postdata( $p ) { return true; }
 function wp_reset_postdata() {}
-function get_term( $id, $tax ) { return in_array( (int) $id, $GLOBALS['wp_term_ids'], true ) ? (object) [ 'term_id' => (int) $id ] : null; }
+function get_term( $id, $tax ) {
+	if ( isset( $GLOBALS['wp_term_data'][ (int) $id ] ) ) { return $GLOBALS['wp_term_data'][ (int) $id ]; }
+	return in_array( (int) $id, $GLOBALS['wp_term_ids'], true ) ? (object) [ 'term_id' => (int) $id ] : null;
+}
+function get_term_link( $term ) { return 'https://shop.test/product-category/' . $term->term_id . '/'; }
+function test_term( int $id, string $name, int $count = 1, int $parent = 0 ) {
+	$GLOBALS['wp_term_data'][ $id ] = (object) [ 'term_id' => $id, 'name' => $name, 'count' => $count, 'parent' => $parent ];
+	$GLOBALS['wp_term_ids'][] = $id;
+}
 function esc_attr__( $t, $d = '' ) { return esc_attr( $t ); }
 function rest_url( $path ) { return 'https://shop.test/wp-json/' . $path; }
-function get_terms( $args ) { return []; }
+function get_terms( $args ) { return array_values( $GLOBALS['wp_term_data'] ?? [] ); }
 function is_wp_error( $x ) { return false; }
 function has_term( $terms, $tax, $post ) { return (bool) array_intersect( (array) $terms, $GLOBALS['wp_terms'][ $post ] ?? [] ); }
 /** شبیه‌ساز get_posts فقط برای کوئری Sale_Deadline: فیلتر و مرتب‌سازی روی متای پایان فروش */
@@ -124,4 +132,5 @@ function wp_reset_test_state(): void {
 	$GLOBALS['wp_term_ids']  = [];
 	$GLOBALS['el_rendered']  = [];
 	$GLOBALS['wc_on_sale']   = [];
+	$GLOBALS['wp_term_data'] = [];
 }

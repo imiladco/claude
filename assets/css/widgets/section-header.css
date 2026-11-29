@@ -1,0 +1,189 @@
+/**
+ * ویجت سربرگ بخش — پیش‌فرض‌های طرح.
+ * کنترل‌های المنتور با انتخابگر {{WRAPPER}} قوی‌ترند و همیشه برنده‌اند.
+ */
+
+.tk-sh {
+	--tk-sh-accent: #ff491b;
+	--tk-sh-text: #0c090c;
+	--tk-sh-muted: #79697b;
+	--tk-sh-track: #e5e5e5;
+	--tk-sh-track-width: 1px;
+	--tk-sh-indicator: var(--tk-sh-accent);
+	--tk-sh-indicator-width: 2px;
+
+	display: flex;
+	flex-direction: column;
+	row-gap: 32px;
+	min-width: 0;
+}
+
+/* ---------- سطر اول ---------- */
+
+.tk-sh__head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 16px;
+}
+
+.tk-sh__heading {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	column-gap: 12px;
+	row-gap: 4px;
+	min-width: 0;
+}
+
+.tk-sh__icon {
+	color: #ff9b00;
+	font-size: 22px;
+}
+
+.tk-sh__title {
+	margin: 0;
+	padding: 0;
+	color: var(--tk-sh-text);
+	font-size: 20px;
+	font-weight: 700;
+	line-height: 1.4;
+}
+
+.tk-sh__divider {
+	display: var(--tk-sh-divider, block);
+	width: 1px;
+	height: 20px;
+	background-color: var(--tk-sh-track);
+}
+
+.tk-sh__desc {
+	display: var(--tk-sh-desc, block);
+	flex-basis: var(--tk-sh-desc-basis, auto);
+	margin: 0;
+	color: var(--tk-sh-muted);
+	font-size: 14px;
+	line-height: 1.6;
+}
+
+.tk-sh__link {
+	display: inline-flex;
+	flex-shrink: 0;
+	align-items: center;
+	gap: 8px;
+	color: var(--tk-sh-text);
+	font-size: 14px;
+	font-weight: 700;
+	line-height: 1.4;
+	text-decoration: none;
+	white-space: nowrap;
+	transition: color 0.2s ease;
+}
+
+.tk-sh__link:hover,
+.tk-sh__link:focus,
+.tk-sh__link:visited {
+	color: var(--tk-sh-text);
+	text-decoration: none;
+}
+
+.tk-sh__link-full {
+	display: var(--tk-sh-link-full, inline);
+}
+
+.tk-sh__link-short {
+	display: var(--tk-sh-link-short, none);
+}
+
+.tk-sh__link-icon {
+	font-size: 16px;
+}
+
+/* ---------- تب‌ها ---------- */
+
+/* خط زیر همهٔ تب‌ها و خط تب فعال هر دو سایهٔ داخلی‌اند، پس روی هم
+   می‌افتند و با اسکرول افقی هم درست می‌مانند */
+.tk-sh__tabs {
+	display: flex;
+	flex-wrap: nowrap;
+	column-gap: 36px;
+	row-gap: 8px;
+	overflow-x: auto;
+	overscroll-behavior-x: contain;
+	scroll-snap-type: x proximity;
+	scrollbar-width: none;
+	box-shadow: inset 0 calc(-1 * var(--tk-sh-track-width)) 0 var(--tk-sh-track);
+	-webkit-overflow-scrolling: touch;
+}
+
+.tk-sh__tabs::-webkit-scrollbar {
+	display: none;
+}
+
+/* انتخابگر دوکلاسه: استایل سراسری دکمهٔ پوسته/کیت المنتور (مثل
+   .elementor-kit-5 button) نباید به تب‌ها پس‌زمینه و حاشیه بدهد */
+.tk-sh .tk-sh__tab {
+	display: inline-flex;
+	flex: 0 0 auto;
+	align-items: center;
+	box-sizing: border-box;
+	min-height: 0;
+	margin: 0;
+	padding: 0 2px 14px;
+	border: 0;
+	border-radius: 0;
+	background: transparent;
+	box-shadow: none;
+	color: var(--tk-sh-muted);
+	font: inherit;
+	font-size: 14px;
+	font-weight: 400;
+	letter-spacing: normal;
+	line-height: 1.5;
+	text-decoration: none;
+	text-transform: none;
+	white-space: nowrap;
+	cursor: pointer;
+	scroll-snap-align: start;
+	transition: color 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+	-webkit-appearance: none;
+	appearance: none;
+}
+
+.tk-sh .tk-sh__tab:hover,
+.tk-sh .tk-sh__tab:focus {
+	background: transparent;
+	color: var(--tk-sh-text);
+	text-decoration: none;
+}
+
+.tk-sh .tk-sh__tab:focus-visible {
+	outline: 2px solid var(--tk-sh-accent);
+	outline-offset: -2px;
+}
+
+.tk-sh .tk-sh__tab.is-active {
+	box-shadow: inset 0 calc(-1 * var(--tk-sh-indicator-width)) 0 var(--tk-sh-indicator);
+	color: var(--tk-sh-accent);
+}
+
+.tk-sh__tabs.is-busy .tk-sh__tab.is-active {
+	opacity: 0.6;
+}
+
+/* ---------- موبایل ---------- */
+@media (max-width: 767px) {
+	.tk-sh {
+		/* اگر المنتور پیش‌فرض موبایل کنترل‌ها را چاپ نکرده باشد */
+		--tk-sh-desc: none;
+		--tk-sh-divider: none;
+		--tk-sh-link-full: none;
+		--tk-sh-link-short: inline;
+
+		row-gap: 24px;
+	}
+
+	.tk-sh__tabs {
+		column-gap: 28px;
+	}
+}
