@@ -51,6 +51,7 @@ trait Content_Controls {
 				'box'          => esc_html__( 'جعبه', 'tekto-core' ),
 				'discount'     => esc_html__( 'تخفیف', 'tekto-core' ),
 				'store'        => esc_html__( 'فروشگاه', 'tekto-core' ),
+				'home'         => esc_html__( 'خانه', 'tekto-core' ),
 				'stopwatch'    => esc_html__( 'زمان‌سنج', 'tekto-core' ),
 				'gauge'        => esc_html__( 'سرعت‌سنج', 'tekto-core' ),
 				'flame'        => esc_html__( 'شعله', 'tekto-core' ),

@@ -1,0 +1,236 @@
+/**
+ * بردکرامپ — پیش‌فرض‌های طرح تکتو (متغیرهای --tk-bc-*).
+ * حالت نمایش هر دستگاه (شکستن، اسکرول، یک خط، فقط والد) و «جمع کردن»
+ * با CSS کوچکی است که خود ویجت برای نقاط شکست سایت چاپ می‌کند.
+ */
+
+.tk-bc {
+	--tk-bc-justify: flex-start;
+	--tk-bc-gap: 20px;
+	--tk-bc-row-gap: 4px;
+	--tk-bc-link: #79697b;
+	--tk-bc-link-hover: #0c090c;
+	--tk-bc-current: #0c090c;
+	--tk-bc-sep-color: #e0e0e0;
+	--tk-bc-sep-w: 1px;
+	--tk-bc-sep-h: 20px;
+	--tk-bc-sep-size: 14px;
+	--tk-bc-home-size: 1.15em;
+	--tk-bc-home-gap: 6px;
+	--tk-bc-fade: 24px;
+	--tk-bc-duration: 200ms;
+	position: relative;
+	box-sizing: border-box;
+	max-width: 100%;
+	font-size: 16px;
+	line-height: 1.6;
+}
+
+.tk-bc .tk-bc__list {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: var(--tk-bc-justify);
+	align-items: center;
+	row-gap: var(--tk-bc-row-gap);
+	margin: 0;
+	padding: 0;
+	list-style: none;
+	scrollbar-width: none;
+	-webkit-overflow-scrolling: touch;
+}
+
+.tk-bc .tk-bc__list::-webkit-scrollbar {
+	display: none;
+}
+
+.tk-bc .tk-bc__item,
+.tk-bc .tk-bc__more {
+	display: flex;
+	align-items: center;
+	min-width: 0;
+	margin: 0;
+	padding: 0;
+}
+
+.tk-bc .tk-bc__item::before,
+.tk-bc .tk-bc__item::marker {
+	content: none;
+}
+
+.tk-bc .tk-bc__more {
+	display: none;
+}
+
+/* ---------- آیتم‌ها ---------- */
+
+.tk-bc .tk-bc__link,
+.tk-bc .tk-bc__text,
+.tk-bc .tk-bc__current {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--tk-bc-home-gap);
+	min-width: 0;
+	border: 0 solid transparent;
+	color: var(--tk-bc-link);
+	font: inherit;
+	text-decoration: none;
+	transition: color var(--tk-bc-duration), background-color var(--tk-bc-duration), border-color var(--tk-bc-duration);
+}
+
+.tk-bc .tk-bc__link:hover,
+.tk-bc .tk-bc__link:focus-visible {
+	color: var(--tk-bc-link-hover);
+	text-decoration: none;
+}
+
+.tk-bc .tk-bc__link:focus:not(:focus-visible) {
+	outline: none;
+}
+
+.tk-bc .tk-bc__item.is-current > .tk-bc__current,
+.tk-bc .tk-bc__item.is-current > .tk-bc__link {
+	color: var(--tk-bc-current);
+}
+
+.tk-bc .tk-bc__label {
+	display: block;
+	min-width: 0;
+	max-width: var(--tk-bc-item-max, none);
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.tk-bc .tk-bc__item.is-current .tk-bc__label {
+	max-width: var(--tk-bc-current-max, none);
+	/* با «حداکثر عرض صفحهٔ فعلی» یک‌خطی و کوتاه با «…» */
+	white-space: var(--tk-bc-current-ws, normal);
+}
+
+/* ---------- خانه ---------- */
+
+.tk-bc .tk-bc__home-icon {
+	display: var(--tk-bc-home-icon, inline-flex);
+	font-size: var(--tk-bc-home-size);
+}
+
+.tk-bc .is-home .tk-bc__label {
+	position: var(--tk-bc-home-label-pos, static);
+	width: var(--tk-bc-home-label-size, auto);
+	height: var(--tk-bc-home-label-size, auto);
+	clip-path: var(--tk-bc-home-label-clip, none);
+}
+
+/* ---------- جداکننده ---------- */
+
+.tk-bc .tk-bc__sep {
+	display: inline-flex;
+	flex-shrink: 0;
+	align-items: center;
+	justify-content: center;
+	margin-inline: var(--tk-bc-gap);
+	color: var(--tk-bc-sep-color);
+	font-size: var(--tk-bc-sep-size);
+	line-height: 1;
+	user-select: none;
+}
+
+.tk-bc--sep-line .tk-bc__sep {
+	width: var(--tk-bc-sep-w);
+	height: var(--tk-bc-sep-h);
+	background-color: var(--tk-bc-sep-color);
+	transform: rotate(var(--tk-bc-sep-rotate, 0deg));
+}
+
+/* فلش طرح در RTL به سمت چپ (پلهٔ بعد) اشاره می‌کند؛ در LTR برعکس */
+.tk-bc .tk-bc__sep-icon:dir(ltr),
+.tk-bc .tk-bc__back:dir(ltr) {
+	transform: scaleX(-1);
+}
+
+/* ---------- بازگشت (حالت «فقط والد») ---------- */
+
+.tk-bc .tk-bc__back {
+	display: none;
+	margin-inline-end: 4px;
+	color: var(--tk-bc-link);
+	font-size: 1em;
+}
+
+/* ---------- «…» ---------- */
+
+.tk-bc .tk-bc__more-btn,
+.tk-bc .tk-bc__more-btn:hover,
+.tk-bc .tk-bc__more-btn:focus {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-width: 28px;
+	height: 24px;
+	margin: 0;
+	padding: 0 6px;
+	border: 0;
+	border-radius: 6px;
+	background: transparent;
+	box-shadow: none;
+	color: var(--tk-bc-link);
+	font: inherit;
+	line-height: 1;
+	letter-spacing: 1px;
+	cursor: pointer;
+	transition: background-color var(--tk-bc-duration), color var(--tk-bc-duration);
+}
+
+.tk-bc .tk-bc__more-btn:hover,
+.tk-bc .tk-bc__more-btn:focus-visible {
+	background-color: rgba(121, 105, 123, .12);
+	color: var(--tk-bc-link-hover);
+}
+
+.tk-bc .tk-bc__more-btn:focus:not(:focus-visible) {
+	outline: none;
+}
+
+/* ---------- محو لبه‌ها در حالت اسکرول (کلاس‌ها را JS می‌گذارد) ---------- */
+
+.tk-bc.is-fade-start .tk-bc__list {
+	-webkit-mask-image: linear-gradient(to left, transparent, #000 var(--tk-bc-fade));
+	mask-image: linear-gradient(to left, transparent, #000 var(--tk-bc-fade));
+}
+
+.tk-bc.is-fade-end .tk-bc__list {
+	-webkit-mask-image: linear-gradient(to right, transparent, #000 var(--tk-bc-fade));
+	mask-image: linear-gradient(to right, transparent, #000 var(--tk-bc-fade));
+}
+
+.tk-bc.is-fade-start.is-fade-end .tk-bc__list {
+	-webkit-mask-image: linear-gradient(to right, transparent, #000 var(--tk-bc-fade), #000 calc(100% - var(--tk-bc-fade)), transparent);
+	mask-image: linear-gradient(to right, transparent, #000 var(--tk-bc-fade), #000 calc(100% - var(--tk-bc-fade)), transparent);
+}
+
+/* LTR: شروع سمت چپ است */
+.tk-bc.is-fade-start:dir(ltr):not(.is-fade-end) .tk-bc__list {
+	-webkit-mask-image: linear-gradient(to right, transparent, #000 var(--tk-bc-fade));
+	mask-image: linear-gradient(to right, transparent, #000 var(--tk-bc-fade));
+}
+
+.tk-bc.is-fade-end:dir(ltr):not(.is-fade-start) .tk-bc__list {
+	-webkit-mask-image: linear-gradient(to left, transparent, #000 var(--tk-bc-fade));
+	mask-image: linear-gradient(to left, transparent, #000 var(--tk-bc-fade));
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.tk-bc .tk-bc__list {
+		scroll-behavior: auto;
+	}
+}
+
+/* ---------- موبایل ---------- */
+
+@media (max-width: 767px) {
+	.tk-bc {
+		--tk-bc-gap: 12px;
+		--tk-bc-sep-h: 16px;
+		font-size: 13px;
+	}
+}

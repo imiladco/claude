@@ -27,6 +27,7 @@ final class Widgets_Manager {
 		Widgets\Product_List\Product_List::class     => [ 'woocommerce', 'jet-engine' ],
 		Widgets\Icon_Header\Icon_Header::class       => [],
 		Widgets\Icon_Box\Icon_Box::class             => [],
+		Widgets\Breadcrumb\Breadcrumb::class         => [],
 	];
 
 	public function hook(): void {

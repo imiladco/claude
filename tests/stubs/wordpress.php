@@ -126,7 +126,38 @@ function apply_filters( $hook, $value, ...$args ) {
 	return $value;
 }
 
+
+/* ---- بردکرامپ ---- */
+foreach ( [ 'is_front_page', 'is_home', 'is_singular', 'is_category', 'is_tag', 'is_tax', 'is_post_type_archive', 'is_search', 'is_404', 'is_author', 'is_date', 'is_day' ] as $fn ) {
+	eval( 'function ' . $fn . '() { return ! empty( $GLOBALS["wp_is"]["' . $fn . '"] ); }' );
+}
+function get_query_var( $var ) { return $GLOBALS['wp_query_vars'][ $var ] ?? ''; }
+function get_pagenum_link( $n ) { return 'https://shop.test/page/' . $n . '/'; }
+function home_url( $path = '' ) { return 'https://shop.test' . $path; }
+function get_bloginfo( $what ) { return 'name' === $what ? 'تکتو' : ''; }
+function get_the_title( $post ) { $p = is_object( $post ) ? $post : get_post( $post ); return $p ? (string) $p->post_title : ''; }
+function get_permalink( $post ) { $p = is_object( $post ) ? $post : get_post( $post ); return $p ? 'https://shop.test/?p=' . $p->ID : ''; }
+function get_post_ancestors( $post ) { $p = is_object( $post ) ? $post : get_post( $post ); $out = []; while ( $p && ! empty( $p->post_parent ) ) { $out[] = (int) $p->post_parent; $p = get_post( $p->post_parent ); } return $out; }
+function get_post_type_object( $type ) { return $GLOBALS['wp_post_types'][ $type ] ?? null; }
+function get_post_type_archive_link( $type ) { return 'https://shop.test/' . $type . '/'; }
+function get_the_terms( $post, $tax ) { $ids = $GLOBALS['wp_post_terms'][ $post->ID ][ $tax ] ?? []; $out = []; foreach ( $ids as $id ) { $t = get_term( $id, $tax ); $t->taxonomy = $tax; $out[] = $t; } return $out ?: false; }
+function get_ancestors( $id, $tax, $type = '' ) { $out = []; $t = $GLOBALS['wp_term_data'][ $id ] ?? null; while ( $t && $t->parent ) { $out[] = (int) $t->parent; $t = $GLOBALS['wp_term_data'][ $t->parent ] ?? null; } return $out; }
+function get_taxonomy( $tax ) { return (object) [ 'object_type' => 0 === strpos( $tax, 'product' ) ? [ 'product' ] : [ 'post' ] ]; }
+function get_object_taxonomies( $type, $output = 'names' ) { return $GLOBALS['wp_object_taxonomies'][ $type ] ?? []; }
+function get_year_link( $y ) { return 'https://shop.test/' . $y . '/'; }
+function get_month_link( $y, $m ) { return 'https://shop.test/' . $y . '/' . $m . '/'; }
+function get_day_link( $y, $m, $d ) { return 'https://shop.test/' . $y . '/' . $m . '/' . $d . '/'; }
+function date_i18n( $format, $ts ) { return date( $format, $ts ); }
+function wc_get_page_id( $page ) { return (int) ( $GLOBALS['wp_options']['woocommerce_shop_page_id'] ?? 0 ); }
+function wp_strip_all_tags( $text ) { return trim( strip_tags( (string) $text ) ); }
+function number_format_i18n( $n ) { return (string) $n; }
+
 function wp_reset_test_state(): void {
+	$GLOBALS['wp_post_types'] = [];
+	$GLOBALS['wp_is'] = [];
+	$GLOBALS['wp_query_vars'] = [];
+	$GLOBALS['wp_post_terms'] = [];
+	$GLOBALS['wp_object_taxonomies'] = [];
 	$GLOBALS['wp_filters'] = [];
 	$GLOBALS['wp_the_id']  = false;
 	$GLOBALS['wp_queried'] = null;
