@@ -23,6 +23,7 @@ class Controls_Manager {
 	const REPEATER    = 'repeater';
 	const MEDIA       = 'media';
 	const TEXTAREA    = 'textarea';
+	const WYSIWYG     = 'wysiwyg';
 }
 
 class Repeater {
@@ -78,6 +79,7 @@ abstract class Widget_Base {
 	public function get_settings_for_display() { return $this->settings; }
 	public function get_id() { return 'w123'; }
 	public function render_public() { $this->render(); }
+	public function parse_text_editor( $c ) { return wpautop( do_shortcode( $c ) ); }
 	public $render_attrs = [];
 	public function add_link_attributes( $key, $url ) {
 		$this->render_attrs[ $key ]['href'] = [ $url['url'] ];

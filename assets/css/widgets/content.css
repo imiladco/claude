@@ -1,0 +1,593 @@
+/**
+ * توضیحات و محتوا — تایپوگرافی متن غنی با پیش‌فرض‌های طرح تکتو.
+ * همه با متغیرهای --tk-ct-* روی .tk-ct؛ کنترل‌های المنتور همین‌ها را عوض
+ * می‌کنند. قوانین زیر .tk-ct__body محدودند تا روی بقیهٔ صفحه اثر نگذارند.
+ */
+
+.tk-ct {
+	--tk-ct-text: #79697b;
+	--tk-ct-heading: #0c090c;
+	--tk-ct-gap: 16px;
+	--tk-ct-max: none;
+	--tk-ct-h-top: 32px;
+	--tk-ct-h-bottom: 20px;
+	--tk-ct-h1: 28px;
+	--tk-ct-h2: 20px;
+	--tk-ct-h3: 18px;
+	--tk-ct-h4: 17px;
+	--tk-ct-h5: 16px;
+	--tk-ct-h6: 15px;
+	--tk-ct-num: var(--tk-ct-heading);
+	--tk-ct-link: #ff491a;
+	--tk-ct-link-hover: #0c090c;
+	--tk-ct-link-line: underline;
+	--tk-ct-link-line-hover: underline;
+	--tk-ct-link-offset: 4px;
+	--tk-ct-bold: #0c090c;
+	--tk-ct-bold-weight: 700;
+	--tk-ct-mark-bg: #fff1ec;
+	--tk-ct-mark: #0c090c;
+	--tk-ct-marker: #ff491a;
+	--tk-ct-marker-size: 7px;
+	--tk-ct-indent: 22px;
+	--tk-ct-li-gap: 8px;
+	--tk-ct-tb-edge: #e8e6e8;
+	--tk-ct-tb-edge-w: 1px;
+	--tk-ct-tb-radius: 16px;
+	--tk-ct-tb-align: center;
+	--tk-ct-tb-min: 0px;
+	--tk-ct-th-bg: #f9f8f9;
+	--tk-ct-th: #0c090c;
+	--tk-ct-td: #79697b;
+	--tk-ct-td-bg: #fff;
+	--tk-ct-td-stripe: var(--tk-ct-td-bg);
+	--tk-ct-td-hover: var(--tk-ct-td-stripe);
+	--tk-ct-q-bg: #f9f8f9;
+	--tk-ct-q-accent: #ff491a;
+	--tk-ct-q-accent-w: 3px;
+	--tk-ct-q-radius: 12px;
+	--tk-ct-q-pad: 20px;
+	--tk-ct-q: #0c090c;
+	--tk-ct-img-radius: 12px;
+	--tk-ct-gallery-gap: 32px;
+	--tk-ct-figure-gap: 32px;
+	--tk-ct-caption: #79697b;
+	--tk-ct-caption-align: center;
+	--tk-ct-caption-gap: 24px;
+	--tk-ct-code-bg: #f4f2f4;
+	--tk-ct-code: #0c090c;
+	--tk-ct-code-radius: 10px;
+	--tk-ct-hr: #e8e6e8;
+	--tk-ct-hr-w: 1px;
+	--tk-ct-hr-gap: 32px;
+	--tk-ct-collapse: 420px;
+	--tk-ct-fade: #fff;
+	--tk-ct-fade-h: 96px;
+	--tk-ct-toggle: #ff491a;
+	--tk-ct-toggle-hover: #0c090c;
+	--tk-ct-toggle-align: center;
+	position: relative;
+}
+
+.tk-ct .tk-ct__body {
+	max-width: var(--tk-ct-max);
+	color: var(--tk-ct-text);
+	font-size: 16px;
+	line-height: 1.9;
+	overflow-wrap: break-word;
+}
+
+.tk-ct .tk-ct__body > :first-child {
+	margin-top: 0;
+}
+
+.tk-ct .tk-ct__body > :last-child {
+	margin-bottom: 0;
+}
+
+/* ---------- پاراگراف ---------- */
+
+.tk-ct .tk-ct__body :where(p, ul, ol, dl, blockquote, pre, figure, table, .tk-ct__table, .wp-block-embed, iframe, video) {
+	margin-top: 0;
+	margin-bottom: var(--tk-ct-gap);
+}
+
+/* ---------- تیترها ---------- */
+
+.tk-ct .tk-ct__body :is(h1, h2, h3, h4, h5, h6) {
+	margin: var(--tk-ct-h-top) 0 var(--tk-ct-h-bottom);
+	color: var(--tk-ct-heading);
+	font-weight: 700;
+	line-height: 1.6;
+	scroll-margin-top: 100px;
+}
+
+.tk-ct .tk-ct__body h1 { font-size: var(--tk-ct-h1); }
+.tk-ct .tk-ct__body h2 { font-size: var(--tk-ct-h2); }
+.tk-ct .tk-ct__body h3 { font-size: var(--tk-ct-h3); }
+.tk-ct .tk-ct__body h4 { font-size: var(--tk-ct-h4); }
+.tk-ct .tk-ct__body h5 { font-size: var(--tk-ct-h5); }
+.tk-ct .tk-ct__body h6 { font-size: var(--tk-ct-h6); }
+
+/* شماره‌گذاری خودکار (ارقام فارسی) */
+.tk-ct-num-h2 .tk-ct__body,
+.tk-ct-num-h2h3 .tk-ct__body {
+	counter-reset: tk-h2;
+}
+
+.tk-ct-num-h2 .tk-ct__body h2,
+.tk-ct-num-h2h3 .tk-ct__body h2 {
+	counter-increment: tk-h2;
+	counter-reset: tk-h3;
+}
+
+.tk-ct-num-h2 .tk-ct__body h2::before,
+.tk-ct-num-h2h3 .tk-ct__body h2::before {
+	margin-inline-end: .35em;
+	color: var(--tk-ct-num);
+	content: counter(tk-h2, persian) ".";
+}
+
+.tk-ct-num-h2h3 .tk-ct__body h3 {
+	counter-increment: tk-h3;
+}
+
+.tk-ct-num-h2h3 .tk-ct__body h3::before {
+	margin-inline-end: .35em;
+	color: var(--tk-ct-num);
+	content: counter(tk-h2, persian) "." counter(tk-h3, persian) ".";
+}
+
+/* ---------- لینک، پررنگ، برجسته ---------- */
+
+.tk-ct .tk-ct__body a {
+	color: var(--tk-ct-link);
+	text-decoration: var(--tk-ct-link-line);
+	text-underline-offset: var(--tk-ct-link-offset);
+	text-decoration-thickness: 1px;
+	transition: color .2s;
+}
+
+.tk-ct .tk-ct__body a:hover,
+.tk-ct .tk-ct__body a:focus-visible {
+	color: var(--tk-ct-link-hover);
+	text-decoration: var(--tk-ct-link-line-hover);
+}
+
+.tk-ct .tk-ct__body :is(strong, b) {
+	color: var(--tk-ct-bold);
+	font-weight: var(--tk-ct-bold-weight);
+}
+
+.tk-ct .tk-ct__body :is(h1, h2, h3, h4, h5, h6, th) :is(strong, b) {
+	color: inherit;
+}
+
+.tk-ct .tk-ct__body mark {
+	padding: 0 .2em;
+	border-radius: 4px;
+	background: var(--tk-ct-mark-bg);
+	color: var(--tk-ct-mark);
+}
+
+/* ---------- فهرست ---------- */
+
+.tk-ct .tk-ct__body :is(ul, ol) {
+	padding-inline-start: var(--tk-ct-indent);
+}
+
+.tk-ct .tk-ct__body li + li,
+.tk-ct .tk-ct__body li > :is(ul, ol) {
+	margin-top: var(--tk-ct-li-gap);
+}
+
+.tk-ct .tk-ct__body li > :is(ul, ol) {
+	margin-bottom: 0;
+}
+
+.tk-ct .tk-ct__body li::marker {
+	color: var(--tk-ct-marker);
+}
+
+/* نشانه‌های سفارشی */
+:is(.tk-ct-ul-dot, .tk-ct-ul-check, .tk-ct-ul-dash) .tk-ct__body ul {
+	list-style: none;
+}
+
+:is(.tk-ct-ul-dot, .tk-ct-ul-check, .tk-ct-ul-dash) .tk-ct__body ul > li {
+	position: relative;
+}
+
+:is(.tk-ct-ul-dot, .tk-ct-ul-check, .tk-ct-ul-dash) .tk-ct__body ul > li::before {
+	position: absolute;
+	inset-inline-start: calc(var(--tk-ct-indent) * -1 + 2px);
+	content: "";
+}
+
+.tk-ct-ul-dot .tk-ct__body ul > li::before {
+	top: calc(.95em - var(--tk-ct-marker-size) / 2);
+	width: var(--tk-ct-marker-size);
+	height: var(--tk-ct-marker-size);
+	border-radius: 50%;
+	background: var(--tk-ct-marker);
+}
+
+.tk-ct-ul-check .tk-ct__body ul > li::before {
+	top: .5em;
+	width: calc(var(--tk-ct-marker-size) * 1.8);
+	height: calc(var(--tk-ct-marker-size) * 1.8);
+	background: var(--tk-ct-marker);
+	-webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12l5 5L20 7'/%3E%3C/svg%3E") center / contain no-repeat;
+	mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12l5 5L20 7'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+.tk-ct-ul-dash .tk-ct__body ul > li::before {
+	top: .95em;
+	width: calc(var(--tk-ct-marker-size) * 1.6);
+	height: 2px;
+	background: var(--tk-ct-marker);
+}
+
+.tk-ct-ol-persian .tk-ct__body ol {
+	list-style: persian;
+}
+
+.tk-ct-ol-badge .tk-ct__body ol {
+	padding-inline-start: calc(var(--tk-ct-indent) + 10px);
+	list-style: none;
+	counter-reset: tk-ol;
+}
+
+.tk-ct-ol-badge .tk-ct__body ol > li {
+	position: relative;
+	counter-increment: tk-ol;
+}
+
+.tk-ct-ol-badge .tk-ct__body ol > li::before {
+	position: absolute;
+	top: .3em;
+	inset-inline-start: calc((var(--tk-ct-indent) + 10px) * -1);
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 1.5em;
+	height: 1.5em;
+	border-radius: 50%;
+	background: var(--tk-ct-marker);
+	color: #fff;
+	font-size: .8em;
+	font-weight: 700;
+	line-height: 1;
+	content: counter(tk-ol, persian);
+}
+
+/* ---------- جدول (طرح: قاب گرد، سرستون خاکستری، خط بین ردیف‌ها) ---------- */
+
+.tk-ct .tk-ct__table {
+	max-width: 100%;
+	overflow-x: auto;
+	border: var(--tk-ct-tb-edge-w) solid var(--tk-ct-tb-edge);
+	border-radius: var(--tk-ct-tb-radius);
+	-webkit-overflow-scrolling: touch;
+}
+
+.tk-ct .tk-ct__table:focus-visible {
+	outline: 2px solid var(--tk-ct-link);
+	outline-offset: 2px;
+}
+
+.tk-ct .tk-ct__body table {
+	width: 100%;
+	min-width: var(--tk-ct-tb-min);
+	border: 0;
+	border-collapse: collapse;
+	border-spacing: 0;
+	background: var(--tk-ct-td-bg);
+}
+
+/* جدول بدون قاب اسکرول (گزینهٔ خاموش): خود جدول قاب می‌گیرد */
+.tk-ct .tk-ct__body > table,
+.tk-ct .tk-ct__body figure > table {
+	overflow: hidden;
+	border: var(--tk-ct-tb-edge-w) solid var(--tk-ct-tb-edge);
+	border-radius: var(--tk-ct-tb-radius);
+	border-collapse: separate;
+}
+
+.tk-ct .tk-ct__table table {
+	margin: 0;
+}
+
+/* استایل پیش‌فرض بلوک جدول وردپرس و قالب (خط ضخیم زیر سرستون، قاب خانه‌ها) */
+.tk-ct .tk-ct__body :is(thead, tbody, tfoot, tr) {
+	border: 0;
+}
+
+.tk-ct .tk-ct__body :is(th, td) {
+	padding: 18px 16px;
+	border: 0;
+	text-align: var(--tk-ct-tb-align);
+	vertical-align: middle;
+}
+
+.tk-ct .tk-ct__body th,
+.tk-ct .tk-ct__body thead td {
+	background: var(--tk-ct-th-bg);
+	color: var(--tk-ct-th);
+	font-size: 1.05em;
+	font-weight: 600;
+}
+
+.tk-ct .tk-ct__body td {
+	color: var(--tk-ct-td);
+}
+
+.tk-ct .tk-ct__body tbody tr:nth-child(even) td {
+	background: var(--tk-ct-td-stripe);
+}
+
+.tk-ct .tk-ct__body tbody tr:hover td {
+	background: var(--tk-ct-td-hover);
+}
+
+/* خطوط بین ردیف‌ها؛ بین سرستون و ردیف اول خط نیست (طرح) */
+.tk-ct .tk-ct__body tbody tr + tr :is(td, th),
+.tk-ct .tk-ct__body table > tr + tr :is(td, th) {
+	border-top: var(--tk-ct-tb-edge-w) solid var(--tk-ct-tb-edge);
+}
+
+.tk-ct-tb-grid .tk-ct__body :is(th, td) + :is(th, td) {
+	border-inline-start: var(--tk-ct-tb-edge-w) solid var(--tk-ct-tb-edge);
+}
+
+.tk-ct-tb-none .tk-ct__body tbody tr + tr :is(td, th),
+.tk-ct-tb-none .tk-ct__body table > tr + tr :is(td, th) {
+	border-top: 0;
+}
+
+.tk-ct .tk-ct__body .wp-block-table {
+	margin-inline: 0;
+}
+
+.tk-ct .tk-ct__body .wp-block-table figcaption {
+	margin-top: 12px;
+}
+
+/* ---------- نقل‌قول ---------- */
+
+.tk-ct .tk-ct__body blockquote {
+	margin-inline: 0;
+	padding: var(--tk-ct-q-pad);
+	border: 0;
+	border-inline-start: var(--tk-ct-q-accent-w) solid var(--tk-ct-q-accent);
+	border-radius: var(--tk-ct-q-radius);
+	background: var(--tk-ct-q-bg);
+	color: var(--tk-ct-q);
+	font-size: 1.05em;
+	font-style: normal;
+	line-height: inherit;
+}
+
+/* قالب‌ها نقل‌قول بلوکی را بزرگ می‌کنند */
+.tk-ct .tk-ct__body blockquote p {
+	font-size: inherit;
+	line-height: inherit;
+}
+
+.tk-ct .tk-ct__body blockquote > :last-child {
+	margin-bottom: 0;
+}
+
+.tk-ct .tk-ct__body blockquote cite {
+	display: block;
+	margin-top: 8px;
+	color: var(--tk-ct-text);
+	font-size: .9em;
+	font-style: normal;
+}
+
+/* ---------- تصاویر و گالری ---------- */
+
+.tk-ct .tk-ct__body img {
+	max-width: 100%;
+	height: auto;
+	border-radius: var(--tk-ct-img-radius);
+	vertical-align: middle;
+}
+
+/*
+ * المنتور داخل ویجت‌ها margin همهٔ figureها را صفر می‌کند
+ * (.elementor .elementor-widget:not(…):not(…) figure)؛ کلاس تکراری برای غلبه.
+ */
+.tk-ct.tk-ct .tk-ct__body.tk-ct__body :is(figure, .wp-block-image, .wp-block-gallery, .gallery) {
+	margin: var(--tk-ct-figure-gap) 0;
+}
+
+.tk-ct.tk-ct .tk-ct__body.tk-ct__body figure.wp-block-table {
+	margin: 0 0 var(--tk-ct-gap);
+}
+
+.tk-ct .tk-ct__body figcaption,
+.tk-ct .tk-ct__body .wp-caption-text,
+.tk-ct .tk-ct__body .gallery-caption {
+	margin: var(--tk-ct-caption-gap) 0 0;
+	color: var(--tk-ct-caption);
+	font-size: .95em;
+	line-height: 1.8;
+	text-align: var(--tk-ct-caption-align);
+}
+
+/* گالری بلوکی: کنار هم با فاصلهٔ طرح، زیرنویس کل گالری زیرش */
+.tk-ct .tk-ct__body .wp-block-gallery.has-nested-images {
+	gap: var(--tk-ct-gallery-gap);
+}
+
+.tk-ct.tk-ct .tk-ct__body.tk-ct__body .wp-block-gallery figure.wp-block-image {
+	margin: 0;
+}
+
+.tk-ct .tk-ct__body .wp-block-gallery.has-nested-images figure.wp-block-image img {
+	border-radius: var(--tk-ct-img-radius);
+}
+
+.tk-ct .tk-ct__body .wp-block-gallery.has-nested-images figure.wp-block-image figcaption {
+	border-radius: 0 0 var(--tk-ct-img-radius) var(--tk-ct-img-radius);
+}
+
+.tk-ct .tk-ct__body .wp-block-gallery > .blocks-gallery-caption {
+	flex-basis: 100%;
+	margin-top: calc(var(--tk-ct-caption-gap) - var(--tk-ct-gallery-gap));
+}
+
+/* گالری کلاسیک [gallery] */
+.tk-ct .tk-ct__body .gallery {
+	display: grid;
+	grid-template-columns: repeat(var(--tk-ct-gallery-cols, 3), minmax(0, 1fr));
+	gap: var(--tk-ct-gallery-gap);
+}
+
+.tk-ct .tk-ct__body .gallery-columns-1 { --tk-ct-gallery-cols: 1; }
+.tk-ct .tk-ct__body .gallery-columns-2 { --tk-ct-gallery-cols: 2; }
+.tk-ct .tk-ct__body .gallery-columns-4 { --tk-ct-gallery-cols: 4; }
+
+.tk-ct .tk-ct__body .gallery-item {
+	width: auto !important;
+	max-width: none !important;
+	margin: 0 !important;
+}
+
+.tk-ct .tk-ct__body .gallery br {
+	display: none;
+}
+
+/* ویدیو و امبد واکنش‌گرا */
+.tk-ct .tk-ct__body :is(iframe, video, embed, object) {
+	max-width: 100%;
+	border-radius: var(--tk-ct-img-radius);
+}
+
+.tk-ct .tk-ct__body .wp-block-embed iframe {
+	width: 100%;
+}
+
+/* ---------- کد و خط ---------- */
+
+.tk-ct .tk-ct__body :not(pre) > code,
+.tk-ct .tk-ct__body kbd {
+	padding: .15em .4em;
+	border-radius: 6px;
+	background: var(--tk-ct-code-bg);
+	color: var(--tk-ct-code);
+	font-size: .9em;
+	direction: ltr;
+	unicode-bidi: isolate;
+}
+
+.tk-ct .tk-ct__body pre {
+	padding: 16px 20px;
+	overflow-x: auto;
+	border-radius: var(--tk-ct-code-radius);
+	background: var(--tk-ct-code-bg);
+	color: var(--tk-ct-code);
+	font-size: 14px;
+	line-height: 1.7;
+	direction: ltr;
+	text-align: left;
+}
+
+.tk-ct .tk-ct__body hr {
+	height: 0;
+	margin: var(--tk-ct-hr-gap) 0;
+	border: 0;
+	border-top: var(--tk-ct-hr-w) solid var(--tk-ct-hr);
+	background: none;
+}
+
+/* ---------- باز و بسته ---------- */
+
+.tk-ct.is-collapsible.is-clamped .tk-ct__body {
+	max-height: var(--tk-ct-collapse);
+	overflow: hidden;
+}
+
+.tk-ct .tk-ct__fade {
+	display: none;
+}
+
+.tk-ct.is-clamped:not(.is-open) .tk-ct__fade {
+	position: absolute;
+	inset-inline: 0;
+	bottom: var(--tk-ct-toggle-h, 48px);
+	display: block;
+	height: var(--tk-ct-fade-h);
+	background: linear-gradient(to bottom, rgba(255, 255, 255, 0), var(--tk-ct-fade));
+	pointer-events: none;
+}
+
+.tk-ct.is-open .tk-ct__body {
+	max-height: none;
+}
+
+.tk-ct .tk-ct__toggle,
+.tk-ct .tk-ct__toggle:hover,
+.tk-ct .tk-ct__toggle:focus {
+	display: flex;
+	align-items: center;
+	justify-content: var(--tk-ct-toggle-align);
+	gap: 6px;
+	width: 100%;
+	min-height: 48px;
+	margin: 0;
+	padding: 12px 0 0;
+	border: 0;
+	background: transparent;
+	box-shadow: none;
+	color: var(--tk-ct-toggle);
+	font: inherit;
+	font-weight: 600;
+	cursor: pointer;
+}
+
+.tk-ct .tk-ct__toggle:hover,
+.tk-ct .tk-ct__toggle:focus-visible {
+	color: var(--tk-ct-toggle-hover);
+}
+
+.tk-ct .tk-ct__toggle[hidden] {
+	display: none;
+}
+
+.tk-ct .tk-ct__toggle:focus:not(:focus-visible) {
+	outline: none;
+}
+
+.tk-ct .tk-ct__toggle-icon {
+	transform: rotate(-90deg);
+	transition: transform .25s;
+}
+
+.tk-ct.is-open .tk-ct__toggle-icon {
+	transform: rotate(90deg);
+}
+
+@media (max-width: 767px) {
+	.tk-ct {
+		--tk-ct-h1: 22px;
+		--tk-ct-h2: 18px;
+		--tk-ct-h3: 16px;
+		--tk-ct-h-top: 24px;
+		--tk-ct-h-bottom: 12px;
+		--tk-ct-gallery-gap: 12px;
+		--tk-ct-figure-gap: 24px;
+		--tk-ct-caption-gap: 16px;
+		--tk-ct-tb-radius: 12px;
+	}
+
+	.tk-ct .tk-ct__body {
+		font-size: 14px;
+	}
+
+	.tk-ct .tk-ct__body :is(th, td) {
+		padding: 14px 12px;
+	}
+}

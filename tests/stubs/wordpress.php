@@ -161,6 +161,15 @@ function set_url_scheme( $url ) { return $url; }
 function wp_doing_ajax() { return false; }
 function wp_rand() { return 4242; }
 function wp_unslash( $v ) { return is_string( $v ) ? stripslashes( $v ) : $v; }
+function has_excerpt( $p ) { return '' !== (string) ( $p->post_excerpt ?? '' ); }
+function wpautop( $t ) { $t = trim( (string) $t ); if ( '' === $t ) { return ''; } $parts = preg_split( '/\n\s*\n/', $t ); return implode( "\n", array_map( function ( $p ) { return preg_match( '#^\s*<(h[1-6]|table|ul|ol|figure|blockquote|div|pre|hr)#i', $p ) ? $p : '<p>' . $p . '</p>'; }, $parts ) ); }
+function wptexturize( $t ) { return $t; }
+function shortcode_unautop( $t ) { return $t; }
+function do_shortcode( $t ) { return str_replace( '[year]', '2026', (string) $t ); }
+function has_blocks( $t ) { return false !== strpos( (string) $t, '<!-- wp:' ); }
+function do_blocks( $t ) { return preg_replace( '#<!-- /?wp:[^>]*-->\n?#', '', (string) $t ); }
+function wp_filter_content_tags( $t ) { return $t; }
+function wp_trim_words( $text, $num = 55, $more = '…' ) { $w = preg_split( '/\s+/u', trim( (string) $text ), -1, PREG_SPLIT_NO_EMPTY ); return count( $w ) > $num ? implode( ' ', array_slice( $w, 0, $num ) ) . $more : implode( ' ', $w ); }
 function in_the_loop() { return false; }
 function user_trailingslashit( $p ) { return rtrim( $p, '/' ) . '/'; }
 function wp_get_document_title() { return 'عنوان صفحه'; }
