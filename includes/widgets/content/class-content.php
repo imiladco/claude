@@ -58,7 +58,7 @@ class Content extends Widget_Base {
 			}
 
 			$post = Source::post( $c->source );
-			$html = Enhancer::apply( Source::html( $c, $post ), $c );
+			$html = Enhancer::apply( Source::html( $c, $post ), $c, $post ? (int) get_post_thumbnail_id( $post ) : 0 );
 			$out  = Renderer::render( $c, $html, $this->get_id(), Icons::wrap( Icons::design( 'chevron-left' ), 'tk-ct__toggle-icon' ) );
 
 			if ( '' === $out && $this->is_edit_mode() ) {

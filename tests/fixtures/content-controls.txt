@@ -6,6 +6,8 @@ words_limit
 empty_text
 section_output
 table_scroll
+table_cards
+skip_featured
 heading_ids
 external_new_tab
 lazy_images
@@ -64,6 +66,12 @@ table_lines
 table_align
 table_cell_padding
 table_min
+heading_table_mobile
+table_layout
+card_width
+card_gap
+dots_color
+dots_active
 heading_table_head
 th_bg
 th_color

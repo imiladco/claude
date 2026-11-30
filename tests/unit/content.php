@@ -85,3 +85,30 @@ test( 'content: slugs, nested-safe tables, no recursion', function () {
 	$c = Config::from_settings( [ 'the_content_filters' => 'yes' ] );
 	T::eq( 'x|', Source::html( $c, $post ), 'inner call returns nothing instead of looping' );
 } );
+
+test( 'content: mobile table as column cards; complex tables keep scrolling', function () {
+	$html = Enhancer::tables( '<table><thead><tr><th>ویژگی</th><th>فلوک ۱۱۷</th></tr></thead><tbody><tr><td>True RMS</td><td>دارد</td></tr><tr><td>DC</td><td>۶۰۰ ولت</td></tr></tbody></table>' );
+	T::contains( '<div class="tk-ct__tbl has-cards"><div class="tk-ct__table" tabindex="0"><table>', $html );
+	T::contains( '<div class="tk-ct__cards" style="--tk-ct-rows:3" tabindex="0"><div class="tk-ct__card"><div class="tk-ct__card-head">ویژگی</div><div class="tk-ct__card-cell">True RMS</div><div class="tk-ct__card-cell">DC</div></div><div class="tk-ct__card"><div class="tk-ct__card-head">فلوک ۱۱۷</div><div class="tk-ct__card-cell">دارد</div><div class="tk-ct__card-cell">۶۰۰ ولت</div></div></div><div class="tk-ct__dots" aria-hidden="true"></div>', $html );
+
+	T::eq( '', Enhancer::cards( '<table><tr><td colspan="2">x</td></tr><tr><td>a</td><td>b</td></tr></table>' ), 'colspan: no cards' );
+	T::eq( '', Enhancer::cards( '<table><tr><td>a</td><td>b</td></tr><tr><td>c</td></tr></table>' ), 'uneven rows: no cards' );
+	T::contains( '--tk-ct-rows:2', Enhancer::cards( '<table><tr><td>a</td><td>b</td></tr><tr><td>c</td><td>d</td></tr></table>' ), 'no header row: cells only' );
+	T::not_contains( 'tk-ct__cards', Enhancer::tables( '<table><tr><th>a</th></tr><tr><td>b</td></tr></table>', false ) );
+
+	$css = file_get_contents( TEKTO_CORE_PATH . 'assets/css/widgets/content.css' );
+	T::contains( '.tk-ct.tk-ct .tk-ct__body.tk-ct__body tr {' . "\n\t" . 'background: transparent;', $css, 'theme/block stripes neutralised' );
+	T::contains( "grid-template-rows: subgrid;", $css );
+} );
+
+test( 'content: featured image removed from the content', function () {
+	$GLOBALS['wp_files'][55] = '/uploads/2026/11/cable.jpg';
+	$html = '<figure class="wp-block-image"><img src="https://shop.test/uploads/2026/11/cable-1024x600.jpg" class="wp-image-55"></figure><p>متن</p><p><img src="https://shop.test/uploads/2026/11/other.jpg"></p><p><a href="#"><img src="https://shop.test/uploads/2026/11/cable.jpg"></a></p>';
+	$out  = Enhancer::without_image( $html, 55 );
+	T::eq( '<p>متن</p><p><img src="https://shop.test/uploads/2026/11/other.jpg"></p>', $out );
+
+	ct_post( '<figure class="wp-block-image"><img src="x.jpg" class="wp-image-55"></figure><p>متن</p>' );
+	$GLOBALS['wp_meta'][300]['_thumbnail_id'] = 55;
+	T::not_contains( 'wp-image-55', ct_render() );
+	T::contains( 'wp-image-55', ct_render( [ 'skip_featured' => '' ] ) );
+} );

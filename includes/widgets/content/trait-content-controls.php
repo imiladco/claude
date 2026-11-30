@@ -66,10 +66,26 @@ trait Content_Controls {
 		] );
 
 		$this->add_control( 'table_scroll', [
-			'label'       => esc_html__( 'اسکرول افقی جدول‌های عریض', 'tekto-core' ),
+			'label'       => esc_html__( 'جدول واکنش‌گرا', 'tekto-core' ),
 			'type'        => Controls_Manager::SWITCHER,
 			'default'     => 'yes',
-			'description' => esc_html__( 'جدول در موبایل صفحه را عریض نمی‌کند.', 'tekto-core' ),
+			'description' => esc_html__( 'جدول عریض اسکرول افقی می‌گیرد و صفحه را عریض نمی‌کند.', 'tekto-core' ),
+		] );
+
+		$this->add_control( 'table_cards', [
+			'label'       => esc_html__( 'جدول در موبایل: کارت‌های ستونی', 'tekto-core' ),
+			'type'        => Controls_Manager::SWITCHER,
+			'default'     => 'yes',
+			'description' => esc_html__( 'هر ستون یک کارت؛ کارت‌ها با کشیدن و نقطه‌ها جابه‌جا می‌شوند (طرح موبایل). دستگاه‌ها: استایل › جدول.', 'tekto-core' ),
+			'condition'   => [ 'table_scroll' => 'yes' ],
+		] );
+
+		$this->add_control( 'skip_featured', [
+			'label'       => esc_html__( 'بدون تصویر شاخص', 'tekto-core' ),
+			'type'        => Controls_Manager::SWITCHER,
+			'default'     => 'yes',
+			'description' => esc_html__( 'اگر تصویر شاخص داخل متن هم آمده، حذفش می‌کند (معمولاً بالای صفحه جدا نمایش داده می‌شود).', 'tekto-core' ),
+			'condition'   => [ 'source' => 'auto' ],
 		] );
 
 		$this->add_control( 'heading_ids', [

@@ -170,6 +170,8 @@ function has_blocks( $t ) { return false !== strpos( (string) $t, '<!-- wp:' ); 
 function do_blocks( $t ) { return preg_replace( '#<!-- /?wp:[^>]*-->\n?#', '', (string) $t ); }
 function wp_filter_content_tags( $t ) { return $t; }
 function wp_trim_words( $text, $num = 55, $more = '…' ) { $w = preg_split( '/\s+/u', trim( (string) $text ), -1, PREG_SPLIT_NO_EMPTY ); return count( $w ) > $num ? implode( ' ', array_slice( $w, 0, $num ) ) . $more : implode( ' ', $w ); }
+function get_post_thumbnail_id( $p ) { return (int) ( $GLOBALS['wp_meta'][ is_object( $p ) ? $p->ID : $p ]['_thumbnail_id'] ?? 0 ); }
+function get_attached_file( $id ) { return $GLOBALS['wp_files'][ $id ] ?? ''; }
 function in_the_loop() { return false; }
 function user_trailingslashit( $p ) { return rtrim( $p, '/' ) . '/'; }
 function wp_get_document_title() { return 'عنوان صفحه'; }

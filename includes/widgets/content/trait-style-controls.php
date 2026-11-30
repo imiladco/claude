@@ -263,6 +263,26 @@ trait Style_Controls {
 
 		$this->size( 'table_min', esc_html__( 'حداقل عرض (اسکرول در موبایل)', 'tekto-core' ), '--tk-ct-tb-min', 0, 1200 );
 
+		$this->heading( 'heading_table_mobile', esc_html__( 'نمایش در دستگاه‌ها', 'tekto-core' ) );
+		$this->add_responsive_control( 'table_layout', [
+			'label'                => esc_html__( 'شکل جدول', 'tekto-core' ),
+			'type'                 => Controls_Manager::CHOOSE,
+			'options'              => [
+				'table' => [ 'title' => esc_html__( 'جدول', 'tekto-core' ), 'icon' => 'eicon-table' ],
+				'cards' => [ 'title' => esc_html__( 'کارت‌های ستونی', 'tekto-core' ), 'icon' => 'eicon-slides' ],
+			],
+			'selectors_dictionary' => [
+				'table' => '--tk-ct-tb-table: block; --tk-ct-cards: none;',
+				'cards' => '--tk-ct-tb-table: none; --tk-ct-cards: grid;',
+			],
+			'selectors'            => [ '{{WRAPPER}} .tk-ct' => '{{VALUE}}' ],
+			'description'          => esc_html__( 'پیش‌فرض: دسکتاپ جدول، موبایل کارت (طرح). نیاز به «جدول در موبایل: کارت‌های ستونی» در تب محتوا.', 'tekto-core' ),
+		] );
+		$this->size( 'card_width', esc_html__( 'عرض هر کارت', 'tekto-core' ), '--tk-ct-card-w', 120, 600, [ '%', 'px' ] );
+		$this->size( 'card_gap', esc_html__( 'فاصلهٔ کارت‌ها', 'tekto-core' ), '--tk-ct-card-gap', 0, 60 );
+		$this->color( 'dots_color', esc_html__( 'رنگ نقطه‌ها', 'tekto-core' ), '--tk-ct-dot' );
+		$this->color( 'dots_active', esc_html__( 'رنگ نقطهٔ فعال', 'tekto-core' ), '--tk-ct-dot-active' );
+
 		$this->heading( 'heading_table_head', esc_html__( 'ردیف سرستون', 'tekto-core' ) );
 		$this->color( 'th_bg', esc_html__( 'پس‌زمینه', 'tekto-core' ), '--tk-ct-th-bg' );
 		$this->color( 'th_color', esc_html__( 'رنگ متن', 'tekto-core' ), '--tk-ct-th' );
@@ -270,8 +290,8 @@ trait Style_Controls {
 
 		$this->heading( 'heading_table_cells', esc_html__( 'خانه‌ها', 'tekto-core' ) );
 		$this->color( 'td_color', esc_html__( 'رنگ متن', 'tekto-core' ), '--tk-ct-td' );
-		$this->color( 'td_bg', esc_html__( 'پس‌زمینه', 'tekto-core' ), '--tk-ct-td-bg' );
-		$this->color( 'td_stripe', esc_html__( 'پس‌زمینهٔ ردیف‌های زوج', 'tekto-core' ), '--tk-ct-td-stripe' );
+		$this->color( 'td_bg', esc_html__( 'پس‌زمینهٔ همهٔ ردیف‌ها', 'tekto-core' ), '--tk-ct-td-bg' );
+		$this->color( 'td_stripe', esc_html__( 'پس‌زمینهٔ ردیف‌های زوج (راه‌راه)', 'tekto-core' ), '--tk-ct-td-stripe' );
 		$this->color( 'td_hover', esc_html__( 'پس‌زمینهٔ هاور ردیف', 'tekto-core' ), '--tk-ct-td-hover' );
 		$this->typo( 'td_typography', self::$b . ' td' );
 

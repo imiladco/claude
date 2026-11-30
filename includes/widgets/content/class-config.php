@@ -20,6 +20,8 @@ final class Config {
 
 	/* بهبود خروجی */
 	public $table_scroll = true;
+	public $table_cards = true;
+	public $skip_featured = true;
 	public $heading_ids = true;
 	public $external_new_tab = true;
 	public $lazy_images = true;
@@ -44,6 +46,8 @@ final class Config {
 		$c->the_content = $on( 'the_content_filters', false );
 
 		$c->table_scroll     = $on( 'table_scroll', true );
+		$c->table_cards      = $on( 'table_cards', true );
+		$c->skip_featured    = $on( 'skip_featured', true );
 		$c->heading_ids      = $on( 'heading_ids', true );
 		$c->external_new_tab = $on( 'external_new_tab', true );
 		$c->lazy_images      = $on( 'lazy_images', true );

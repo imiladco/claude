@@ -16,13 +16,18 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 final class Enhancer {
 
-	public static function apply( string $html, Config $c ): string {
+	/** @param int $featured شناسهٔ تصویر شاخص مطلب (۰ = ندارد) */
+	public static function apply( string $html, Config $c, int $featured = 0 ): string {
+		if ( $c->skip_featured && $featured ) {
+			$html = self::without_image( $html, $featured );
+		}
+
 		if ( $c->words > 0 ) {
 			return wpautop( esc_html( wp_trim_words( wp_strip_all_tags( $html ), $c->words, '…' ) ) );
 		}
 
 		if ( $c->table_scroll ) {
-			$html = self::tables( $html );
+			$html = self::tables( $html, $c->table_cards );
 		}
 		if ( $c->heading_ids ) {
 			$html = self::heading_ids( $html );
@@ -37,11 +42,83 @@ final class Enhancer {
 		return $html;
 	}
 
-	/** هر <table> (جز جدول‌های تودرتو) داخل div.tk-ct__table */
-	public static function tables( string $html ): string {
-		return (string) preg_replace_callback( '#<table\b.*?</table>#is', static function ( $m ) {
-			return '<div class="tk-ct__table" tabindex="0">' . $m[0] . '</div>';
+	/**
+	 * هر <table> داخل div.tk-ct__table (اسکرول افقی)، و کنارش نسخهٔ موبایل:
+	 * هر ستون یک کارت (div.tk-ct__cards). CSS هر دستگاه یکی را نشان می‌دهد؛
+	 * نسخهٔ پنهان display:none است و صفحه‌خوان هم آن را نمی‌خواند.
+	 */
+	public static function tables( string $html, bool $cards = true ): string {
+		return (string) preg_replace_callback( '#<table\b.*?</table>#is', static function ( $m ) use ( $cards ) {
+			$table = '<div class="tk-ct__table" tabindex="0">' . $m[0] . '</div>';
+			$alt   = $cards ? self::cards( $m[0] ) : '';
+
+			return '' !== $alt ? '<div class="tk-ct__tbl has-cards">' . $table . $alt . '</div>' : $table;
 		}, $html );
+	}
+
+	/**
+	 * جدول → کارت‌های ستونی. ردیف اول (سرستون) سرِ کارت‌ها می‌شود. جدول با
+	 * colspan/rowspan یا ردیف‌های نابرابر کارت نمی‌گیرد (همان اسکرول می‌ماند).
+	 */
+	public static function cards( string $table ): string {
+		if ( preg_match( '#\s(colspan|rowspan)=#i', $table ) ) {
+			return '';
+		}
+
+		preg_match_all( '#<tr\b[^>]*>(.*?)</tr>#is', $table, $rows );
+		$matrix = [];
+		$heads  = [];
+		foreach ( $rows[1] as $i => $row ) {
+			preg_match_all( '#<(th|td)\b[^>]*>(.*?)</\1>#is', $row, $cells );
+			if ( ! $cells[2] ) {
+				continue;
+			}
+			$all_th   = ! array_diff( array_map( 'strtolower', $cells[1] ), [ 'th' ] );
+			$matrix[] = [ 'head' => 0 === count( $matrix ) && ( $all_th || false !== stripos( $table, '<thead' ) ), 'cells' => $cells[2] ];
+		}
+
+		if ( count( $matrix ) < 2 ) {
+			return '';
+		}
+		$cols = count( $matrix[0]['cells'] );
+		foreach ( $matrix as $row ) {
+			if ( count( $row['cells'] ) !== $cols ) {
+				return '';
+			}
+		}
+
+		$has_head = $matrix[0]['head'];
+		$body     = $has_head ? array_slice( $matrix, 1 ) : $matrix;
+		$out      = '<div class="tk-ct__cards" style="--tk-ct-rows:' . ( count( $body ) + ( $has_head ? 1 : 0 ) ) . '" tabindex="0">';
+
+		for ( $col = 0; $col < $cols; $col++ ) {
+			$out .= '<div class="tk-ct__card">';
+			if ( $has_head ) {
+				$out .= '<div class="tk-ct__card-head">' . $matrix[0]['cells'][ $col ] . '</div>';
+			}
+			foreach ( $body as $row ) {
+				$out .= '<div class="tk-ct__card-cell">' . $row['cells'][ $col ] . '</div>';
+			}
+			$out .= '</div>';
+		}
+
+		return $out . '</div><div class="tk-ct__dots" aria-hidden="true"></div>';
+	}
+
+	/**
+	 * تصویر شاخص را از داخل محتوا حذف کن (تکراری با تصویر بالای صفحه):
+	 * با کلاس wp-image-{id} یا نام فایلش (هر اندازه)، همراه figure/لینک/پاراگراف دورش.
+	 */
+	public static function without_image( string $html, int $id ): string {
+		$file = function_exists( 'get_attached_file' ) ? (string) get_attached_file( $id ) : '';
+		$base = '' !== $file ? preg_quote( pathinfo( $file, PATHINFO_FILENAME ), '#' ) : '';
+		$img  = '<img\b[^>]*(?:wp-image-' . $id . '\b' . ( '' !== $base ? '|/' . $base . '(?:-\d+x\d+)?(?:-scaled)?\.[a-z0-9]+' : '' ) . ')[^>]*>';
+
+		// figure که همین تصویر را دارد (بلوک تصویر)، بعد لینک/پاراگرافِ فقط-تصویر، بعد خودِ img
+		$html = (string) preg_replace( '#<figure\b(?:(?!</figure>).)*?' . $img . '(?:(?!</figure>).)*</figure>\s*#is', '', $html );
+		$html = (string) preg_replace( '#<p>\s*(?:<a\b[^>]*>\s*)?' . $img . '\s*(?:</a>\s*)?</p>\s*#is', '', $html );
+
+		return (string) preg_replace( '#(?:<a\b[^>]*>\s*)?' . $img . '(?:\s*</a>)?#is', '', $html );
 	}
 
 	/** شناسهٔ یکتا برای h2 تا h4 که شناسه ندارند (از متن تیتر) */

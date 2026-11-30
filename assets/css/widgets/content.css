@@ -264,6 +264,7 @@
 /* ---------- جدول (طرح: قاب گرد، سرستون خاکستری، خط بین ردیف‌ها) ---------- */
 
 .tk-ct .tk-ct__table {
+	display: var(--tk-ct-tb-table, block);
 	max-width: 100%;
 	overflow-x: auto;
 	border: var(--tk-ct-tb-edge-w) solid var(--tk-ct-tb-edge);
@@ -318,7 +319,16 @@
 	font-weight: 600;
 }
 
+/*
+ * همهٔ ردیف‌های بدنه یک رنگ (مگر راه‌راه انتخاب شود). رنگ روی خانه‌هاست و
+ * پس‌زمینهٔ ردیف (راه‌راهِ بلوک جدول وردپرس یا قالب) خنثی می‌شود.
+ */
+.tk-ct.tk-ct .tk-ct__body.tk-ct__body tr {
+	background: transparent;
+}
+
 .tk-ct .tk-ct__body td {
+	background: var(--tk-ct-td-bg);
 	color: var(--tk-ct-td);
 }
 
@@ -351,6 +361,106 @@
 
 .tk-ct .tk-ct__body .wp-block-table figcaption {
 	margin-top: 12px;
+}
+
+/* ---------- جدول در موبایل: کارت‌های ستونی (طرح) ---------- */
+
+.tk-ct .tk-ct__tbl {
+	margin-bottom: var(--tk-ct-gap);
+}
+
+.tk-ct .tk-ct__tbl > .tk-ct__table {
+	margin-bottom: 0;
+}
+
+.tk-ct .tk-ct__cards {
+	display: var(--tk-ct-cards, none);
+	grid-auto-columns: var(--tk-ct-card-w, 42%);
+	grid-auto-flow: column;
+	grid-template-rows: repeat(var(--tk-ct-rows), auto);
+	column-gap: var(--tk-ct-card-gap, 16px);
+	overflow-x: auto;
+	scroll-snap-type: x mandatory;
+	scrollbar-width: none;
+	-webkit-overflow-scrolling: touch;
+}
+
+.tk-ct .tk-ct__cards::-webkit-scrollbar {
+	display: none;
+}
+
+.tk-ct .tk-ct__cards:focus-visible {
+	outline: 2px solid var(--tk-ct-link);
+	outline-offset: 2px;
+}
+
+/* subgrid: ردیف‌های همهٔ کارت‌ها هم‌قد می‌مانند */
+.tk-ct .tk-ct__card {
+	display: grid;
+	grid-row: span var(--tk-ct-rows);
+	grid-template-rows: subgrid;
+	box-sizing: border-box;
+	overflow: hidden;
+	border: var(--tk-ct-tb-edge-w) solid var(--tk-ct-tb-edge);
+	border-radius: var(--tk-ct-tb-radius);
+	background: var(--tk-ct-td-bg);
+	scroll-snap-align: start;
+}
+
+.tk-ct .tk-ct__card-head,
+.tk-ct .tk-ct__card-cell {
+	display: flex;
+	align-items: center;
+	justify-content: var(--tk-ct-tb-align);
+	padding: 14px 12px;
+	text-align: var(--tk-ct-tb-align);
+}
+
+.tk-ct .tk-ct__card-head {
+	background: var(--tk-ct-th-bg);
+	color: var(--tk-ct-th);
+	font-weight: 600;
+}
+
+.tk-ct .tk-ct__card-cell {
+	color: var(--tk-ct-td);
+}
+
+.tk-ct .tk-ct__card-cell + .tk-ct__card-cell {
+	border-top: var(--tk-ct-tb-edge-w) solid var(--tk-ct-tb-edge);
+}
+
+.tk-ct-tb-none .tk-ct__card-cell + .tk-ct__card-cell {
+	border-top: 0;
+}
+
+.tk-ct .tk-ct__dots {
+	display: flex;
+	justify-content: center;
+	gap: 4px;
+	margin-top: 16px;
+}
+
+.tk-ct .tk-ct__dots[hidden] {
+	display: none;
+}
+
+.tk-ct .tk-ct__dot,
+.tk-ct .tk-ct__dot:hover,
+.tk-ct .tk-ct__dot:focus {
+	width: 10px;
+	height: 10px;
+	padding: 0;
+	border: 0;
+	border-radius: 50%;
+	background: var(--tk-ct-dot, #eeeaee);
+	box-shadow: none;
+	cursor: pointer;
+	transition: background-color .25s;
+}
+
+.tk-ct .tk-ct__dot.is-active {
+	background: var(--tk-ct-dot-active, #ff491a);
 }
 
 /* ---------- نقل‌قول ---------- */
@@ -589,5 +699,16 @@
 
 	.tk-ct .tk-ct__body :is(th, td) {
 		padding: 14px 12px;
+	}
+
+	.tk-ct {
+		--tk-ct-tb-table: none;
+		--tk-ct-cards: grid;
+	}
+
+	/* جدولی که کارت ندارد (colspan و…) در موبایل همان جدول می‌ماند */
+	.tk-ct .tk-ct__body > .tk-ct__table,
+	.tk-ct .tk-ct__body :not(.tk-ct__tbl) > .tk-ct__table {
+		display: block;
 	}
 }
