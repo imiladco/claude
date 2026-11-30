@@ -114,7 +114,7 @@ trait Content_Controls {
 				'icon' => '--tk-pg-arrow-label: none; --tk-pg-arrow-pad: 0;',
 			],
 			'selectors'            => [ '{{WRAPPER}} .tk-pg' => '{{VALUE}}' ],
-			'description'          => esc_html__( 'پیش‌فرض: دسکتاپ آیکون و متن، موبایل فقط آیکون (تا در یک خط جا شود).', 'tekto-core' ),
+			'description'          => esc_html__( 'فقط آیکون برای عرض‌های خیلی کم.', 'tekto-core' ),
 			'condition'            => [ 'show_arrows' => 'yes' ],
 		] );
 

@@ -126,15 +126,36 @@
 	unicode-bidi: isolate;
 }
 
-/* موبایل: قبلی/بعدی فقط آیکون تا همه در یک خط جا شوند (از تنظیمات قابل تغییر) */
+/* موبایل (طرح): همان چیدمان با دکمه‌های ۳۸ پیکسلی */
 @media (max-width: 767px) {
 	.tk-pg {
-		--tk-pg-gap: 8px;
-		--tk-pg-size: 40px;
-		--tk-pg-pad: 14px;
-		--tk-pg-icon-gap: 8px;
+		--tk-pg-gap: 6px;
+		--tk-pg-size: 38px;
+		--tk-pg-pad: 10px;
+		--tk-pg-radius: 8px;
+		--tk-pg-icon: 13px;
+		--tk-pg-icon-gap: 5px;
+		flex-wrap: nowrap;
+		font-size: 13px;
+	}
+
+	/* جای تنگ: شماره‌ها کمی باریک‌تر می‌شوند به‌جای رفتن به خط دوم */
+	.tk-pg .tk-pg__numbers .tk-pg__item {
+		flex: 0 1 var(--tk-pg-size);
+		min-width: 28px;
+	}
+
+	.tk-pg .tk-pg__prev,
+	.tk-pg .tk-pg__next {
+		flex-shrink: 0;
+		white-space: nowrap;
+	}
+}
+
+/* گوشی‌های خیلی باریک: قبلی/بعدی فقط آیکون */
+@media (max-width: 359px) {
+	.tk-pg {
 		--tk-pg-arrow-label: none;
 		--tk-pg-arrow-pad: 0;
-		font-size: 15px;
 	}
 }
