@@ -142,6 +142,13 @@ function get_post_type( $id ) { $p = get_post( $id ); return $p ? $p->post_type 
 function wp_get_post_terms( $id, $tax, $args = [] ) { return $GLOBALS['wp_post_terms'][ $id ][ $tax ] ?? []; }
 function get_queried_object_id() { $o = $GLOBALS['wp_queried']; return $o ? (int) ( $o->ID ?? 0 ) : 0; }
 function get_post_types( $args = [], $output = 'names' ) { return [ 'post' => (object) [ 'labels' => (object) [ 'name' => 'Posts' ] ], 'projects' => (object) [ 'labels' => (object) [ 'name' => 'پروژه‌ها' ] ] ]; }
+function get_the_author_meta( $field, $id ) { return $GLOBALS['wp_users'][ $id ][ $field ] ?? ''; }
+function get_author_posts_url( $id ) { return 'https://shop.test/author/' . $id . '/'; }
+function get_avatar_url( $id, $args = [] ) { return 'https://gravatar.test/' . $id . '?s=' . ( $args['size'] ?? 96 ) . ( isset( $args['default'] ) ? '&d=' . rawurlencode( $args['default'] ) : '' ); }
+function wp_get_attachment_image_url( $id, $size ) { return 'https://shop.test/img-' . $id . '-' . $size . '.png'; }
+function get_comments_link( $post ) { return get_permalink( $post ) . '#comments'; }
+function strip_shortcodes( $c ) { return preg_replace( '/\[[^\]]+\]/', '', $c ); }
+function wp_date( $format, $ts ) { return ( new DateTime( '@' . $ts ) )->setTimezone( wp_timezone() )->format( $format ); }
 function in_the_loop() { return false; }
 function user_trailingslashit( $p ) { return rtrim( $p, '/' ) . '/'; }
 function wp_get_document_title() { return 'عنوان صفحه'; }
@@ -169,6 +176,7 @@ function number_format_i18n( $n ) { return (string) $n; }
 function wp_reset_test_state(): void {
 	$GLOBALS['wp_post_types'] = [];
 	$GLOBALS['wp_is'] = [];
+	$GLOBALS['wp_users'] = [];
 	$GLOBALS['wp_query_posts'] = null;
 	$GLOBALS['wp_query_vars'] = [];
 	$GLOBALS['wp_post_terms'] = [];

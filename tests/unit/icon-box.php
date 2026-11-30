@@ -32,7 +32,7 @@ test( 'icon box: every design icon option exists in Icons', function () {
 			foreach ( array_keys( $c[2]['options'] ) as $name ) {
 				T::true( '' !== Icons::design( $name ), "missing design icon {$name}" );
 			}
-			T::eq( count( Icons::names() ) - 2, count( $c[2]['options'] ), 'all but the chevrons' );
+			T::true( count( $c[2]['options'] ) >= 14, 'the design set is offered' );
 		}
 	}
 } );

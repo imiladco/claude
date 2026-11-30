@@ -1,0 +1,180 @@
+/**
+ * اطلاعات محصول — پیش‌فرض‌های طرح تکتو (متغیرهای --tk-pm-*).
+ *   ساده: «الکترونیک | (آواتار) نیما معصومی»
+ *   باکس: «[ابزار و اندازه گیری] | [۱۲ تیر ۱۴۰۵ ، ۱۱:۴۵]»
+ */
+
+.tk-pm {
+	--tk-pm-dir: row;
+	--tk-pm-justify: flex-start;
+	--tk-pm-gap: 22px;
+	--tk-pm-row-gap: 10px;
+	--tk-pm-color: #79697b;
+	--tk-pm-link-hover: #0c090c;
+	--tk-pm-num: #0c090c;
+	--tk-pm-icon: 22px;
+	--tk-pm-inner-gap: 10px;
+	--tk-pm-avatar: 30px;
+	--tk-pm-dt-gap: 6px;
+	--tk-pm-box-h: 40px;
+	--tk-pm-box-pad: 16px;
+	--tk-pm-box-bg: transparent;
+	--tk-pm-box-edge: #e7e4e7;
+	--tk-pm-box-edge-w: 1px;
+	--tk-pm-box-r: 10px;
+	--tk-pm-sep-color: #e0e0e0;
+	--tk-pm-sep-w: 1px;
+	--tk-pm-sep-h: 18px;
+	color: var(--tk-pm-color);
+	font-size: 16px;
+	line-height: 1.6;
+}
+
+.tk-pm .tk-pm__list {
+	display: flex;
+	flex-direction: var(--tk-pm-dir);
+	flex-wrap: wrap;
+	justify-content: var(--tk-pm-justify);
+	align-items: var(--tk-pm-align, center);
+	row-gap: var(--tk-pm-row-gap);
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.tk-pm .tk-pm__item {
+	display: flex;
+	align-items: center;
+	min-width: 0;
+	margin: 0;
+	padding: 0;
+}
+
+.tk-pm .tk-pm__item::before,
+.tk-pm .tk-pm__item::marker {
+	content: none;
+}
+
+.tk-pm .tk-pm__box {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--tk-pm-inner-gap);
+	min-width: 0;
+	color: var(--tk-pm-color);
+}
+
+/* باکس */
+.tk-pm .tk-pm__item.is-boxed .tk-pm__box {
+	box-sizing: border-box;
+	min-height: var(--tk-pm-box-h);
+	padding: 0 var(--tk-pm-box-pad);
+	border: var(--tk-pm-box-edge-w) solid var(--tk-pm-box-edge);
+	border-radius: var(--tk-pm-box-r);
+	background: var(--tk-pm-box-bg);
+	font-size: 14px;
+	line-height: 1.5;
+}
+
+/* ---------- اجزا ---------- */
+
+.tk-pm .tk-pm__icon {
+	font-size: var(--tk-pm-icon);
+	color: inherit;
+}
+
+.tk-pm .tk-pm__avatar {
+	display: block;
+	flex-shrink: 0;
+	width: var(--tk-pm-avatar);
+	height: var(--tk-pm-avatar);
+	margin: 0;
+	border-radius: 50%;
+	object-fit: cover;
+}
+
+.tk-pm .tk-pm__value {
+	white-space: nowrap;
+}
+
+.tk-pm .tk-pm__item--category .tk-pm__value {
+	white-space: normal;
+}
+
+.tk-pm .tk-pm__num {
+	color: var(--tk-pm-num);
+	font-weight: 700;
+	margin-inline-end: .35em;
+}
+
+/* اعداد کنار هم در متن راست‌به‌چپ جابه‌جا نشوند («۱۴۰۵ ، ۱۱:۴۵») */
+.tk-pm .tk-pm__date,
+.tk-pm .tk-pm__time,
+.tk-pm .tk-pm__dt-sep {
+	unicode-bidi: isolate;
+}
+
+.tk-pm .tk-pm__dt-sep {
+	margin-inline: var(--tk-pm-dt-gap);
+}
+
+.tk-pm .tk-pm__link,
+.tk-pm .tk-pm__link:visited {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--tk-pm-inner-gap);
+	color: inherit;
+	text-decoration: none;
+	transition: color .2s;
+}
+
+.tk-pm .tk-pm__link:hover,
+.tk-pm .tk-pm__link:focus-visible {
+	color: var(--tk-pm-link-hover);
+}
+
+.tk-pm .tk-pm__link:focus:not(:focus-visible) {
+	outline: none;
+}
+
+/* ---------- جداکننده ---------- */
+
+.tk-pm .tk-pm__sep {
+	display: var(--tk-pm-sep-display, inline-block);
+	flex-shrink: 0;
+	margin-inline: var(--tk-pm-gap);
+	color: var(--tk-pm-sep-color);
+	line-height: 1;
+}
+
+.tk-pm--sep-line .tk-pm__sep {
+	width: var(--tk-pm-sep-w);
+	height: var(--tk-pm-sep-h);
+	background: var(--tk-pm-sep-color);
+}
+
+.tk-pm--sep-dot .tk-pm__sep {
+	width: max(4px, var(--tk-pm-sep-w) * 4);
+	height: max(4px, var(--tk-pm-sep-w) * 4);
+	border-radius: 50%;
+	background: var(--tk-pm-sep-color);
+}
+
+@media (max-width: 767px) {
+	.tk-pm {
+		--tk-pm-gap: 14px;
+		font-size: 14px;
+	}
+
+	.tk-pm .tk-pm__item.is-boxed .tk-pm__box {
+		font-size: 13px;
+	}
+
+	.tk-pm .tk-pm__item.is-hide-mobile {
+		display: none;
+	}
+
+	/* آیتم پنهانِ اول: جداکنندهٔ آیتم بعدی یتیم نشود */
+	.tk-pm .tk-pm__item.is-hide-mobile:first-child + .tk-pm__item .tk-pm__sep {
+		display: none;
+	}
+}

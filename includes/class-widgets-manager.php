@@ -30,6 +30,7 @@ final class Widgets_Manager {
 		Widgets\Breadcrumb\Breadcrumb::class         => [],
 		Widgets\Social\Social::class                 => [],
 		Widgets\Post_Showcase\Post_Showcase::class   => [ 'jet-engine' ],
+		Widgets\Post_Meta\Post_Meta::class           => [],
 	];
 
 	public function hook(): void {

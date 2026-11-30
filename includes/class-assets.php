@@ -28,6 +28,7 @@ final class Assets {
 		'tekto-breadcrumb'     => 'assets/css/widgets/breadcrumb.css',
 		'tekto-social'         => 'assets/css/widgets/social.css',
 		'tekto-post-showcase'  => 'assets/css/widgets/post-showcase.css',
+		'tekto-post-meta'      => 'assets/css/widgets/post-meta.css',
 	];
 
 	/** هندل => [مسیر نسبی, وابستگی‌ها] */
