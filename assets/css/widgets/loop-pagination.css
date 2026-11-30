@@ -1,0 +1,140 @@
+/**
+ * صفحه‌بندی بلاگ — پیش‌فرض‌های طرح تکتو (متغیرهای --tk-pg-*).
+ * «قبلی ›» … «۱ ۲ … ۱۲» … «‹ بعدی»؛ صفحهٔ فعلی با حاشیه و متن نارنجی.
+ */
+
+.tk-pg {
+	--tk-pg-justify: center;
+	--tk-pg-gap: 14px;
+	--tk-pg-size: 48px;
+	--tk-pg-pad: 20px;
+	--tk-pg-arrow-pad: var(--tk-pg-pad);
+	--tk-pg-radius: 10px;
+	--tk-pg-edge-w: 1px;
+	--tk-pg-icon: 18px;
+	--tk-pg-icon-gap: 12px;
+	--tk-pg-numbers: contents;
+	--tk-pg-counter: none;
+	--tk-pg-arrow-label: inline;
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: var(--tk-pg-justify);
+	align-items: center;
+	gap: var(--tk-pg-gap);
+	color: #0c090c;
+	font-size: 18px;
+	line-height: 1;
+}
+
+.tk-pg[hidden] {
+	display: none;
+}
+
+.tk-pg .tk-pg__numbers {
+	display: var(--tk-pg-numbers);
+}
+
+.tk-pg .tk-pg__item,
+.tk-pg .tk-pg__item:hover,
+.tk-pg .tk-pg__item:focus {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: var(--tk-pg-icon-gap);
+	box-sizing: border-box;
+	min-width: var(--tk-pg-size);
+	height: var(--tk-pg-size);
+	margin: 0;
+	padding: 0 6px;
+	border: var(--tk-pg-edge-w) solid var(--tk-pg-edge-normal, #e7e4e7);
+	border-radius: var(--tk-pg-radius);
+	background: var(--tk-pg-bg-normal, #fff);
+	color: var(--tk-pg-color-normal, #0c090c);
+	font: inherit;
+	text-decoration: none;
+	transition: color .2s, background-color .2s, border-color .2s;
+}
+
+/* «…» هم قاب دارد (طرح) */
+.tk-pg .tk-pg__dots {
+	border-color: var(--tk-pg-dots-edge, var(--tk-pg-edge-normal, #e7e4e7));
+	background: var(--tk-pg-dots-bg, var(--tk-pg-bg-normal, #fff));
+	letter-spacing: 1px;
+}
+
+.tk-pg a.tk-pg__item:hover,
+.tk-pg a.tk-pg__item:focus-visible {
+	border-color: var(--tk-pg-edge-hover, #c9c2c9);
+	background: var(--tk-pg-bg-hover, var(--tk-pg-bg-normal, #fff));
+	color: var(--tk-pg-color-hover, var(--tk-pg-color-normal, #0c090c));
+}
+
+.tk-pg .tk-pg__item:focus:not(:focus-visible) {
+	outline: none;
+}
+
+.tk-pg .tk-pg__item.is-current {
+	border-color: var(--tk-pg-edge-current, #ff491a);
+	background: var(--tk-pg-bg-current, var(--tk-pg-bg-normal, #fff));
+	color: var(--tk-pg-color-current, #ff491a);
+}
+
+.tk-pg .tk-pg__item.is-disabled {
+	border-color: var(--tk-pg-edge-disabled, var(--tk-pg-edge-normal, #e7e4e7));
+	background: var(--tk-pg-bg-disabled, var(--tk-pg-bg-normal, #fff));
+	color: var(--tk-pg-color-disabled, var(--tk-pg-color-normal, #0c090c));
+	cursor: default;
+}
+
+/* قبلی و بعدی */
+.tk-pg .tk-pg__prev,
+.tk-pg .tk-pg__next {
+	padding-inline: var(--tk-pg-arrow-pad);
+}
+
+.tk-pg .tk-pg__label {
+	display: var(--tk-pg-arrow-label);
+}
+
+.tk-pg .tk-pg__icon {
+	font-size: var(--tk-pg-icon);
+}
+
+.tk-pg .tk-pg__icon.is-mirrored {
+	transform: scaleX(-1);
+}
+
+/* فلش‌های طرح در LTR برعکس */
+.tk-pg .tk-pg__icon:dir(ltr) {
+	transform: scaleX(-1);
+}
+
+.tk-pg .tk-pg__icon.is-mirrored:dir(ltr) {
+	transform: none;
+}
+
+/* حالت فشرده */
+.tk-pg .tk-pg__counter {
+	display: var(--tk-pg-counter);
+	align-items: center;
+	padding: 0 6px;
+	color: var(--tk-pg-color-normal, #0c090c);
+	white-space: nowrap;
+}
+
+.tk-pg .tk-pg__counter {
+	unicode-bidi: isolate;
+}
+
+/* موبایل: قبلی/بعدی فقط آیکون تا همه در یک خط جا شوند (از تنظیمات قابل تغییر) */
+@media (max-width: 767px) {
+	.tk-pg {
+		--tk-pg-gap: 8px;
+		--tk-pg-size: 40px;
+		--tk-pg-pad: 14px;
+		--tk-pg-icon-gap: 8px;
+		--tk-pg-arrow-label: none;
+		--tk-pg-arrow-pad: 0;
+		font-size: 15px;
+	}
+}

@@ -159,6 +159,7 @@ function remove_query_arg( $keys, $url ) { $p = explode( '?', $url, 2 ); if ( 2 
 function is_taxonomy_viewable( $tax ) { return 'private_tax' !== $tax; }
 function set_url_scheme( $url ) { return $url; }
 function wp_doing_ajax() { return false; }
+function wp_rand() { return 4242; }
 function wp_unslash( $v ) { return is_string( $v ) ? stripslashes( $v ) : $v; }
 function in_the_loop() { return false; }
 function user_trailingslashit( $p ) { return rtrim( $p, '/' ) . '/'; }

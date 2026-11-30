@@ -6,21 +6,45 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * فیلتر دستهٔ Loop Grid المنتور (و ویجت‌های Posts / Archive Posts المنتور پرو)
- * با «سربرگ فیلتر بلاگ».
+ * اتصال ویجت‌های تکتو به Loop Grid المنتور (و Posts / Archive Posts پرو).
  *
- * از هوک مستند المنتور پرو استفاده می‌کند: هر ویجتی که در Query آن
- * «Query ID» نوشته شده، پیش از اجرای کوئری `elementor/query/{id}` را صدا
- * می‌زند. سربرگ نشانی صفحه را با پارامتر tkf_{id}=شناسهٔ دسته می‌خواهد؛ این
- * کلاس همان پارامتر را می‌خواند و دسته را به کوئری همان ویجت اضافه می‌کند.
- * پس فیلتر بدون جاوااسکریپت هم کار می‌کند و نشانی‌اش قابل اشتراک است.
+ * از هوک مستند المنتور پرو استفاده می‌کند: هر ویجتی که در Query آن «Query ID»
+ * نوشته شده، پیش از اجرای کوئری `elementor/query/{id}` را صدا می‌زند.
+ *
+ *  - فیلتر دسته («سربرگ فیلتر بلاگ»): پارامتر tkf_{id}=شناسهٔ دسته → دسته به
+ *    کوئری همان ویجت اضافه می‌شود. بدون جاوااسکریپت هم کار می‌کند.
+ *  - صفحه‌بندی («صفحه‌بندی بلاگ»): شمارهٔ صفحهٔ درخواست به کوئری داده و خودِ
+ *    کوئری نگه داشته می‌شود تا تعداد صفحه‌ها از همان خوانده شود. اگر
+ *    صفحه‌بندی پیش از لوپ گرید رندر شود، جایش علامت می‌گذارد و پس از رندر
+ *    کل صفحه پر می‌شود.
+ *
+ * شناسه‌های لازم پیش از رندر ویجت‌ها از سند المنتور خوانده می‌شوند
+ * (before_get_builder_content و post/render)، پس هوک همیشه به‌موقع ثبت می‌شود.
  */
 final class Loop_Filter {
 
 	public const PREFIX = 'tkf_';
 
+	private const WIDGETS = [ 'tekto-blog-header', 'tekto-loop-pagination' ];
+
+	/** @var array<string,bool> شناسه‌هایی که هوکشان ثبت شده */
+	private static $watched = [];
+
+	/** @var array<string,bool> شناسه‌هایی که صفحه‌بندی تکتو دارند */
+	private static $paginated = [];
+
+	/** @var array<string,object> شناسه => WP_Query لوپ گرید */
+	private static $queries = [];
+
+	/** @var array<string,callable> علامت => سازندهٔ HTML (صفحه‌بندیِ پیش از لوپ گرید) */
+	private static $pending = [];
+
 	public static function hook(): void {
 		add_action( 'init', [ self::class, 'listen' ] );
+		add_action( 'elementor/post/render', [ self::class, 'scan' ] );
+		// قالب‌های بلوکی محتوا را پیش از <head> رندر می‌کنند؛ این هوک درست پیش از رندر هر سند است
+		add_action( 'elementor/frontend/before_get_builder_content', [ self::class, 'scan_document' ] );
+		add_filter( 'elementor/frontend/the_content', [ self::class, 'fill' ] );
 	}
 
 	public static function param( string $query_id ): string {
@@ -29,11 +53,133 @@ final class Loop_Filter {
 
 	/** پارامترهای tkf_* درخواست → هوک کوئری همان شناسه */
 	public static function listen(): void {
-		foreach ( self::requested( $_GET ) as $query_id => $term ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only filter.
-			add_action( 'elementor/query/' . $query_id, static function ( $query ) use ( $term ) {
-				self::apply( $query, $term );
-			} );
+		foreach ( array_keys( self::requested( $_GET ) ) as $query_id ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only filter.
+			self::watch( $query_id );
 		}
+	}
+
+	/** ویجت‌های تکتوی متصل به لوپ گرید در یک سند → ثبت هوک شناسه‌هایشان */
+	public static function scan( $post_id ): void {
+		if ( ! class_exists( '\Elementor\Plugin' ) || empty( \Elementor\Plugin::$instance->documents ) ) {
+			return;
+		}
+		$document = \Elementor\Plugin::$instance->documents->get( (int) $post_id );
+		if ( ! $document ) {
+			return;
+		}
+		foreach ( self::ids( (array) $document->get_elements_data() ) as $query_id => $pagination ) {
+			self::watch( $query_id, $pagination );
+		}
+	}
+
+	/** @param object $document سند المنتور */
+	public static function scan_document( $document ): void {
+		if ( is_object( $document ) && method_exists( $document, 'get_elements_data' ) ) {
+			foreach ( self::ids( (array) $document->get_elements_data() ) as $query_id => $pagination ) {
+				self::watch( $query_id, $pagination );
+			}
+		}
+	}
+
+	/**
+	 * @return array<string,bool> شناسه => صفحه‌بندی دارد
+	 */
+	public static function ids( array $elements ): array {
+		$out = [];
+		foreach ( $elements as $el ) {
+			$type = $el['widgetType'] ?? '';
+			if ( in_array( $type, self::WIDGETS, true ) ) {
+				$id         = sanitize_key( (string) ( $el['settings']['query_id'] ?? '' ) ) ?: 'tekto_blog';
+				$out[ $id ] = ! empty( $out[ $id ] ) || 'tekto-loop-pagination' === $type;
+			}
+			if ( ! empty( $el['elements'] ) && is_array( $el['elements'] ) ) {
+				foreach ( self::ids( $el['elements'] ) as $id => $pagination ) {
+					$out[ $id ] = ! empty( $out[ $id ] ) || $pagination;
+				}
+			}
+		}
+
+		return $out;
+	}
+
+	public static function watch( string $query_id, bool $pagination = false ): void {
+		$query_id = sanitize_key( $query_id );
+		if ( '' === $query_id ) {
+			return;
+		}
+		if ( $pagination ) {
+			self::$paginated[ $query_id ] = true;
+		}
+		if ( isset( self::$watched[ $query_id ] ) ) {
+			return;
+		}
+		self::$watched[ $query_id ] = true;
+
+		add_action( 'elementor/query/' . $query_id, static function ( $query ) use ( $query_id ) {
+			self::prepare( $query, $query_id );
+		} );
+	}
+
+	/** @param \WP_Query $query */
+	public static function prepare( $query, string $query_id ): void {
+		if ( ! is_object( $query ) || ! method_exists( $query, 'set' ) ) {
+			return;
+		}
+
+		$requested = self::requested( $_GET ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only filter.
+		if ( isset( $requested[ $query_id ] ) ) {
+			self::apply( $query, $requested[ $query_id ] );
+		}
+
+		if ( ! empty( self::$paginated[ $query_id ] ) ) {
+			// تعداد صفحه‌ها لازم است؛ و لوپ گریدی که صفحه‌بندی خودش خاموش است هم صفحه را بگیرد
+			$query->set( 'no_found_rows', false );
+			$page = self::current_page();
+			if ( $page > 1 && (int) $query->get( 'paged' ) < 2 ) {
+				$query->set( 'paged', $page );
+			}
+		}
+
+		self::$queries[ $query_id ] = $query;
+	}
+
+	public static function current_page(): int {
+		return max( 1, (int) get_query_var( 'paged' ), (int) get_query_var( 'page' ) );
+	}
+
+	/** کوئری اجراشدهٔ لوپ گرید این شناسه (یا null) */
+	public static function query( string $query_id ) {
+		return self::$queries[ sanitize_key( $query_id ) ] ?? null;
+	}
+
+	/** صفحه‌بندیِ پیش از لوپ گرید: علامت حالا، HTML بعد از رندر کل صفحه */
+	public static function defer( callable $build ): string {
+		$token                   = '<!--tekto-loop-' . count( self::$pending ) . '-' . wp_rand() . '-->';
+		self::$pending[ $token ] = $build;
+
+		return $token;
+	}
+
+	public static function fill( $content ) {
+		if ( ! self::$pending || ! is_string( $content ) ) {
+			return $content;
+		}
+		foreach ( self::$pending as $token => $build ) {
+			if ( false !== strpos( $content, $token ) ) {
+				$content = str_replace( $token, (string) $build(), $content );
+				unset( self::$pending[ $token ] );
+			}
+		}
+
+		return $content;
+	}
+
+	/** برای تست */
+	public static function reset(): void {
+		self::$watched   = [];
+		self::$paginated = [];
+		self::$queries   = [];
+		self::$pending   = [];
 	}
 
 	/**

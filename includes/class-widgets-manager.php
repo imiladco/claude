@@ -32,6 +32,7 @@ final class Widgets_Manager {
 		Widgets\Post_Showcase\Post_Showcase::class   => [ 'jet-engine' ],
 		Widgets\Post_Meta\Post_Meta::class           => [],
 		Widgets\Blog_Header\Blog_Header::class       => [],
+		Widgets\Loop_Pagination\Loop_Pagination::class => [],
 	];
 
 	public function hook(): void {

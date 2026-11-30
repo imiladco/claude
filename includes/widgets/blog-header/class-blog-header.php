@@ -14,7 +14,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * ویجت «سربرگ فیلتر بلاگ»: همان ظاهر سربرگ فیلتر محصولات، با تب‌های دستهٔ
  * نوشته که Loop Grid المنتور (با Query ID یکسان) را فیلتر می‌کنند.
  *
- *   تب ──tekto:sync──▶ blog-header.js ──fetch صفحه با tkf_{id}──▶ جایگزینی لوپ گرید
+ *   تب ──tekto:sync──▶ loop.js ──fetch صفحه با tkf_{id}──▶ جایگزینی لوپ گرید
  *   سرور: Loop_Filter پارامتر را به کوئری همان لوپ گرید اضافه می‌کند.
  */
 class Blog_Header extends Widget_Base {
@@ -45,7 +45,7 @@ class Blog_Header extends Widget_Base {
 	}
 
 	public function get_script_depends(): array {
-		return [ 'tekto-section-header', 'tekto-blog-header' ];
+		return [ 'tekto-section-header', 'tekto-loop' ];
 	}
 
 	protected function register_controls(): void {
