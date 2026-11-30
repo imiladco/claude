@@ -24,16 +24,6 @@ final class Config {
 	public const CARD_NORMAL   = 'normal';
 	public const CARD_FEATURED = 'featured';
 
-	/** پیش‌فرض‌های هر دستگاه (طبق طرح: دسکتاپ کارت ویژه وسط، موبایل اسلایدر کارت ویژه) */
-	public const DEFAULTS = [
-		'mode'   => [ 'desktop' => self::MODE_SPOTLIGHT, 'mobile' => self::MODE_SLIDER ],
-		'card'   => [ 'desktop' => self::CARD_FEATURED ],
-		'pv'     => [ 'desktop' => 3, 'tablet' => 2, 'mobile' => 1 ],
-		'center' => [ 'desktop' => 49 ],
-		'gap'    => [ 'desktop' => 36, 'mobile' => 16 ],
-		'count'  => [ 'desktop' => 3, 'mobile' => 6 ],
-	];
-
 	public $listing_id = 0;
 	public $featured_listing_id = 0;
 
@@ -62,15 +52,13 @@ final class Config {
 	 */
 	public $devices = [];
 
-	/* رفتار */
-	public $start = 'second';
+	/* رفتار اسلایدر موبایل */
 	public $loop = true;
-	/** @var bool حالت «ویژه وسط» بچرخد؛ خاموش = سه کارت ثابت (طرح) */
-	public $rotate = false;
+	public $dots = true;
+	public $arrows = false;
 	public $autoplay = 0;
 	public $pause_on_hover = true;
 	public $drag = true;
-	public $side_click = 'activate';
 	public $speed = 500;
 	public $aria_label = '';
 
@@ -98,46 +86,32 @@ final class Config {
 		$c->ignore_sticky    = $on( 'ignore_sticky', true );
 		$c->empty_text       = trim( (string) ( $s['empty_text'] ?? '' ) );
 
-		$mode   = Responsive::resolve( $s, 'display_mode', $devices, self::DEFAULTS['mode'], static function ( $v ) {
-			return self::MODE_SLIDER === $v ? self::MODE_SLIDER : self::MODE_SPOTLIGHT;
-		} );
-		$card   = Responsive::resolve( $s, 'slider_card', $devices, self::DEFAULTS['card'], static function ( $v ) {
-			return self::CARD_NORMAL === $v ? self::CARD_NORMAL : self::CARD_FEATURED;
-		} );
-		$pv     = Responsive::resolve( $s, 'per_view', $devices, self::DEFAULTS['pv'], static function ( $v ) {
-			return max( 1.0, min( 6.0, round( (float) $v, 2 ) ) );
-		} );
-		$center = Responsive::resolve( $s, 'center_width', $devices, self::DEFAULTS['center'], static function ( $v ) {
-			return max( 30.0, min( 90.0, round( (float) $v, 2 ) ) );
-		} );
-		$gap    = Responsive::resolve( $s, 'gap', $devices, self::DEFAULTS['gap'], static function ( $v ) {
-			return max( 0, min( 120, (int) $v ) );
-		} );
-		$count  = Responsive::resolve( $s, 'items_count', $devices, self::DEFAULTS['count'], static function ( $v ) {
-			return max( 1, min( self::MAX_ITEMS, (int) $v ?: 1 ) );
-		} );
+		$center   = max( 30.0, min( 90.0, round( (float) ( $s['center_width'] ?? '' ?: 49 ), 2 ) ) );
+		$gap      = max( 0, min( 120, (int) ( '' !== (string) ( $s['gap'] ?? '' ) ? $s['gap'] : 36 ) ) );
+		$m_gap    = max( 0, min( 120, (int) ( '' !== (string) ( $s['mobile_gap'] ?? '' ) ? $s['mobile_gap'] : 16 ) ) );
+		$m_count  = max( 1, min( self::MAX_ITEMS, (int) ( $s['mobile_count'] ?? 6 ) ?: 6 ) );
+		$m_pv     = max( 1.0, min( 6.0, round( (float) ( $s['per_view'] ?? 1 ) ?: 1, 2 ) ) );
+		$m_card   = self::CARD_NORMAL === ( $s['slider_card'] ?? '' ) ? self::CARD_NORMAL : self::CARD_FEATURED;
+		$tablet   = 'mobile' === ( $s['tablet_layout'] ?? '' ) ? 'mobile' : 'desktop';
 
+		// دسکتاپ (و لپ‌تاپ، و تبلت مگر «مثل موبایل»): سه کارت ثابت؛ موبایل: اسلایدر
 		foreach ( array_keys( $devices ) as $device ) {
-			$c->devices[ $device ] = [
-				'mode'   => $mode[ $device ],
-				'card'   => $card[ $device ],
-				'pv'     => $pv[ $device ],
-				'center' => $center[ $device ],
-				'gap'    => $gap[ $device ],
-				'count'  => $count[ $device ],
-			];
+			$mobile = 0 === strpos( $device, 'mobile' ) || ( 0 === strpos( $device, 'tablet' ) && 'mobile' === $tablet );
+
+			$c->devices[ $device ] = $mobile
+				? [ 'mode' => self::MODE_SLIDER, 'card' => $m_card, 'pv' => $m_pv, 'center' => $center, 'gap' => $m_gap, 'count' => $m_count ]
+				: [ 'mode' => self::MODE_SPOTLIGHT, 'card' => self::CARD_FEATURED, 'pv' => 3.0, 'center' => $center, 'gap' => $gap, 'count' => 3 ];
 		}
 
 		// یک کوئری با بیشترین تعداد؛ هر دستگاه بقیه را پنهان می‌کند
 		$c->count = max( array_column( $c->devices, 'count' ) );
 
-		$c->start          = 'first' === ( $s['start'] ?? '' ) ? 'first' : 'second';
 		$c->loop           = $on( 'loop', true );
-		$c->rotate         = $on( 'spotlight_rotate', false );
 		$c->autoplay       = max( 0, min( 30, (float) ( $s['autoplay'] ?? 0 ) ) );
 		$c->pause_on_hover = $on( 'pause_on_hover', true );
 		$c->drag           = $on( 'drag', true );
-		$c->side_click     = 'link' === ( $s['side_click'] ?? '' ) ? 'link' : 'activate';
+		$c->dots           = $on( 'show_dots', true );
+		$c->arrows         = $on( 'show_arrows', false );
 		$c->speed          = max( 0, min( 2000, (int) ( $s['speed'] ?? 500 ) ) );
 		$c->aria_label     = trim( (string) ( $s['aria_label'] ?? '' ) ) ?: __( 'مقالات', 'tekto-core' );
 		if ( '' === $c->empty_text ) {
@@ -161,9 +135,9 @@ final class Config {
 		return false;
 	}
 
-	/** شروع از دومی فقط وقتی حالت ویژه‌ای هست و بیش از یک مقاله */
+	/** کارت وسطِ سه کارت ثابت = دومین مقاله */
 	public function start_index( int $count ): int {
-		return ( 'second' === $this->start || ! $this->rotate ) && $count > 1 ? 1 : 0;
+		return $count > 1 ? 1 : 0;
 	}
 
 	private static function ids( $raw ): array {

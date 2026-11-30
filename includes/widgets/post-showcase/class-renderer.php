@@ -38,6 +38,12 @@ final class Renderer {
 		if ( ! $slides ) {
 			$classes[] = 'is-empty';
 		}
+		if ( $c->dots ) {
+			$classes[] = 'has-dots';
+		}
+		if ( $c->arrows ) {
+			$classes[] = 'has-arrows';
+		}
 
 		$html  = '<div class="' . esc_attr( implode( ' ', $classes ) ) . '" data-tk-ps="' . esc_attr( (string) wp_json_encode( $data ) ) . '">';
 		$html .= '' !== $css ? '<style>' . $css . '</style>' : '';
@@ -157,13 +163,10 @@ final class Renderer {
 
 		return [
 			'devices'  => $list,
-			'start'    => $c->start,
 			'loop'     => $c->loop,
-			'rotate'   => $c->rotate,
 			'autoplay' => (int) round( $c->autoplay * 1000 ),
 			'pause'    => $c->pause_on_hover,
 			'drag'     => $c->drag,
-			'side'     => $c->side_click,
 			'speed'    => $c->speed,
 		];
 	}

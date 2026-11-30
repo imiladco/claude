@@ -128,18 +128,9 @@ trait Content_Controls {
 			'condition'       => [ 'source' => 'related' ],
 		] );
 
-		$this->add_responsive_control( 'items_count', [
-			'label'          => esc_html__( 'تعداد مقاله', 'tekto-core' ),
-			'type'           => Controls_Manager::NUMBER,
-			'min'            => 1,
-			'max'            => Config::MAX_ITEMS,
-			'default'        => 3,
-			'mobile_default' => 6,
-			'separator'      => 'before',
-			'description'    => esc_html__( 'برای هر دستگاه جدا (طرح: دسکتاپ ۳، موبایل ۶). یک کوئری با بیشترین عدد زده می‌شود و هر دستگاه فقط به تعداد خودش نشان می‌دهد. در انتخاب دستی، حداکثر از اول فهرست.', 'tekto-core' ),
-		] );
 
 		$this->add_control( 'offset', [
+			'separator'   => 'before',
 			'label'       => esc_html__( 'رد کردن چند مقالهٔ اول', 'tekto-core' ),
 			'type'        => Controls_Manager::NUMBER,
 			'min'         => 0,
@@ -198,27 +189,20 @@ trait Content_Controls {
 		$this->end_controls_section();
 	}
 
-	/* ---------------- نمایش در دستگاه‌ها ---------------- */
+	/* ---------------- دسکتاپ ---------------- */
 
 	private function register_display_section(): void {
-		$this->start_controls_section( 'section_display', [
-			'label' => esc_html__( 'نمایش در دستگاه‌ها', 'tekto-core' ),
+		$this->start_controls_section( 'section_desktop', [
+			'label' => esc_html__( 'دسکتاپ: سه کارت ثابت', 'tekto-core' ),
 		] );
 
-		$this->add_responsive_control( 'display_mode', [
-			'label'          => esc_html__( 'حالت', 'tekto-core' ),
-			'type'           => Controls_Manager::CHOOSE,
-			'default'        => 'spotlight',
-			'mobile_default' => 'slider',
-			'toggle'         => false,
-			'options'        => [
-				'spotlight' => [ 'title' => esc_html__( 'کارت ویژه وسط', 'tekto-core' ), 'icon' => 'eicon-slider-3d' ],
-				'slider'    => [ 'title' => esc_html__( 'اسلایدر یک‌شکل', 'tekto-core' ), 'icon' => 'eicon-slider-push' ],
-			],
-			'description'    => esc_html__( 'ویژه وسط: سه کارت ثابت، وسطی کارت ویژه و پهن‌تر، کناری‌ها کارت معمولی (طرح دسکتاپ). اسلایدر: کارت‌ها با کشیدن و نقطه‌ها جابه‌جا می‌شوند (طرح موبایل).', 'tekto-core' ),
+		$this->add_control( 'desktop_note', [
+			'type'            => Controls_Manager::RAW_HTML,
+			'raw'             => esc_html__( 'سه مقالهٔ اول کنار هم و بدون حرکت: وسطی با کارت ویژه و پهن‌تر، دو طرف با کارت معمولی. کلیک روی هر کارت مقاله را باز می‌کند.', 'tekto-core' ),
+			'content_classes' => 'elementor-descriptor',
 		] );
 
-		$this->add_responsive_control( 'center_width', [
+		$this->add_control( 'center_width', [
 			'label'       => esc_html__( 'عرض کارت وسط (٪)', 'tekto-core' ),
 			'type'        => Controls_Manager::NUMBER,
 			'min'         => 30,
@@ -226,107 +210,90 @@ trait Content_Controls {
 			'step'        => 1,
 			'placeholder' => '49',
 			'description' => esc_html__( 'بقیهٔ عرض بین دو کارت کناری تقسیم می‌شود.', 'tekto-core' ),
-			'condition'   => [ 'display_mode' => 'spotlight' ],
 		] );
 
-		$this->add_responsive_control( 'slider_card', [
-			'label'          => esc_html__( 'قالب کارت اسلایدر', 'tekto-core' ),
-			'type'           => Controls_Manager::CHOOSE,
-			'default'        => 'featured',
-			'toggle'         => false,
-			'options'        => [
-				'normal'   => [ 'title' => esc_html__( 'کارت معمولی', 'tekto-core' ), 'icon' => 'eicon-image-box' ],
-				'featured' => [ 'title' => esc_html__( 'کارت ویژه', 'tekto-core' ), 'icon' => 'eicon-call-to-action' ],
+		$this->add_control( 'gap', [
+			'label'       => esc_html__( 'فاصلهٔ کارت‌ها (px)', 'tekto-core' ),
+			'type'        => Controls_Manager::NUMBER,
+			'min'         => 0,
+			'max'         => 120,
+			'placeholder' => '36',
+		] );
+
+		$this->add_control( 'tablet_layout', [
+			'label'       => esc_html__( 'تبلت', 'tekto-core' ),
+			'type'        => Controls_Manager::CHOOSE,
+			'default'     => 'desktop',
+			'toggle'      => false,
+			'separator'   => 'before',
+			'options'     => [
+				'desktop' => [ 'title' => esc_html__( 'مثل دسکتاپ (سه کارت ثابت)', 'tekto-core' ), 'icon' => 'eicon-device-desktop' ],
+				'mobile'  => [ 'title' => esc_html__( 'مثل موبایل (اسلایدر)', 'tekto-core' ), 'icon' => 'eicon-device-mobile' ],
 			],
-		] );
-
-		$this->add_responsive_control( 'per_view', [
-			'label'          => esc_html__( 'تعداد کارت در دید', 'tekto-core' ),
-			'type'           => Controls_Manager::NUMBER,
-			'min'            => 1,
-			'max'            => 6,
-			'step'           => 0.05,
-			'default'        => 3,
-			'tablet_default' => 2,
-			'mobile_default' => 1,
-			'description'    => esc_html__( 'اعشار مجاز: ۱٫۱۵ یعنی کمی از کارت بعدی پیدا باشد. در حالت اسلایدر.', 'tekto-core' ),
-		] );
-
-		$this->add_responsive_control( 'gap', [
-			'label'          => esc_html__( 'فاصلهٔ کارت‌ها (px)', 'tekto-core' ),
-			'type'           => Controls_Manager::NUMBER,
-			'min'            => 0,
-			'max'            => 120,
-			'placeholder'    => '36',
-			'mobile_default' => 16,
-		] );
-
-		$this->add_responsive_control( 'show_dots', [
-			'label'                => esc_html__( 'نقطه‌ها', 'tekto-core' ),
-			'type'                 => Controls_Manager::CHOOSE,
-			'separator'            => 'before',
-			'options'              => [
-				'show' => [ 'title' => esc_html__( 'نمایش', 'tekto-core' ), 'icon' => 'eicon-preview-medium' ],
-				'hide' => [ 'title' => esc_html__( 'پنهان', 'tekto-core' ), 'icon' => 'eicon-ban' ],
-			],
-			'selectors_dictionary' => [ 'show' => '--tk-ps-dots: flex;', 'hide' => '--tk-ps-dots: none;' ],
-			'selectors'            => [ '{{WRAPPER}} .tk-ps' => '{{VALUE}}' ],
-			'description'          => esc_html__( 'پیش‌فرض: دسکتاپ پنهان، موبایل نمایش (طبق طرح).', 'tekto-core' ),
-		] );
-
-		$this->add_responsive_control( 'show_arrows', [
-			'label'                => esc_html__( 'فلش‌ها', 'tekto-core' ),
-			'type'                 => Controls_Manager::CHOOSE,
-			'options'              => [
-				'show' => [ 'title' => esc_html__( 'نمایش', 'tekto-core' ), 'icon' => 'eicon-preview-medium' ],
-				'hide' => [ 'title' => esc_html__( 'پنهان', 'tekto-core' ), 'icon' => 'eicon-ban' ],
-			],
-			'selectors_dictionary' => [ 'show' => '--tk-ps-arrows: inline-flex;', 'hide' => '--tk-ps-arrows: none;' ],
-			'selectors'            => [ '{{WRAPPER}} .tk-ps' => '{{VALUE}}' ],
 		] );
 
 		$this->end_controls_section();
 	}
 
-	/* ---------------- رفتار ---------------- */
+	/* ---------------- موبایل ---------------- */
 
 	private function register_behaviour_section(): void {
-		$this->start_controls_section( 'section_behaviour', [
-			'label' => esc_html__( 'رفتار اسلایدر', 'tekto-core' ),
+		$this->start_controls_section( 'section_mobile', [
+			'label' => esc_html__( 'موبایل: اسلایدر', 'tekto-core' ),
 		] );
 
-		$this->add_control( 'spotlight_rotate', [
-			'label'       => esc_html__( 'چرخش در حالت «ویژه وسط»', 'tekto-core' ),
-			'type'        => Controls_Manager::SWITCHER,
-			'default'     => '',
-			'description' => esc_html__( 'خاموش (طرح): سه کارت ثابت و کلیک روی هر کارت مقاله را باز می‌کند. روشن: با کلیک روی کارت کناری، کشیدن یا فلش، کارت دیگری وسط می‌آید (برای بیش از ۳ مقاله).', 'tekto-core' ),
+		$this->add_control( 'mobile_count', [
+			'label'       => esc_html__( 'تعداد مقاله', 'tekto-core' ),
+			'type'        => Controls_Manager::NUMBER,
+			'min'         => 1,
+			'max'         => Config::MAX_ITEMS,
+			'default'     => 6,
+			'description' => esc_html__( 'دسکتاپ همیشه سه مقالهٔ اول را دارد؛ اسلایدر موبایل همین تعداد را.', 'tekto-core' ),
 		] );
 
-		$this->add_control( 'start', [
-			'label'       => esc_html__( 'شروع از', 'tekto-core' ),
-			'type'        => Controls_Manager::CHOOSE,
-			'default'     => 'second',
-			'toggle'      => false,
-			'options'     => [
-				'first'  => [ 'title' => esc_html__( 'اولین مقاله', 'tekto-core' ), 'icon' => 'eicon-h-align-right' ],
-				'second' => [ 'title' => esc_html__( 'دومین مقاله', 'tekto-core' ), 'icon' => 'eicon-h-align-center' ],
-			],
-			'description' => esc_html__( '«دومین»: در حالت ویژه وسط دو طرف کارت دارد (طبق طرح)؛ اسلایدر همیشه از اول شروع می‌کند.', 'tekto-core' ),
-		] );
-
-		$this->add_control( 'side_click', [
-			'label'     => esc_html__( 'کلیک روی کارت کناری', 'tekto-core' ),
-			'type'      => Controls_Manager::SELECT,
-			'default'   => 'activate',
-			'condition' => [ 'spotlight_rotate' => 'yes' ],
+		$this->add_control( 'slider_card', [
+			'label'   => esc_html__( 'قالب کارت', 'tekto-core' ),
+			'type'    => Controls_Manager::CHOOSE,
+			'default' => 'featured',
+			'toggle'  => false,
 			'options' => [
-				'activate' => esc_html__( 'آوردن به وسط', 'tekto-core' ),
-				'link'     => esc_html__( 'باز کردن مقاله', 'tekto-core' ),
+				'normal'   => [ 'title' => esc_html__( 'کارت معمولی', 'tekto-core' ), 'icon' => 'eicon-image-box' ],
+				'featured' => [ 'title' => esc_html__( 'کارت ویژه', 'tekto-core' ), 'icon' => 'eicon-call-to-action' ],
 			],
+		] );
+
+		$this->add_control( 'per_view', [
+			'label'       => esc_html__( 'تعداد کارت در دید', 'tekto-core' ),
+			'type'        => Controls_Manager::NUMBER,
+			'min'         => 1,
+			'max'         => 6,
+			'step'        => 0.05,
+			'default'     => 1,
+			'description' => esc_html__( 'اعشار مجاز: ۱٫۱۵ یعنی کمی از کارت بعدی پیدا باشد.', 'tekto-core' ),
+		] );
+
+		$this->add_control( 'mobile_gap', [
+			'label'       => esc_html__( 'فاصلهٔ کارت‌ها (px)', 'tekto-core' ),
+			'type'        => Controls_Manager::NUMBER,
+			'min'         => 0,
+			'max'         => 120,
+			'placeholder' => '16',
+		] );
+
+		$this->add_control( 'show_dots', [
+			'label'     => esc_html__( 'نقطه‌ها', 'tekto-core' ),
+			'type'      => Controls_Manager::SWITCHER,
+			'default'   => 'yes',
+			'separator' => 'before',
+		] );
+
+		$this->add_control( 'show_arrows', [
+			'label' => esc_html__( 'فلش‌ها', 'tekto-core' ),
+			'type'  => Controls_Manager::SWITCHER,
 		] );
 
 		$this->add_control( 'drag', [
-			'label'   => esc_html__( 'کشیدن با انگشت / ماوس', 'tekto-core' ),
+			'label'   => esc_html__( 'کشیدن با انگشت', 'tekto-core' ),
 			'type'    => Controls_Manager::SWITCHER,
 			'default' => 'yes',
 		] );
@@ -349,7 +316,7 @@ trait Content_Controls {
 		] );
 
 		$this->add_control( 'pause_on_hover', [
-			'label'     => esc_html__( 'توقف هنگام هاور', 'tekto-core' ),
+			'label'     => esc_html__( 'توقف هنگام لمس / هاور', 'tekto-core' ),
 			'type'      => Controls_Manager::SWITCHER,
 			'default'   => 'yes',
 			'condition' => [ 'autoplay!' => [ '', '0', 0 ] ],
@@ -368,6 +335,7 @@ trait Content_Controls {
 			'label'       => esc_html__( 'برچسب دسترس‌پذیری', 'tekto-core' ),
 			'type'        => Controls_Manager::TEXT,
 			'placeholder' => esc_html__( 'مقالات', 'tekto-core' ),
+			'separator'   => 'before',
 		] );
 
 		$this->end_controls_section();

@@ -12,8 +12,6 @@
 	--tk-ps-pad: 12px;
 	--tk-ps-inactive-opacity: 1;
 	--tk-ps-inactive-gray: 0%;
-	--tk-ps-dots: none;
-	--tk-ps-arrows: none;
 	--tk-ps-dot: 10px;
 	--tk-ps-dot-gap: 4px;
 	--tk-ps-dot-color: #eeeaee;
@@ -44,7 +42,7 @@
 	flex: 0 0 auto;
 	box-sizing: border-box;
 	min-width: 0;
-	transition: width var(--tk-ps-speed) var(--tk-ps-ease), opacity var(--tk-ps-speed), filter var(--tk-ps-speed);
+	transition: opacity var(--tk-ps-speed), filter var(--tk-ps-speed);
 }
 
 .tk-ps.is-dragging .tk-ps__track,
@@ -63,19 +61,6 @@
 	pointer-events: none;
 }
 
-/* حالت چرخشی: عرض‌ها بی‌انیمیشن عوض می‌شوند و خود کارت‌ها می‌لغزند (FLIP) */
-.tk-ps.is-circular .tk-ps__slide {
-	transition: transform var(--tk-ps-speed) var(--tk-ps-ease), opacity var(--tk-ps-speed), filter var(--tk-ps-speed);
-}
-
-.tk-ps.is-circular.no-anim .tk-ps__slide {
-	transition: none;
-}
-
-.tk-ps .tk-ps__slide.is-entering {
-	animation: tk-ps-in var(--tk-ps-speed) var(--tk-ps-ease);
-}
-
 /* حالت «ویژه وسط»: کارت‌های کناری کم‌رنگ (اختیاری) و قابل کلیک برای آمدن به وسط */
 .tk-ps.is-spotlight .tk-ps__slide:not(.is-active) {
 	opacity: var(--tk-ps-inactive-opacity);
@@ -85,10 +70,6 @@
 .tk-ps.is-spotlight .tk-ps__slide:not(.is-active):hover {
 	opacity: 1;
 	filter: none;
-}
-
-.tk-ps.is-spotlight.is-side-activate .tk-ps__slide:not(.is-active) {
-	cursor: pointer;
 }
 
 /* جابه‌جا شدن کارت معمولی و ویژه با محو نرم */
@@ -152,7 +133,7 @@
 }
 
 .tk-ps .tk-ps__dots {
-	display: var(--tk-ps-dots);
+	display: none;
 	align-items: center;
 	gap: var(--tk-ps-dot-gap);
 	min-height: var(--tk-ps-dot);
@@ -183,6 +164,19 @@
 	outline: none;
 }
 
+/* نقطه‌ها و فلش‌ها فقط در اسلایدر (موبایل) */
+.tk-ps.is-slider.has-dots .tk-ps__dots {
+	display: flex;
+}
+
+.tk-ps.is-slider.has-arrows .tk-ps__arrow:not([hidden]) {
+	display: inline-flex;
+}
+
+.tk-ps:not(.is-slider) .tk-ps__nav {
+	display: none;
+}
+
 /* پویا: نقطه‌های دور کوچک‌تر و دورترها پنهان (طرح موبایل) */
 .tk-ps-dots-dynamic .tk-ps .tk-ps__dot:not(.is-active) {
 	width: calc(var(--tk-ps-dot) * .9);
@@ -211,7 +205,7 @@
 .tk-ps .tk-ps__arrow,
 .tk-ps .tk-ps__arrow:hover,
 .tk-ps .tk-ps__arrow:focus {
-	display: var(--tk-ps-arrows);
+	display: none;
 	align-items: center;
 	justify-content: center;
 	width: var(--tk-ps-arrow);
@@ -267,7 +261,6 @@
 
 @media (max-width: 767px) {
 	.tk-ps {
-		--tk-ps-dots: flex;
 		--tk-ps-nav-offset: 20px;
 	}
 }

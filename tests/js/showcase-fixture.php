@@ -7,7 +7,7 @@ use Tekto_Core\Widgets\Post_Showcase\Config;
 use Tekto_Core\Widgets\Post_Showcase\Renderer;
 
 $in      = json_decode( $argv[1] ?? '{}', true );
-$devices = [ 'desktop' => null, 'mobile' => 767 ];
+$devices = [ 'desktop' => null, 'tablet' => 1024, 'mobile' => 767 ];
 $c       = Config::from_settings( $in['settings'] ?? [], $devices );
 $slides  = [];
 for ( $i = 1; $i <= ( $in['count'] ?? 5 ); $i++ ) {

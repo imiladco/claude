@@ -1,14 +1,10 @@
 /**
- * ویترین مقالات — اسلایدر سبک بدون وابستگی.
+ * ویترین مقالات — اسلایدر سبک موبایل، بدون وابستگی.
  *
- * دو حالت برای هر دستگاه:
- *  - spotlight: اسلاید فعال پهن‌تر و وسط است (کارت ویژه)، بقیه هم‌عرض
- *    (کارت معمولی). جابه‌جایی = تغییر عرض‌ها + جابه‌جایی نوار، هر دو با یک
- *    انیمیشن؛ مکان نهایی از روی عرض‌های نهایی حساب می‌شود (نه اندازه‌گیری
- *    وسط انیمیشن).
- *  - slider: n کارت در دید (اعشار مجاز)؛ آخرش خالی نمی‌ماند.
- * کشیدن با انگشت/ماوس، کلیک روی کارت کناری، فلش‌ها، نقطه‌ها، صفحه‌کلید
- * (فوکوس روی کارت دیگر آن را می‌آورد)، پخش خودکار با توقف.
+ * دسکتاپ (spotlight): سه کارت ثابت؛ چیدمانش فقط CSS است و این اسکریپت
+ * هیچ کاری با آن نمی‌کند (نه کشیدن، نه کلیک، نه حرکت).
+ * موبایل (slider): n کارت در دید (اعشار مجاز)، کشیدن با انگشت، نقطه‌ها،
+ * فلش‌ها، صفحه‌کلید، پخش خودکار با توقف؛ آخرش جای خالی نمی‌ماند.
  */
 ( function () {
 	'use strict';
@@ -32,14 +28,13 @@
 			return;
 		}
 
-		var active = this.all.findIndex( function ( s ) {
+		this.serverActive = Math.max( 0, this.all.findIndex( function ( s ) {
 			return s.classList.contains( 'is-active' );
-		} );
-		this.index = active > -1 ? active : 0;
+		} ) );
 		this.el.style.setProperty( '--tk-ps-speed', ( this.cfg.speed >= 0 ? this.cfg.speed : 500 ) + 'ms' );
 
 		this.bind();
-		this.refresh( true );
+		this.refresh();
 		this.play();
 	}
 
@@ -56,101 +51,52 @@
 				return list[ i ];
 			}
 		}
-		return list[ 0 ] || { mode: 'slider', pv: 1, gap: 16, center: 49 };
+		return list[ 0 ] || { mode: 'slider', pv: 1, gap: 16, count: 0 };
 	};
 
-	/** هندسهٔ نهایی برای اسلاید index */
-	Showcase.prototype.geometry = function ( index ) {
-		var d = this.d;
-		var vw = this.viewport.clientWidth - 2 * this.pad();
-		var n = this.slides.length;
-		var gap = d.gap;
-
-		if ( d.mode === 'spotlight' ) {
-			var center = vw * d.center / 100;
-			var side = ( vw - center - 2 * gap ) / 2;
-			return { tx: index * ( side + gap ) + center / 2 - vw / 2, max: n - 1 };
-		}
-
-		var w = ( vw - gap * ( d.pv - 1 ) ) / d.pv;
-		var maxTx = Math.max( 0, n * w + ( n - 1 ) * gap - vw );
-		var step = w + gap;
-		var max = step > 0 ? Math.ceil( maxTx / step - 0.01 ) : 0;
-		return { tx: Math.min( index * step, maxTx ), max: Math.max( 0, max ) };
+	Showcase.prototype.isSlider = function () {
+		return this.d && this.d.mode === 'slider';
 	};
 
 	Showcase.prototype.pad = function () {
 		return parseFloat( window.getComputedStyle( this.viewport ).paddingLeft ) || 0;
 	};
 
+	/** جابه‌جایی نوار برای اسلاید index و بیشترین index ممکن */
+	Showcase.prototype.geometry = function ( index ) {
+		var d = this.d;
+		var vw = this.viewport.clientWidth - 2 * this.pad();
+		var n = this.slides.length;
+		var w = ( vw - d.gap * ( d.pv - 1 ) ) / d.pv;
+		var step = w + d.gap;
+		var maxTx = Math.max( 0, n * w + ( n - 1 ) * d.gap - vw );
+		var max = step > 0 ? Math.max( 0, Math.ceil( maxTx / step - 0.01 ) ) : 0;
+		return { tx: Math.min( index * step, maxTx ), max: max };
+	};
+
 	Showcase.prototype.maxIndex = function () {
-		return this.isStatic() ? 0 : this.geometry( 0 ).max;
-	};
-
-	/**
-	 * حالت چرخشی (ویژه وسط + برگشت به اول، حداقل ۳ مقاله): ترتیب نمایش با
-	 * CSS order چرخانده می‌شود تا مقالهٔ فعال همیشه جای دوم باشد و دو طرفش
-	 * کارت داشته باشد (هیچ‌وقت جای خالی). حرکت با FLIP: جای قبلی هر کارت
-	 * اندازه گرفته و از همان‌جا به جای تازه می‌لغزد.
-	 */
-	/** «ویژه وسط» بدون چرخش: سه کارت ثابت، بدون هیچ حرکتی (طرح دسکتاپ) */
-	Showcase.prototype.isStatic = function () {
-		return this.d.mode === 'spotlight' && ! this.cfg.rotate;
-	};
-
-	Showcase.prototype.circular = function () {
-		return this.d.mode === 'spotlight' && this.cfg.rotate && this.cfg.loop && this.slides.length >= 3;
+		return this.isSlider() ? this.geometry( 0 ).max : 0;
 	};
 
 	Showcase.prototype.apply = function ( animate ) {
 		var self = this;
-		var circular = this.circular();
-		var n = this.slides.length;
-		var before = animate && circular ? this.slides.map( function ( s ) {
-			return s.getBoundingClientRect().left;
-		} ) : null;
-
-		this.el.classList.toggle( 'is-circular', circular );
-		this.el.classList.toggle( 'no-anim', ! animate || circular );
+		this.el.classList.toggle( 'no-anim', ! animate );
 
 		this.all.forEach( function ( slide, i ) {
 			slide.classList.toggle( 'is-active', i === self.index );
-			slide.style.order = circular && i < n ? String( ( ( i - self.index + 1 ) % n + n ) % n ) : '';
-			slide.style.transform = '';
 		} );
 
-		var g = circular ? { tx: this.geometry( 1 ).tx } : this.geometry( this.index );
-		this.tx = g.tx;
-		this.track.style.transform = 'translate3d(' + ( this.rtl() ? g.tx : -g.tx ) + 'px,0,0)';
-
-		void this.track.offsetWidth;
-
-		if ( before ) {
-			var vw = this.viewport.clientWidth;
-			this.slides.forEach( function ( slide, i ) {
-				var delta = before[ i ] - slide.getBoundingClientRect().left;
-				if ( ! delta ) {
-					return;
-				}
-				if ( Math.abs( delta ) > vw * 0.6 ) {
-					// کارتی که از یک سر به سر دیگر می‌رود: محو، نه عبور از زیر بقیه
-					slide.classList.add( 'is-entering' );
-					return;
-				}
-				slide.style.transform = 'translate3d(' + delta + 'px,0,0)';
-			} );
-			void this.track.offsetWidth;
-			this.el.classList.remove( 'no-anim' );
-			this.slides.forEach( function ( slide ) {
-				slide.style.transform = '';
-			} );
-			clearTimeout( this.enterTimer );
-			this.enterTimer = setTimeout( function () {
-				self.slides.forEach( function ( slide ) {
-					slide.classList.remove( 'is-entering' );
-				} );
-			}, ( this.cfg.speed >= 0 ? this.cfg.speed : 500 ) + 50 );
+		if ( this.isSlider() ) {
+			var g = this.geometry( this.index );
+			this.tx = g.tx;
+			this.track.style.transform = 'translate3d(' + ( this.rtl() ? g.tx : -g.tx ) + 'px,0,0)';
 		} else {
+			this.tx = 0;
+			this.track.style.transform = '';
+		}
+
+		if ( ! animate ) {
+			void this.track.offsetWidth;
 			this.el.classList.remove( 'no-anim' );
 		}
 
@@ -158,7 +104,7 @@
 	};
 
 	Showcase.prototype.go = function ( index, animate ) {
-		if ( this.isStatic() ) {
+		if ( ! this.isSlider() ) {
 			return;
 		}
 		var max = this.maxIndex();
@@ -176,7 +122,7 @@
 	};
 
 	Showcase.prototype.buildDots = function () {
-		var count = this.maxIndex() + 1;
+		var count = this.isSlider() ? this.maxIndex() + 1 : 0;
 		if ( ! this.dots || this.dotCount === count ) {
 			return;
 		}
@@ -220,10 +166,9 @@
 			} );
 		}
 		var max = this.maxIndex();
-		var none = max < 1;
 		[ this.prev, this.next ].forEach( function ( b ) {
 			if ( b ) {
-				b.hidden = none;
+				b.hidden = max < 1;
 			}
 		} );
 		if ( ! this.cfg.loop ) {
@@ -236,7 +181,7 @@
 		}
 	};
 
-	Showcase.prototype.refresh = function ( first ) {
+	Showcase.prototype.refresh = function () {
 		if ( ! this.el.isConnected ) {
 			this.stop();
 			return;
@@ -244,19 +189,16 @@
 		var d = this.device();
 		var changed = ! this.d || this.d.mode !== d.mode || this.d.pv !== d.pv || this.d.count !== d.count;
 		this.d = d;
-		// هر دستگاه فقط به تعداد خودش (بقیه را CSS پنهان کرده)
-		this.slides = d.count ? this.all.slice( 0, d.count ) : this.all;
 		this.el.classList.toggle( 'is-spotlight', d.mode === 'spotlight' );
 		this.el.classList.toggle( 'is-slider', d.mode === 'slider' );
-		this.el.classList.toggle( 'is-static', this.isStatic() );
-		this.el.classList.toggle( 'is-side-activate', d.mode === 'spotlight' && ! this.isStatic() && this.cfg.side !== 'link' );
+		// هر دستگاه فقط به تعداد خودش (بقیه را CSS پنهان کرده)
+		this.slides = d.count ? this.all.slice( 0, d.count ) : this.all;
 
-		if ( first || changed ) {
-			// اسلایدر از اول؛ ویژه وسط از نقطهٔ شروع تنظیمات
-			var start = d.mode === 'spotlight' && ( this.cfg.start === 'second' || ! this.cfg.rotate ) && this.slides.length > 1 ? 1 : 0;
-			this.index = first || changed ? start : this.index;
+		if ( changed ) {
+			// دسکتاپ: کارت وسط (دومی) ویژه است؛ اسلایدر از اول
+			this.index = this.isSlider() ? 0 : Math.min( this.serverActive, this.slides.length - 1 );
 		}
-		if ( ! this.isStatic() ) {
+		if ( this.isSlider() ) {
 			this.index = Math.min( this.index, this.maxIndex() );
 		}
 		this.buildDots();
@@ -277,47 +219,30 @@
 			} );
 		}
 
-		// کلیک روی کارت کناری: آوردن به وسط به‌جای باز کردن لینک
+		// کلیکِ پایانِ کشیدن، لینک کارت را باز نکند
 		this.track.addEventListener( 'click', function ( e ) {
 			if ( self.dragged ) {
 				e.preventDefault();
 				e.stopPropagation();
 				self.dragged = false;
-				return;
-			}
-			if ( self.d.mode !== 'spotlight' || self.isStatic() || self.cfg.side === 'link' ) {
-				return;
-			}
-			var slide = e.target.closest && e.target.closest( '.tk-ps__slide' );
-			if ( slide && ! slide.classList.contains( 'is-active' ) ) {
-				e.preventDefault();
-				e.stopPropagation();
-				self.go( self.slides.indexOf( slide ) );
 			}
 		}, true );
 
 		// صفحه‌کلید: فوکوس روی کارتی که دیده نمی‌شود آن را می‌آورد
 		this.track.addEventListener( 'focusin', function ( e ) {
+			if ( ! self.isSlider() ) {
+				return;
+			}
 			var slide = e.target.closest && e.target.closest( '.tk-ps__slide' );
-			if ( ! slide ) {
-				return;
-			}
-			var i = self.slides.indexOf( slide );
-			if ( self.isStatic() ) {
-				return;
-			}
-			if ( self.d.mode === 'spotlight' ) {
-				if ( i !== self.index ) {
-					self.go( i );
-				}
-			} else if ( i < self.index || i >= self.index + Math.floor( self.d.pv ) ) {
+			var i = slide ? self.slides.indexOf( slide ) : -1;
+			if ( i > -1 && ( i < self.index || i >= self.index + Math.floor( self.d.pv ) ) ) {
 				self.go( Math.min( i, self.maxIndex() ) );
 			}
 			self.viewport.scrollLeft = 0;
 		} );
 
 		this.viewport.addEventListener( 'keydown', function ( e ) {
-			if ( e.key !== 'ArrowLeft' && e.key !== 'ArrowRight' ) {
+			if ( ! self.isSlider() || ( e.key !== 'ArrowLeft' && e.key !== 'ArrowRight' ) ) {
 				return;
 			}
 			var forward = ( e.key === 'ArrowLeft' ) === self.rtl();
@@ -328,14 +253,10 @@
 			this.bindDrag();
 		}
 
-		Array.prototype.forEach.call( this.track.querySelectorAll( 'img, a' ), function ( node ) {
-			node.setAttribute( 'draggable', 'false' );
-		} );
-
 		this.onResize = function () {
 			clearTimeout( self.resizeTimer );
 			self.resizeTimer = setTimeout( function () {
-				self.refresh( false );
+				self.refresh();
 			}, 120 );
 		};
 		window.addEventListener( 'resize', this.onResize );
@@ -347,6 +268,9 @@
 			this.el.addEventListener( 'mouseleave', function () {
 				self.paused = false;
 			} );
+			this.el.addEventListener( 'touchstart', function () {
+				self.paused = true;
+			}, { passive: true } );
 		}
 		this.el.addEventListener( 'focusin', function () {
 			self.focused = true;
@@ -361,7 +285,7 @@
 		var start = null;
 
 		this.viewport.addEventListener( 'pointerdown', function ( e ) {
-			if ( e.button !== 0 || self.maxIndex() < 1 ) {
+			if ( ! self.isSlider() || e.button !== 0 || self.maxIndex() < 1 ) {
 				return;
 			}
 			start = { x: e.clientX, y: e.clientY, id: e.pointerId, moved: false };
@@ -405,11 +329,10 @@
 			setTimeout( function () {
 				self.dragged = false;
 			}, 50 );
-			var threshold = Math.min( 80, self.viewport.clientWidth * 0.12 );
-			if ( Math.abs( dx ) > threshold ) {
+			if ( Math.abs( dx ) > Math.min( 80, self.viewport.clientWidth * 0.12 ) ) {
 				// RTL: کشیدن به راست = بعدی
 				var forward = self.rtl() ? dx > 0 : dx < 0;
-				var steps = self.d.mode === 'slider' ? Math.max( 1, Math.round( Math.abs( dx ) / ( self.viewport.clientWidth / self.d.pv ) ) ) : 1;
+				var steps = Math.max( 1, Math.round( Math.abs( dx ) / ( self.viewport.clientWidth / self.d.pv ) ) );
 				self.go( self.index + ( forward ? steps : -steps ) );
 			} else {
 				self.apply( true );
@@ -418,6 +341,10 @@
 
 		this.viewport.addEventListener( 'pointerup', end );
 		this.viewport.addEventListener( 'pointercancel', end );
+
+		Array.prototype.forEach.call( this.track.querySelectorAll( 'img, a' ), function ( node ) {
+			node.setAttribute( 'draggable', 'false' );
+		} );
 	};
 
 	Showcase.prototype.play = function () {
@@ -431,7 +358,7 @@
 				self.stop();
 				return;
 			}
-			if ( self.paused || self.focused || document.hidden || self.el.classList.contains( 'is-dragging' ) ) {
+			if ( ! self.isSlider() || self.paused || self.focused || document.hidden || self.el.classList.contains( 'is-dragging' ) ) {
 				return;
 			}
 			self.step( 1 );
@@ -471,11 +398,10 @@
 		init();
 	}
 
-	// تصویرها و فونت‌ها ارتفاع را عوض می‌کنند ولی عرض‌ها نه؛ فقط پس از لود کامل یک بار دیگر
 	window.addEventListener( 'load', function () {
 		Array.prototype.forEach.call( document.querySelectorAll( '.tk-ps[data-tk-ps]' ), function ( el ) {
 			if ( el.tektoShowcase && el.tektoShowcase.d ) {
-				el.tektoShowcase.refresh( false );
+				el.tektoShowcase.refresh();
 			}
 		} );
 	} );

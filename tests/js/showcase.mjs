@@ -32,89 +32,23 @@ function page( input, width = 1300 ) {
 const near = ( a, b, msg ) => assert.ok( Math.abs( a - b ) < 0.01, `${ msg }: ${ a } ≈ ${ b }` );
 
 const tests = {
-	'spotlight starts on the second article, already centred'() {
-		const t = page( { count: 5 } );
-		assert.equal( t.active(), 1 );
-		near( t.tx(), 0, 'three slides fill the width exactly' );
-		assert.ok( t.q( '.tk-ps' ).classList.contains( 'is-spotlight' ) );
-	},
-
-	'circular spotlight: the active card is always second, never an empty side'() {
-		const t = page( { count: 3, settings: { spotlight_rotate: 'yes' } } );
-		const order = () => t.qa( '.tk-ps__slide' ).map( ( s ) => s.style.order ).join( ',' );
-		assert.equal( order(), '0,1,2' );
-		t.q( '.tk-ps__arrow--next' ).click();
-		assert.equal( t.active(), 2 );
-		assert.equal( order(), '2,0,1', 'the first article moved to the far side' );
-		near( t.tx(), 0, 'the strip itself stays put' );
-		t.q( '.tk-ps__arrow--next' ).click();
-		assert.equal( t.active(), 0 );
-		assert.equal( order(), '1,2,0' );
-		assert.ok( t.q( '.tk-ps' ).classList.contains( 'is-circular' ) );
-	},
-
-	'without loop: linear, RTL translates to the right by one side step'() {
-		const t = page( { count: 5, settings: { loop: '', items_count: 5, spotlight_rotate: 'yes' } } );
-		t.q( '.tk-ps__arrow--next' ).click();
-		assert.equal( t.active(), 2 );
-		const side = ( 1000 - 490 - 72 ) / 2;
-		near( t.tx(), side + 36, 'one step = side width + gap' );
-		assert.equal( t.q( '.tk-ps__slide' ).style.order, '' );
-	},
-
-	'clicking a side card brings it to the centre instead of following its link'() {
-		const t = page( { count: 5, settings: { spotlight_rotate: 'yes' } } );
-		const link = t.qa( '.tk-ps__slide' )[ 2 ].querySelector( 'a' );
-		const ev = new t.w.MouseEvent( 'click', { bubbles: true, cancelable: true } );
-		link.dispatchEvent( ev );
-		assert.equal( ev.defaultPrevented, true );
-		assert.equal( t.active(), 2 );
-
-		const again = new t.w.MouseEvent( 'click', { bubbles: true, cancelable: true } );
-		t.qa( '.tk-ps__slide' )[ 2 ].querySelector( 'a' ).dispatchEvent( again );
-		assert.equal( again.defaultPrevented, false, 'the active card link works' );
-	},
-
-	'side click can be set to open the article'() {
-		const t = page( { count: 5, settings: { side_click: 'link', spotlight_rotate: 'yes' } } );
-		const ev = new t.w.MouseEvent( 'click', { bubbles: true, cancelable: true } );
-		t.qa( '.tk-ps__slide' )[ 0 ].querySelector( 'a' ).dispatchEvent( ev );
-		assert.equal( ev.defaultPrevented, false );
-		assert.equal( t.active(), 1 );
-	},
-
-	'loop wraps around; without loop the arrows disable at the ends'() {
-		const t = page( { count: 3, settings: { spotlight_rotate: 'yes' } } );
-		t.q( '.tk-ps__arrow--next' ).click();
-		t.q( '.tk-ps__arrow--next' ).click();
-		assert.equal( t.active(), 0, 'after the last comes the first' );
-
-		const n = page( { count: 3, settings: { loop: '', spotlight_rotate: 'yes' } } );
-		n.q( '.tk-ps__arrow--next' ).click();
-		n.q( '.tk-ps__arrow--next' ).click();
-		assert.equal( n.active(), 2 );
-		assert.equal( n.q( '.tk-ps__arrow--next' ).disabled, true );
-	},
-
-	'desktop by default: three fixed cards, no movement, links open'() {
+	'desktop: three fixed cards, the middle one featured, nothing moves'() {
 		const t = page( { count: 6 } );
-		assert.ok( t.q( '.tk-ps' ).classList.contains( 'is-static' ) );
+		assert.ok( t.q( '.tk-ps' ).classList.contains( 'is-spotlight' ) );
 		assert.equal( t.active(), 1, 'the middle card is the featured one' );
-		near( t.tx(), 0, 'exactly fills the width' );
+		assert.equal( t.q( '.tk-ps__track' ).style.transform, '', 'no translation' );
 		assert.equal( t.qa( '.tk-ps__dot' ).length, 0, 'no dots' );
 		assert.equal( t.q( '.tk-ps__arrow--next' ).hidden, true, 'no arrows' );
+
 		const ev = new t.w.MouseEvent( 'click', { bubbles: true, cancelable: true } );
 		t.qa( '.tk-ps__slide' )[ 0 ].querySelector( 'a' ).dispatchEvent( ev );
-		assert.equal( ev.defaultPrevented, false, 'side card opens its article' );
-		assert.equal( t.active(), 1 );
+		assert.equal( ev.defaultPrevented, false, 'a side card opens its article' );
 		t.q( '.tk-ps__arrow--next' ).click();
-		assert.equal( t.active(), 1, 'nothing moves' );
-
-		const m = page( { count: 6 }, 390 );
-		assert.equal( m.qa( '.tk-ps__dot' ).length, 6, 'mobile slider: all six' );
+		t.q( '.tk-ps__viewport' ).dispatchEvent( new t.w.KeyboardEvent( 'keydown', { key: 'ArrowLeft', bubbles: true } ) );
+		assert.equal( t.active(), 1, 'still the same three cards' );
 	},
 
-	'mobile slider: starts at the first, one card per view, dots for every slide'() {
+	'mobile slider: starts at the first, one card per view, dots for all six'() {
 		const t = page( { count: 6 }, 390 );
 		assert.ok( t.q( '.tk-ps' ).classList.contains( 'is-slider' ) );
 		assert.equal( t.active(), 0 );
@@ -126,12 +60,34 @@ const tests = {
 		assert.equal( t.qa( '.tk-ps__dot' )[ 0 ].getAttribute( 'data-dist' ), '3' );
 	},
 
-	'slider with several per view never leaves empty space at the end'() {
-		const t = page( { count: 6, settings: { display_mode: 'slider', per_view: 3, gap: 20, items_count: 6 } } );
+	'mobile: loop wraps around; without loop the arrows disable at the ends'() {
+		const t = page( { count: 3, settings: { mobile_count: 3, show_arrows: 'yes' } }, 390 );
+		t.q( '.tk-ps__arrow--next' ).click();
+		t.q( '.tk-ps__arrow--next' ).click();
+		t.q( '.tk-ps__arrow--next' ).click();
+		assert.equal( t.active(), 0, 'after the last comes the first' );
+
+		const n = page( { count: 3, settings: { mobile_count: 3, loop: '' } }, 390 );
+		n.q( '.tk-ps__arrow--next' ).click();
+		n.q( '.tk-ps__arrow--next' ).click();
+		n.q( '.tk-ps__arrow--next' ).click();
+		assert.equal( n.active(), 2 );
+		assert.equal( n.q( '.tk-ps__arrow--next' ).disabled, true );
+	},
+
+	'mobile: several per view never leaves empty space at the end'() {
+		const t = page( { count: 6, settings: { per_view: 3, mobile_gap: 20 } }, 390 );
 		assert.equal( t.qa( '.tk-ps__dot' ).length, 4, 'six cards, three in view = four positions' );
 		t.qa( '.tk-ps__dot' )[ 3 ].click();
 		const w = ( 1000 - 40 ) / 3;
 		near( t.tx(), 6 * w + 5 * 20 - 1000, 'clamped to the last full view' );
+	},
+
+	'tablet can follow the mobile slider'() {
+		const t = page( { count: 6, settings: { tablet_layout: 'mobile' } }, 900 );
+		assert.ok( t.q( '.tk-ps' ).classList.contains( 'is-slider' ) );
+		const d = page( { count: 6 }, 900 );
+		assert.ok( d.q( '.tk-ps' ).classList.contains( 'is-spotlight' ), 'default: tablet like desktop' );
 	},
 };
 
