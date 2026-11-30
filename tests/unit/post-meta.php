@@ -82,6 +82,12 @@ test( 'post meta: date options', function () {
 	T::not_contains( 'tk-pm__time', pm_item( [ 'type' => 'date', 'show_time' => '' ] ) );
 	$c = Config::from_settings( [ 'persian_digits' => '', 'items' => [ [ 'type' => 'date', 'calendar' => 'gregorian', 'date_format' => 'custom', 'date_custom' => 'j F Y', 'time_format' => 'g:i A', 'dt_sep' => ' - ' ] ] ] );
 	T::contains( '<span class="tk-pm__date">3 July 2026</span><span class="tk-pm__dt-sep"> - </span><span class="tk-pm__time">11:45 AM</span>', ( new Items( $c ) )->render( $c->items[0], pm_post() ) );
+	$icon = pm_item( [ 'type' => 'date', 'date_style' => 'icon', 'show_time' => 'yes' ] );
+	T::contains( '<span class="tk-icon tk-pm__icon" aria-hidden="true"><svg', $icon, 'calendar icon by default' );
+	T::contains( '<path d="M16 3v4"/>', $icon );
+	T::contains( '<span class="tk-pm__date">۱۲ تیر ۱۴۰۵</span></time>', $icon, 'no time in the icon style' );
+	T::not_contains( '<svg', pm_item( [ 'type' => 'date', 'date_style' => 'icon', 'icon_type' => 'none' ] ) );
+	T::not_contains( '<svg', pm_item( [ 'type' => 'date' ] ), 'date-time style: no icon' );
 	Items::$now = new DateTimeImmutable( '2026-07-06 12:00:00', wp_timezone() );
 	T::contains( '>۳ روز پیش</time>', pm_item( [ 'type' => 'date', 'date_format' => 'relative' ] ) );
 	Items::$now = null;

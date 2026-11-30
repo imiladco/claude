@@ -63,7 +63,7 @@ final class Items {
 	public static function icon( array $item ): string {
 		$type = $item['icon_type'];
 		if ( 'auto' === $type ) {
-			$name = self::AUTO_ICON[ $item['type'] ] ?? '';
+			$name = 'date' === $item['type'] && 'icon' === ( $item['date_style'] ?? '' ) ? 'calendar' : ( self::AUTO_ICON[ $item['type'] ] ?? '' );
 			return '' !== $name ? Icons::wrap( Icons::design( $name ), 'tk-pm__icon' ) : '';
 		}
 

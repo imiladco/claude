@@ -152,6 +152,19 @@ trait Content_Controls {
 		] );
 
 		/* --- تاریخ --- */
+		$r->add_control( 'date_style', [
+			'label'       => esc_html__( 'حالت نمایش', 'tekto-core' ),
+			'type'        => Controls_Manager::CHOOSE,
+			'default'     => 'datetime',
+			'toggle'      => false,
+			'options'     => [
+				'datetime' => [ 'title' => esc_html__( 'تاریخ و ساعت: ۱۲ تیر ۱۴۰۵ ، ۱۱:۴۵', 'tekto-core' ), 'icon' => 'eicon-clock-o' ],
+				'icon'     => [ 'title' => esc_html__( 'تاریخ با آیکون تقویم: 📅 ۱۴ مهر ۱۴۰۵', 'tekto-core' ), 'icon' => 'eicon-calendar' ],
+			],
+			'description' => esc_html__( 'دو طرح آماده؛ قالب تاریخ، ساعت و آیکون پایین‌تر قابل تغییرند.', 'tekto-core' ),
+			'condition'   => [ 'type' => 'date' ],
+		] );
+
 		$r->add_control( 'date_source', [
 			'label'     => esc_html__( 'کدام تاریخ', 'tekto-core' ),
 			'type'      => Controls_Manager::SELECT,
@@ -202,7 +215,7 @@ trait Content_Controls {
 			'label'     => esc_html__( 'ساعت', 'tekto-core' ),
 			'type'      => Controls_Manager::SWITCHER,
 			'default'   => 'yes',
-			'condition' => [ 'type' => 'date', 'date_format!' => 'relative' ],
+			'condition' => [ 'type' => 'date', 'date_style' => 'datetime', 'date_format!' => 'relative' ],
 		] );
 
 		$r->add_control( 'time_format', [
@@ -214,14 +227,14 @@ trait Content_Controls {
 				'g:i A'  => esc_html__( '۱۱:۴۵ ق.ظ', 'tekto-core' ),
 				'custom' => esc_html__( 'دلخواه', 'tekto-core' ),
 			],
-			'condition' => [ 'type' => 'date', 'date_format!' => 'relative', 'show_time' => 'yes' ],
+			'condition' => [ 'type' => 'date', 'date_style' => 'datetime', 'date_format!' => 'relative', 'show_time' => 'yes' ],
 		] );
 
 		$r->add_control( 'time_custom', [
 			'label'     => esc_html__( 'قالب ساعت دلخواه', 'tekto-core' ),
 			'type'      => Controls_Manager::TEXT,
 			'default'   => 'H:i',
-			'condition' => [ 'type' => 'date', 'date_format!' => 'relative', 'show_time' => 'yes', 'time_format' => 'custom' ],
+			'condition' => [ 'type' => 'date', 'date_style' => 'datetime', 'date_format!' => 'relative', 'show_time' => 'yes', 'time_format' => 'custom' ],
 		] );
 
 		$r->add_control( 'dt_sep', [
@@ -229,7 +242,7 @@ trait Content_Controls {
 			'type'        => Controls_Manager::TEXT,
 			'default'     => '،',
 			'description' => esc_html__( 'فاصلهٔ دو طرفش از تب استایل.', 'tekto-core' ),
-			'condition'   => [ 'type' => 'date', 'date_format!' => 'relative', 'show_time' => 'yes' ],
+			'condition'   => [ 'type' => 'date', 'date_style' => 'datetime', 'date_format!' => 'relative', 'show_time' => 'yes' ],
 		] );
 
 		/* --- نویسنده --- */
@@ -340,7 +353,7 @@ trait Content_Controls {
 				'design' => esc_html__( 'آیکون طرح تکتو', 'tekto-core' ),
 				'custom' => esc_html__( 'کتابخانه / آپلود SVG', 'tekto-core' ),
 			],
-			'description' => esc_html__( 'پیش‌فرض طرح: زمان مطالعه با زمان‌سنج، بقیه بدون آیکون.', 'tekto-core' ),
+			'description' => esc_html__( 'پیش‌فرض طرح: زمان مطالعه با زمان‌سنج، تاریخِ «با آیکون» با تقویم، بقیه بدون آیکون.', 'tekto-core' ),
 		] );
 
 		$r->add_control( 'icon', [
