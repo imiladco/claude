@@ -210,7 +210,18 @@ final class Items {
 			$minutes = self::minutes( (string) ( $post->post_content ?? '' ), $item['wpm'] );
 		}
 
-		return '<span class="tk-pm__value">' . self::template( $item['rt_text'], '<strong class="tk-pm__num">' . esc_html( $this->digits( (string) $minutes ) ) . '</strong>' ) . '</span>';
+		$number = esc_html( $this->digits( (string) $minutes ) );
+
+		if ( 'badge' === $item['rt_style'] ) {
+			// عدد بالا، زمان‌سنج پایین (ترتیب با CSS)؛ جملهٔ کامل برای صفحه‌خوان
+			$sr = esc_html( str_replace( '%s', $this->digits( (string) $minutes ), false !== strpos( $item['rt_text'], '%s' ) ? $item['rt_text'] : '%s ' . $item['rt_text'] ) );
+
+			return '<span class="tk-pm__value tk-pm__badge-value"><strong class="tk-pm__num" aria-hidden="true">' . $number . '</strong>'
+				. ( '' !== $item['rt_badge_label'] ? '<span class="tk-pm__badge-label" aria-hidden="true">' . esc_html( $item['rt_badge_label'] ) . '</span>' : '' )
+				. '<span class="tk-pm__sr">' . $sr . '</span></span>';
+		}
+
+		return '<span class="tk-pm__value">' . self::template( $item['rt_text'], '<strong class="tk-pm__num">' . $number . '</strong>' ) . '</span>';
 	}
 
 	public static function minutes( string $content, int $wpm ): int {

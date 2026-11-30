@@ -21,7 +21,56 @@ trait Style_Controls {
 		$this->register_text_style();
 		$this->register_icon_style();
 		$this->register_box_style();
+		$this->register_badge_style();
 		$this->register_sep_style();
+	}
+
+	private function register_badge_style(): void {
+		$this->start_controls_section( 'section_style_badge', [
+			'label' => esc_html__( 'نشان زمان مطالعه (عمودی)', 'tekto-core' ),
+			'tab'   => Controls_Manager::TAB_STYLE,
+		] );
+
+		$vars = [
+			'badge_width'     => [ esc_html__( 'عرض', 'tekto-core' ), '--tk-pm-badge-w', [ 'min' => 24, 'max' => 120 ] ],
+			'badge_height'    => [ esc_html__( 'حداقل ارتفاع', 'tekto-core' ), '--tk-pm-badge-h', [ 'min' => 24, 'max' => 200 ] ],
+			'badge_padding'   => [ esc_html__( 'فاصلهٔ داخلی بالا و پایین', 'tekto-core' ), '--tk-pm-badge-pad', [ 'min' => 0, 'max' => 40 ] ],
+			'badge_gap'       => [ esc_html__( 'فاصلهٔ عدد و آیکون', 'tekto-core' ), '--tk-pm-badge-gap', [ 'min' => 0, 'max' => 40 ] ],
+			'badge_radius'    => [ esc_html__( 'گردی', 'tekto-core' ), '--tk-pm-badge-r', [ 'min' => 0, 'max' => 60 ] ],
+			'badge_num_size'  => [ esc_html__( 'اندازهٔ عدد', 'tekto-core' ), '--tk-pm-badge-num-size', [ 'min' => 10, 'max' => 60 ] ],
+			'badge_icon_size' => [ esc_html__( 'اندازهٔ آیکون', 'tekto-core' ), '--tk-pm-badge-icon-size', [ 'min' => 10, 'max' => 60 ] ],
+		];
+
+		foreach ( $vars as $key => [ $label, $var, $range ] ) {
+			$this->add_responsive_control( $key, [
+				'label'      => $label,
+				'type'       => Controls_Manager::SLIDER,
+				'size_units' => [ 'px' ],
+				'range'      => [ 'px' => $range ],
+				'selectors'  => [ '{{WRAPPER}} .tk-pm' => $var . ': {{SIZE}}px;' ],
+			] );
+		}
+
+		$colors = [
+			'badge_bg'         => [ esc_html__( 'پس‌زمینه', 'tekto-core' ), '--tk-pm-badge-bg' ],
+			'badge_num_color'  => [ esc_html__( 'رنگ عدد', 'tekto-core' ), '--tk-pm-badge-num' ],
+			'badge_icon_color' => [ esc_html__( 'رنگ آیکون', 'tekto-core' ), '--tk-pm-badge-icon' ],
+		];
+
+		foreach ( $colors as $key => [ $label, $var ] ) {
+			$this->add_control( $key, [
+				'label'     => $label,
+				'type'      => Controls_Manager::COLOR,
+				'selectors' => [ '{{WRAPPER}} .tk-pm' => $var . ': {{VALUE}};' ],
+			] );
+		}
+
+		$this->add_group_control( \Elementor\Group_Control_Box_Shadow::get_type(), [
+			'name'     => 'badge_shadow',
+			'selector' => '{{WRAPPER}} .tk-pm__item.is-badge .tk-pm__box',
+		] );
+
+		$this->end_controls_section();
 	}
 
 	private function register_layout_style(): void {

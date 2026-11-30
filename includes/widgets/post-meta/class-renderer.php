@@ -29,6 +29,9 @@ final class Renderer {
 			}
 			$item    = $row['item'];
 			$shape   = '' !== $item['shape'] ? $item['shape'] : $c->shape;
+			if ( 'reading_time' === $item['type'] && 'badge' === ( $item['rt_style'] ?? '' ) ) {
+				$shape = 'badge';
+			}
 			$classes = [ 'tk-pm__item', 'tk-pm__item--' . $item['type'], 'is-' . $shape, 'elementor-repeater-item-' . $item['id'] ];
 			if ( $item['hide_mobile'] ) {
 				$classes[] = 'is-hide-mobile';

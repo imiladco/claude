@@ -75,6 +75,56 @@
 	line-height: 1.5;
 }
 
+/* نشان عمودی زمان مطالعه: عدد بالا، زمان‌سنج پایین (روی تصویر کارت) */
+.tk-pm .tk-pm__item.is-badge .tk-pm__box {
+	flex-direction: column;
+	justify-content: center;
+	gap: var(--tk-pm-badge-gap, 14px);
+	box-sizing: border-box;
+	width: var(--tk-pm-badge-w, 42px);
+	min-height: var(--tk-pm-badge-h, 80px);
+	padding: var(--tk-pm-badge-pad, 12px) 0;
+	border-radius: var(--tk-pm-badge-r, 10px);
+	background: var(--tk-pm-badge-bg, #fff);
+	box-shadow: var(--tk-pm-badge-shadow, none);
+	line-height: 1;
+}
+
+.tk-pm .tk-pm__item.is-badge .tk-pm__badge-value {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	order: -1;
+	gap: 2px;
+}
+
+.tk-pm .tk-pm__item.is-badge .tk-pm__num {
+	margin: 0;
+	color: var(--tk-pm-badge-num, var(--tk-pm-num));
+	font-size: var(--tk-pm-badge-num-size, 20px);
+	font-weight: 800;
+	line-height: 1;
+}
+
+.tk-pm .tk-pm__item.is-badge .tk-pm__badge-label {
+	font-size: 11px;
+	line-height: 1.2;
+}
+
+.tk-pm .tk-pm__item.is-badge .tk-pm__icon {
+	color: var(--tk-pm-badge-icon, var(--tk-pm-color));
+	font-size: var(--tk-pm-badge-icon-size, 20px);
+}
+
+.tk-pm .tk-pm__sr {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+
 /* ---------- اجزا ---------- */
 
 .tk-pm .tk-pm__icon {

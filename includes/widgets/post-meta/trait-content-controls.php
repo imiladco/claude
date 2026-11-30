@@ -273,11 +273,31 @@ trait Content_Controls {
 		] );
 
 		/* --- زمان مطالعه --- */
+		$r->add_control( 'rt_style', [
+			'label'       => esc_html__( 'حالت نمایش', 'tekto-core' ),
+			'type'        => Controls_Manager::CHOOSE,
+			'default'     => 'inline',
+			'toggle'      => false,
+			'options'     => [
+				'inline' => [ 'title' => esc_html__( 'در خط: ⏱ ۶ دقیقه مطالعه', 'tekto-core' ), 'icon' => 'eicon-ellipsis-h' ],
+				'badge'  => [ 'title' => esc_html__( 'نشان عمودی: عدد بالا، زمان‌سنج پایین', 'tekto-core' ), 'icon' => 'eicon-ellipsis-v' ],
+			],
+			'description' => esc_html__( 'نشان عمودی برای روی تصویر کارت؛ ظاهرش در استایل › نشان زمان مطالعه. با «موقعیت» المنتور (تب پیشرفته) روی تصویر بگذارید.', 'tekto-core' ),
+			'condition'   => [ 'type' => 'reading_time' ],
+		] );
+
+		$r->add_control( 'rt_badge_label', [
+			'label'       => esc_html__( 'متن زیر عدد', 'tekto-core' ),
+			'type'        => Controls_Manager::TEXT,
+			'placeholder' => esc_html__( 'خالی (طرح) یا مثلاً: دقیقه', 'tekto-core' ),
+			'condition'   => [ 'type' => 'reading_time', 'rt_style' => 'badge' ],
+		] );
+
 		$r->add_control( 'rt_text', [
 			'label'       => esc_html__( 'متن', 'tekto-core' ),
 			'type'        => Controls_Manager::TEXT,
 			'default'     => '%s دقیقه مطالعه',
-			'description' => esc_html__( '%s جای عدد (برجسته) است.', 'tekto-core' ),
+			'description' => esc_html__( '%s جای عدد (برجسته) است. در نشان عمودی برای صفحه‌خوان‌ها خوانده می‌شود.', 'tekto-core' ),
 			'condition'   => [ 'type' => 'reading_time' ],
 		] );
 

@@ -102,6 +102,8 @@ final class Config {
 			'wpm'         => max( 50, min( 1000, (int) ( $r['wpm'] ?? 200 ) ?: 200 ) ),
 			'rt_meta'     => sanitize_key( (string) ( $r['rt_meta'] ?? '' ) ),
 			'rt_text'     => $text( 'rt_text', __( '%s دقیقه مطالعه', 'tekto-core' ) ),
+			'rt_style'    => 'badge' === ( $r['rt_style'] ?? '' ) ? 'badge' : 'inline',
+			'rt_badge_label' => $text( 'rt_badge_label' ),
 
 			// دیدگاه
 			'cm_text'     => $text( 'cm_text', __( '%s دیدگاه', 'tekto-core' ) ),

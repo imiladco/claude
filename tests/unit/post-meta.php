@@ -142,6 +142,10 @@ test( 'post meta: reading time, comments, custom and per-item shape', function (
 	T::contains( '<strong class="tk-pm__num">۱۲</strong>', pm_item( [ 'type' => 'reading_time', 'rt_meta' => 'rt' ] ) );
 	T::contains( 'زمان مطالعه: <strong class="tk-pm__num">۶</strong> دقیقه', pm_item( [ 'type' => 'reading_time', 'rt_text' => 'زمان مطالعه: %s دقیقه' ] ) );
 	T::eq( 1, Items::minutes( '', 200 ) );
+	$badge = pm_item( [ 'type' => 'reading_time', 'rt_style' => 'badge' ] );
+	T::contains( '<span class="tk-icon tk-pm__icon" aria-hidden="true"><svg', $badge, 'stopwatch' );
+	T::contains( '<span class="tk-pm__value tk-pm__badge-value"><strong class="tk-pm__num" aria-hidden="true">۶</strong><span class="tk-pm__sr">۶ دقیقه مطالعه</span></span>', $badge );
+	T::contains( '<span class="tk-pm__badge-label" aria-hidden="true">دقیقه</span>', pm_item( [ 'type' => 'reading_time', 'rt_style' => 'badge', 'rt_badge_label' => 'دقیقه' ] ) );
 	T::contains( '<strong class="tk-pm__num">۴</strong> دیدگاه', pm_item( [ 'type' => 'comments' ] ) );
 	T::contains( '<a class="tk-pm__link" href="https://ex.test/" target="_blank" rel="noopener">ارسال رایگان</a>', pm_item( [ 'type' => 'custom', 'text' => 'ارسال رایگان', 'link' => [ 'url' => 'https://ex.test/', 'is_external' => 'on' ] ] ) );
 	T::eq( '', pm_item( [ 'type' => 'custom', 'text' => '' ] ) );
@@ -154,4 +158,5 @@ test( 'post meta: reading time, comments, custom and per-item shape', function (
 	T::contains( 'tk-pm__item--date is-plain', $html );
 	T::not_contains( 'tk-pm__sep', $html );
 	T::contains( '12 تیر 1405', $html );
+	T::contains( 'tk-pm__item--reading_time is-badge', pm_render( [ 'shape' => 'boxed', 'items' => [ [ '_id' => 'r', 'type' => 'reading_time', 'rt_style' => 'badge' ] ] ] ), 'badge overrides the shape' );
 } );
