@@ -41,6 +41,7 @@ final class Plugin {
 		( new Widgets_Manager() )->hook();
 		Widgets\Product_Slider\Rest::hook();
 		Widgets\Product_Slider\Listing_Styles::hook();
+		Integrations\Loop_Filter::hook();
 
 		if ( Requirements::has( 'woocommerce' ) ) {
 			Products\Sale_Deadline::hook();

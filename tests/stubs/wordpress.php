@@ -74,7 +74,7 @@ function get_post_meta( $id, $key, $single = false ) { return $GLOBALS['wp_meta'
 function get_post_field( $field, $id ) { return ''; }
 function setup_postdata( $p ) { return true; }
 function wp_reset_postdata() {}
-function get_term( $id, $tax ) {
+function get_term( $id, $tax = '' ) {
 	if ( isset( $GLOBALS['wp_term_data'][ (int) $id ] ) ) { return $GLOBALS['wp_term_data'][ (int) $id ]; }
 	return in_array( (int) $id, $GLOBALS['wp_term_ids'], true ) ? (object) [ 'term_id' => (int) $id ] : null;
 }
@@ -154,6 +154,12 @@ function wp_get_attachment_image_url( $id, $size ) { return 'https://shop.test/i
 function get_comments_link( $post ) { return get_permalink( $post ) . '#comments'; }
 function strip_shortcodes( $c ) { return preg_replace( '/\[[^\]]+\]/', '', $c ); }
 function wp_date( $format, $ts ) { return ( new DateTime( '@' . $ts ) )->setTimezone( wp_timezone() )->format( $format ); }
+function add_query_arg( $key, $value, $url ) { $u = remove_query_arg( [ $key ], $url ); return $u . ( false === strpos( $u, '?' ) ? '?' : '&' ) . rawurlencode( $key ) . '=' . rawurlencode( (string) $value ); }
+function remove_query_arg( $keys, $url ) { $p = explode( '?', $url, 2 ); if ( 2 > count( $p ) ) { return $url; } parse_str( $p[1], $q ); foreach ( (array) $keys as $k ) { unset( $q[ $k ] ); } return $p[0] . ( $q ? '?' . http_build_query( $q ) : '' ); }
+function is_taxonomy_viewable( $tax ) { return 'private_tax' !== $tax; }
+function set_url_scheme( $url ) { return $url; }
+function wp_doing_ajax() { return false; }
+function wp_unslash( $v ) { return is_string( $v ) ? stripslashes( $v ) : $v; }
 function in_the_loop() { return false; }
 function user_trailingslashit( $p ) { return rtrim( $p, '/' ) . '/'; }
 function wp_get_document_title() { return 'عنوان صفحه'; }

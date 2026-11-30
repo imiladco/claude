@@ -316,7 +316,7 @@
 
 	window.addEventListener( 'elementor/frontend/init', function () {
 		if ( window.elementorFrontend && window.elementorFrontend.hooks ) {
-			[ 'tekto-section-header', 'tekto-sort-header' ].forEach( function ( name ) {
+			[ 'tekto-section-header', 'tekto-sort-header', 'tekto-blog-header' ].forEach( function ( name ) {
 				window.elementorFrontend.hooks.addAction( 'frontend/element_ready/' + name + '.default', function ( $scope ) {
 					init( $scope[ 0 ] );
 				} );

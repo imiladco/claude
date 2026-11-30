@@ -1,0 +1,25 @@
+/**
+ * سربرگ فیلتر بلاگ — ظاهر از section-header.css؛ این‌جا فقط حالت
+ * بارگذاری Loop Grid که فیلتر می‌شود.
+ */
+
+.tk-loop-loading {
+	opacity: .45;
+	pointer-events: none;
+	transition: opacity .2s;
+}
+
+.tk-loop-loaded {
+	animation: tk-loop-in .35s ease-out;
+}
+
+@keyframes tk-loop-in {
+	from { opacity: .45; }
+	to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.tk-loop-loaded {
+		animation: none;
+	}
+}
