@@ -36,7 +36,8 @@
 
 .tk-pg .tk-pg__item,
 .tk-pg .tk-pg__item:hover,
-.tk-pg .tk-pg__item:focus {
+.tk-pg .tk-pg__item:focus,
+.tk-pg .tk-pg__item:active {
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
@@ -55,11 +56,15 @@
 	transition: color .2s, background-color .2s, border-color .2s;
 }
 
-/* «…» هم قاب دارد (طرح) */
-.tk-pg .tk-pg__dots {
+/* «…» هم قاب دارد (طرح)؛ قاعدهٔ کامل خودش تا استایل دیگری حذفش نکند */
+.tk-pg .tk-pg__numbers .tk-pg__dots {
+	border-width: var(--tk-pg-edge-w);
+	border-style: solid;
 	border-color: var(--tk-pg-dots-edge, var(--tk-pg-edge-normal, #e7e4e7));
 	background: var(--tk-pg-dots-bg, var(--tk-pg-bg-normal, #fff));
+	color: var(--tk-pg-color-normal, #0c090c);
 	letter-spacing: 1px;
+	cursor: default;
 }
 
 .tk-pg a.tk-pg__item:hover,
@@ -86,9 +91,15 @@
 	cursor: default;
 }
 
-/* قبلی و بعدی */
+/* قبلی و بعدی — هاور و فوکوس هم، وگرنه قاعدهٔ پایهٔ هاور پدینگ را صفر می‌کرد */
 .tk-pg .tk-pg__prev,
-.tk-pg .tk-pg__next {
+.tk-pg .tk-pg__prev:hover,
+.tk-pg .tk-pg__prev:focus,
+.tk-pg .tk-pg__prev:active,
+.tk-pg .tk-pg__next,
+.tk-pg .tk-pg__next:hover,
+.tk-pg .tk-pg__next:focus,
+.tk-pg .tk-pg__next:active {
 	padding-inline: var(--tk-pg-arrow-pad);
 }
 
