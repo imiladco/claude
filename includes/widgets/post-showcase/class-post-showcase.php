@@ -115,7 +115,7 @@ class Post_Showcase extends Widget_Base {
 
 	private static function placeholders( int $count ): array {
 		$slides = [];
-		for ( $i = 1; $i <= max( 3, min( $count, 6 ) ); $i++ ) {
+		for ( $i = 1; $i <= max( 1, min( $count, Config::MAX_ITEMS ) ); $i++ ) {
 			/* translators: %d: card number */
 			$label    = esc_html( sprintf( __( 'مقالهٔ %d', 'tekto-core' ), $i ) );
 			$slides[] = [

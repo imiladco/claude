@@ -20,18 +20,19 @@
 		this.cfg = JSON.parse( el.getAttribute( 'data-tk-ps' ) || '{}' );
 		this.viewport = el.querySelector( '.tk-ps__viewport' );
 		this.track = el.querySelector( '.tk-ps__track' );
-		this.slides = Array.prototype.slice.call( el.querySelectorAll( '.tk-ps__slide' ) );
+		this.all = Array.prototype.slice.call( el.querySelectorAll( '.tk-ps__slide' ) );
+		this.slides = this.all;
 		this.dots = el.querySelector( '.tk-ps__dots' );
 		this.prev = el.querySelector( '.tk-ps__arrow--prev' );
 		this.next = el.querySelector( '.tk-ps__arrow--next' );
 		this.index = 0;
 		this.tx = 0;
 
-		if ( ! this.viewport || ! this.slides.length ) {
+		if ( ! this.viewport || ! this.all.length ) {
 			return;
 		}
 
-		var active = this.slides.findIndex( function ( s ) {
+		var active = this.all.findIndex( function ( s ) {
 			return s.classList.contains( 'is-active' );
 		} );
 		this.index = active > -1 ? active : 0;
@@ -87,21 +88,65 @@
 		return this.geometry( 0 ).max;
 	};
 
-	Showcase.prototype.apply = function ( animate ) {
-		var g = this.geometry( this.index );
-		this.tx = g.tx;
-		this.el.classList.toggle( 'no-anim', ! animate );
-		this.track.style.transform = 'translate3d(' + ( this.rtl() ? g.tx : -g.tx ) + 'px,0,0)';
+	/**
+	 * حالت چرخشی (ویژه وسط + برگشت به اول، حداقل ۳ مقاله): ترتیب نمایش با
+	 * CSS order چرخانده می‌شود تا مقالهٔ فعال همیشه جای دوم باشد و دو طرفش
+	 * کارت داشته باشد (هیچ‌وقت جای خالی). حرکت با FLIP: جای قبلی هر کارت
+	 * اندازه گرفته و از همان‌جا به جای تازه می‌لغزد.
+	 */
+	Showcase.prototype.circular = function () {
+		return this.d.mode === 'spotlight' && this.cfg.loop && this.slides.length >= 3;
+	};
 
-		var spotlight = this.d.mode === 'spotlight';
+	Showcase.prototype.apply = function ( animate ) {
 		var self = this;
-		this.slides.forEach( function ( slide, i ) {
-			slide.classList.toggle( 'is-active', spotlight ? i === self.index : i === self.index );
+		var circular = this.circular();
+		var n = this.slides.length;
+		var before = animate && circular ? this.slides.map( function ( s ) {
+			return s.getBoundingClientRect().left;
+		} ) : null;
+
+		this.el.classList.toggle( 'is-circular', circular );
+		this.el.classList.toggle( 'no-anim', ! animate || circular );
+
+		this.all.forEach( function ( slide, i ) {
+			slide.classList.toggle( 'is-active', i === self.index );
+			slide.style.order = circular && i < n ? String( ( ( i - self.index + 1 ) % n + n ) % n ) : '';
+			slide.style.transform = '';
 		} );
 
-		if ( ! animate ) {
-			// یک فریم بعد انیمیشن برمی‌گردد
+		var g = circular ? { tx: this.geometry( 1 ).tx } : this.geometry( this.index );
+		this.tx = g.tx;
+		this.track.style.transform = 'translate3d(' + ( this.rtl() ? g.tx : -g.tx ) + 'px,0,0)';
+
+		void this.track.offsetWidth;
+
+		if ( before ) {
+			var vw = this.viewport.clientWidth;
+			this.slides.forEach( function ( slide, i ) {
+				var delta = before[ i ] - slide.getBoundingClientRect().left;
+				if ( ! delta ) {
+					return;
+				}
+				if ( Math.abs( delta ) > vw * 0.6 ) {
+					// کارتی که از یک سر به سر دیگر می‌رود: محو، نه عبور از زیر بقیه
+					slide.classList.add( 'is-entering' );
+					return;
+				}
+				slide.style.transform = 'translate3d(' + delta + 'px,0,0)';
+			} );
 			void this.track.offsetWidth;
+			this.el.classList.remove( 'no-anim' );
+			this.slides.forEach( function ( slide ) {
+				slide.style.transform = '';
+			} );
+			clearTimeout( this.enterTimer );
+			this.enterTimer = setTimeout( function () {
+				self.slides.forEach( function ( slide ) {
+					slide.classList.remove( 'is-entering' );
+				} );
+			}, ( this.cfg.speed >= 0 ? this.cfg.speed : 500 ) + 50 );
+		} else {
 			this.el.classList.remove( 'no-anim' );
 		}
 
@@ -190,8 +235,10 @@
 			return;
 		}
 		var d = this.device();
-		var changed = ! this.d || this.d.mode !== d.mode || this.d.pv !== d.pv;
+		var changed = ! this.d || this.d.mode !== d.mode || this.d.pv !== d.pv || this.d.count !== d.count;
 		this.d = d;
+		// هر دستگاه فقط به تعداد خودش (بقیه را CSS پنهان کرده)
+		this.slides = d.count ? this.all.slice( 0, d.count ) : this.all;
 		this.el.classList.toggle( 'is-spotlight', d.mode === 'spotlight' );
 		this.el.classList.toggle( 'is-slider', d.mode === 'slider' );
 

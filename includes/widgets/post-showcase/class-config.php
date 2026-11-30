@@ -31,6 +31,7 @@ final class Config {
 		'pv'     => [ 'desktop' => 3, 'tablet' => 2, 'mobile' => 1 ],
 		'center' => [ 'desktop' => 49 ],
 		'gap'    => [ 'desktop' => 36, 'mobile' => 16 ],
+		'count'  => [ 'desktop' => 3, 'mobile' => 6 ],
 	];
 
 	public $listing_id = 0;
@@ -57,7 +58,7 @@ final class Config {
 	/**
 	 * دستگاه => تنظیمات نمایش
 	 *
-	 * @var array<string,array{mode:string,card:string,pv:float,center:float,gap:int}>
+	 * @var array<string,array{mode:string,card:string,pv:float,center:float,gap:int,count:int}>
 	 */
 	public $devices = [];
 
@@ -83,7 +84,6 @@ final class Config {
 
 		$c->source    = in_array( $s['source'] ?? '', self::SOURCES, true ) ? $s['source'] : 'latest';
 		$c->post_type = sanitize_key( (string) ( $s['post_type'] ?? 'post' ) ) ?: 'post';
-		$c->count     = max( 1, min( self::MAX_ITEMS, (int) ( $s['posts_per_page'] ?? 6 ) ?: 6 ) );
 		$c->offset    = max( 0, min( 100, (int) ( $s['offset'] ?? 0 ) ) );
 		$c->orderby   = in_array( $s['orderby'] ?? '', self::ORDERBY, true ) ? $s['orderby'] : 'date';
 		$c->order     = 'ASC' === ( $s['order'] ?? '' ) ? 'ASC' : 'DESC';
@@ -111,6 +111,9 @@ final class Config {
 		$gap    = Responsive::resolve( $s, 'gap', $devices, self::DEFAULTS['gap'], static function ( $v ) {
 			return max( 0, min( 120, (int) $v ) );
 		} );
+		$count  = Responsive::resolve( $s, 'items_count', $devices, self::DEFAULTS['count'], static function ( $v ) {
+			return max( 1, min( self::MAX_ITEMS, (int) $v ?: 1 ) );
+		} );
 
 		foreach ( array_keys( $devices ) as $device ) {
 			$c->devices[ $device ] = [
@@ -119,8 +122,12 @@ final class Config {
 				'pv'     => $pv[ $device ],
 				'center' => $center[ $device ],
 				'gap'    => $gap[ $device ],
+				'count'  => $count[ $device ],
 			];
 		}
+
+		// یک کوئری با بیشترین تعداد؛ هر دستگاه بقیه را پنهان می‌کند
+		$c->count = max( array_column( $c->devices, 'count' ) );
 
 		$c->start          = 'first' === ( $s['start'] ?? '' ) ? 'first' : 'second';
 		$c->loop           = $on( 'loop', true );

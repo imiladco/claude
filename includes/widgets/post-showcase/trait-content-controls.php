@@ -128,14 +128,15 @@ trait Content_Controls {
 			'condition'       => [ 'source' => 'related' ],
 		] );
 
-		$this->add_control( 'posts_per_page', [
-			'label'     => esc_html__( 'تعداد', 'tekto-core' ),
-			'type'      => Controls_Manager::NUMBER,
-			'min'       => 1,
-			'max'       => Config::MAX_ITEMS,
-			'default'   => 6,
-			'separator' => 'before',
-			'condition' => [ 'source!' => 'manual' ],
+		$this->add_responsive_control( 'items_count', [
+			'label'          => esc_html__( 'تعداد مقاله', 'tekto-core' ),
+			'type'           => Controls_Manager::NUMBER,
+			'min'            => 1,
+			'max'            => Config::MAX_ITEMS,
+			'default'        => 3,
+			'mobile_default' => 6,
+			'separator'      => 'before',
+			'description'    => esc_html__( 'برای هر دستگاه جدا (طرح: دسکتاپ ۳، موبایل ۶). یک کوئری با بیشترین عدد زده می‌شود و هر دستگاه فقط به تعداد خودش نشان می‌دهد. در انتخاب دستی، حداکثر از اول فهرست.', 'tekto-core' ),
 		] );
 
 		$this->add_control( 'offset', [

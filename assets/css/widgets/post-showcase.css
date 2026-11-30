@@ -63,6 +63,19 @@
 	pointer-events: none;
 }
 
+/* حالت چرخشی: عرض‌ها بی‌انیمیشن عوض می‌شوند و خود کارت‌ها می‌لغزند (FLIP) */
+.tk-ps.is-circular .tk-ps__slide {
+	transition: transform var(--tk-ps-speed) var(--tk-ps-ease), opacity var(--tk-ps-speed), filter var(--tk-ps-speed);
+}
+
+.tk-ps.is-circular.no-anim .tk-ps__slide {
+	transition: none;
+}
+
+.tk-ps .tk-ps__slide.is-entering {
+	animation: tk-ps-in var(--tk-ps-speed) var(--tk-ps-ease);
+}
+
 /* حالت «ویژه وسط»: کارت‌های کناری کم‌رنگ (اختیاری) و قابل کلیک برای آمدن به وسط */
 .tk-ps.is-spotlight .tk-ps__slide:not(.is-active) {
 	opacity: var(--tk-ps-inactive-opacity);

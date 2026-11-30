@@ -30,10 +30,12 @@ test( 'post showcase controls: balanced, unique, match fixture', function () {
 
 test( 'post showcase: design defaults per device', function () {
 	$c = Config::from_settings( [], SHOWCASE_DEVICES );
-	T::eq( [ 'mode' => 'spotlight', 'card' => 'featured', 'pv' => 3.0, 'center' => 49.0, 'gap' => 36 ], $c->devices['desktop'] );
+	T::eq( [ 'mode' => 'spotlight', 'card' => 'featured', 'pv' => 3.0, 'center' => 49.0, 'gap' => 36, 'count' => 3 ], $c->devices['desktop'] );
+	T::eq( 3, $c->devices['tablet']['count'] );
+	T::eq( 6, $c->count, 'one query with the largest count' );
 	T::eq( 'spotlight', $c->devices['tablet']['mode'] );
 	T::eq( 2.0, $c->devices['tablet']['pv'] );
-	T::eq( [ 'mode' => 'slider', 'card' => 'featured', 'pv' => 1.0, 'center' => 49.0, 'gap' => 16 ], $c->devices['mobile'] );
+	T::eq( [ 'mode' => 'slider', 'card' => 'featured', 'pv' => 1.0, 'center' => 49.0, 'gap' => 16, 'count' => 6 ], $c->devices['mobile'] );
 	T::eq( 1, $c->start_index( 6 ) );
 	T::eq( 0, $c->start_index( 1 ) );
 	T::true( $c->needs( 'normal' ) && $c->needs( 'featured' ) );
@@ -42,7 +44,7 @@ test( 'post showcase: design defaults per device', function () {
 	T::false( $c->needs( 'featured' ), 'no featured render when no device uses it' );
 	T::true( $c->needs( 'normal' ) );
 
-	$c = Config::from_settings( [ 'per_view_mobile' => '1.15', 'center_width' => 200, 'gap' => -5, 'posts_per_page' => 99 ], SHOWCASE_DEVICES );
+	$c = Config::from_settings( [ 'per_view_mobile' => '1.15', 'center_width' => 200, 'gap' => -5, 'items_count' => 99 ], SHOWCASE_DEVICES );
 	T::eq( 1.15, $c->devices['mobile']['pv'] );
 	T::eq( 90.0, $c->devices['desktop']['center'] );
 	T::eq( 0, $c->devices['desktop']['gap'] );
@@ -66,6 +68,7 @@ test( 'post showcase: query sources', function () {
 	T::eq( [ 12, 7 ], $a['post__in'], 'keeps the chosen order, without the current post' );
 	T::eq( 'post__in', $a['orderby'] );
 	T::eq( 2, $a['posts_per_page'] );
+	T::eq( 6, Query::args( Config::from_settings( [ 'source' => 'manual', 'manual_ids' => range( 1, 10 ) ], SHOWCASE_DEVICES ) )['posts_per_page'], 'manual: at most the largest device count' );
 
 	new WP_Post( 77, 'post' );
 	$GLOBALS['wp_post_terms'][77]['category'] = [ 3, 4 ];
@@ -99,17 +102,17 @@ test( 'post showcase: each slide carries both cards; second slide active', funct
 test( 'post showcase: device CSS — spotlight widths and card swap, slider widths, fallbacks', function () {
 	$c   = Config::from_settings( [ 'per_view_mobile' => '1.2' ], SHOWCASE_DEVICES );
 	$css = Renderer::device_css( '.e', $c, SHOWCASE_DEVICES, [ 'normal' => true, 'featured' => true ] );
-	T::contains( '@media (min-width:1025px){.e .tk-ps{--tk-ps-gap:36px}.e .tk-ps .tk-ps__slide{width:calc((100% - 49% - 72px) / 2)}.e .tk-ps .tk-ps__slide.is-active{width:49%}.e .tk-ps .tk-ps__card{display:none}.e .tk-ps .tk-ps__slide>.tk-ps__card--normal{display:block}.e .tk-ps .tk-ps__slide.is-active>.tk-ps__card--normal{display:none}.e .tk-ps .tk-ps__slide.is-active>.tk-ps__card--featured{display:block}}', $css );
-	T::contains( '@media (max-width:767px){.e .tk-ps{--tk-ps-gap:16px}.e .tk-ps .tk-ps__slide{width:calc((100% - 3.2px) / 1.2)}.e .tk-ps .tk-ps__card{display:none}.e .tk-ps .tk-ps__slide>.tk-ps__card--featured{display:block}}', $css );
+	T::contains( '@media (min-width:1025px){.e .tk-ps{--tk-ps-gap:36px}.e .tk-ps .tk-ps__slide{width:calc((100% - 49% - 72px) / 2)}.e .tk-ps .tk-ps__slide.is-active{width:49%}.e .tk-ps .tk-ps__slide:nth-child(n+4){display:none}.e .tk-ps .tk-ps__card{display:none}.e .tk-ps .tk-ps__slide>.tk-ps__card--normal{display:block}.e .tk-ps .tk-ps__slide.is-active>.tk-ps__card--normal{display:none}.e .tk-ps .tk-ps__slide.is-active>.tk-ps__card--featured{display:block}}', $css );
+	T::contains( '@media (max-width:767px){.e .tk-ps{--tk-ps-gap:16px}.e .tk-ps .tk-ps__slide{width:calc((100% - 3.2px) / 1.2)}.e .tk-ps .tk-ps__slide:nth-child(n+7){display:none}.e .tk-ps .tk-ps__card{display:none}.e .tk-ps .tk-ps__slide>.tk-ps__card--featured{display:block}}', $css );
 
 	// فقط یک قالب: همان برای همه
 	$css = Renderer::device_css( '.e', $c, SHOWCASE_DEVICES, [ 'normal' => true, 'featured' => false ] );
 	T::false( strpos( $css, 'card--featured{display:block}' ) !== false );
-	T::contains( '@media (max-width:767px){.e .tk-ps{--tk-ps-gap:16px}.e .tk-ps .tk-ps__slide{width:calc((100% - 3.2px) / 1.2)}.e .tk-ps .tk-ps__card{display:none}.e .tk-ps .tk-ps__slide>.tk-ps__card--normal{display:block}}', $css );
+	T::contains( '@media (max-width:767px){.e .tk-ps{--tk-ps-gap:16px}.e .tk-ps .tk-ps__slide{width:calc((100% - 3.2px) / 1.2)}.e .tk-ps .tk-ps__slide:nth-child(n+7){display:none}.e .tk-ps .tk-ps__card{display:none}.e .tk-ps .tk-ps__slide>.tk-ps__card--normal{display:block}}', $css );
 
 	$data = Renderer::data( $c, SHOWCASE_DEVICES );
-	T::eq( [ 'min' => 1025, 'max' => null, 'mode' => 'spotlight', 'pv' => 3.0, 'center' => 49.0, 'gap' => 36 ], $data['devices'][0] );
-	T::eq( [ 'min' => 0, 'max' => 767, 'mode' => 'slider', 'pv' => 1.2, 'center' => 49.0, 'gap' => 16 ], $data['devices'][2] );
+	T::eq( [ 'min' => 1025, 'max' => null, 'mode' => 'spotlight', 'pv' => 3.0, 'center' => 49.0, 'gap' => 36, 'count' => 3 ], $data['devices'][0] );
+	T::eq( [ 'min' => 0, 'max' => 767, 'mode' => 'slider', 'pv' => 1.2, 'center' => 49.0, 'gap' => 16, 'count' => 6 ], $data['devices'][2] );
 	T::eq( 0, $data['autoplay'] );
 	T::eq( 'activate', $data['side'] );
 } );

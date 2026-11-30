@@ -34,7 +34,7 @@ final class Query {
 					$args['post_type']      = 'any';
 					$args['post__in']       = array_values( array_diff( $c->manual_ids, $args['post__not_in'] ?? [] ) ) ?: [ 0 ];
 					$args['orderby']        = 'post__in';
-					$args['posts_per_page'] = count( $args['post__in'] );
+					$args['posts_per_page'] = min( count( $args['post__in'] ), $c->count );
 					$args['offset']         = 0;
 					unset( $args['post__not_in'] );
 				}

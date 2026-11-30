@@ -39,12 +39,27 @@ const tests = {
 		assert.ok( t.q( '.tk-ps' ).classList.contains( 'is-spotlight' ) );
 	},
 
-	'next moves one side-slide step; RTL translates to the right'() {
-		const t = page( { count: 5 } );
+	'circular spotlight: the active card is always second, never an empty side'() {
+		const t = page( { count: 3 } );
+		const order = () => t.qa( '.tk-ps__slide' ).map( ( s ) => s.style.order ).join( ',' );
+		assert.equal( order(), '0,1,2' );
+		t.q( '.tk-ps__arrow--next' ).click();
+		assert.equal( t.active(), 2 );
+		assert.equal( order(), '2,0,1', 'the first article moved to the far side' );
+		near( t.tx(), 0, 'the strip itself stays put' );
+		t.q( '.tk-ps__arrow--next' ).click();
+		assert.equal( t.active(), 0 );
+		assert.equal( order(), '1,2,0' );
+		assert.ok( t.q( '.tk-ps' ).classList.contains( 'is-circular' ) );
+	},
+
+	'without loop: linear, RTL translates to the right by one side step'() {
+		const t = page( { count: 5, settings: { loop: '', items_count: 5 } } );
 		t.q( '.tk-ps__arrow--next' ).click();
 		assert.equal( t.active(), 2 );
 		const side = ( 1000 - 490 - 72 ) / 2;
 		near( t.tx(), side + 36, 'one step = side width + gap' );
+		assert.equal( t.q( '.tk-ps__slide' ).style.order, '' );
 	},
 
 	'clicking a side card brings it to the centre instead of following its link'() {
@@ -81,6 +96,15 @@ const tests = {
 		assert.equal( n.q( '.tk-ps__arrow--next' ).disabled, true );
 	},
 
+	'desktop shows only its own count; mobile all six'() {
+		const t = page( { count: 6 } );
+		t.q( '.tk-ps__arrow--next' ).click();
+		t.q( '.tk-ps__arrow--next' ).click();
+		assert.equal( t.active(), 0, 'three on desktop: after the third comes the first' );
+		const m = page( { count: 6 }, 390 );
+		assert.equal( m.qa( '.tk-ps__dot' ).length, 6 );
+	},
+
 	'mobile slider: starts at the first, one card per view, dots for every slide'() {
 		const t = page( { count: 6 }, 390 );
 		assert.ok( t.q( '.tk-ps' ).classList.contains( 'is-slider' ) );
@@ -94,7 +118,7 @@ const tests = {
 	},
 
 	'slider with several per view never leaves empty space at the end'() {
-		const t = page( { count: 6, settings: { display_mode: 'slider', per_view: 3, gap: 20 } } );
+		const t = page( { count: 6, settings: { display_mode: 'slider', per_view: 3, gap: 20, items_count: 6 } } );
 		assert.equal( t.qa( '.tk-ps__dot' ).length, 4, 'six cards, three in view = four positions' );
 		t.qa( '.tk-ps__dot' )[ 3 ].click();
 		const w = ( 1000 - 40 ) / 3;

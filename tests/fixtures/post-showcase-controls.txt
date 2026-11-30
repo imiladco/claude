@@ -10,7 +10,7 @@ include_children
 tags
 manual_ids
 related_note
-posts_per_page
+items_count
 offset
 orderby
 order

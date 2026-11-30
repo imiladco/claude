@@ -116,6 +116,7 @@ final class Renderer {
 				$main   = $side;
 			}
 
+			$rules .= $s . ' .tk-ps__slide:nth-child(n+' . ( (int) $d['count'] + 1 ) . '){display:none}';
 			$rules .= $s . ' .tk-ps__card{display:none}' . $s . ' .tk-ps__slide>.tk-ps__card--' . $side . '{display:block}';
 			if ( $main !== $side ) {
 				$rules .= $s . ' .tk-ps__slide.is-active>.tk-ps__card--' . $side . '{display:none}' . $s . ' .tk-ps__slide.is-active>.tk-ps__card--' . $main . '{display:block}';
@@ -150,6 +151,7 @@ final class Renderer {
 				'pv'     => (float) $d['pv'],
 				'center' => (float) $d['center'],
 				'gap'    => (int) $d['gap'],
+				'count'  => (int) $d['count'],
 			];
 		}
 
