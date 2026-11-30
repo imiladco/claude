@@ -46,7 +46,7 @@ function absint( $v ) { return abs( (int) $v ); }
 function wp_json_encode( $data ) { return json_encode( $data, JSON_UNESCAPED_UNICODE ); }
 function get_the_ID() { return $GLOBALS['wp_the_id']; }
 function get_queried_object() { return $GLOBALS['wp_queried']; }
-function esc_url( $url ) { return preg_match( '#^(https?:)?//|^/|^\?|^\##', (string) $url ) ? esc_attr( $url ) : ''; }
+function esc_url( $url, $protocols = null ) { return preg_match( '#^(https?:)?//|^/|^\?|^\#|^(tel|mailto|sms|geo):#', (string) $url ) ? esc_attr( $url ) : ''; }
 function sanitize_key( $k ) { return preg_replace( '/[^a-z0-9_\-]/', '', strtolower( (string) $k ) ); }
 function sanitize_html_class( $class ) { return preg_replace( '/[^A-Za-z0-9_-]/', '', (string) $class ); }
 function wc_get_page_permalink( $p ) { return 'https://shop.test/shop/'; }
@@ -131,6 +131,9 @@ function apply_filters( $hook, $value, ...$args ) {
 foreach ( [ 'is_front_page', 'is_home', 'is_singular', 'is_category', 'is_tag', 'is_tax', 'is_post_type_archive', 'is_search', 'is_404', 'is_author', 'is_date', 'is_day' ] as $fn ) {
 	eval( 'function ' . $fn . '() { return ! empty( $GLOBALS["wp_is"]["' . $fn . '"] ); }' );
 }
+function in_the_loop() { return false; }
+function user_trailingslashit( $p ) { return rtrim( $p, '/' ) . '/'; }
+function wp_get_document_title() { return 'عنوان صفحه'; }
 function get_query_var( $var ) { return $GLOBALS['wp_query_vars'][ $var ] ?? ''; }
 function get_pagenum_link( $n ) { return 'https://shop.test/page/' . $n . '/'; }
 function home_url( $path = '' ) { return 'https://shop.test' . $path; }

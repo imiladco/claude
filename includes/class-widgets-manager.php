@@ -28,6 +28,7 @@ final class Widgets_Manager {
 		Widgets\Icon_Header\Icon_Header::class       => [],
 		Widgets\Icon_Box\Icon_Box::class             => [],
 		Widgets\Breadcrumb\Breadcrumb::class         => [],
+		Widgets\Social\Social::class                 => [],
 	];
 
 	public function hook(): void {

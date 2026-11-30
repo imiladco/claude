@@ -1,0 +1,313 @@
+/**
+ * شبکه‌های اجتماعی — پیش‌فرض‌های طرح تکتو (متغیرهای --tk-social-*).
+ * رنگ برند هر شبکه در --tk-social-brand روی li است.
+ */
+
+.tk-social {
+	--tk-social-dir: row;
+	--tk-social-justify: flex-start;
+	--tk-social-grow: 0;
+	--tk-social-wrap: wrap;
+	--tk-social-gap: 20px;
+	--tk-social-row-gap: 12px;
+	--tk-social-size: 26px;
+	--tk-social-color: #0c090c;
+	--tk-social-sep-color: #e0e0e0;
+	--tk-social-sep-w: 1px;
+	--tk-social-sep-h: 18px;
+	--tk-social-sep-x: var(--tk-social-sep-w);
+	--tk-social-sep-y: var(--tk-social-sep-h);
+	--tk-social-sep-m: 0 var(--tk-social-gap);
+	--tk-social-frame: 2em;
+	--tk-social-radius: 10px;
+	--tk-social-label-gap: 8px;
+	--tk-social-duration: 250ms;
+	--tk-social-tip-bg: #0c090c;
+	--tk-social-tip-color: #fff;
+	position: relative;
+}
+
+.tk-social .tk-social__list {
+	display: flex;
+	flex-direction: var(--tk-social-dir);
+	flex-wrap: var(--tk-social-wrap);
+	justify-content: var(--tk-social-justify);
+	align-items: center;
+	row-gap: var(--tk-social-row-gap);
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.tk-social:not(.has-sep) .tk-social__list {
+	column-gap: calc(var(--tk-social-gap) * 2);
+}
+
+.tk-social .tk-social__item {
+	display: flex;
+	flex-direction: var(--tk-social-dir);
+	flex-grow: var(--tk-social-grow);
+	align-items: center;
+	margin: 0;
+	padding: 0;
+}
+
+.tk-social .tk-social__item::before,
+.tk-social .tk-social__item::marker {
+	content: none;
+}
+
+/* ---------- جداکننده ---------- */
+
+.tk-social .tk-social__sep {
+	flex-shrink: 0;
+	width: var(--tk-social-sep-x);
+	height: var(--tk-social-sep-y);
+	margin: var(--tk-social-sep-m);
+	background-color: var(--tk-social-sep-color);
+}
+
+/*
+ * «پخش در کل عرض»: هر li (جز اولی) بزرگ می‌شود، آیکون به انتهایش می‌رود و
+ * margin خودکار جداکننده را درست وسط فاصلهٔ دو آیکون می‌گذارد.
+ */
+.tk-social .tk-social__item:first-child {
+	flex-grow: 0;
+}
+
+.tk-social .tk-social__item:not(:first-child) {
+	justify-content: flex-end;
+}
+
+/* ---------- لینک / دکمه ----------
+ * رنگ‌ها فقط از متغیرها: حالت رنگ (کلاس ویجت) < کنترل‌های استایل < رنگ
+ * اختصاصی هر آیتم؛ و قاعدهٔ پایه هم‌زمان استایل دکمهٔ قالب را خنثی می‌کند.
+ */
+
+:where(.tk-social) .tk-social__link {
+	border-width: 0;
+	border-style: solid;
+	box-shadow: none;
+}
+
+.tk-social .tk-social__link {
+	position: relative;
+	display: inline-flex;
+	flex-shrink: 0;
+	align-items: center;
+	justify-content: center;
+	gap: var(--tk-social-label-gap);
+	box-sizing: border-box;
+	margin: 0;
+	padding: 0;
+	border-color: var(--tk-social-edge, transparent);
+	border-radius: var(--tk-social-r, 0);
+	background: var(--tk-social-bg, transparent);
+	color: var(--tk-social-color);
+	font: inherit;
+	line-height: 1;
+	text-decoration: none;
+	cursor: pointer;
+	transition: color var(--tk-social-duration), background-color var(--tk-social-duration), border-color var(--tk-social-duration), box-shadow var(--tk-social-duration), transform var(--tk-social-duration);
+}
+
+.tk-social .tk-social__link:hover,
+.tk-social .tk-social__link:focus-visible {
+	border-color: var(--tk-social-edge-hover, var(--tk-social-edge, transparent));
+	background: var(--tk-social-bg-hover, var(--tk-social-bg, transparent));
+	color: var(--tk-social-hover, var(--tk-social-color));
+	text-decoration: none;
+}
+
+.tk-social .tk-social__link:focus:not(:focus-visible) {
+	outline: none;
+}
+
+.tk-social .tk-social__link[hidden],
+.tk-social .tk-social__item:has(> .tk-social__link[hidden]) {
+	display: none;
+}
+
+.tk-social .tk-social__icon {
+	font-size: var(--tk-social-size);
+}
+
+.tk-social .tk-social__label {
+	display: none;
+	color: inherit;
+	line-height: 1.4;
+	white-space: nowrap;
+}
+
+.tk-social--label-text .tk-social__label {
+	display: var(--tk-social-label, inline);
+}
+
+/* ---------- حالت‌های رنگ (کلاس روی ویجت) ---------- */
+
+:where(.tk-social-color-brand) .tk-social__link {
+	--tk-social-color: var(--tk-social-brand);
+}
+
+:where(.tk-social-color-brand-hover) .tk-social__link {
+	--tk-social-hover: var(--tk-social-brand);
+}
+
+:where(.tk-social-color-fill) .tk-social__link {
+	--tk-social-bg: var(--tk-social-brand);
+	--tk-social-color: #fff;
+}
+
+:where(.tk-social-color-fill-hover) .tk-social__link {
+	--tk-social-bg-hover: var(--tk-social-brand);
+	--tk-social-hover: #fff;
+}
+
+/* قاب رنگی بدون شکل انتخاب‌شده: یک قاب گوشه‌گرد پیش‌فرض */
+:where(.tk-social-color-fill.tk-social-shape-none, .tk-social-color-fill-hover.tk-social-shape-none) .tk-social__link {
+	--tk-social-r: var(--tk-social-radius);
+	width: var(--tk-social-frame);
+	height: var(--tk-social-frame);
+}
+
+/* ---------- شکل قاب ---------- */
+
+:where(.tk-social-shape-circle, .tk-social-shape-rounded, .tk-social-shape-square) .tk-social__link {
+	min-width: var(--tk-social-frame);
+	height: var(--tk-social-frame);
+}
+
+:where(.tk-social-shape-circle, .tk-social-shape-rounded, .tk-social-shape-square) .tk-social--label-none .tk-social__link,
+:where(.tk-social-shape-circle, .tk-social-shape-rounded, .tk-social-shape-square) .tk-social--label-tooltip .tk-social__link {
+	width: var(--tk-social-frame);
+}
+
+:where(.tk-social-shape-circle) .tk-social__link {
+	--tk-social-r: 999px;
+}
+
+:where(.tk-social-shape-rounded) .tk-social__link {
+	--tk-social-r: var(--tk-social-radius);
+}
+
+:where(.tk-social-shape-circle, .tk-social-shape-rounded, .tk-social-shape-square) .tk-social--label-text .tk-social__link {
+	padding-inline: calc(var(--tk-social-frame) / 3);
+}
+
+/* ---------- راهنمای هاور ---------- */
+
+.tk-social .tk-social__link[data-tooltip]::after {
+	position: absolute;
+	z-index: 5;
+	bottom: calc(100% + 8px);
+	left: 50%;
+	padding: 5px 9px;
+	border-radius: 6px;
+	background: var(--tk-social-tip-bg);
+	color: var(--tk-social-tip-color);
+	font-size: 12px;
+	line-height: 1.4;
+	white-space: nowrap;
+	content: attr(data-tooltip);
+	opacity: 0;
+	visibility: hidden;
+	pointer-events: none;
+	transform: translate(-50%, 4px);
+	transition: opacity var(--tk-social-duration), transform var(--tk-social-duration), visibility var(--tk-social-duration);
+}
+
+.tk-social-tip-bottom .tk-social__link[data-tooltip]::after {
+	top: calc(100% + 8px);
+	bottom: auto;
+	transform: translate(-50%, -4px);
+}
+
+.tk-social .tk-social__link[data-tooltip]:hover::after,
+.tk-social .tk-social__link[data-tooltip]:focus-visible::after,
+.tk-social .tk-social__link.is-copied::after {
+	opacity: 1;
+	visibility: visible;
+	transform: translate(-50%, 0);
+}
+
+/* «لینک کپی شد» روی همان دکمه */
+.tk-social .tk-social__link.is-copied::after {
+	position: absolute;
+	z-index: 5;
+	bottom: calc(100% + 8px);
+	left: 50%;
+	padding: 5px 9px;
+	border-radius: 6px;
+	background: var(--tk-social-tip-bg);
+	color: var(--tk-social-tip-color);
+	font-size: 12px;
+	line-height: 1.4;
+	white-space: nowrap;
+	content: attr(data-copied);
+	pointer-events: none;
+}
+
+.tk-social .tk-social__status {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+
+/* ---------- انیمیشن هاور ---------- */
+
+.tk-social-anim-lift .tk-social__link:hover,
+.tk-social-anim-lift .tk-social__link:focus-visible {
+	transform: translateY(-4px);
+}
+
+.tk-social-anim-grow .tk-social__link:hover,
+.tk-social-anim-grow .tk-social__link:focus-visible {
+	transform: scale(1.15);
+}
+
+.tk-social-anim-rotate .tk-social__link:hover,
+.tk-social-anim-rotate .tk-social__link:focus-visible {
+	transform: rotate(-10deg);
+}
+
+.tk-social-anim-pulse .tk-social__link:hover,
+.tk-social-anim-pulse .tk-social__link:focus-visible {
+	animation: tk-social-pulse 1s ease-in-out infinite;
+}
+
+.tk-social-anim-shake .tk-social__link:hover,
+.tk-social-anim-shake .tk-social__link:focus-visible {
+	animation: tk-social-shake .5s ease-in-out;
+}
+
+@keyframes tk-social-pulse {
+	0%, 100% { transform: scale(1); }
+	50% { transform: scale(1.12); }
+}
+
+@keyframes tk-social-shake {
+	0%, 100% { transform: rotate(0); }
+	25% { transform: rotate(-10deg); }
+	50% { transform: rotate(8deg); }
+	75% { transform: rotate(-5deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.tk-social .tk-social__link,
+	.tk-social .tk-social__link::after {
+		transition-duration: 1ms !important;
+		animation: none !important;
+	}
+}
+
+/* ---------- موبایل ---------- */
+
+@media (max-width: 767px) {
+	.tk-social {
+		--tk-social-gap: 14px;
+		--tk-social-size: 24px;
+	}
+}
