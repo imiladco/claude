@@ -60,7 +60,7 @@ test( 'post meta: default items like the design', function () {
 	T::eq( 3, substr_count( $html, 'tk-pm__sep' ) );
 	T::contains( '<span class="tk-pm__value">الکترونیک</span>', $html, 'one (first) category, not linked by default' );
 	T::contains( '<time class="tk-pm__value" datetime="2026-07-03T11:45:00+03:30"><span class="tk-pm__date">۱۲ تیر ۱۴۰۵</span><span class="tk-pm__dt-sep">،</span><span class="tk-pm__time">۱۱:۴۵</span></time>', $html );
-	T::contains( '<img class="tk-pm__avatar" src="https://gravatar.test/3?s=96" alt="نیما معصومی"', $html );
+	T::contains( '<img class="tk-pm__avatar" src="data:image/svg+xml;charset=utf-8,', $html, 'no gravatar, no default image: initial letter' );
 	T::contains( '<span class="tk-pm__value">نیما معصومی</span>', $html );
 	T::contains( 'tk-pm__item--reading_time is-boxed', $html );
 	T::contains( 'tk-pm__item--category is-plain', $html );
@@ -89,9 +89,43 @@ test( 'post meta: date options', function () {
 	T::eq( 'لحظاتی پیش', Items::relative( new DateTimeImmutable( '2026-01-01 10:00' ), new DateTimeImmutable( '2026-01-01 10:00:20' ) ) );
 } );
 
-test( 'post meta: author avatar with default image and link', function () {
-	T::contains( 'src="https://gravatar.test/3?s=96&amp;d=https%3A%2F%2Fshop.test%2Fimg-9-thumbnail.png"', pm_item( [ 'type' => 'author', 'default_avatar' => [ 'id' => 9, 'url' => 'x' ] ] ), 'gravatar falls back to the default image' );
-	T::contains( 'src="https://shop.test/img-9-thumbnail.png"', pm_item( [ 'type' => 'author', 'default_avatar' => [ 'id' => 9 ], 'avatar_source' => 'default' ] ), 'no gravatar request' );
+test( 'post meta: author avatar — real profile picture, else default image, else initial', function () {
+	// Gravatar ندارد (۴۰۴) → تصویر پیش‌فرض از همین سایت، بدون Gravatar
+	$html = pm_item( [ 'type' => 'author', 'default_avatar' => [ 'id' => 9, 'url' => 'x' ] ] );
+	T::contains( '<img class="tk-pm__avatar" src="https://shop.test/img-9-thumbnail.png" alt="" width="64" height="64" decoding="async">', $html );
+	T::eq( [ 'https://secure.gravatar.com/avatar/h3?d=404&s=8' ], $GLOBALS['wp_http'], 'existence checked once with d=404' );
+	pm_item( [ 'type' => 'author' ] );
+	T::eq( 1, count( $GLOBALS['wp_http'] ), 'result cached' );
+
+	// Gravatar دارد → همان، با جایگزین در مرورگر
+	wp_reset_test_state();
+	$GLOBALS['wp_http_reply'] = [ 'response' => [ 'code' => 200 ] ];
+	$html = pm_item( [ 'type' => 'author', 'default_avatar' => [ 'id' => 9 ] ] );
+	T::contains( 'src="https://secure.gravatar.com/avatar/h3?s=96&amp;d=404"', $html );
+	T::contains( 'onerror="this.onerror=null;this.src=this.getAttribute(\'data-fallback\')" data-fallback="https://shop.test/img-9-thumbnail.png"', $html );
+
+	// Gravatar در دسترس نیست (خطای شبکه) → پیش‌فرض، و فقط یک روز ذخیره
+	wp_reset_test_state();
+	$GLOBALS['wp_http_reply'] = new WP_Error();
+	T::contains( 'src="https://shop.test/img-9-thumbnail.png"', pm_item( [ 'type' => 'author', 'default_avatar' => [ 'id' => 9 ] ] ) );
+	T::eq( DAY_IN_SECONDS, array_values( $GLOBALS['wp_transient_ttl'] )[0] );
+
+	// افزونهٔ آواتار محلی → همان، بدون بررسی Gravatar
+	wp_reset_test_state();
+	$GLOBALS['wp_avatar_urls'][3] = 'https://shop.test/uploads/nima.jpg';
+	T::contains( 'src="https://shop.test/uploads/nima.jpg"', pm_item( [ 'type' => 'author' ] ) );
+	T::eq( [], $GLOBALS['wp_http'] );
+
+	// «همیشه پیش‌فرض»: هیچ درخواستی
+	wp_reset_test_state();
+	T::contains( 'src="https://shop.test/img-9-thumbnail.png"', pm_item( [ 'type' => 'author', 'default_avatar' => [ 'id' => 9 ], 'avatar_source' => 'default' ] ) );
+	T::eq( [], $GLOBALS['wp_http'] );
+
+	// بدون تصویر پیش‌فرض: دایرهٔ حرف اول (SVG درون‌خطی، امن)
+	$svg = rawurldecode( substr( \Tekto_Core\Widgets\Post_Meta\Avatar::initial( 'نیما <b>' ), strlen( 'data:image/svg+xml;charset=utf-8,' ) ) );
+	T::contains( '>ن</text>', $svg );
+	T::not_contains( '<b>', $svg );
+
 	T::not_contains( 'tk-pm__avatar', pm_item( [ 'type' => 'author', 'avatar' => '' ] ) );
 	T::contains( '<a class="tk-pm__link" href="https://shop.test/author/3/">', pm_item( [ 'type' => 'author', 'linked' => 'yes' ] ) );
 } );

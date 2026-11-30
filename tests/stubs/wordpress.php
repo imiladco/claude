@@ -102,7 +102,8 @@ function wp_get_attachment_image( $id, $size, $icon = false, $attr = [] ) {
 	return '<img src="https://shop.test/logo-' . (int) $id . '-' . $size . '.png"' . $a . '>';
 }
 function wp_kses( $html, $allowed ) { return strip_tags( (string) $html, '<' . implode( '><', array_keys( $allowed ) ) . '>' ); }
-function is_wp_error( $x ) { return false; }
+function is_wp_error( $x ) { return $x instanceof WP_Error; }
+class WP_Error {}
 function has_term( $terms, $tax, $post ) { return (bool) array_intersect( (array) $terms, $GLOBALS['wp_terms'][ $post ] ?? [] ); }
 /** شبیه‌ساز get_posts فقط برای کوئری Sale_Deadline: فیلتر و مرتب‌سازی روی متای پایان فروش */
 function get_posts( $args ) {
@@ -144,6 +145,10 @@ function get_queried_object_id() { $o = $GLOBALS['wp_queried']; return $o ? (int
 function get_post_types( $args = [], $output = 'names' ) { return [ 'post' => (object) [ 'labels' => (object) [ 'name' => 'Posts' ] ], 'projects' => (object) [ 'labels' => (object) [ 'name' => 'پروژه‌ها' ] ] ]; }
 function get_the_author_meta( $field, $id ) { return $GLOBALS['wp_users'][ $id ][ $field ] ?? ''; }
 function get_author_posts_url( $id ) { return 'https://shop.test/author/' . $id . '/'; }
+function get_avatar_data( $id, $args = [] ) { return [ 'url' => $GLOBALS['wp_avatar_urls'][ $id ] ?? 'https://secure.gravatar.com/avatar/h' . $id . '?s=' . ( $args['size'] ?? 96 ) . '&d=' . ( $args['default'] ?? 'mm' ) ]; }
+function wp_safe_remote_head( $url, $args = [] ) { $GLOBALS['wp_http'][] = $url; return $GLOBALS['wp_http_reply'] ?? [ 'response' => [ 'code' => 404 ] ]; }
+function wp_remote_retrieve_response_code( $r ) { return $r['response']['code'] ?? 0; }
+function wp_parse_url( $url, $c = -1 ) { return parse_url( $url, $c ); }
 function get_avatar_url( $id, $args = [] ) { return 'https://gravatar.test/' . $id . '?s=' . ( $args['size'] ?? 96 ) . ( isset( $args['default'] ) ? '&d=' . rawurlencode( $args['default'] ) : '' ); }
 function wp_get_attachment_image_url( $id, $size ) { return 'https://shop.test/img-' . $id . '-' . $size . '.png'; }
 function get_comments_link( $post ) { return get_permalink( $post ) . '#comments'; }
@@ -177,6 +182,9 @@ function wp_reset_test_state(): void {
 	$GLOBALS['wp_post_types'] = [];
 	$GLOBALS['wp_is'] = [];
 	$GLOBALS['wp_users'] = [];
+	$GLOBALS['wp_avatar_urls'] = [];
+	$GLOBALS['wp_http'] = [];
+	$GLOBALS['wp_http_reply'] = null;
 	$GLOBALS['wp_query_posts'] = null;
 	$GLOBALS['wp_query_vars'] = [];
 	$GLOBALS['wp_post_terms'] = [];

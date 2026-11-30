@@ -243,7 +243,7 @@ trait Content_Controls {
 		$r->add_control( 'default_avatar', [
 			'label'       => esc_html__( 'تصویر پیش‌فرض', 'tekto-core' ),
 			'type'        => Controls_Manager::MEDIA,
-			'description' => esc_html__( 'برای نویسنده‌هایی که تصویر پروفایل ندارند.', 'tekto-core' ),
+			'description' => esc_html__( 'برای نویسنده‌هایی که تصویر پروفایل ندارند؛ مستقیم از همین سایت. اگر خالی باشد، دایرهٔ رنگی با حرف اول نام.', 'tekto-core' ),
 			'condition'   => [ 'type' => 'author', 'avatar' => 'yes' ],
 		] );
 
@@ -255,7 +255,7 @@ trait Content_Controls {
 				'auto'    => esc_html__( 'پروفایل نویسنده، وگرنه پیش‌فرض', 'tekto-core' ),
 				'default' => esc_html__( 'همیشه تصویر پیش‌فرض', 'tekto-core' ),
 			],
-			'description' => esc_html__( 'پروفایل = افزونهٔ آواتار محلی یا Gravatar. «همیشه پیش‌فرض» درخواستی به Gravatar نمی‌فرستد (سریع‌تر).', 'tekto-core' ),
+			'description' => esc_html__( 'پروفایل = افزونهٔ آواتار محلی یا Gravatar (فقط اگر نویسنده واقعاً Gravatar دارد؛ یک بار بررسی و ذخیره می‌شود). «همیشه پیش‌فرض» هیچ درخواستی به Gravatar نمی‌فرستد.', 'tekto-core' ),
 			'condition'   => [ 'type' => 'author', 'avatar' => 'yes' ],
 		] );
 

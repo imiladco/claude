@@ -178,11 +178,7 @@ final class Items {
 		return $avatar . $this->link( '<span class="tk-pm__value">' . esc_html( $name ) . '</span>', $url, false );
 	}
 
-	/**
-	 * تصویر پروفایل: افزونهٔ آواتار محلی یا Gravatar؛ اگر کاربر تصویر ندارد،
-	 * تصویر پیش‌فرض ویجت (Gravatar همان را به‌جای تصویر خالی برمی‌گرداند).
-	 * حالت «همیشه پیش‌فرض» هیچ درخواستی به Gravatar نمی‌فرستد.
-	 */
+	/** تصویر پروفایل؛ ترتیب و جایگزین‌ها در Avatar */
 	public static function avatar( array $item, int $user_id, string $name ): string {
 		$default = '';
 		if ( $item['default_avatar']['id'] && function_exists( 'wp_get_attachment_image_url' ) ) {
@@ -192,21 +188,15 @@ final class Items {
 			$default = $item['default_avatar']['url'];
 		}
 
-		if ( 'default' === $item['avatar_source'] && '' !== $default ) {
-			$src = $default;
-		} else {
-			$args = [ 'size' => 96 ];
-			if ( '' !== $default ) {
-				$args['default'] = $default;
-			}
-			$src = (string) get_avatar_url( $user_id, $args );
-		}
-
-		if ( '' === $src ) {
+		$img = Avatar::resolve( $user_id, $name, $item['avatar_source'], $default );
+		if ( '' === $img['src'] ) {
 			return '';
 		}
 
-		return '<img class="tk-pm__avatar" src="' . esc_url( $src ) . '" alt="' . esc_attr( $name ) . '" width="48" height="48" loading="lazy" decoding="async">';
+		// اگر تصویر در مرورگر لود نشد (مثلاً Gravatar فیلتر است)، جایگزین
+		$onerror = '' !== $img['fallback'] ? ' onerror="this.onerror=null;this.src=this.getAttribute(\'data-fallback\')" data-fallback="' . Avatar::attr( $img['fallback'] ) . '"' : '';
+
+		return '<img class="tk-pm__avatar" src="' . Avatar::attr( $img['src'] ) . '" alt="" width="64" height="64" decoding="async"' . $onerror . '>';
 	}
 
 	/* ---------------- زمان مطالعه ---------------- */
