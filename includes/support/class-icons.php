@@ -45,6 +45,8 @@ final class Icons {
 		'message'      => '<path d="M8 9h8"/><path d="M8 13h6"/><path d="M18 4a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3h-5l-5 3v-3H6a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3h12z"/>',
 		'info'         => '<path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0-18 0"/><path d="M12 9h.01"/><path d="M11 12h1v4h1"/>',
 		'script'       => '<path d="M17 20H6a3 3 0 0 1 0-6h11a3 3 0 0 0 0 6h1a3 3 0 0 0 3-3V6a2 2 0 0 0-2-2H9a2 2 0 0 0-2 2v8"/>',
+		'toc'          => '<path d="M4 6h.01"/><path d="M8 6h.01"/><path d="M4 12h.01"/><path d="M8 12h.01"/><path d="M4 18h.01"/><path d="M8 18h.01"/><path d="M12 6h8"/><path d="M12 12h8"/><path d="M12 18h8"/>',
+		'chevron-down' => '<path d="M6 9l6 6l6-6"/>',
 		'flame'        => '<path d="M12 12c2-2.96 0-7-1-8 0 3.038-1.773 4.741-3 6-1.226 1.26-2 3.24-2 5a6 6 0 1 0 12 0c0-1.532-1.056-3.94-2-5-1.786 3-2.791 3-4 2z"/>',
 	];
 

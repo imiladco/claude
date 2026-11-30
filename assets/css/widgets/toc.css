@@ -1,0 +1,198 @@
+/**
+ * فهرست مطالب — پیش‌فرض‌های طرح تکتو: باکس با حاشیهٔ نارنجی، سربرگ با آیکون
+ * و فلش، آیتم‌های شماره‌دار، بخش فعلی نارنجی با نقطه.
+ */
+
+.tk-toc {
+	--tk-toc-bg: #fff;
+	--tk-toc-edge: #ff491a;
+	--tk-toc-edge-open: var(--tk-toc-edge);
+	--tk-toc-edge-w: 1px;
+	--tk-toc-radius: 12px;
+	--tk-toc-pad-x: 24px;
+	--tk-toc-pad-y: 22px;
+	--tk-toc-title: #0c090c;
+	--tk-toc-icon: #79697b;
+	--tk-toc-icon-size: 22px;
+	--tk-toc-icon-gap: 10px;
+	--tk-toc-head-gap: 20px;
+	--tk-toc-item: #79697b;
+	--tk-toc-item-hover: #0c090c;
+	--tk-toc-active: #ff491a;
+	--tk-toc-dot: var(--tk-toc-active);
+	--tk-toc-dot-size: 8px;
+	--tk-toc-num: inherit;
+	--tk-toc-gap: 16px;
+	--tk-toc-indent: 20px;
+	box-sizing: border-box;
+	border: var(--tk-toc-edge-w) solid var(--tk-toc-edge);
+	border-radius: var(--tk-toc-radius);
+	background: var(--tk-toc-bg);
+	transition: border-color .2s;
+}
+
+.tk-toc.is-open {
+	border-color: var(--tk-toc-edge-open);
+}
+
+.tk-toc.is-empty {
+	display: none;
+}
+
+/* ---------- سربرگ ---------- */
+
+.tk-toc .tk-toc__head,
+.tk-toc .tk-toc__head:hover,
+.tk-toc .tk-toc__head:focus {
+	display: flex;
+	align-items: center;
+	gap: var(--tk-toc-icon-gap);
+	box-sizing: border-box;
+	width: 100%;
+	margin: 0;
+	padding: var(--tk-toc-pad-y) var(--tk-toc-pad-x);
+	border: 0;
+	border-radius: var(--tk-toc-radius);
+	background: transparent;
+	box-shadow: none;
+	color: var(--tk-toc-title);
+	font: inherit;
+	text-align: start;
+	cursor: default;
+}
+
+.tk-toc button.tk-toc__head {
+	cursor: pointer;
+}
+
+.tk-toc .tk-toc__head:focus:not(:focus-visible) {
+	outline: none;
+}
+
+.tk-toc .tk-toc__icon {
+	color: var(--tk-toc-icon);
+	font-size: var(--tk-toc-icon-size);
+}
+
+.tk-toc .tk-toc__title {
+	flex: 1 1 auto;
+	margin: 0;
+	color: var(--tk-toc-title);
+	font-size: 16px;
+	font-weight: 700;
+	line-height: 1.5;
+}
+
+.tk-toc .tk-toc__chevron {
+	color: var(--tk-toc-icon);
+	font-size: 20px;
+	transition: transform .25s ease;
+}
+
+.tk-toc.is-open .tk-toc__chevron {
+	transform: rotate(180deg);
+}
+
+/* ---------- فهرست ---------- */
+
+.tk-toc .tk-toc__panel {
+	margin-top: calc(var(--tk-toc-head-gap) - var(--tk-toc-pad-y));
+	padding: 0 var(--tk-toc-pad-x) var(--tk-toc-pad-y);
+	max-height: var(--tk-toc-max, none);
+	overflow-y: auto;
+}
+
+.tk-toc .tk-toc__panel[hidden] {
+	display: none;
+}
+
+.tk-toc .tk-toc__list,
+.tk-toc .tk-toc__sub {
+	display: flex;
+	flex-direction: column;
+	gap: var(--tk-toc-gap);
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.tk-toc .tk-toc__sub {
+	margin-top: var(--tk-toc-gap);
+	padding-inline-start: var(--tk-toc-indent);
+}
+
+.tk-toc .tk-toc__item {
+	margin: 0;
+	padding: 0;
+}
+
+.tk-toc .tk-toc__item::before,
+.tk-toc .tk-toc__item::marker {
+	content: none;
+}
+
+.tk-toc .tk-toc__link {
+	position: relative;
+	display: inline-flex;
+	align-items: baseline;
+	gap: .4em;
+	color: var(--tk-toc-item);
+	font-size: 16px;
+	line-height: 1.7;
+	text-decoration: none;
+	transition: color .2s;
+}
+
+.tk-toc .tk-toc__link:hover,
+.tk-toc .tk-toc__link:focus-visible {
+	color: var(--tk-toc-item-hover);
+	text-decoration: none;
+}
+
+.tk-toc .tk-toc__num {
+	flex-shrink: 0;
+	color: var(--tk-toc-num);
+}
+
+.tk-toc .tk-toc__sep {
+	margin-inline-start: .3em;
+}
+
+/* بخش فعلی: نارنجی با نقطه پیش از آن (طرح) */
+.tk-toc .tk-toc__link.is-active {
+	color: var(--tk-toc-active);
+}
+
+.tk-toc .tk-toc__link.is-active::before {
+	align-self: center;
+	flex-shrink: 0;
+	width: var(--tk-toc-dot-size);
+	height: var(--tk-toc-dot-size);
+	border-radius: 50%;
+	background: var(--tk-toc-dot);
+	content: "";
+}
+
+.tk-toc .tk-toc__item--l2 .tk-toc__link,
+.tk-toc .tk-toc__item--l3 .tk-toc__link {
+	font-size: .94em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.tk-toc .tk-toc__chevron {
+		transition: none;
+	}
+}
+
+@media (max-width: 767px) {
+	.tk-toc {
+		--tk-toc-pad-x: 16px;
+		--tk-toc-pad-y: 16px;
+		--tk-toc-head-gap: 16px;
+		--tk-toc-gap: 14px;
+	}
+
+	.tk-toc .tk-toc__link {
+		font-size: 15px;
+	}
+}
