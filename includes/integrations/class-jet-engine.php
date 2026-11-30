@@ -91,7 +91,7 @@ final class Jet_Engine {
 	 *
 	 * @return array<int,string>
 	 */
-	public static function listing_options(): array {
+	public static function listing_options( string $prefer = 'product' ): array {
 		if ( ! post_type_exists( self::LISTING_POST_TYPE ) ) {
 			return [];
 		}
@@ -111,7 +111,7 @@ final class Jet_Engine {
 			$type  = self::listing_post_type( $post->ID );
 			$label = ( '' !== $post->post_title ? $post->post_title : '#' . $post->ID ) . ( '' !== $type ? ' — ' . $type : '' );
 
-			if ( 'product' === $type ) {
+			if ( $prefer === $type ) {
 				$products[ $post->ID ] = $label;
 			} else {
 				$others[ $post->ID ] = $label;

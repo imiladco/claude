@@ -26,6 +26,13 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 final class Listing_Styles {
 
+	/** ویجت‌هایی که قالب Listing رندر می‌کنند => کلید(های) تنظیم قالب */
+	private const WIDGET_KEYS = [
+		'tekto-product-slider' => [ 'listing_id' ],
+		'tekto-product-list'   => [ 'listing_id' ],
+		'tekto-post-showcase'  => [ 'listing_id', 'featured_listing_id' ],
+	];
+
 	/** @var array<int,bool> قالب‌هایی که اعلام شده‌اند */
 	private static $declared = [];
 
@@ -63,8 +70,8 @@ final class Listing_Styles {
 		$ids = [];
 
 		foreach ( $elements as $element ) {
-			if ( in_array( $element['widgetType'] ?? '', [ Rest::WIDGET, Rest::LIST ], true ) ) {
-				$id = absint( $element['settings']['listing_id'] ?? 0 );
+			foreach ( self::WIDGET_KEYS[ $element['widgetType'] ?? '' ] ?? [] as $key ) {
+				$id = absint( $element['settings'][ $key ] ?? 0 );
 				if ( $id ) {
 					$ids[ $id ] = $id;
 				}

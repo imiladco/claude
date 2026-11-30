@@ -1,0 +1,260 @@
+/**
+ * ویترین مقالات — قاب و حرکت. عرض اسلایدها و اینکه کدام کارت (معمولی یا
+ * ویژه) دیده شود را CSS کوچکی که ویجت برای هر دستگاه چاپ می‌کند تعیین
+ * می‌کند؛ ظاهر کارت‌ها داخل قالب‌های Listing است.
+ */
+
+.tk-ps {
+	--tk-ps-gap: 36px;
+	--tk-ps-align: flex-start;
+	--tk-ps-speed: 500ms;
+	--tk-ps-ease: cubic-bezier(.22, .8, .24, 1);
+	--tk-ps-pad: 12px;
+	--tk-ps-inactive-opacity: 1;
+	--tk-ps-inactive-gray: 0%;
+	--tk-ps-dots: none;
+	--tk-ps-arrows: none;
+	--tk-ps-dot: 10px;
+	--tk-ps-dot-gap: 4px;
+	--tk-ps-dot-color: #eeeaee;
+	--tk-ps-dot-active: #ff491a;
+	--tk-ps-nav-offset: 24px;
+	--tk-ps-arrow: 48px;
+	--tk-ps-arrow-offset: 16px;
+	position: relative;
+}
+
+.tk-ps .tk-ps__viewport {
+	position: relative;
+	margin: calc(var(--tk-ps-pad) * -1);
+	padding: var(--tk-ps-pad);
+	overflow: hidden;
+	touch-action: pan-y;
+}
+
+.tk-ps .tk-ps__track {
+	display: flex;
+	align-items: var(--tk-ps-align);
+	gap: var(--tk-ps-gap);
+	transition: transform var(--tk-ps-speed) var(--tk-ps-ease);
+	will-change: transform;
+}
+
+.tk-ps .tk-ps__slide {
+	flex: 0 0 auto;
+	box-sizing: border-box;
+	min-width: 0;
+	transition: width var(--tk-ps-speed) var(--tk-ps-ease), opacity var(--tk-ps-speed), filter var(--tk-ps-speed);
+}
+
+.tk-ps.is-dragging .tk-ps__track,
+.tk-ps.is-dragging .tk-ps__slide,
+.tk-ps.no-anim .tk-ps__track,
+.tk-ps.no-anim .tk-ps__slide {
+	transition: none;
+}
+
+.tk-ps.is-dragging {
+	cursor: grabbing;
+	user-select: none;
+}
+
+.tk-ps.is-dragging a {
+	pointer-events: none;
+}
+
+/* حالت «ویژه وسط»: کارت‌های کناری کم‌رنگ (اختیاری) و قابل کلیک برای آمدن به وسط */
+.tk-ps.is-spotlight .tk-ps__slide:not(.is-active) {
+	opacity: var(--tk-ps-inactive-opacity);
+	filter: grayscale(var(--tk-ps-inactive-gray));
+}
+
+.tk-ps.is-spotlight .tk-ps__slide:not(.is-active):hover {
+	opacity: 1;
+	filter: none;
+}
+
+.tk-ps.is-spotlight.is-side-activate .tk-ps__slide:not(.is-active) {
+	cursor: pointer;
+}
+
+/* جابه‌جا شدن کارت معمولی و ویژه با محو نرم */
+.tk-ps .tk-ps__card {
+	animation: tk-ps-in var(--tk-ps-speed) var(--tk-ps-ease);
+}
+
+@keyframes tk-ps-in {
+	from { opacity: 0; }
+	to { opacity: 1; }
+}
+
+.tk-ps .tk-ps__card > .elementor,
+.tk-ps .tk-ps__card > .jet-listing-dynamic-post,
+.tk-ps .tk-ps__card img {
+	max-width: 100%;
+}
+
+.tk-ps .tk-ps__empty {
+	padding: 24px;
+	color: #79697b;
+	text-align: center;
+}
+
+.tk-ps .tk-ps__placeholder {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	height: 360px;
+	border: 1px dashed #d9d4d9;
+	border-radius: 12px;
+	background: #faf9fa;
+	color: #79697b;
+	font-size: 14px;
+}
+
+.tk-ps .tk-ps__placeholder.is-featured {
+	background: #f1eef1;
+}
+
+/* ---------- ناوبری ---------- */
+
+.tk-ps .tk-ps__nav {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 12px;
+	margin-top: var(--tk-ps-nav-offset);
+}
+
+.tk-ps .tk-ps__nav:not(:has(.tk-ps__dot)) .tk-ps__dots {
+	display: none;
+}
+
+.tk-ps-arrows-sides .tk-ps .tk-ps__nav {
+	margin-top: 0;
+}
+
+.tk-ps-arrows-sides .tk-ps .tk-ps__dots {
+	margin-top: var(--tk-ps-nav-offset);
+}
+
+.tk-ps .tk-ps__dots {
+	display: var(--tk-ps-dots);
+	align-items: center;
+	gap: var(--tk-ps-dot-gap);
+	min-height: var(--tk-ps-dot);
+}
+
+.tk-ps .tk-ps__dot,
+.tk-ps .tk-ps__dot:hover,
+.tk-ps .tk-ps__dot:focus {
+	display: block;
+	flex-shrink: 0;
+	width: var(--tk-ps-dot);
+	height: var(--tk-ps-dot);
+	margin: 0;
+	padding: 0;
+	border: 0;
+	border-radius: 999px;
+	background: var(--tk-ps-dot-color);
+	box-shadow: none;
+	cursor: pointer;
+	transition: width .3s var(--tk-ps-ease), height .3s var(--tk-ps-ease), background-color .3s, opacity .3s;
+}
+
+.tk-ps .tk-ps__dot.is-active {
+	background: var(--tk-ps-dot-active);
+}
+
+.tk-ps .tk-ps__dot:focus:not(:focus-visible) {
+	outline: none;
+}
+
+/* پویا: نقطه‌های دور کوچک‌تر و دورترها پنهان (طرح موبایل) */
+.tk-ps-dots-dynamic .tk-ps .tk-ps__dot:not(.is-active) {
+	width: calc(var(--tk-ps-dot) * .9);
+	height: calc(var(--tk-ps-dot) * .9);
+}
+
+.tk-ps-dots-dynamic .tk-ps .tk-ps__dot[data-dist="4"] {
+	width: calc(var(--tk-ps-dot) * .75);
+	height: calc(var(--tk-ps-dot) * .75);
+}
+
+.tk-ps-dots-dynamic .tk-ps .tk-ps__dot[data-dist="5"] {
+	width: calc(var(--tk-ps-dot) * .5);
+	height: calc(var(--tk-ps-dot) * .5);
+}
+
+.tk-ps-dots-dynamic .tk-ps .tk-ps__dot[data-far] {
+	display: none;
+}
+
+.tk-ps-dots-pill .tk-ps .tk-ps__dot.is-active {
+	width: calc(var(--tk-ps-dot) * 2.6);
+}
+
+/* فلش‌ها */
+.tk-ps .tk-ps__arrow,
+.tk-ps .tk-ps__arrow:hover,
+.tk-ps .tk-ps__arrow:focus {
+	display: var(--tk-ps-arrows);
+	align-items: center;
+	justify-content: center;
+	width: var(--tk-ps-arrow);
+	height: var(--tk-ps-arrow);
+	margin: 0;
+	padding: 0;
+	border: 1px solid #e8e6e8;
+	border-radius: 12px;
+	background: #fff;
+	color: #0c090c;
+	font-size: 20px;
+	line-height: 1;
+	cursor: pointer;
+	transition: background-color .2s, color .2s, border-color .2s, opacity .2s;
+}
+
+.tk-ps .tk-ps__arrow:focus:not(:focus-visible) {
+	outline: none;
+}
+
+.tk-ps .tk-ps__arrow[disabled] {
+	opacity: .35;
+	cursor: default;
+}
+
+.tk-ps-arrows-sides .tk-ps .tk-ps__arrow {
+	position: absolute;
+	z-index: 3;
+	top: calc(50% - var(--tk-ps-arrow) / 2);
+}
+
+.tk-ps-arrows-sides .tk-ps .tk-ps__arrow--prev {
+	inset-inline-start: var(--tk-ps-arrow-offset);
+}
+
+.tk-ps-arrows-sides .tk-ps .tk-ps__arrow--next {
+	inset-inline-end: var(--tk-ps-arrow-offset);
+}
+
+/* فلش طرح: «قبلی» در RTL به راست؛ در LTR برعکس */
+.tk-ps .tk-ps__arrow-icon:dir(ltr) {
+	transform: scaleX(-1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.tk-ps .tk-ps__track,
+	.tk-ps .tk-ps__slide,
+	.tk-ps .tk-ps__card {
+		transition: none;
+		animation: none;
+	}
+}
+
+@media (max-width: 767px) {
+	.tk-ps {
+		--tk-ps-dots: flex;
+		--tk-ps-nav-offset: 20px;
+	}
+}

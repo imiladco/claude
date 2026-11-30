@@ -29,6 +29,7 @@ final class Widgets_Manager {
 		Widgets\Icon_Box\Icon_Box::class             => [],
 		Widgets\Breadcrumb\Breadcrumb::class         => [],
 		Widgets\Social\Social::class                 => [],
+		Widgets\Post_Showcase\Post_Showcase::class   => [ 'jet-engine' ],
 	];
 
 	public function hook(): void {

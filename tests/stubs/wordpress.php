@@ -25,6 +25,10 @@ class WP_Query {
 	public function __construct( $args ) {
 		$this->args = $args;
 		$GLOBALS['wp_queries'][] = $args;
+		if ( null !== ( $GLOBALS['wp_query_posts'] ?? null ) ) {
+			$this->posts = array_slice( $GLOBALS['wp_query_posts'], 0, max( 0, (int) $args['posts_per_page'] ) );
+			return;
+		}
 		foreach ( $GLOBALS['wc_products'] as $id => $p ) {
 			if ( 'variation' !== $p->type ) {
 				$this->posts[] = $GLOBALS['wp_posts'][ $id ] ?? new WP_Post( $id, 'product' );
@@ -102,6 +106,9 @@ function is_wp_error( $x ) { return false; }
 function has_term( $terms, $tax, $post ) { return (bool) array_intersect( (array) $terms, $GLOBALS['wp_terms'][ $post ] ?? [] ); }
 /** شبیه‌ساز get_posts فقط برای کوئری Sale_Deadline: فیلتر و مرتب‌سازی روی متای پایان فروش */
 function get_posts( $args ) {
+	if ( 'post' === ( $args['post_type'] ?? '' ) ) {
+		return array_values( array_filter( $GLOBALS['wp_posts'], function ( $p ) { return 'post' === $p->post_type; } ) );
+	}
 	if ( 'jet-engine' === ( $args['post_type'] ?? '' ) ) {
 		return array_values( array_filter( $GLOBALS['wp_posts'], function ( $p ) { return 'jet-engine' === $p->post_type; } ) );
 	}
@@ -131,6 +138,10 @@ function apply_filters( $hook, $value, ...$args ) {
 foreach ( [ 'is_front_page', 'is_home', 'is_singular', 'is_category', 'is_tag', 'is_tax', 'is_post_type_archive', 'is_search', 'is_404', 'is_author', 'is_date', 'is_day' ] as $fn ) {
 	eval( 'function ' . $fn . '() { return ! empty( $GLOBALS["wp_is"]["' . $fn . '"] ); }' );
 }
+function get_post_type( $id ) { $p = get_post( $id ); return $p ? $p->post_type : false; }
+function wp_get_post_terms( $id, $tax, $args = [] ) { return $GLOBALS['wp_post_terms'][ $id ][ $tax ] ?? []; }
+function get_queried_object_id() { $o = $GLOBALS['wp_queried']; return $o ? (int) ( $o->ID ?? 0 ) : 0; }
+function get_post_types( $args = [], $output = 'names' ) { return [ 'post' => (object) [ 'labels' => (object) [ 'name' => 'Posts' ] ], 'projects' => (object) [ 'labels' => (object) [ 'name' => 'پروژه‌ها' ] ] ]; }
 function in_the_loop() { return false; }
 function user_trailingslashit( $p ) { return rtrim( $p, '/' ) . '/'; }
 function wp_get_document_title() { return 'عنوان صفحه'; }
@@ -158,6 +169,7 @@ function number_format_i18n( $n ) { return (string) $n; }
 function wp_reset_test_state(): void {
 	$GLOBALS['wp_post_types'] = [];
 	$GLOBALS['wp_is'] = [];
+	$GLOBALS['wp_query_posts'] = null;
 	$GLOBALS['wp_query_vars'] = [];
 	$GLOBALS['wp_post_terms'] = [];
 	$GLOBALS['wp_object_taxonomies'] = [];
