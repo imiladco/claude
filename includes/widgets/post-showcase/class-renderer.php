@@ -159,6 +159,7 @@ final class Renderer {
 			'devices'  => $list,
 			'start'    => $c->start,
 			'loop'     => $c->loop,
+			'rotate'   => $c->rotate,
 			'autoplay' => (int) round( $c->autoplay * 1000 ),
 			'pause'    => $c->pause_on_hover,
 			'drag'     => $c->drag,

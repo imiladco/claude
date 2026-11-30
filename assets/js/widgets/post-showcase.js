@@ -37,7 +37,6 @@
 		} );
 		this.index = active > -1 ? active : 0;
 		this.el.style.setProperty( '--tk-ps-speed', ( this.cfg.speed >= 0 ? this.cfg.speed : 500 ) + 'ms' );
-		this.el.classList.toggle( 'is-side-activate', this.cfg.side !== 'link' );
 
 		this.bind();
 		this.refresh( true );
@@ -85,7 +84,7 @@
 	};
 
 	Showcase.prototype.maxIndex = function () {
-		return this.geometry( 0 ).max;
+		return this.isStatic() ? 0 : this.geometry( 0 ).max;
 	};
 
 	/**
@@ -94,8 +93,13 @@
 	 * کارت داشته باشد (هیچ‌وقت جای خالی). حرکت با FLIP: جای قبلی هر کارت
 	 * اندازه گرفته و از همان‌جا به جای تازه می‌لغزد.
 	 */
+	/** «ویژه وسط» بدون چرخش: سه کارت ثابت، بدون هیچ حرکتی (طرح دسکتاپ) */
+	Showcase.prototype.isStatic = function () {
+		return this.d.mode === 'spotlight' && ! this.cfg.rotate;
+	};
+
 	Showcase.prototype.circular = function () {
-		return this.d.mode === 'spotlight' && this.cfg.loop && this.slides.length >= 3;
+		return this.d.mode === 'spotlight' && this.cfg.rotate && this.cfg.loop && this.slides.length >= 3;
 	};
 
 	Showcase.prototype.apply = function ( animate ) {
@@ -154,6 +158,9 @@
 	};
 
 	Showcase.prototype.go = function ( index, animate ) {
+		if ( this.isStatic() ) {
+			return;
+		}
 		var max = this.maxIndex();
 		if ( index > max ) {
 			index = this.cfg.loop ? 0 : max;
@@ -241,13 +248,17 @@
 		this.slides = d.count ? this.all.slice( 0, d.count ) : this.all;
 		this.el.classList.toggle( 'is-spotlight', d.mode === 'spotlight' );
 		this.el.classList.toggle( 'is-slider', d.mode === 'slider' );
+		this.el.classList.toggle( 'is-static', this.isStatic() );
+		this.el.classList.toggle( 'is-side-activate', d.mode === 'spotlight' && ! this.isStatic() && this.cfg.side !== 'link' );
 
 		if ( first || changed ) {
 			// اسلایدر از اول؛ ویژه وسط از نقطهٔ شروع تنظیمات
-			var start = d.mode === 'spotlight' && this.cfg.start === 'second' && this.slides.length > 1 ? 1 : 0;
+			var start = d.mode === 'spotlight' && ( this.cfg.start === 'second' || ! this.cfg.rotate ) && this.slides.length > 1 ? 1 : 0;
 			this.index = first || changed ? start : this.index;
 		}
-		this.index = Math.min( this.index, this.maxIndex() );
+		if ( ! this.isStatic() ) {
+			this.index = Math.min( this.index, this.maxIndex() );
+		}
 		this.buildDots();
 		this.apply( false );
 	};
@@ -274,7 +285,7 @@
 				self.dragged = false;
 				return;
 			}
-			if ( self.d.mode !== 'spotlight' || self.cfg.side === 'link' ) {
+			if ( self.d.mode !== 'spotlight' || self.isStatic() || self.cfg.side === 'link' ) {
 				return;
 			}
 			var slide = e.target.closest && e.target.closest( '.tk-ps__slide' );
@@ -292,6 +303,9 @@
 				return;
 			}
 			var i = self.slides.indexOf( slide );
+			if ( self.isStatic() ) {
+				return;
+			}
 			if ( self.d.mode === 'spotlight' ) {
 				if ( i !== self.index ) {
 					self.go( i );

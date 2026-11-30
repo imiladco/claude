@@ -215,7 +215,7 @@ trait Content_Controls {
 				'spotlight' => [ 'title' => esc_html__( 'کارت ویژه وسط', 'tekto-core' ), 'icon' => 'eicon-slider-3d' ],
 				'slider'    => [ 'title' => esc_html__( 'اسلایدر یک‌شکل', 'tekto-core' ), 'icon' => 'eicon-slider-push' ],
 			],
-			'description'    => esc_html__( 'ویژه وسط: مقالهٔ وسط با کارت ویژه و پهن‌تر، کناری‌ها با کارت معمولی؛ با کلیک یا کشیدن، مقالهٔ دیگری وسط می‌آید. اسلایدر: همهٔ کارت‌ها یک قالب.', 'tekto-core' ),
+			'description'    => esc_html__( 'ویژه وسط: سه کارت ثابت، وسطی کارت ویژه و پهن‌تر، کناری‌ها کارت معمولی (طرح دسکتاپ). اسلایدر: کارت‌ها با کشیدن و نقطه‌ها جابه‌جا می‌شوند (طرح موبایل).', 'tekto-core' ),
 		] );
 
 		$this->add_responsive_control( 'center_width', [
@@ -295,6 +295,13 @@ trait Content_Controls {
 			'label' => esc_html__( 'رفتار اسلایدر', 'tekto-core' ),
 		] );
 
+		$this->add_control( 'spotlight_rotate', [
+			'label'       => esc_html__( 'چرخش در حالت «ویژه وسط»', 'tekto-core' ),
+			'type'        => Controls_Manager::SWITCHER,
+			'default'     => '',
+			'description' => esc_html__( 'خاموش (طرح): سه کارت ثابت و کلیک روی هر کارت مقاله را باز می‌کند. روشن: با کلیک روی کارت کناری، کشیدن یا فلش، کارت دیگری وسط می‌آید (برای بیش از ۳ مقاله).', 'tekto-core' ),
+		] );
+
 		$this->add_control( 'start', [
 			'label'       => esc_html__( 'شروع از', 'tekto-core' ),
 			'type'        => Controls_Manager::CHOOSE,
@@ -308,9 +315,10 @@ trait Content_Controls {
 		] );
 
 		$this->add_control( 'side_click', [
-			'label'   => esc_html__( 'کلیک روی کارت کناری', 'tekto-core' ),
-			'type'    => Controls_Manager::SELECT,
-			'default' => 'activate',
+			'label'     => esc_html__( 'کلیک روی کارت کناری', 'tekto-core' ),
+			'type'      => Controls_Manager::SELECT,
+			'default'   => 'activate',
+			'condition' => [ 'spotlight_rotate' => 'yes' ],
 			'options' => [
 				'activate' => esc_html__( 'آوردن به وسط', 'tekto-core' ),
 				'link'     => esc_html__( 'باز کردن مقاله', 'tekto-core' ),

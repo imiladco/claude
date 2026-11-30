@@ -65,6 +65,8 @@ final class Config {
 	/* رفتار */
 	public $start = 'second';
 	public $loop = true;
+	/** @var bool حالت «ویژه وسط» بچرخد؛ خاموش = سه کارت ثابت (طرح) */
+	public $rotate = false;
 	public $autoplay = 0;
 	public $pause_on_hover = true;
 	public $drag = true;
@@ -131,6 +133,7 @@ final class Config {
 
 		$c->start          = 'first' === ( $s['start'] ?? '' ) ? 'first' : 'second';
 		$c->loop           = $on( 'loop', true );
+		$c->rotate         = $on( 'spotlight_rotate', false );
 		$c->autoplay       = max( 0, min( 30, (float) ( $s['autoplay'] ?? 0 ) ) );
 		$c->pause_on_hover = $on( 'pause_on_hover', true );
 		$c->drag           = $on( 'drag', true );
@@ -160,7 +163,7 @@ final class Config {
 
 	/** شروع از دومی فقط وقتی حالت ویژه‌ای هست و بیش از یک مقاله */
 	public function start_index( int $count ): int {
-		return 'second' === $this->start && $count > 1 ? 1 : 0;
+		return ( 'second' === $this->start || ! $this->rotate ) && $count > 1 ? 1 : 0;
 	}
 
 	private static function ids( $raw ): array {

@@ -26,6 +26,7 @@ gap
 show_dots
 show_arrows
 section_behaviour
+spotlight_rotate
 start
 side_click
 drag

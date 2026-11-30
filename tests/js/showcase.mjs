@@ -40,7 +40,7 @@ const tests = {
 	},
 
 	'circular spotlight: the active card is always second, never an empty side'() {
-		const t = page( { count: 3 } );
+		const t = page( { count: 3, settings: { spotlight_rotate: 'yes' } } );
 		const order = () => t.qa( '.tk-ps__slide' ).map( ( s ) => s.style.order ).join( ',' );
 		assert.equal( order(), '0,1,2' );
 		t.q( '.tk-ps__arrow--next' ).click();
@@ -54,7 +54,7 @@ const tests = {
 	},
 
 	'without loop: linear, RTL translates to the right by one side step'() {
-		const t = page( { count: 5, settings: { loop: '', items_count: 5 } } );
+		const t = page( { count: 5, settings: { loop: '', items_count: 5, spotlight_rotate: 'yes' } } );
 		t.q( '.tk-ps__arrow--next' ).click();
 		assert.equal( t.active(), 2 );
 		const side = ( 1000 - 490 - 72 ) / 2;
@@ -63,7 +63,7 @@ const tests = {
 	},
 
 	'clicking a side card brings it to the centre instead of following its link'() {
-		const t = page( { count: 5 } );
+		const t = page( { count: 5, settings: { spotlight_rotate: 'yes' } } );
 		const link = t.qa( '.tk-ps__slide' )[ 2 ].querySelector( 'a' );
 		const ev = new t.w.MouseEvent( 'click', { bubbles: true, cancelable: true } );
 		link.dispatchEvent( ev );
@@ -76,7 +76,7 @@ const tests = {
 	},
 
 	'side click can be set to open the article'() {
-		const t = page( { count: 5, settings: { side_click: 'link' } } );
+		const t = page( { count: 5, settings: { side_click: 'link', spotlight_rotate: 'yes' } } );
 		const ev = new t.w.MouseEvent( 'click', { bubbles: true, cancelable: true } );
 		t.qa( '.tk-ps__slide' )[ 0 ].querySelector( 'a' ).dispatchEvent( ev );
 		assert.equal( ev.defaultPrevented, false );
@@ -84,25 +84,34 @@ const tests = {
 	},
 
 	'loop wraps around; without loop the arrows disable at the ends'() {
-		const t = page( { count: 3 } );
+		const t = page( { count: 3, settings: { spotlight_rotate: 'yes' } } );
 		t.q( '.tk-ps__arrow--next' ).click();
 		t.q( '.tk-ps__arrow--next' ).click();
 		assert.equal( t.active(), 0, 'after the last comes the first' );
 
-		const n = page( { count: 3, settings: { loop: '' } } );
+		const n = page( { count: 3, settings: { loop: '', spotlight_rotate: 'yes' } } );
 		n.q( '.tk-ps__arrow--next' ).click();
 		n.q( '.tk-ps__arrow--next' ).click();
 		assert.equal( n.active(), 2 );
 		assert.equal( n.q( '.tk-ps__arrow--next' ).disabled, true );
 	},
 
-	'desktop shows only its own count; mobile all six'() {
+	'desktop by default: three fixed cards, no movement, links open'() {
 		const t = page( { count: 6 } );
+		assert.ok( t.q( '.tk-ps' ).classList.contains( 'is-static' ) );
+		assert.equal( t.active(), 1, 'the middle card is the featured one' );
+		near( t.tx(), 0, 'exactly fills the width' );
+		assert.equal( t.qa( '.tk-ps__dot' ).length, 0, 'no dots' );
+		assert.equal( t.q( '.tk-ps__arrow--next' ).hidden, true, 'no arrows' );
+		const ev = new t.w.MouseEvent( 'click', { bubbles: true, cancelable: true } );
+		t.qa( '.tk-ps__slide' )[ 0 ].querySelector( 'a' ).dispatchEvent( ev );
+		assert.equal( ev.defaultPrevented, false, 'side card opens its article' );
+		assert.equal( t.active(), 1 );
 		t.q( '.tk-ps__arrow--next' ).click();
-		t.q( '.tk-ps__arrow--next' ).click();
-		assert.equal( t.active(), 0, 'three on desktop: after the third comes the first' );
+		assert.equal( t.active(), 1, 'nothing moves' );
+
 		const m = page( { count: 6 }, 390 );
-		assert.equal( m.qa( '.tk-ps__dot' ).length, 6 );
+		assert.equal( m.qa( '.tk-ps__dot' ).length, 6, 'mobile slider: all six' );
 	},
 
 	'mobile slider: starts at the first, one card per view, dots for every slide'() {
