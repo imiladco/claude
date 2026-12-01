@@ -171,6 +171,10 @@ final class Term_Facets {
 		if ( '' !== $term ) {
 			$args[ List_Search::VAR ] = $term;
 		}
+		$price = List_Price::requested();
+		if ( $price ) {
+			$args[ List_Price::VAR ] = $price;
+		}
 
 		return $args;
 	}

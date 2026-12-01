@@ -162,11 +162,24 @@ class TK_Test_WPDB {
 		}
 		return $rows;
 	}
+	/** فقط MIN/MAX قیمت برای فیلتر قیمت (wc_prices[id] = [min, max]) */
+	public function get_row( $sql ) {
+		preg_match( '/IN \(([0-9,]+)\)/', $sql, $m );
+		$ids = array_map( 'intval', explode( ',', $m[1] ?? '' ) );
+		$lo  = null; $hi = null;
+		foreach ( $ids as $id ) {
+			if ( isset( $GLOBALS['wc_prices'][ $id ] ) ) {
+				$lo = null === $lo ? $GLOBALS['wc_prices'][ $id ][0] : min( $lo, $GLOBALS['wc_prices'][ $id ][0] );
+				$hi = null === $hi ? $GLOBALS['wc_prices'][ $id ][1] : max( $hi, $GLOBALS['wc_prices'][ $id ][1] );
+			}
+		}
+		return (object) [ 'lo' => $lo, 'hi' => $hi ];
+	}
 	public function esc_like( $t ) { return addcslashes( $t, '_%\\' ); }
 	public function prepare( $q, ...$a ) {
 		if ( isset( $a[0] ) && is_array( $a[0] ) ) { $a = $a[0]; }
 		$i = 0;
-		return preg_replace_callback( '/%[sd]/', function ( $m ) use ( &$i, $a ) { $v = $a[ $i++ ] ?? ''; return '%d' === $m[0] ? (string) (int) $v : "'" . addslashes( (string) $v ) . "'"; }, $q );
+		return preg_replace_callback( '/%[sdf]/', function ( $m ) use ( &$i, $a ) { $v = $a[ $i++ ] ?? ''; return '%d' === $m[0] ? (string) (int) $v : ( '%f' === $m[0] ? sprintf( '%F', (float) $v ) : "'" . addslashes( (string) $v ) . "'" ); }, $q );
 	}
 }
 function current_user_can( $cap, ...$a ) { return in_array( $cap, $GLOBALS['wp_current_caps'] ?? [], true ); }

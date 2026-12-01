@@ -208,7 +208,7 @@ final class List_Search {
 
 	/** این درخواست جستجو یا فیلتر طبقه‌بندی دارد؟ */
 	public static function has_conditions(): bool {
-		return '' !== self::requested() || (bool) List_Terms::requested();
+		return '' !== self::requested() || (bool) List_Terms::requested() || null !== List_Price::requested();
 	}
 
 	/** فهرست اصلی این درخواست شرط گرفته؟ (فیلتر request علامت زده) */
@@ -228,6 +228,10 @@ final class List_Search {
 		if ( $clauses ) {
 			$args['tax_query'] = List_Terms::merge( $args['tax_query'] ?? [], $clauses ); // phpcs:ignore WordPress.DB.SlowDBQuery
 		}
+		$price = List_Price::requested();
+		if ( $price ) {
+			$args[ List_Price::VAR ] = $price;
+		}
 
 		return $args;
 	}
@@ -244,6 +248,10 @@ final class List_Search {
 		$clauses = List_Terms::clauses();
 		if ( $clauses ) {
 			$query->set( 'tax_query', List_Terms::merge( $query->get( 'tax_query' ), $clauses ) );
+		}
+		$price = List_Price::requested();
+		if ( $price ) {
+			$query->set( List_Price::VAR, $price );
 		}
 		$query->set( self::MARK, 1 );
 	}

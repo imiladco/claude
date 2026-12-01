@@ -45,6 +45,7 @@ final class Plugin {
 		Integrations\List_Source::hook();
 		Integrations\List_Search::hook();
 		Integrations\Term_Facets::hook();
+		Integrations\List_Price::hook();
 		Reviews\Rest::hook();
 
 		if ( Requirements::has( 'woocommerce' ) ) {

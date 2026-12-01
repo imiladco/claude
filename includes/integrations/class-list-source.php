@@ -202,7 +202,7 @@ final class List_Source {
 	public static function jet_ids( array $elements ): array {
 		$out = [];
 		foreach ( $elements as $el ) {
-			if ( in_array( $el['widgetType'] ?? '', [ 'tekto-loop-pagination', 'tekto-product-search', 'tekto-product-filter' ], true ) && self::JET === ( $el['settings']['source'] ?? '' ) ) {
+			if ( in_array( $el['widgetType'] ?? '', [ 'tekto-loop-pagination', 'tekto-product-search', 'tekto-product-filter', 'tekto-price-filter' ], true ) && self::JET === ( $el['settings']['source'] ?? '' ) ) {
 				$id = absint( $el['settings']['jet_query'] ?? 0 );
 				if ( $id ) {
 					$out[ $id ] = $id;

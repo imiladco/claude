@@ -1,0 +1,218 @@
+/**
+ * «فیلتر قیمت» (.tk-pr) — کادر و عنوان از product-filter.css (.tk-pf)،
+ * این‌جا نوار دوسر، مبلغ‌ها و خانه‌های از/تا. پیش‌فرض‌ها از طرح.
+ */
+
+.tk-pr {
+	--tk-pr-track: 6px;
+	--tk-pr-track-c: #efedf0;
+	--tk-pr-range-c: #ff491a;
+	--tk-pr-thumb: 22px;
+	--tk-pr-thumb-border: 3px;
+	--tk-pr-thumb-edge: #ff491a;
+	--tk-pr-thumb-fill: #fff;
+	--tk-pr-halo: rgba(255, 73, 26, .15);
+	--tk-pr-head-space: 32px;
+	--tk-pr-label-w: auto;
+}
+
+.tk-pr .tk-pr__panel {
+	padding-top: var(--tk-pr-head-space);
+}
+
+.tk-pr .tk-pr__panel.is-untitled {
+	padding-top: 0;
+}
+
+/* ---------- نوار دوسر: دو range روی هم؛ فقط دستگیره‌ها کلیک می‌گیرند ---------- */
+
+.tk-pr .tk-pr__slider {
+	position: relative;
+	height: var(--tk-pr-thumb);
+	margin: 0 calc(var(--tk-pr-thumb) / 2);
+}
+
+.tk-pr .tk-pr__track {
+	position: absolute;
+	top: 50%;
+	inset-inline: calc(var(--tk-pr-thumb) / -2);
+	height: var(--tk-pr-track);
+	border-radius: var(--tk-pr-track);
+	background: var(--tk-pr-track-c);
+	transform: translateY(-50%);
+}
+
+.tk-pr .tk-pr__range {
+	position: absolute;
+	top: 50%;
+	inset-inline-start: var(--tk-lo);
+	inset-inline-end: calc(100% - var(--tk-hi));
+	height: var(--tk-pr-track);
+	border-radius: var(--tk-pr-track);
+	background: var(--tk-pr-range-c);
+	transform: translateY(-50%);
+}
+
+.tk-pr .tk-pr__thumb {
+	position: absolute;
+	top: 0;
+	inset-inline: calc(var(--tk-pr-thumb) / -2);
+	width: calc(100% + var(--tk-pr-thumb));
+	height: var(--tk-pr-thumb);
+	margin: 0;
+	padding: 0;
+	border: 0;
+	background: transparent;
+	outline: none;
+	pointer-events: none;
+	-webkit-appearance: none;
+	appearance: none;
+}
+
+.tk-pr .tk-pr__thumb::-webkit-slider-runnable-track {
+	height: var(--tk-pr-thumb);
+	background: transparent;
+	border: 0;
+}
+
+.tk-pr .tk-pr__thumb::-moz-range-track {
+	height: var(--tk-pr-thumb);
+	background: transparent;
+	border: 0;
+}
+
+.tk-pr .tk-pr__thumb::-webkit-slider-thumb {
+	box-sizing: border-box;
+	width: var(--tk-pr-thumb);
+	height: var(--tk-pr-thumb);
+	border: var(--tk-pr-thumb-border) solid var(--tk-pr-thumb-edge);
+	border-radius: 50%;
+	background: var(--tk-pr-thumb-fill);
+	cursor: grab;
+	pointer-events: auto;
+	transition: box-shadow .18s, transform .18s;
+	-webkit-appearance: none;
+	appearance: none;
+}
+
+.tk-pr .tk-pr__thumb::-moz-range-thumb {
+	box-sizing: border-box;
+	width: var(--tk-pr-thumb);
+	height: var(--tk-pr-thumb);
+	border: var(--tk-pr-thumb-border) solid var(--tk-pr-thumb-edge);
+	border-radius: 50%;
+	background: var(--tk-pr-thumb-fill);
+	cursor: grab;
+	pointer-events: auto;
+	transition: box-shadow .18s, transform .18s;
+}
+
+.tk-pr .tk-pr__thumb:active::-webkit-slider-thumb,
+.tk-pr .tk-pr__thumb:focus-visible::-webkit-slider-thumb {
+	box-shadow: 0 0 0 8px var(--tk-pr-halo);
+	cursor: grabbing;
+	transform: scale(1.08);
+}
+
+.tk-pr .tk-pr__thumb:active::-moz-range-thumb,
+.tk-pr .tk-pr__thumb:focus-visible::-moz-range-thumb {
+	box-shadow: 0 0 0 8px var(--tk-pr-halo);
+	cursor: grabbing;
+}
+
+/* دستگیره‌ای که الان کشیده می‌شود روی دیگری (وقتی روی هم افتاده‌اند) */
+.tk-pr .tk-pr__thumb.is-top {
+	z-index: 2;
+}
+
+/* ---------- مبلغ زیر نوار ---------- */
+
+.tk-pr .tk-pr__labels {
+	display: flex;
+	justify-content: space-between;
+	gap: 12px;
+	margin-top: 28px;
+	color: #0c090c;
+	font-size: 16px;
+	line-height: 1.6;
+	unicode-bidi: isolate;
+}
+
+/* ---------- خانه‌های از / تا ---------- */
+
+.tk-pr .tk-pr__fields {
+	display: flex;
+	flex-direction: column;
+	gap: 20px;
+	margin-top: 40px;
+}
+
+.tk-pr .tk-pr__field {
+	display: flex;
+	align-items: center;
+	gap: 16px;
+}
+
+.tk-pr .tk-pr__label {
+	flex: 0 0 var(--tk-pr-label-w);
+	min-width: 64px;
+	margin: 0;
+	color: #79697b;
+	font-size: 15px;
+	white-space: nowrap;
+}
+
+.tk-pr .tk-pr__box {
+	display: flex;
+	flex: 1 1 auto;
+	align-items: center;
+	gap: 8px;
+	box-sizing: border-box;
+	min-width: 0;
+	height: 56px;
+	padding: 0 16px;
+	border: 1px solid #e7e4e7;
+	border-radius: 8px;
+	background: #fff;
+	cursor: text;
+	transition: border-color .18s, background-color .18s;
+}
+
+.tk-pr .tk-pr__box:focus-within {
+	border-color: #e7e4e7;
+	background: #fafafa;
+}
+
+.tk-pr .tk-pr__input,
+.tk-pr .tk-pr__input:focus {
+	flex: 1 1 auto;
+	min-width: 0;
+	height: auto;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	background: transparent;
+	box-shadow: none;
+	color: #0c090c;
+	caret-color: #ff491a;
+	font: inherit;
+	font-size: 16px;
+	text-align: end;
+	outline: none;
+}
+
+.tk-pr .tk-pr__suffix {
+	flex: 0 0 auto;
+	color: #79697b;
+	font-size: 15px;
+}
+
+.tk-pr .tk-pr__apply {
+	margin-top: 4px;
+}
+
+@media (max-width: 767px) {
+	.tk-pr .tk-pr__input {
+		font-size: 16px; /* iOS زوم نکند */
+	}
+}
