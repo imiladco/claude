@@ -104,8 +104,10 @@ test( 'price widget values: edges rounded to their own size (never stuck at zero
 	T::eq( '۱۲٫۸', Renderer::number( 12.8, true ) );
 } );
 
-test( 'price amounts: thousand / million / billion each with its own unit', function () {
-	$c = Config::from_settings( [] );
+test( 'price amounts: plain number + currency by default; words optional', function () {
+	T::eq( '۱۲,۸۰۰,۰۰۰ تومان', Renderer::money( 12800000, Config::from_settings( [] ) ), 'default: full number' );
+	T::eq( '۳۷۳,۵۰۰ تومان', Renderer::money( 373500, Config::from_settings( [] ) ) );
+	$c = Config::from_settings( [ 'unit' => 'auto' ] );
 	T::eq( '۰ تومان', Renderer::money( 0, $c ) );
 	T::eq( '۹۵۰ تومان', Renderer::money( 950, $c ) );
 	T::eq( '۷۰۰ هزار تومان', Renderer::money( 700000, $c ) );
@@ -133,8 +135,8 @@ test( 'price widget markup: like the design, synced, accessible', function () {
 	T::contains( 'data-tk-sync="archive"', $html );
 	T::contains( '<span class="tk-pf__title" id="tk-pr-w123-title">محدوده قیمت</span>', $html );
 	T::contains( 'style="--tk-lo:13.793%;--tk-hi:100%"', $html );
-	T::contains( '<input type="range" class="tk-pr__thumb tk-pr__thumb--min" min="0" max="1000" step="any" value="137.931" aria-label="کمترین قیمت" aria-valuetext="۲۰۰ هزار تومان">', $html );
-	T::contains( '<span class="tk-pr__lo">۲۰۰ هزار تومان</span><span class="tk-pr__hi">۷۰۰ هزار تومان</span>', $html );
+	T::contains( '<input type="range" class="tk-pr__thumb tk-pr__thumb--min" min="0" max="1000" step="any" value="137.931" aria-label="کمترین قیمت" aria-valuetext="۲۰۰,۰۰۰ تومان">', $html );
+	T::contains( '<span class="tk-pr__lo">۲۰۰,۰۰۰ تومان</span><span class="tk-pr__hi">۷۰۰,۰۰۰ تومان</span>', $html );
 	T::contains( '<label class="tk-pr__label" for="tk-pr-w123-min">از قیمت :</label>', $html );
 	T::contains( 'inputmode="numeric" autocomplete="off" name="tk_pmin" value="۲۰۰,۰۰۰"><span class="tk-pr__suffix">تومان</span>', $html );
 	T::contains( '<input type="hidden" name="tk_pu" value="1">', $html );
@@ -153,7 +155,7 @@ test( 'price widget markup: like the design, synced, accessible', function () {
 	$GLOBALS['wp_transients'] = [];
 	$_GET = [];
 	T::eq( '', pr_render() );
-	T::contains( '۷۰۰ هزار تومان', pr_render( [], true ) );
+	T::contains( '۷۰۰,۰۰۰ تومان', pr_render( [], true ) );
 } );
 
 
@@ -181,11 +183,12 @@ test( 'price bounds: in-stock products only (option), selection covering the ran
 test( 'price units follow the store currency: letters and zeros always match the product prices', function () {
 	pr_fixture();
 	T::eq( [ 'تومان', 1 ], Config::currency() );
-	T::eq( '۶۸۵ هزار تومان', Renderer::money( 685000, Config::from_settings( [] ) ) );
+	T::eq( '۶۸۵,۰۰۰ تومان', Renderer::money( 685000, Config::from_settings( [] ) ) );
 
 	$GLOBALS['wc_settings']['code']   = 'IRR';
 	$GLOBALS['wc_settings']['symbol'] = 'ریال';
-	T::eq( '۶۸۵ هزار ریال', Renderer::money( 685000, Config::from_settings( [] ) ), 'rial store: «thousand rial», not «thousand toman»' );
+	T::eq( '۶۸۵ هزار ریال', Renderer::money( 685000, Config::from_settings( [ 'unit' => 'auto' ] ) ), 'rial store: «thousand rial», not «thousand toman»' );
+	T::eq( '۶۸۵,۰۰۰ ریال', Renderer::money( 685000, Config::from_settings( [] ) ) );
 	T::eq( 'ریال', Config::from_settings( [] )->input_suffix );
 
 	// «هزار تومان» ووکامرس فارسی: قیمت ذخیره‌شدهٔ ۲,۲۲۴ یعنی ۲ میلیون و ۲۲۴ هزار تومان
@@ -197,7 +200,7 @@ test( 'price units follow the store currency: letters and zeros always match the
 	$c = Config::from_settings( [] );
 	$v = Renderer::values( $c, false );
 	T::eq( [ 370000.0, 30000000.0 ], [ $v['min'], $v['max'] ] );
-	T::eq( '۲ میلیون و ۲۲۴ هزار تومان', Renderer::money( 2224000, $c ) );
+	T::eq( '۲,۲۲۴,۰۰۰ تومان', Renderer::money( 2224000, $c ), 'thousand-toman store shown in full toman' );
 	T::contains( '<input type="hidden" name="tk_pu" value="0.001">', pr_render() );
 
 	$GLOBALS['wc_settings']['code']   = 'USD';
@@ -213,7 +216,7 @@ test( 'price units follow the store currency: letters and zeros always match the
 	$GLOBALS['wp_current_caps'] = [ 'edit_theme_options' ];
 	$html = pr_render();
 	T::contains( 'tk-pr-why', $html );
-	T::contains( '120,000 تومان تا 700,000 تومان — در نوار: ۱۲۰ هزار تومان تا ۷۰۰ هزار تومان', $html );
+	T::contains( '120,000 تومان تا 700,000 تومان — در نوار: ۱۲۰,۰۰۰ تومان تا ۷۰۰,۰۰۰ تومان', $html );
 	unset( $GLOBALS['wp_current_caps'] );
 	T::not_contains( 'tk-pr-why', pr_render(), 'visitors never see it' );
 } );

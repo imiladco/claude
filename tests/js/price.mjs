@@ -78,7 +78,7 @@ const tests = {
 	async 'dragging updates amounts, boxes and the bar live; release applies (store units, page 1)'() {
 		const t = setup();
 		t.slide( 'min', 137.931, false );
-		assert.equal( t.q( '.tk-pr__lo' ).textContent, '۲۰۰ هزار تومان' );
+		assert.equal( t.q( '.tk-pr__lo' ).textContent, '۲۰۰,۰۰۰ تومان' );
 		assert.equal( t.q( '.tk-pr__input--min' ).value, '۲۰۰,۰۰۰' );
 		assert.match( t.q( '.tk-pr__slider' ).style.getPropertyValue( '--tk-lo' ), /^13\.79/ );
 		assert.equal( t.calls.length, 0, 'no request while dragging' );
@@ -95,18 +95,18 @@ const tests = {
 	async 'middle of the bar is rounded to its own size; the ends are exact'() {
 		const t = setup();
 		t.slide( 'max', 500, false );
-		assert.equal( t.q( '.tk-pr__hi' ).textContent, '۴۱۰ هزار تومان', '120k + 290k, rounded to 10k' );
+		assert.equal( t.q( '.tk-pr__hi' ).textContent, '۴۱۰,۰۰۰ تومان', '120k + 290k, rounded to 10k' );
 		t.slide( 'max', 1000, false );
-		assert.equal( t.q( '.tk-pr__hi' ).textContent, '۷۰۰ هزار تومان' );
+		assert.equal( t.q( '.tk-pr__hi' ).textContent, '۷۰۰,۰۰۰ تومان' );
 		t.slide( 'min', 0, false );
-		assert.equal( t.q( '.tk-pr__lo' ).textContent, '۱۲۰ هزار تومان' );
+		assert.equal( t.q( '.tk-pr__lo' ).textContent, '۱۲۰,۰۰۰ تومان' );
 	},
 
 	async 'smart (log) scale: the cheap end gets more room'() {
 		const t = setup( 'https://shop.test/shop/', widget );
 		assert.equal( t.q( 'form.tk-pr' ).tektoPrice.cfg.scale, 'log' );
 		t.slide( 'max', 500, false );
-		assert.equal( t.q( '.tk-pr__hi' ).textContent, '۲۹۰ هزار تومان', 'geometric middle of 120k–700k' );
+		assert.equal( t.q( '.tk-pr__hi' ).textContent, '۲۹۰,۰۰۰ تومان', 'geometric middle of 120k–700k' );
 	},
 
 	async 'handles never cross'() {
@@ -121,17 +121,17 @@ const tests = {
 		const t = setup();
 		const min = t.q( '.tk-pr__thumb--min' );
 		min.dispatchEvent( new t.w.KeyboardEvent( 'keydown', { key: 'ArrowUp', bubbles: true, cancelable: true } ) );
-		assert.equal( t.q( '.tk-pr__lo' ).textContent, '۱۲۵ هزار تومان' );
+		assert.equal( t.q( '.tk-pr__lo' ).textContent, '۱۲۵,۰۰۰ تومان' );
 		min.dispatchEvent( new t.w.KeyboardEvent( 'keydown', { key: 'End', bubbles: true, cancelable: true } ) );
-		assert.equal( t.q( '.tk-pr__lo' ).textContent, '۶۸۰ هزار تومان', 'End stops one rounded step (20k at this size) before the max handle' );
+		assert.equal( t.q( '.tk-pr__lo' ).textContent, '۶۸۰,۰۰۰ تومان', 'End stops one rounded step (20k at this size) before the max handle' );
 	},
 
-	async 'typing: live thousands separators and the amount in words; Enter applies; clamped; swapped'() {
+	async 'typing: live thousands separators and the amount under the bar; Enter applies; clamped; swapped'() {
 		const t = setup();
 		const lo = t.q( '.tk-pr__input--min' );
 		t.type( lo, '4500000' );
 		assert.equal( lo.value, '۴,۵۰۰,۰۰۰', 'separators while typing' );
-		assert.equal( t.q( '.tk-pr__lo' ).textContent, '۴ میلیون و ۵۰۰ هزار تومان', 'amount in words while typing' );
+		assert.equal( t.q( '.tk-pr__lo' ).textContent, '۴,۵۰۰,۰۰۰ تومان', 'amount under the bar while typing' );
 		t.type( lo, '۴۵۰۰۰۰' );
 		assert.equal( lo.value, '۴۵۰,۰۰۰' );
 		lo.dispatchEvent( new t.w.KeyboardEvent( 'keydown', { key: 'Enter', bubbles: true } ) );
@@ -139,7 +139,7 @@ const tests = {
 		await flush();
 		assert.equal( new URL( t.calls[ 0 ] ).searchParams.get( 'min_price' ), '450000' );
 		assert.equal( lo.value, '۴۵۰,۰۰۰' );
-		assert.equal( t.q( '.tk-pr__lo' ).textContent, '۴۵۰ هزار تومان' );
+		assert.equal( t.q( '.tk-pr__lo' ).textContent, '۴۵۰,۰۰۰ تومان' );
 
 		const hi = t.q( '.tk-pr__input--max' );
 		t.type( hi, '99999999' );
@@ -194,13 +194,13 @@ const tests = {
 		assert.equal( new URL( t.calls[ 0 ] ).searchParams.get( 'min_price' ), '250000' );
 	},
 
-	async '«thousand toman» store: words in toman, params back in the store unit'() {
+	async '«thousand toman» store: full toman, params back in the store unit'() {
 		const t = setup( 'https://shop.test/shop/', thousandToman );
-		assert.equal( t.q( '.tk-pr__lo' ).textContent, '۳۷۰ هزار تومان', 'cheapest 373.5 thousand → 370 thousand, not zero' );
-		assert.equal( t.q( '.tk-pr__hi' ).textContent, '۳۰ میلیون تومان' );
+		assert.equal( t.q( '.tk-pr__lo' ).textContent, '۳۷۰,۰۰۰ تومان', 'cheapest 373.5 thousand → 370 thousand, not zero' );
+		assert.equal( t.q( '.tk-pr__hi' ).textContent, '۳۰,۰۰۰,۰۰۰ تومان' );
 		const lo = t.q( '.tk-pr__input--min' );
 		t.type( lo, '2224000' );
-		assert.equal( t.q( '.tk-pr__lo' ).textContent, '۲ میلیون و ۲۲۴ هزار تومان' );
+		assert.equal( t.q( '.tk-pr__lo' ).textContent, '۲,۲۲۴,۰۰۰ تومان' );
 		lo.dispatchEvent( new t.w.KeyboardEvent( 'keydown', { key: 'Enter', bubbles: true } ) );
 		await wait( 300 );
 		await flush();
@@ -226,7 +226,7 @@ const tests = {
 		assert.ok( pr, 'new widget is live' );
 		assert.equal( pr.cfg.min, 350000, 'new lower end' );
 		assert.equal( pr.cfg.max, 700000, 'new upper end' );
-		assert.equal( w.document.querySelector( '.tk-pr__lo' ).textContent, '۳۵۰ هزار تومان' );
+		assert.equal( w.document.querySelector( '.tk-pr__lo' ).textContent, '۳۵۰,۰۰۰ تومان' );
 		assert.equal( w.document.querySelector( '.tk-pr__input--min' ).value, '۳۵۰,۰۰۰' );
 		assert.equal( w.document.querySelector( '.tk-pr .tk-pf__group' ).classList.contains( 'is-open' ), false, 'stays closed as the user left it' );
 	},

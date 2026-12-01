@@ -60,11 +60,11 @@ class Price_Filter extends Widget_Base {
 		$this->add_control( 'unit', [
 			'label'       => esc_html__( 'نمایش مبلغ', 'tekto-core' ),
 			'type'        => Controls_Manager::SELECT,
-			'default'     => 'auto',
+			'default'     => 'full',
 			'options'     => [
-				'auto'    => esc_html__( 'هوشمند: «۱۲ میلیون و ۸۰۰ هزار تومان»', 'tekto-core' ),
+				'full'    => esc_html__( 'عدد کامل: «۱۲,۸۰۰,۰۰۰ تومان»', 'tekto-core' ),
+				'auto'    => esc_html__( 'با حروف: «۱۲ میلیون و ۸۰۰ هزار تومان»', 'tekto-core' ),
 				'compact' => esc_html__( 'کوتاه: «۱۲٫۸ میلیون تومان»', 'tekto-core' ),
-				'full'    => esc_html__( 'کامل: «۱۲٬۸۰۰٬۰۰۰ تومان»', 'tekto-core' ),
 				'1000'    => esc_html__( 'همه به هزار: «۱۲٬۸۰۰ هزار تومان»', 'tekto-core' ),
 				'1000000' => esc_html__( 'همه به میلیون: «۱۲٫۸ میلیون تومان»', 'tekto-core' ),
 			],

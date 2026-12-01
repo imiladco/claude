@@ -30,7 +30,7 @@ final class Config {
 	 *  full     «۱۲٬۸۰۰٬۰۰۰ تومان»
 	 *  1000 / 1000000  همه به «هزار …» یا «میلیون …»
 	 */
-	public $mode = 'auto';
+	public $mode = 'full';
 	/** نام واحد پول فروشگاه بدون «هزار» (تومان، ریال، $…) و ضریبِ «هزار» خودش */
 	public $currency = '';
 	public $currency_factor = 1;
@@ -78,7 +78,7 @@ final class Config {
 		$c->collapsible = $on( 'collapsible', true );
 		$c->state       = in_array( $s['state'] ?? '', [ 'closed', 'closed_mobile' ], true ) ? $s['state'] : 'open';
 
-		$mode    = (string) ( $s['unit'] ?? 'auto' );
+		$mode    = (string) ( $s['unit'] ?? 'full' );
 		$c->mode = '1' === $mode ? 'full' : ( in_array( $mode, [ 'auto', 'compact', 'full', '1000', '1000000' ], true ) ? $mode : 'auto' );
 		[ $c->currency, $c->currency_factor ] = self::currency();
 		$c->currency = $text( 'label_suffix', $c->currency );
