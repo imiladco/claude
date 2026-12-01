@@ -76,8 +76,7 @@ final class Trail {
 				break;
 
 			case Context::BLOG:
-				$blog = (int) get_option( 'page_for_posts' );
-				$this->add( $blog ? get_the_title( $blog ) : __( 'وبلاگ', 'tekto-core' ), $blog ? (string) get_permalink( $blog ) : '', 'blog' );
+				$this->blog( true );
 				break;
 
 			case Context::SINGULAR:
@@ -145,9 +144,8 @@ final class Trail {
 			}
 			$this->post_terms( $post, $this->c->product_taxonomy );
 		} elseif ( 'post' === $type ) {
-			$blog = (int) get_option( 'page_for_posts' );
-			if ( $this->c->blog_step && $blog && 'page' === get_option( 'show_on_front' ) ) {
-				$this->add( get_the_title( $blog ), (string) get_permalink( $blog ), 'blog' );
+			if ( $this->c->blog_step ) {
+				$this->blog();
 			}
 			$this->post_terms( $post, $this->c->post_taxonomy );
 		} elseif ( 'page' === $type ) {
@@ -185,10 +183,7 @@ final class Trail {
 		if ( in_array( 'product', $for, true ) && $this->c->shop_step ) {
 			$this->add( $this->shop_label(), $this->shop_url(), 'shop' );
 		} elseif ( in_array( 'post', $for, true ) && $this->c->blog_step ) {
-			$blog = (int) get_option( 'page_for_posts' );
-			if ( $blog && 'page' === get_option( 'show_on_front' ) ) {
-				$this->add( get_the_title( $blog ), (string) get_permalink( $blog ), 'blog' );
-			}
+			$this->blog();
 		}
 
 		$this->term_path( $term, true );
@@ -306,6 +301,39 @@ final class Trail {
 		}
 
 		return true;
+	}
+
+	/**
+	 * پلهٔ «وبلاگ»: لینک دلخواه ویجت، وگرنه برگهٔ نوشته‌ها (تنظیمات › خواندن).
+	 * بدون هیچ‌کدام فقط وقتی متن دلخواه داده شده (بدون لینک) — یا وقتی خودِ
+	 * صفحهٔ وبلاگ است. اگر آیتم سفارشی‌ای با همین نام یا لینک قبلاً آمده،
+	 * تکرار نمی‌شود.
+	 */
+	private function blog( bool $here = false ): void {
+		$page = (int) get_option( 'page_for_posts' );
+		$page = $page && 'page' === get_option( 'show_on_front' ) ? $page : 0;
+		$url  = '' !== $this->c->blog_url ? $this->c->blog_url : ( $page ? (string) get_permalink( $page ) : '' );
+
+		if ( '' !== $this->c->blog_text ) {
+			$label = $this->c->blog_text;
+		} elseif ( $page ) {
+			$label = (string) get_the_title( $page );
+		} elseif ( '' !== $url || $here ) {
+			$label = __( 'وبلاگ', 'tekto-core' );
+		} else {
+			return;
+		}
+
+		$key = static function ( string $u ): string {
+			return untrailingslashit( preg_replace( '#^https?://#', '', $u ) );
+		};
+		foreach ( $this->crumbs as $crumb ) {
+			if ( $crumb['label'] === $label || ( '' !== $url && '' !== $crumb['url'] && $key( $crumb['url'] ) === $key( $url ) && 'home' !== $crumb['kind'] ) ) {
+				return;
+			}
+		}
+
+		$this->add( $label, $url, 'blog' );
 	}
 
 	private function shop_label(): string {

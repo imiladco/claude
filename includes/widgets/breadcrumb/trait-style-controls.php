@@ -26,6 +26,7 @@ trait Style_Controls {
 		$this->register_layout_style();
 		$this->register_items_style();
 		$this->register_current_style();
+		$this->register_parent_style();
 		$this->register_home_style();
 		$this->register_sep_style();
 		$this->register_more_style();
@@ -216,6 +217,59 @@ trait Style_Controls {
 			'label'     => esc_html__( 'رنگ حاشیه', 'tekto-core' ),
 			'type'      => Controls_Manager::COLOR,
 			'selectors' => [ $current => 'border-color: {{VALUE}};' ],
+		] );
+
+		$this->end_controls_section();
+	}
+
+	/* ---------------- آخرین والد (مثلاً دستهٔ نوشته) ---------------- */
+
+	private function register_parent_style(): void {
+		$this->start_controls_section( 'section_style_parent', [
+			'label' => esc_html__( 'آخرین دسته (والدِ صفحهٔ فعلی)', 'tekto-core' ),
+			'tab'   => Controls_Manager::TAB_STYLE,
+		] );
+
+		$this->add_control( 'parent_note', [
+			'type'            => Controls_Manager::RAW_HTML,
+			'raw'             => esc_html__( 'آخرین حلقهٔ لینک‌دار پیش از صفحهٔ فعلی؛ در نوشته همان دستهٔ نوشته (خانه › وبلاگ › «دسته»). خالی = مثل بقیهٔ آیتم‌ها. «خانه» را شامل نمی‌شود.', 'tekto-core' ),
+			'content_classes' => 'elementor-descriptor',
+		] );
+
+		$parent = '{{WRAPPER}} .tk-bc__item.is-parent:not(.is-current):not(.is-home) > .tk-bc__link';
+
+		$this->add_group_control( Group_Control_Typography::get_type(), [
+			'name'     => 'parent_typography',
+			'selector' => $parent,
+		] );
+
+		$this->start_controls_tabs( 'parent_tabs' );
+		foreach ( [
+			'normal' => [ esc_html__( 'عادی', 'tekto-core' ), $parent ],
+			'hover'  => [ esc_html__( 'هاور', 'tekto-core' ), $parent . ':hover, ' . $parent . ':focus-visible' ],
+		] as $state => [ $label, $selector ] ) {
+			$suffix = 'normal' === $state ? '' : '_' . $state;
+			$this->start_controls_tab( 'parent_tab_' . $state, [ 'label' => $label ] );
+			foreach ( [
+				'color' => [ esc_html__( 'رنگ متن', 'tekto-core' ), 'color' ],
+				'bg'    => [ esc_html__( 'پس‌زمینه', 'tekto-core' ), 'background-color' ],
+				'edge'  => [ esc_html__( 'رنگ حاشیه', 'tekto-core' ), 'border-color' ],
+			] as $prop => [ $prop_label, $css ] ) {
+				$this->add_control( 'parent_' . $prop . $suffix, [
+					'label'     => $prop_label,
+					'type'      => Controls_Manager::COLOR,
+					'selectors' => [ $selector => $css . ': {{VALUE}};' ],
+				] );
+			}
+			$this->end_controls_tab();
+		}
+		$this->end_controls_tabs();
+
+		$this->add_control( 'parent_underline', [
+			'label'     => esc_html__( 'زیرخط', 'tekto-core' ),
+			'type'      => Controls_Manager::SWITCHER,
+			'selectors' => [ $parent => 'text-decoration: underline; text-underline-offset: .3em;' ],
+			'separator' => 'before',
 		] );
 
 		$this->end_controls_section();

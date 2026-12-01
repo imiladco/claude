@@ -125,3 +125,4 @@ function wp_handle_comment_submission( $data ) {
 function selected( $a, $b = true, $echo = true ) { $r = (string) $a === (string) $b ? ' selected=\'selected\'' : ''; if ( $echo ) { echo $r; } return $r; }
 function remove_filter( $hook, $cb ) { $GLOBALS['wp_filters'][ $hook ] = array_values( array_filter( $GLOBALS['wp_filters'][ $hook ] ?? [], function ( $x ) use ( $cb ) { return $x !== $cb; } ) ); return true; }
 function __return_zero() { return 0; }
+function untrailingslashit( $s ) { return rtrim( (string) $s, '/\\' ); }

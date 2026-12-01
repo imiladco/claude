@@ -27,6 +27,8 @@ term_choice
 term_ancestors
 heading_rules_posts
 blog_step
+blog_text
+blog_link
 post_taxonomy
 map_posts_step_all
 map_posts_step_one
@@ -93,6 +95,16 @@ current_typography
 current_color
 current_bg
 current_edge_color
+section_style_parent
+parent_note
+parent_typography
+parent_color
+parent_bg
+parent_edge
+parent_color_hover
+parent_bg_hover
+parent_edge_hover
+parent_underline
 section_style_home
 home_typography
 home_color

@@ -222,3 +222,31 @@ test( 'breadcrumb widget: renders the detected trail with design separator', fun
 	T::contains( '<span class="tk-bc__sep" aria-hidden="true"></span><span class="tk-bc__current" aria-current="page"><span class="tk-bc__label">ابزار اندازه گیری</span>', $html );
 	T::contains( '<style>@media (min-width:1025px){.elementor-element-w123 .tk-bc', $html );
 } );
+
+test( 'breadcrumb: blog step with its own text/link, no posts page needed, no duplicate', function () {
+	test_term( 20, 'آموزش' );
+	$GLOBALS['wp_post_terms'][71]['category'] = [ 20 ];
+	$post = new WP_Post( 71, 'post', [ 'post_title' => 'راهنمای خرید' ] );
+	$ctx  = Context::make( Context::SINGULAR, [ 'post' => $post ] );
+
+	T::eq( 'تکتو › آموزش › راهنمای خرید', bc_labels( Trail::build( bc_config(), $ctx ) ), 'no posts page and no link → no blog step' );
+
+	$crumbs = Trail::build( bc_config( [ 'blog_link' => [ 'url' => 'https://shop.test/blog/' ] ] ), $ctx );
+	T::eq( 'تکتو › وبلاگ › آموزش › راهنمای خرید', bc_labels( $crumbs ) );
+	T::eq( 'https://shop.test/blog/', $crumbs[1]['url'] );
+	T::eq( 'blog', $crumbs[1]['kind'] );
+
+	T::eq( 'تکتو › مقالات › آموزش › راهنمای خرید', bc_labels( Trail::build( bc_config( [ 'blog_text' => 'مقالات', 'blog_link' => [ 'url' => 'https://shop.test/blog/' ] ] ), $ctx ) ) );
+
+	// همان «وبلاگ» که قبلاً با آیتم سفارشی ساخته شده تکرار نشود
+	$extra = [ 'extra_items' => [ [ 'text' => 'وبلاگ', 'link' => [ 'url' => 'https://shop.test/blog' ], 'position' => 'after_home', 'context' => 'posts' ] ] ];
+	T::eq( 'تکتو › وبلاگ › آموزش › راهنمای خرید', bc_labels( Trail::build( bc_config( $extra + [ 'blog_link' => [ 'url' => 'https://shop.test/blog/' ] ] ), $ctx ) ) );
+	T::eq( 'تکتو › وبلاگ › آموزش › راهنمای خرید', bc_labels( Trail::build( bc_config( $extra ), $ctx ) ), 'custom item alone works' );
+
+	// دستهٔ نوشته = آخرین والد (is-parent)، حتی وقتی صفحهٔ فعلی پنهان است
+	$crumbs = Trail::build( bc_config( [ 'blog_link' => [ 'url' => 'https://shop.test/blog/' ] ] ), $ctx );
+	T::eq( 2, Renderer::parent_index( $crumbs ) );
+	$c    = bc_config( [ 'blog_link' => [ 'url' => 'https://shop.test/blog/' ], 'show_current' => '' ] );
+	$html = Renderer::render( $c, Trail::build( $c, $ctx ), '', [ 'home_icon' => '', 'sep' => '', 'back' => '' ] );
+	T::contains( 'tk-bc__item tk-bc__item--term is-parent', $html );
+} );

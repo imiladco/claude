@@ -55,6 +55,8 @@ final class Config {
 	public $term_choice      = self::TERM_PRIMARY;
 	public $term_ancestors   = true;
 	public $blog_step        = true;
+	public $blog_text        = '';
+	public $blog_url         = '';
 	public $page_ancestors   = true;
 	public $cpt_archive      = true;
 	public $cpt_taxonomy     = self::TAX_AUTO;
@@ -123,6 +125,8 @@ final class Config {
 		$c->term_choice      = in_array( $s['term_choice'] ?? '', [ self::TERM_PRIMARY, self::TERM_DEEPEST, self::TERM_FIRST ], true ) ? $s['term_choice'] : self::TERM_PRIMARY;
 		$c->term_ancestors   = $on( 'term_ancestors', true );
 		$c->blog_step        = $on( 'blog_step', true );
+		$c->blog_text        = $text( 'blog_text' );
+		$c->blog_url         = self::url( $s['blog_link'] ?? null );
 		$c->page_ancestors   = $on( 'page_ancestors', true );
 		$c->cpt_archive      = $on( 'cpt_archive', true );
 		$c->cpt_taxonomy     = self::TAX_NONE === ( $s['cpt_taxonomy'] ?? '' ) ? self::TAX_NONE : self::TAX_AUTO;

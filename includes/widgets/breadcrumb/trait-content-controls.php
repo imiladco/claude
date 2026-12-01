@@ -241,7 +241,24 @@ trait Content_Controls {
 			'label'       => esc_html__( 'پلهٔ «وبلاگ»', 'tekto-core' ),
 			'type'        => Controls_Manager::SWITCHER,
 			'default'     => 'yes',
-			'description' => esc_html__( 'برگهٔ نوشته‌ها از تنظیمات › خواندن.', 'tekto-core' ),
+			'description' => esc_html__( 'برای نوشته‌ها و دسته‌های نوشته: خانه › وبلاگ › دسته › نوشته.', 'tekto-core' ),
+		] );
+
+		$this->add_control( 'blog_text', [
+			'label'       => esc_html__( 'متن «وبلاگ»', 'tekto-core' ),
+			'type'        => Controls_Manager::TEXT,
+			'placeholder' => esc_html__( 'خالی = عنوان برگهٔ نوشته‌ها یا «وبلاگ»', 'tekto-core' ),
+			'condition'   => [ 'blog_step' => 'yes' ],
+		] );
+
+		$this->add_control( 'blog_link', [
+			'label'       => esc_html__( 'لینک «وبلاگ»', 'tekto-core' ),
+			'type'        => Controls_Manager::URL,
+			'placeholder' => esc_html__( 'https://…/blog/', 'tekto-core' ),
+			'options'     => false,
+			'dynamic'     => [ 'active' => true ],
+			'description' => esc_html__( 'خالی = «برگهٔ نوشته‌ها» از تنظیمات › خواندن. اگر صفحهٔ وبلاگ را با المنتور ساخته‌اید و آنجا تنظیم نشده، لینکش را اینجا بدهید.', 'tekto-core' ),
+			'condition'   => [ 'blog_step' => 'yes' ],
 		] );
 
 		$this->add_control( 'post_taxonomy', [
