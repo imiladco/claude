@@ -23,20 +23,29 @@ final class Config {
 	/** @var string open | closed | closed_mobile */
 	public $state = 'open';
 
-	/** ضریب نمایش نسبت به «واحد ذخیرهٔ قیمت در فروشگاه»: ۱، ۱۰۰۰، ۱۰۰۰۰۰۰ */
-	public $unit = 1000;
+	/**
+	 * شکل نمایش مبلغ:
+	 *  auto     «۱۲ میلیون و ۸۰۰ هزار تومان» (هر مبلغ با واحد خودش)
+	 *  compact  «۱۲٫۸ میلیون تومان»
+	 *  full     «۱۲٬۸۰۰٬۰۰۰ تومان»
+	 *  1000 / 1000000  همه به «هزار …» یا «میلیون …»
+	 */
+	public $mode = 'auto';
 	/** نام واحد پول فروشگاه بدون «هزار» (تومان، ریال، $…) و ضریبِ «هزار» خودش */
 	public $currency = '';
 	public $currency_factor = 1;
-	public $label_suffix = '';
+	/** واحد خانه‌های «از/تا» نسبت به واحد پول (۱، ۱۰۰۰، ۱۰۰۰۰۰۰) */
+	public $input_unit = 1;
 	public $input_suffix = '';
+	/** @var string smart (لگاریتمی وقتی بازه پهن است) | linear */
+	public $scale = 'smart';
 	public $from_label = '';
 	public $to_label = '';
 
 	public $show_slider = true;
 	public $show_labels = true;
 	public $show_inputs = true;
-	/** گام به واحد نمایش؛ ۰ = خودکار */
+	/** گام به واحد پول (تومان)؛ ۰ = خودکار و متناسب با هر مبلغ */
 	public $step = 0;
 	/** @var string auto (کمترین/بیشترین همین فهرست) | fixed */
 	public $bounds = 'auto';
@@ -69,12 +78,16 @@ final class Config {
 		$c->collapsible = $on( 'collapsible', true );
 		$c->state       = in_array( $s['state'] ?? '', [ 'closed', 'closed_mobile' ], true ) ? $s['state'] : 'open';
 
-		$c->unit = in_array( (int) ( $s['unit'] ?? 1000 ), [ 1, 1000, 1000000 ], true ) ? (int) ( $s['unit'] ?? 1000 ) : 1000;
+		$mode    = (string) ( $s['unit'] ?? 'auto' );
+		$c->mode = '1' === $mode ? 'full' : ( in_array( $mode, [ 'auto', 'compact', 'full', '1000', '1000000' ], true ) ? $mode : 'auto' );
 		[ $c->currency, $c->currency_factor ] = self::currency();
-		// «هزار/میلیون» + همان واحدی که کنار قیمت‌های فروشگاه است؛ صفرها و حروف یکی
-		$auto            = self::unit_label( $c->unit * $c->currency_factor, $c->currency );
-		$c->label_suffix = $text( 'label_suffix', $auto );
-		$c->input_suffix = $text( 'input_suffix', $auto );
+		$c->currency = $text( 'label_suffix', $c->currency );
+		if ( ! self::persian( $c->currency ) && in_array( $c->mode, [ 'auto', 'compact' ], true ) ) {
+			$c->mode = 'full'; // «میلیون» کنار $ معنا ندارد
+		}
+		$c->input_unit   = is_numeric( $c->mode ) ? (int) $c->mode : 1;
+		$c->input_suffix = $text( 'input_suffix', self::unit_label( $c->input_unit, $c->currency ) );
+		$c->scale        = 'linear' === ( $s['scale'] ?? '' ) ? 'linear' : 'smart';
 		$c->from_label   = $text( 'from_label', __( 'از قیمت :', 'tekto-core' ) );
 		$c->to_label     = $text( 'to_label', __( 'تا قیمت :', 'tekto-core' ) );
 
@@ -98,17 +111,29 @@ final class Config {
 		return List_Source::key( $this->source, $this->query_id, $this->jet_query );
 	}
 
-	/** گام «زیبا» حدود یک‌صدمِ بازه: ۱، ۲، ۵ × ۱۰ⁿ */
-	public static function nice_step( float $range ): float {
-		if ( $range <= 0 ) {
+	/** ۱، ۲، ۵ × ۱۰ⁿ نزدیک به $x (رو به بالا) */
+	public static function nice( float $x ): float {
+		if ( $x <= 0 ) {
 			return 1;
 		}
-		$raw  = $range / 100;
-		$pow  = pow( 10, floor( log10( $raw ) ) );
-		$frac = $raw / $pow;
-		$nice = $frac <= 1 ? 1 : ( $frac <= 2 ? 2 : ( $frac <= 5 ? 5 : 10 ) );
+		$pow  = pow( 10, floor( log10( $x ) ) );
+		$frac = $x / $pow;
 
-		return max( 1, $nice * $pow );
+		return ( $frac <= 1.000001 ? 1 : ( $frac <= 2 ? 2 : ( $frac <= 5 ? 5 : 10 ) ) ) * $pow;
+	}
+
+	/**
+	 * دقت گرد کردنِ یک مبلغ، متناسب با بزرگی خودش (حدود دو رقم معنادار):
+	 * ۳۷۳٬۵۰۰ → ده‌هزار، ۱۲٬۸۰۰٬۰۰۰ → پانصدهزار. این‌طور ارزان‌ها دقیق و
+	 * گران‌ها رُند می‌مانند؛ گام ثابتِ $step اگر داده شده باشد.
+	 */
+	public static function grain( float $m, float $step = 0 ): float {
+		return $step > 0 ? $step : max( 0.01, self::nice( abs( $m ) / 50 ) );
+	}
+
+	/** نام واحد با حروف فارسی؟ (برای «هزار/میلیون») */
+	public static function persian( string $currency ): bool {
+		return (bool) preg_match( '/[\x{0600}-\x{06FF}]/u', $currency );
 	}
 
 	/**

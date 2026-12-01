@@ -169,7 +169,10 @@ class TK_Test_WPDB {
 		$lo  = null; $hi = null;
 		foreach ( $ids as $id ) {
 			if ( isset( $GLOBALS['wc_prices'][ $id ] ) ) {
-				$lo = null === $lo ? $GLOBALS['wc_prices'][ $id ][0] : min( $lo, $GLOBALS['wc_prices'][ $id ][0] );
+				$p0 = $GLOBALS['wc_prices'][ $id ][0];
+				if ( $p0 > 0 || false === strpos( $sql, 'min_price > 0' ) ) {
+					$lo = null === $lo ? $p0 : min( $lo, $p0 );
+				}
 				$hi = null === $hi ? $GLOBALS['wc_prices'][ $id ][1] : max( $hi, $GLOBALS['wc_prices'][ $id ][1] );
 			}
 		}

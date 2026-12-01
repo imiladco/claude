@@ -16,6 +16,7 @@ bounds
 in_stock
 fixed_min
 fixed_max
+scale
 step
 apply
 apply_text

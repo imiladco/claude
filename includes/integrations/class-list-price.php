@@ -34,8 +34,9 @@ final class List_Price {
 		$get = $get ?? $_GET; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only filter.
 		$min = self::number( $get[ self::MIN ] ?? null );
 		$max = self::number( $get[ self::MAX ] ?? null );
-		// فرم بدون جاوااسکریپت: مقدار به واحد نمایش (هزار/میلیون) + واحد
-		$unit = in_array( (int) ( $get['tk_pu'] ?? 1 ), [ 1, 1000, 1000000 ], true ) ? (int) ( $get['tk_pu'] ?? 1 ) : 1;
+		// فرم بدون جاوااسکریپت: عدد خانه + «هر عدد چند واحد ذخیره است»
+		$unit = self::number( $get['tk_pu'] ?? null ) ?? 1.0;
+		$unit = $unit >= 0.0001 && $unit <= 1e9 ? $unit : 1.0;
 		if ( null === $min && null !== ( $v = self::number( $get['tk_pmin'] ?? null ) ) ) { // phpcs:ignore Generic.CodeAnalysis.AssignmentInCondition
 			$min = $v * $unit;
 		}
@@ -86,6 +87,7 @@ final class List_Price {
 	/**
 	 * کمترین و بیشترین قیمتِ محصولاتِ همین فهرست با همهٔ شرط‌های دیگر
 	 * (دستهٔ صفحه، جستجو، دسته‌ها، برند… جز خودِ قیمت)؛ برای دو سر نوار.
+	 * محصول بی‌قیمت یا رایگان (قیمت ۰) ابتدای نوار را صفر نمی‌کند.
 	 * با هر فیلتر تازه دوباره حساب می‌شود (کش جدا برای هر ترکیب، تا تغییر
 	 * محصولات).
 	 *
@@ -111,7 +113,7 @@ final class List_Price {
 		if ( $ids && isset( $wpdb ) ) {
 			$table = $wpdb->prefix . 'wc_product_meta_lookup';
 			$in    = implode( ',', array_slice( $ids, 0, 5000 ) );
-			$row   = $wpdb->get_row( "SELECT MIN(min_price) AS lo, MAX(max_price) AS hi FROM {$table} WHERE product_id IN ({$in})" ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery
+			$row   = $wpdb->get_row( "SELECT MIN(CASE WHEN min_price > 0 THEN min_price END) AS lo, MAX(max_price) AS hi FROM {$table} WHERE product_id IN ({$in})" ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery
 			if ( $row ) {
 				$out = [ (float) $row->lo, (float) $row->hi ];
 			}

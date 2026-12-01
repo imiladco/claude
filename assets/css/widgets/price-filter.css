@@ -216,3 +216,44 @@
 		font-size: 16px; /* iOS زوم نکند */
 	}
 }
+
+/* مبلغ‌های بلند («۱۲ میلیون و ۸۰۰ هزار تومان») در ستون باریک: هر مبلغ یک خط،
+   اگر کنار هم جا نشدند زیر هم (مبلغ «تا» همچنان سمت چپ) */
+.tk-pr .tk-pr__labels {
+	flex-wrap: wrap;
+	row-gap: 4px;
+}
+
+.tk-pr .tk-pr__lo,
+.tk-pr .tk-pr__hi {
+	white-space: nowrap;
+}
+
+.tk-pr .tk-pr__hi {
+	margin-inline-start: auto;
+}
+
+/* عدد کامل («۱۲,۸۰۰,۰۰۰») در ستون باریک: برچسب بالای خانه تا خانه تمام‌عرض شود.
+   به عرض خودِ فیلتر نگاه می‌کند، نه صفحه (سایدبار باریک در دسکتاپ هم) */
+.tk-pr .tk-pr__fields {
+	container-type: inline-size;
+}
+
+@container (max-width: 300px) {
+	.tk-pr .tk-pr__field {
+		flex-direction: column;
+		align-items: stretch;
+		gap: 8px;
+	}
+
+	.tk-pr .tk-pr__label {
+		flex-basis: auto;
+	}
+}
+
+/* عدد چپ‌به‌راست: اگر جا نشد، انتهای عدد پنهان می‌شود نه رقم‌های اول */
+.tk-pr .tk-pr__input,
+.tk-pr .tk-pr__input:focus {
+	direction: ltr;
+	text-align: left;
+}

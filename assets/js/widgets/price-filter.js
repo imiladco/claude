@@ -5,7 +5,10 @@
  *  - تایپ: ارقام فارسی/عربی/لاتین و جداکننده پذیرفته می‌شود؛ با Enter یا
  *    ترک خانه اعمال، و مقدار به بازهٔ مجاز و ترتیب درست برمی‌گردد.
  *  - مقدار برابر دو سرِ نوار = بدون فیلتر (پارامتر حذف، نشانی تمیز).
- *  - min_price/max_price به واحد فروشگاه (نمایش × واحد)؛ صفحه به ۱.
+ *  - نوار روی «موقعیت» ۰ تا ۱۰۰۰ کار می‌کند (خطی یا لگاریتمی) و مبلغ هر
+ *    موقعیت به دقتِ متناسب با بزرگی خودش گرد می‌شود (۳۷۰ هزار، ۱۲٫۵ میلیون).
+ *  - مبلغ‌ها با واحد خودشان: «۱۲ میلیون و ۸۰۰ هزار تومان» (همان Renderer::money).
+ *  - min_price/max_price به واحد ذخیرهٔ فروشگاه (مبلغ ÷ ضریب)؛ صفحه به ۱.
  */
 ( function () {
 	'use strict';
@@ -24,12 +27,64 @@
 		return !! ( window.elementorFrontend && window.elementorFrontend.isEditMode && window.elementorFrontend.isEditMode() );
 	}
 
+	var POS = 1000;
+
+	/** عدد با جداکننده، حداکثر دو رقم اعشار (همان Renderer::number) */
 	function format( n, persian ) {
-		var parts = String( Math.round( n * 10 ) / 10 ).split( '.' );
-		var s = parts[ 0 ].replace( /\B(?=(\d{3})+(?!\d))/g, persian ? '٬' : ',' ) + ( parts[ 1 ] ? '.' + parts[ 1 ] : '' );
+		n = Math.round( n * 100 ) / 100;
+		var parts = String( n ).split( '.' );
+		var s = parts[ 0 ].replace( /\B(?=(\d{3})+(?!\d))/g, ',' ) + ( parts[ 1 ] ? ( persian ? '٫' : '.' ) + parts[ 1 ] : '' );
 		return persian ? s.replace( /\d/g, function ( d ) {
 			return FA.charAt( +d );
 		} ) : s;
+	}
+
+	function nice( x ) {
+		if ( x <= 0 ) {
+			return 1;
+		}
+		var pow = Math.pow( 10, Math.floor( Math.log( x ) / Math.LN10 ) );
+		var f = x / pow;
+		return ( f <= 1.000001 ? 1 : ( f <= 2 ? 2 : ( f <= 5 ? 5 : 10 ) ) ) * pow;
+	}
+
+	/** دقت گرد کردن متناسب با بزرگی مبلغ (همان Config::grain) */
+	function grain( m, step ) {
+		return step > 0 ? step : Math.max( 0.01, nice( Math.abs( m ) / 50 ) );
+	}
+
+	/** مبلغ به شکل انتخابی (همان Renderer::money) */
+	function money( m, cfg ) {
+		var w = cfg.words || [ 'میلیارد', 'میلیون', 'هزار', 'و' ];
+		var sizes = [ 1e9, 1e6, 1e3 ];
+		var cur = cfg.currency ? ' ' + cfg.currency : '';
+		var i;
+		m = Math.max( 0, m );
+		if ( cfg.mode === 'auto' && m >= 1000 ) {
+			var parts = [];
+			var rest = Math.round( m * 100 ) / 100;
+			for ( i = 0; i < 3; i++ ) {
+				var n = Math.floor( rest / sizes[ i ] + 1e-9 );
+				if ( n > 0 ) {
+					parts.push( format( n, cfg.persian ) + ' ' + w[ i ] );
+					rest -= n * sizes[ i ];
+				}
+			}
+			if ( rest >= 0.005 ) {
+				parts.push( format( rest, cfg.persian ) );
+			}
+			return parts.join( ' ' + w[ 3 ] + ' ' ) + cur;
+		}
+		if ( cfg.mode === 'compact' ) {
+			for ( i = 0; i < 3; i++ ) {
+				if ( m >= sizes[ i ] ) {
+					return format( m / sizes[ i ], cfg.persian ) + ' ' + w[ i ] + cur;
+				}
+			}
+		}
+		var unit = +cfg.inUnit || 1;
+		var word = unit === 1e6 ? w[ 1 ] + ' ' : ( unit === 1e3 ? w[ 2 ] + ' ' : '' );
+		return format( m / unit, cfg.persian ) + ' ' + ( word + ( cfg.currency || '' ) ).trim();
 	}
 
 	function parse( text ) {
@@ -45,18 +100,67 @@
 	function Price( form ) {
 		this.form = form;
 		this.cfg = json( form.getAttribute( 'data-tk-pr' ), {} );
+		this.cfg.min = +this.cfg.min || 0;
+		this.cfg.max = +this.cfg.max || 0;
+		this.cfg.step = +this.cfg.step || 0;
+		this.cfg.factor = +this.cfg.factor || 1;
+		this.cfg.inUnit = +this.cfg.inUnit || 1;
 		this.slider = form.querySelector( '.tk-pr__slider' );
 		this.min = form.querySelector( '.tk-pr__thumb--min' );
 		this.max = form.querySelector( '.tk-pr__thumb--max' );
 		this.inMin = form.querySelector( '.tk-pr__input--min' );
 		this.inMax = form.querySelector( '.tk-pr__input--max' );
-		this.lo = this.min ? +this.min.value : ( parse( this.inMin && this.inMin.value ) || this.cfg.min );
-		this.hi = this.max ? +this.max.value : ( parse( this.inMax && this.inMax.value ) || this.cfg.max );
+		this.lo = isFinite( +this.cfg.lo ) && this.cfg.lo !== undefined ? +this.cfg.lo : this.fromBox( this.inMin, this.cfg.min );
+		this.hi = isFinite( +this.cfg.hi ) && this.cfg.hi !== undefined ? +this.cfg.hi : this.fromBox( this.inMax, this.cfg.max );
 		this.timer = 0;
 		form.classList.add( 'is-js' );
 		this.setup();
 		this.bind();
 	}
+
+	/** موقعیت نوار → مبلغ (دو سر دقیق؛ میانه گرد شده به دقت خودش) */
+	Price.prototype.value = function ( pos ) {
+		var c = this.cfg;
+		var t = Math.max( 0, Math.min( 1, pos / POS ) );
+		if ( t <= 0 ) {
+			return c.min;
+		}
+		if ( t >= 1 ) {
+			return c.max;
+		}
+		var m = c.scale === 'log' ? c.min * Math.pow( c.max / c.min, t ) : c.min + ( c.max - c.min ) * t;
+		return this.snap( m );
+	};
+
+	/** مبلغ → موقعیت نوار */
+	Price.prototype.pos = function ( m ) {
+		var c = this.cfg;
+		m = Math.max( c.min, Math.min( c.max, m ) );
+		var t = c.scale === 'log' ? Math.log( m / c.min ) / Math.log( c.max / c.min ) : ( m - c.min ) / ( ( c.max - c.min ) || 1 );
+		return t * POS;
+	};
+
+	Price.prototype.snap = function ( m ) {
+		var g = grain( m, this.cfg.step );
+		var v = Math.round( Math.round( m / g ) * g * 100 ) / 100;
+		return Math.max( this.cfg.min, Math.min( this.cfg.max, v ) );
+	};
+
+	/** مبلغ بعدی/قبلی روی شبکهٔ گرد (کلید جهت) */
+	Price.prototype.nudge = function ( m, dir ) {
+		var g = grain( m + ( dir < 0 ? -1e-6 : 0 ), this.cfg.step );
+		var v = dir > 0 ? ( Math.floor( m / g + 1e-9 ) + 1 ) * g : ( Math.ceil( m / g - 1e-9 ) - 1 ) * g;
+		return Math.max( this.cfg.min, Math.min( this.cfg.max, Math.round( v * 100 ) / 100 ) );
+	};
+
+	Price.prototype.box = function ( m ) {
+		return format( m / this.cfg.inUnit, this.cfg.persian );
+	};
+
+	Price.prototype.fromBox = function ( input, fallback ) {
+		var v = input ? parse( input.value ) : null;
+		return v === null ? fallback : v * this.cfg.inUnit;
+	};
 
 	Price.prototype.setup = function () {
 		var g = this.form.querySelector( '.tk-pf__group' );
@@ -96,11 +200,30 @@
 				self.fromSlider( range );
 			} );
 			range.addEventListener( 'change', function () {
+				self.settle();
 				self.changed();
 			} );
 			range.addEventListener( 'pointerdown', function () {
 				self.min.classList.toggle( 'is-top', range === self.min );
 				self.max.classList.toggle( 'is-top', range === self.max );
+			} );
+			// کلیدها: یک گام گرد روی مبلغ (نه یک‌هزارم نوار)؛ در راست‌به‌چپ جهت‌ها برعکس
+			range.addEventListener( 'keydown', function ( e ) {
+				var rtl = window.getComputedStyle && window.getComputedStyle( range ).direction === 'rtl';
+				var up = { ArrowUp: 1, ArrowDown: -1, ArrowRight: rtl ? -1 : 1, ArrowLeft: rtl ? 1 : -1, PageUp: 10, PageDown: -10 }[ e.key ];
+				var isMin = range === self.min;
+				var cur = isMin ? self.lo : self.hi;
+				var next;
+				if ( e.key === 'Home' || e.key === 'End' ) {
+					next = e.key === 'Home' ? self.cfg.min : self.cfg.max;
+				} else if ( up ) {
+					next = Math.abs( up ) === 1 ? self.nudge( cur, up ) : self.value( self.pos( cur ) + up * POS / 100 );
+				} else {
+					return;
+				}
+				e.preventDefault();
+				self.place( isMin ? next : self.lo, isMin ? self.hi : next, isMin );
+				self.changed();
 			} );
 		} );
 
@@ -114,17 +237,13 @@
 					self.fromInput( input, true );
 				} else if ( e.key === 'ArrowUp' || e.key === 'ArrowDown' ) {
 					e.preventDefault();
-					var v = ( parse( input.value ) || 0 ) + ( e.key === 'ArrowUp' ? 1 : -1 ) * ( self.cfg.step || 1 );
-					input.value = format( Math.max( self.cfg.min, Math.min( self.cfg.max, v ) ), self.cfg.persian );
+					var cur = self.fromBox( input, input === self.inMin ? self.lo : self.hi );
+					input.value = self.box( self.nudge( Math.max( self.cfg.min, Math.min( self.cfg.max, cur ) ), e.key === 'ArrowUp' ? 1 : -1 ) );
 					self.fromInput( input, false );
 				}
 			} );
 			input.addEventListener( 'input', function () {
-				// فقط عدد و جداکننده؛ مکان‌نما سر جایش
-				var clean = input.value.replace( /[^0-9۰-۹٠-٩٬,.٫]/g, '' );
-				if ( clean !== input.value ) {
-					input.value = clean;
-				}
+				self.typing( input );
 			} );
 			input.addEventListener( 'blur', function () {
 				self.fromInput( input, true );
@@ -166,31 +285,89 @@
 		}
 	};
 
+	/**
+	 * هنگام تایپ: فقط عدد؛ جداکنندهٔ هزارگان همان لحظه و مکان‌نما سر جایش
+	 * (بعد از همان تعداد رقم)؛ مبلغ زیر نوار با حروف («۱۲ میلیون و …») هم‌زمان.
+	 */
+	Price.prototype.typing = function ( input ) {
+		var raw = input.value;
+		var caret = typeof input.selectionStart === 'number' ? input.selectionStart : raw.length;
+		var digitsBefore = raw.slice( 0, caret ).replace( /[^0-9۰-۹٠-٩.٫]/g, '' ).length;
+		var clean = raw.replace( /[^0-9۰-۹٠-٩.٫]/g, '' );
+		var n = parse( clean );
+		var text = clean;
+		if ( n !== null && ! /[.٫]$/.test( clean ) ) {
+			text = format( n, this.cfg.persian );
+		}
+		if ( text !== raw ) {
+			input.value = text;
+			var pos = 0;
+			var seen = 0;
+			while ( pos < text.length && seen < digitsBefore ) {
+				if ( /[0-9۰-۹.٫]/.test( text.charAt( pos ) ) ) {
+					seen++;
+				}
+				pos++;
+			}
+			try {
+				input.setSelectionRange( pos, pos );
+			} catch ( e ) {}
+		}
+		var label = this.form.querySelector( input === this.inMin ? '.tk-pr__lo' : '.tk-pr__hi' );
+		if ( label && n !== null ) {
+			label.textContent = money( n * this.cfg.inUnit, this.cfg );
+		}
+	};
+
 	Price.prototype.fromSlider = function ( range ) {
-		var step = this.cfg.step || 1;
-		var lo = +this.min.value;
-		var hi = +this.max.value;
-		// دو دستگیره از هم رد نشوند (حداقل یک گام فاصله)
-		if ( lo > hi - step ) {
-			if ( range === this.min ) {
-				lo = Math.max( this.cfg.min, hi - step );
-				this.min.value = lo;
+		var isMin = range === this.min;
+		var pLo = +this.min.value;
+		var pHi = +this.max.value;
+		// دو دستگیره از هم رد نشوند
+		if ( pLo > pHi ) {
+			if ( isMin ) {
+				pLo = pHi;
+				this.min.value = pLo;
 			} else {
-				hi = Math.min( this.cfg.max, lo + step );
-				this.max.value = hi;
+				pHi = pLo;
+				this.max.value = pHi;
 			}
 		}
-		this.set( lo, hi, true );
+		this.place( this.value( pLo ), this.value( pHi ), isMin, true );
+	};
+
+	/**
+	 * مبلغ‌ها را بگذار؛ اگر به هم رسیدند، طرفِ در حال تغییر یک گام عقب می‌ایستد.
+	 * $live: هنگام کشیدن دستگیره همان جای انگشت می‌ماند (جای گرد شده با settle).
+	 */
+	Price.prototype.place = function ( lo, hi, movingMin, live ) {
+		var c = this.cfg;
+		lo = Math.max( c.min, Math.min( c.max, lo ) );
+		hi = Math.max( c.min, Math.min( c.max, hi ) );
+		if ( lo >= hi ) {
+			if ( movingMin ) {
+				lo = Math.max( c.min, this.nudge( hi, -1 ) );
+				hi = Math.max( hi, Math.min( c.max, this.nudge( lo, 1 ) ) );
+			} else {
+				hi = Math.min( c.max, this.nudge( lo, 1 ) );
+				lo = Math.min( lo, Math.max( c.min, this.nudge( hi, -1 ) ) );
+			}
+		}
+		this.set( lo, hi, !! live );
+	};
+
+	/** بعد از رها کردن: دستگیره‌ها روی جای دقیق مبلغ گرد شده */
+	Price.prototype.settle = function () {
+		this.set( this.lo, this.hi, false );
 	};
 
 	Price.prototype.fromInput = function ( input, commit ) {
-		var v = parse( input.value );
 		var lo = this.lo;
 		var hi = this.hi;
 		if ( input === this.inMin ) {
-			lo = v === null ? this.cfg.min : v;
+			lo = this.fromBox( input, this.cfg.min );
 		} else {
-			hi = v === null ? this.cfg.max : v;
+			hi = this.fromBox( input, this.cfg.max );
 		}
 		lo = Math.max( this.cfg.min, Math.min( this.cfg.max, lo ) );
 		hi = Math.max( this.cfg.min, Math.min( this.cfg.max, hi ) );
@@ -200,40 +377,42 @@
 			hi = t;
 		}
 		var changed = lo !== this.lo || hi !== this.hi;
-		this.set( lo, hi, false );
+		this.set( lo, hi, false, true );
 		if ( commit && changed ) {
 			this.changed();
 		}
 	};
 
 	/** وضعیت ← نوار، مبلغ‌ها، خانه‌ها */
-	Price.prototype.set = function ( lo, hi, fromSlider ) {
+	Price.prototype.set = function ( lo, hi, live, boxes ) {
 		this.lo = lo;
 		this.hi = hi;
-		var span = ( this.cfg.max - this.cfg.min ) || 1;
+		var c = this.cfg;
 		if ( this.slider ) {
-			this.slider.style.setProperty( '--tk-lo', ( ( lo - this.cfg.min ) / span * 100 ) + '%' );
-			this.slider.style.setProperty( '--tk-hi', ( ( hi - this.cfg.min ) / span * 100 ) + '%' );
-			if ( ! fromSlider ) {
-				this.min.value = lo;
-				this.max.value = hi;
+			var pLo = live ? +this.min.value : this.pos( lo );
+			var pHi = live ? +this.max.value : this.pos( hi );
+			this.slider.style.setProperty( '--tk-lo', ( Math.round( pLo / POS * 1e5 ) / 1e3 ) + '%' );
+			this.slider.style.setProperty( '--tk-hi', ( Math.round( pHi / POS * 1e5 ) / 1e3 ) + '%' );
+			if ( ! live ) {
+				this.min.value = pLo;
+				this.max.value = pHi;
 			}
-			this.min.setAttribute( 'aria-valuetext', format( lo, this.cfg.persian ) + ' ' + this.cfg.suffix );
-			this.max.setAttribute( 'aria-valuetext', format( hi, this.cfg.persian ) + ' ' + this.cfg.suffix );
+			this.min.setAttribute( 'aria-valuetext', money( lo, c ) );
+			this.max.setAttribute( 'aria-valuetext', money( hi, c ) );
 		}
 		var loL = this.form.querySelector( '.tk-pr__lo' );
 		var hiL = this.form.querySelector( '.tk-pr__hi' );
 		if ( loL ) {
-			loL.textContent = format( lo, this.cfg.persian ) + ' ' + this.cfg.suffix;
+			loL.textContent = money( lo, c );
 		}
 		if ( hiL ) {
-			hiL.textContent = format( hi, this.cfg.persian ) + ' ' + this.cfg.suffix;
+			hiL.textContent = money( hi, c );
 		}
-		if ( this.inMin && document.activeElement !== this.inMin ) {
-			this.inMin.value = format( lo, this.cfg.persian );
+		if ( this.inMin && ( boxes || document.activeElement !== this.inMin ) ) {
+			this.inMin.value = this.box( lo );
 		}
-		if ( this.inMax && document.activeElement !== this.inMax ) {
-			this.inMax.value = format( hi, this.cfg.persian );
+		if ( this.inMax && ( boxes || document.activeElement !== this.inMax ) ) {
+			this.inMax.value = this.box( hi );
 		}
 	};
 
@@ -247,11 +426,15 @@
 		}
 	};
 
+	/** به واحد ذخیرهٔ فروشگاه (تومان ÷ ۱۰۰۰ برای «هزار تومان» ووکامرس فارسی) */
 	Price.prototype.params = function () {
-		var unit = this.cfg.unit || 1;
+		var f = this.cfg.factor;
+		var store = function ( m ) {
+			return Math.round( m / f * 100 ) / 100;
+		};
 		return {
-			min_price: this.lo > this.cfg.min ? Math.round( this.lo * unit ) : null,
-			max_price: this.hi < this.cfg.max ? Math.round( this.hi * unit ) : null,
+			min_price: this.lo > this.cfg.min ? store( this.lo ) : null,
+			max_price: this.hi < this.cfg.max ? store( this.hi ) : null,
 			tk_pmin: null,
 			tk_pmax: null,
 			tk_pu: null,
@@ -318,7 +501,7 @@
 		}
 	} );
 
-	window.tektoPriceFilter = { init: init, parse: parse, format: format };
+	window.tektoPriceFilter = { init: init, parse: parse, format: format, money: money, grain: grain };
 
 	window.addEventListener( 'elementor/frontend/init', function () {
 		if ( window.elementorFrontend && window.elementorFrontend.hooks ) {

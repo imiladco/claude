@@ -58,15 +58,21 @@ class Price_Filter extends Widget_Base {
 		] );
 
 		$this->add_control( 'unit', [
-			'label'       => esc_html__( 'واحد نمایش', 'tekto-core' ),
+			'label'       => esc_html__( 'نمایش مبلغ', 'tekto-core' ),
 			'type'        => Controls_Manager::SELECT,
-			'default'     => '1000',
-			'options'     => [ '1' => esc_html__( 'همان واحد فروشگاه (مثلاً تومان)', 'tekto-core' ), '1000' => esc_html__( 'هزار (طرح: «هزار تومان»)', 'tekto-core' ), '1000000' => esc_html__( 'میلیون', 'tekto-core' ) ],
-			'description' => esc_html__( 'نسبت به واحد پول فروشگاه (ووکامرس › تنظیمات › واحد پول): اگر فروشگاه به ریال است، «هزار ریال» نمایش داده می‌شود؛ حروف و صفرها همیشه با قیمت محصولات یکی است.', 'tekto-core' ),
+			'default'     => 'auto',
+			'options'     => [
+				'auto'    => esc_html__( 'هوشمند: «۱۲ میلیون و ۸۰۰ هزار تومان»', 'tekto-core' ),
+				'compact' => esc_html__( 'کوتاه: «۱۲٫۸ میلیون تومان»', 'tekto-core' ),
+				'full'    => esc_html__( 'کامل: «۱۲٬۸۰۰٬۰۰۰ تومان»', 'tekto-core' ),
+				'1000'    => esc_html__( 'همه به هزار: «۱۲٬۸۰۰ هزار تومان»', 'tekto-core' ),
+				'1000000' => esc_html__( 'همه به میلیون: «۱۲٫۸ میلیون تومان»', 'tekto-core' ),
+			],
+			'description' => esc_html__( 'هر مبلغ با واحد خودش (هزار، میلیون، میلیارد). واحد پول از ووکامرس › تنظیمات › واحد پول خوانده می‌شود (تومان، ریال، هزار تومان…)، پس صفرها و حروف همیشه با قیمت محصولات یکی است. در هوشمند/کوتاه/کامل خانه‌ها عدد کامل می‌گیرند و هنگام تایپ جداکننده می‌خورند.', 'tekto-core' ),
 			'separator'   => 'before',
 		] );
-		$this->add_control( 'label_suffix', [ 'label' => esc_html__( 'واحد زیر نوار', 'tekto-core' ), 'type' => Controls_Manager::TEXT, 'placeholder' => esc_html__( 'خالی = طبق واحد', 'tekto-core' ) ] );
-		$this->add_control( 'input_suffix', [ 'label' => esc_html__( 'واحد داخل خانه‌ها', 'tekto-core' ), 'type' => Controls_Manager::TEXT, 'placeholder' => esc_html__( 'خالی = طبق واحد', 'tekto-core' ) ] );
+		$this->add_control( 'label_suffix', [ 'label' => esc_html__( 'نام واحد پول', 'tekto-core' ), 'type' => Controls_Manager::TEXT, 'placeholder' => esc_html__( 'خالی = طبق ووکامرس (تومان)', 'tekto-core' ) ] );
+		$this->add_control( 'input_suffix', [ 'label' => esc_html__( 'واحد داخل خانه‌ها', 'tekto-core' ), 'type' => Controls_Manager::TEXT, 'placeholder' => esc_html__( 'خالی = خودکار', 'tekto-core' ) ] );
 		$this->add_control( 'from_label', [ 'label' => esc_html__( 'برچسب «از»', 'tekto-core' ), 'type' => Controls_Manager::TEXT, 'default' => esc_html__( 'از قیمت :', 'tekto-core' ) ] );
 		$this->add_control( 'to_label', [ 'label' => esc_html__( 'برچسب «تا»', 'tekto-core' ), 'type' => Controls_Manager::TEXT, 'default' => esc_html__( 'تا قیمت :', 'tekto-core' ) ] );
 		$this->add_control( 'persian_digits', [ 'label' => esc_html__( 'ارقام فارسی', 'tekto-core' ), 'type' => Controls_Manager::SWITCHER, 'default' => 'yes' ] );
@@ -90,9 +96,16 @@ class Price_Filter extends Widget_Base {
 			'description' => esc_html__( 'یک محصول ناموجودِ گران یا ارزان دو سر نوار را کش نمی‌دهد.', 'tekto-core' ),
 			'condition'   => [ 'bounds' => 'auto' ],
 		] );
-		$this->add_control( 'fixed_min', [ 'label' => esc_html__( 'کمترین (به واحد نمایش)', 'tekto-core' ), 'type' => Controls_Manager::NUMBER, 'min' => 0, 'default' => 0, 'condition' => [ 'bounds' => 'fixed' ] ] );
-		$this->add_control( 'fixed_max', [ 'label' => esc_html__( 'بیشترین (به واحد نمایش)', 'tekto-core' ), 'type' => Controls_Manager::NUMBER, 'min' => 0, 'default' => 700, 'condition' => [ 'bounds' => 'fixed' ] ] );
-		$this->add_control( 'step', [ 'label' => esc_html__( 'گام (به واحد نمایش)', 'tekto-core' ), 'type' => Controls_Manager::NUMBER, 'min' => 0, 'placeholder' => esc_html__( 'خالی = خودکار', 'tekto-core' ) ] );
+		$this->add_control( 'fixed_min', [ 'label' => esc_html__( 'کمترین (مبلغ کامل، مثلاً تومان)', 'tekto-core' ), 'type' => Controls_Manager::NUMBER, 'min' => 0, 'default' => 0, 'condition' => [ 'bounds' => 'fixed' ] ] );
+		$this->add_control( 'fixed_max', [ 'label' => esc_html__( 'بیشترین (مبلغ کامل)', 'tekto-core' ), 'type' => Controls_Manager::NUMBER, 'min' => 0, 'default' => 700000, 'condition' => [ 'bounds' => 'fixed' ] ] );
+		$this->add_control( 'scale', [
+			'label'       => esc_html__( 'مقیاس نوار', 'tekto-core' ),
+			'type'        => Controls_Manager::SELECT,
+			'default'     => 'smart',
+			'options'     => [ 'smart' => esc_html__( 'هوشمند (لگاریتمی برای بازهٔ پهن)', 'tekto-core' ), 'linear' => esc_html__( 'خطی', 'tekto-core' ) ],
+			'description' => esc_html__( 'وقتی قیمت‌ها از چندصد هزار تا ده‌ها میلیون است، در حالت هوشمند بازهٔ ارزان‌تر (که بیشتر محصولات آن‌جاست) جای بیشتری روی نوار می‌گیرد و کشیدن دقیق‌تر است.', 'tekto-core' ),
+		] );
+		$this->add_control( 'step', [ 'label' => esc_html__( 'گام (مبلغ کامل)', 'tekto-core' ), 'type' => Controls_Manager::NUMBER, 'min' => 0, 'placeholder' => esc_html__( 'خالی = خودکار و متناسب با هر مبلغ', 'tekto-core' ) ] );
 
 		$this->add_control( 'apply', [
 			'label'     => esc_html__( 'اعمال', 'tekto-core' ),
@@ -221,10 +234,10 @@ class Price_Filter extends Widget_Base {
 					esc_html( sprintf(
 						/* translators: 1: min in shop format, 2: max in shop format, 3: min in filter, 4: max in filter */
 						__( 'ارزان‌ترین و گران‌ترینِ این فهرست در فروشگاه: %1$s تا %2$s — در نوار: %3$s تا %4$s.', 'tekto-core' ),
-						$shop( $v['min'] * $c->unit ),
-						$shop( $v['max'] * $c->unit ),
-						Renderer::number( $v['min'], $c->persian ) . ' ' . $c->label_suffix,
-						Renderer::number( $v['max'], $c->persian ) . ' ' . $c->label_suffix
+						$shop( $v['min'] / max( 1, $c->currency_factor ) ),
+						$shop( $v['max'] / max( 1, $c->currency_factor ) ),
+						Renderer::money( $v['min'], $c ),
+						Renderer::money( $v['max'], $c )
 					) )
 				);
 			}
