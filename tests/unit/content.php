@@ -97,7 +97,7 @@ test( 'content: mobile table as column cards; complex tables keep scrolling', fu
 	T::not_contains( 'tk-ct__cards', Enhancer::tables( '<table><tr><th>a</th></tr><tr><td>b</td></tr></table>', false ) );
 
 	$css = file_get_contents( TEKTO_CORE_PATH . 'assets/css/widgets/content.css' );
-	T::contains( '.tk-ct.tk-ct .tk-ct__body.tk-ct__body tr {' . "\n\t" . 'background: transparent;', $css, 'theme/block stripes neutralised' );
+	T::contains( '.tk-ct.tk-ct .tk-ct__body.tk-ct__body tr:where(:not(.tk-sg *)) {' . "\n\t" . 'background: transparent;', $css, 'theme/block stripes neutralised' );
 	T::contains( "grid-template-rows: subgrid;", $css );
 } );
 

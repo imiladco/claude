@@ -77,24 +77,24 @@
 	overflow-wrap: break-word;
 }
 
-.tk-ct .tk-ct__body > :first-child {
+.tk-ct .tk-ct__body > :first-child:where(:not(.tk-sg *)) {
 	margin-top: 0;
 }
 
-.tk-ct .tk-ct__body > :last-child {
+.tk-ct .tk-ct__body > :last-child:where(:not(.tk-sg *)) {
 	margin-bottom: 0;
 }
 
 /* ---------- پاراگراف ---------- */
 
-.tk-ct .tk-ct__body :where(p, ul, ol, dl, blockquote, pre, figure, table, .tk-ct__table, .wp-block-embed, iframe, video) {
+.tk-ct .tk-ct__body :where(p, ul, ol, dl, blockquote, pre, figure, table, .tk-ct__table, .wp-block-embed, iframe, video):where(:not(.tk-sg *)) {
 	margin-top: 0;
 	margin-bottom: var(--tk-ct-gap);
 }
 
 /* ---------- تیترها ---------- */
 
-.tk-ct .tk-ct__body :is(h1, h2, h3, h4, h5, h6) {
+.tk-ct .tk-ct__body :is(h1, h2, h3, h4, h5, h6):where(:not(.tk-sg *)) {
 	margin: var(--tk-ct-h-top) 0 var(--tk-ct-h-bottom);
 	color: var(--tk-ct-heading);
 	font-weight: 700;
@@ -102,12 +102,12 @@
 	scroll-margin-top: 100px;
 }
 
-.tk-ct .tk-ct__body h1 { font-size: var(--tk-ct-h1); }
-.tk-ct .tk-ct__body h2 { font-size: var(--tk-ct-h2); }
-.tk-ct .tk-ct__body h3 { font-size: var(--tk-ct-h3); }
-.tk-ct .tk-ct__body h4 { font-size: var(--tk-ct-h4); }
-.tk-ct .tk-ct__body h5 { font-size: var(--tk-ct-h5); }
-.tk-ct .tk-ct__body h6 { font-size: var(--tk-ct-h6); }
+.tk-ct .tk-ct__body h1:where(:not(.tk-sg *)) { font-size: var(--tk-ct-h1); }
+.tk-ct .tk-ct__body h2:where(:not(.tk-sg *)) { font-size: var(--tk-ct-h2); }
+.tk-ct .tk-ct__body h3:where(:not(.tk-sg *)) { font-size: var(--tk-ct-h3); }
+.tk-ct .tk-ct__body h4:where(:not(.tk-sg *)) { font-size: var(--tk-ct-h4); }
+.tk-ct .tk-ct__body h5:where(:not(.tk-sg *)) { font-size: var(--tk-ct-h5); }
+.tk-ct .tk-ct__body h6:where(:not(.tk-sg *)) { font-size: var(--tk-ct-h6); }
 
 /* شماره‌گذاری خودکار (ارقام فارسی) */
 .tk-ct-num-h2 .tk-ct__body,
@@ -115,24 +115,24 @@
 	counter-reset: tk-h2;
 }
 
-.tk-ct-num-h2 .tk-ct__body h2,
-.tk-ct-num-h2h3 .tk-ct__body h2 {
+.tk-ct-num-h2 .tk-ct__body h2:where(:not(.tk-sg *)),
+.tk-ct-num-h2h3 .tk-ct__body h2:where(:not(.tk-sg *)) {
 	counter-increment: tk-h2;
 	counter-reset: tk-h3;
 }
 
-.tk-ct-num-h2 .tk-ct__body h2::before,
-.tk-ct-num-h2h3 .tk-ct__body h2::before {
+.tk-ct-num-h2 .tk-ct__body h2:where(:not(.tk-sg *))::before,
+.tk-ct-num-h2h3 .tk-ct__body h2:where(:not(.tk-sg *))::before {
 	margin-inline-end: .35em;
 	color: var(--tk-ct-num);
 	content: counter(tk-h2, persian) ".";
 }
 
-.tk-ct-num-h2h3 .tk-ct__body h3 {
+.tk-ct-num-h2h3 .tk-ct__body h3:where(:not(.tk-sg *)) {
 	counter-increment: tk-h3;
 }
 
-.tk-ct-num-h2h3 .tk-ct__body h3::before {
+.tk-ct-num-h2h3 .tk-ct__body h3:where(:not(.tk-sg *))::before {
 	margin-inline-end: .35em;
 	color: var(--tk-ct-num);
 	content: counter(tk-h2, persian) "." counter(tk-h3, persian) ".";
@@ -140,7 +140,7 @@
 
 /* ---------- لینک، پررنگ، برجسته ---------- */
 
-.tk-ct .tk-ct__body a {
+.tk-ct .tk-ct__body a:where(:not(.tk-sg *)) {
 	color: var(--tk-ct-link);
 	text-decoration: var(--tk-ct-link-line);
 	text-underline-offset: var(--tk-ct-link-offset);
@@ -148,22 +148,22 @@
 	transition: color .2s;
 }
 
-.tk-ct .tk-ct__body a:hover,
-.tk-ct .tk-ct__body a:focus-visible {
+.tk-ct .tk-ct__body a:hover:where(:not(.tk-sg *)),
+.tk-ct .tk-ct__body a:focus-visible:where(:not(.tk-sg *)) {
 	color: var(--tk-ct-link-hover);
 	text-decoration: var(--tk-ct-link-line-hover);
 }
 
-.tk-ct .tk-ct__body :is(strong, b) {
+.tk-ct .tk-ct__body :is(strong, b):where(:not(.tk-sg *)) {
 	color: var(--tk-ct-bold);
 	font-weight: var(--tk-ct-bold-weight);
 }
 
-.tk-ct .tk-ct__body :is(h1, h2, h3, h4, h5, h6, th) :is(strong, b) {
+.tk-ct .tk-ct__body :is(h1, h2, h3, h4, h5, h6, th) :is(strong, b):where(:not(.tk-sg *)) {
 	color: inherit;
 }
 
-.tk-ct .tk-ct__body mark {
+.tk-ct .tk-ct__body mark:where(:not(.tk-sg *)) {
 	padding: 0 .2em;
 	border-radius: 4px;
 	background: var(--tk-ct-mark-bg);
@@ -172,39 +172,39 @@
 
 /* ---------- فهرست ---------- */
 
-.tk-ct .tk-ct__body :is(ul, ol) {
+.tk-ct .tk-ct__body :is(ul, ol):where(:not(.tk-sg *)) {
 	padding-inline-start: var(--tk-ct-indent);
 }
 
-.tk-ct .tk-ct__body li + li,
-.tk-ct .tk-ct__body li > :is(ul, ol) {
+.tk-ct .tk-ct__body li + li:where(:not(.tk-sg *)),
+.tk-ct .tk-ct__body li > :is(ul, ol):where(:not(.tk-sg *)) {
 	margin-top: var(--tk-ct-li-gap);
 }
 
-.tk-ct .tk-ct__body li > :is(ul, ol) {
+.tk-ct .tk-ct__body li > :is(ul, ol):where(:not(.tk-sg *)) {
 	margin-bottom: 0;
 }
 
-.tk-ct .tk-ct__body li::marker {
+.tk-ct .tk-ct__body li:where(:not(.tk-sg *))::marker {
 	color: var(--tk-ct-marker);
 }
 
 /* نشانه‌های سفارشی */
-:is(.tk-ct-ul-dot, .tk-ct-ul-check, .tk-ct-ul-dash) .tk-ct__body ul {
+:is(.tk-ct-ul-dot, .tk-ct-ul-check, .tk-ct-ul-dash) .tk-ct__body ul:where(:not(.tk-sg *)) {
 	list-style: none;
 }
 
-:is(.tk-ct-ul-dot, .tk-ct-ul-check, .tk-ct-ul-dash) .tk-ct__body ul > li {
+:is(.tk-ct-ul-dot, .tk-ct-ul-check, .tk-ct-ul-dash) .tk-ct__body ul > li:where(:not(.tk-sg *)) {
 	position: relative;
 }
 
-:is(.tk-ct-ul-dot, .tk-ct-ul-check, .tk-ct-ul-dash) .tk-ct__body ul > li::before {
+:is(.tk-ct-ul-dot, .tk-ct-ul-check, .tk-ct-ul-dash) .tk-ct__body ul > li:where(:not(.tk-sg *))::before {
 	position: absolute;
 	inset-inline-start: calc(var(--tk-ct-indent) * -1 + 2px);
 	content: "";
 }
 
-.tk-ct-ul-dot .tk-ct__body ul > li::before {
+.tk-ct-ul-dot .tk-ct__body ul > li:where(:not(.tk-sg *))::before {
 	top: calc(.95em - var(--tk-ct-marker-size) / 2);
 	width: var(--tk-ct-marker-size);
 	height: var(--tk-ct-marker-size);
@@ -212,7 +212,7 @@
 	background: var(--tk-ct-marker);
 }
 
-.tk-ct-ul-check .tk-ct__body ul > li::before {
+.tk-ct-ul-check .tk-ct__body ul > li:where(:not(.tk-sg *))::before {
 	top: .5em;
 	width: calc(var(--tk-ct-marker-size) * 1.8);
 	height: calc(var(--tk-ct-marker-size) * 1.8);
@@ -221,29 +221,29 @@
 	mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12l5 5L20 7'/%3E%3C/svg%3E") center / contain no-repeat;
 }
 
-.tk-ct-ul-dash .tk-ct__body ul > li::before {
+.tk-ct-ul-dash .tk-ct__body ul > li:where(:not(.tk-sg *))::before {
 	top: .95em;
 	width: calc(var(--tk-ct-marker-size) * 1.6);
 	height: 2px;
 	background: var(--tk-ct-marker);
 }
 
-.tk-ct-ol-persian .tk-ct__body ol {
+.tk-ct-ol-persian .tk-ct__body ol:where(:not(.tk-sg *)) {
 	list-style: persian;
 }
 
-.tk-ct-ol-badge .tk-ct__body ol {
+.tk-ct-ol-badge .tk-ct__body ol:where(:not(.tk-sg *)) {
 	padding-inline-start: calc(var(--tk-ct-indent) + 10px);
 	list-style: none;
 	counter-reset: tk-ol;
 }
 
-.tk-ct-ol-badge .tk-ct__body ol > li {
+.tk-ct-ol-badge .tk-ct__body ol > li:where(:not(.tk-sg *)) {
 	position: relative;
 	counter-increment: tk-ol;
 }
 
-.tk-ct-ol-badge .tk-ct__body ol > li::before {
+.tk-ct-ol-badge .tk-ct__body ol > li:where(:not(.tk-sg *))::before {
 	position: absolute;
 	top: .3em;
 	inset-inline-start: calc((var(--tk-ct-indent) + 10px) * -1);
@@ -277,7 +277,7 @@
 	outline-offset: 2px;
 }
 
-.tk-ct .tk-ct__body table {
+.tk-ct .tk-ct__body table:where(:not(.tk-sg *)) {
 	width: 100%;
 	min-width: var(--tk-ct-tb-min);
 	border: 0;
@@ -287,8 +287,8 @@
 }
 
 /* جدول بدون قاب اسکرول (گزینهٔ خاموش): خود جدول قاب می‌گیرد */
-.tk-ct .tk-ct__body > table,
-.tk-ct .tk-ct__body figure > table {
+.tk-ct .tk-ct__body > table:where(:not(.tk-sg *)),
+.tk-ct .tk-ct__body figure > table:where(:not(.tk-sg *)) {
 	overflow: hidden;
 	border: var(--tk-ct-tb-edge-w) solid var(--tk-ct-tb-edge);
 	border-radius: var(--tk-ct-tb-radius);
@@ -300,19 +300,19 @@
 }
 
 /* استایل پیش‌فرض بلوک جدول وردپرس و قالب (خط ضخیم زیر سرستون، قاب خانه‌ها) */
-.tk-ct .tk-ct__body :is(thead, tbody, tfoot, tr) {
+.tk-ct .tk-ct__body :is(thead, tbody, tfoot, tr):where(:not(.tk-sg *)) {
 	border: 0;
 }
 
-.tk-ct .tk-ct__body :is(th, td) {
+.tk-ct .tk-ct__body :is(th, td):where(:not(.tk-sg *)) {
 	padding: 18px 16px;
 	border: 0;
 	text-align: var(--tk-ct-tb-align);
 	vertical-align: middle;
 }
 
-.tk-ct .tk-ct__body th,
-.tk-ct .tk-ct__body thead td {
+.tk-ct .tk-ct__body th:where(:not(.tk-sg *)),
+.tk-ct .tk-ct__body thead td:where(:not(.tk-sg *)) {
 	background: var(--tk-ct-th-bg);
 	color: var(--tk-ct-th);
 	font-size: 1.05em;
@@ -323,43 +323,43 @@
  * همهٔ ردیف‌های بدنه یک رنگ (مگر راه‌راه انتخاب شود). رنگ روی خانه‌هاست و
  * پس‌زمینهٔ ردیف (راه‌راهِ بلوک جدول وردپرس یا قالب) خنثی می‌شود.
  */
-.tk-ct.tk-ct .tk-ct__body.tk-ct__body tr {
+.tk-ct.tk-ct .tk-ct__body.tk-ct__body tr:where(:not(.tk-sg *)) {
 	background: transparent;
 }
 
-.tk-ct .tk-ct__body td {
+.tk-ct .tk-ct__body td:where(:not(.tk-sg *)) {
 	background: var(--tk-ct-td-bg);
 	color: var(--tk-ct-td);
 }
 
-.tk-ct .tk-ct__body tbody tr:nth-child(even) td {
+.tk-ct .tk-ct__body tbody tr:nth-child(even) td:where(:not(.tk-sg *)) {
 	background: var(--tk-ct-td-stripe);
 }
 
-.tk-ct .tk-ct__body tbody tr:hover td {
+.tk-ct .tk-ct__body tbody tr:hover td:where(:not(.tk-sg *)) {
 	background: var(--tk-ct-td-hover);
 }
 
 /* خطوط بین ردیف‌ها؛ بین سرستون و ردیف اول خط نیست (طرح) */
-.tk-ct .tk-ct__body tbody tr + tr :is(td, th),
-.tk-ct .tk-ct__body table > tr + tr :is(td, th) {
+.tk-ct .tk-ct__body tbody tr + tr :is(td, th):where(:not(.tk-sg *)),
+.tk-ct .tk-ct__body table > tr + tr :is(td, th):where(:not(.tk-sg *)) {
 	border-top: var(--tk-ct-tb-edge-w) solid var(--tk-ct-tb-edge);
 }
 
-.tk-ct-tb-grid .tk-ct__body :is(th, td) + :is(th, td) {
+.tk-ct-tb-grid .tk-ct__body :is(th, td) + :is(th, td):where(:not(.tk-sg *)) {
 	border-inline-start: var(--tk-ct-tb-edge-w) solid var(--tk-ct-tb-edge);
 }
 
-.tk-ct-tb-none .tk-ct__body tbody tr + tr :is(td, th),
-.tk-ct-tb-none .tk-ct__body table > tr + tr :is(td, th) {
+.tk-ct-tb-none .tk-ct__body tbody tr + tr :is(td, th):where(:not(.tk-sg *)),
+.tk-ct-tb-none .tk-ct__body table > tr + tr :is(td, th):where(:not(.tk-sg *)) {
 	border-top: 0;
 }
 
-.tk-ct .tk-ct__body .wp-block-table {
+.tk-ct .tk-ct__body .wp-block-table:where(:not(.tk-sg *)) {
 	margin-inline: 0;
 }
 
-.tk-ct .tk-ct__body .wp-block-table figcaption {
+.tk-ct .tk-ct__body .wp-block-table figcaption:where(:not(.tk-sg *)) {
 	margin-top: 12px;
 }
 
@@ -465,7 +465,7 @@
 
 /* ---------- نقل‌قول ---------- */
 
-.tk-ct .tk-ct__body blockquote {
+.tk-ct .tk-ct__body blockquote:where(:not(.tk-sg *)) {
 	margin-inline: 0;
 	padding: var(--tk-ct-q-pad);
 	border: 0;
@@ -479,16 +479,16 @@
 }
 
 /* قالب‌ها نقل‌قول بلوکی را بزرگ می‌کنند */
-.tk-ct .tk-ct__body blockquote p {
+.tk-ct .tk-ct__body blockquote p:where(:not(.tk-sg *)) {
 	font-size: inherit;
 	line-height: inherit;
 }
 
-.tk-ct .tk-ct__body blockquote > :last-child {
+.tk-ct .tk-ct__body blockquote > :last-child:where(:not(.tk-sg *)) {
 	margin-bottom: 0;
 }
 
-.tk-ct .tk-ct__body blockquote cite {
+.tk-ct .tk-ct__body blockquote cite:where(:not(.tk-sg *)) {
 	display: block;
 	margin-top: 8px;
 	color: var(--tk-ct-text);
@@ -498,7 +498,7 @@
 
 /* ---------- تصاویر و گالری ---------- */
 
-.tk-ct .tk-ct__body img {
+.tk-ct .tk-ct__body img:where(:not(.tk-sg *)) {
 	max-width: 100%;
 	height: auto;
 	border-radius: var(--tk-ct-img-radius);
@@ -509,17 +509,17 @@
  * المنتور داخل ویجت‌ها margin همهٔ figureها را صفر می‌کند
  * (.elementor .elementor-widget:not(…):not(…) figure)؛ کلاس تکراری برای غلبه.
  */
-.tk-ct.tk-ct .tk-ct__body.tk-ct__body :is(figure, .wp-block-image, .wp-block-gallery, .gallery) {
+.tk-ct.tk-ct .tk-ct__body.tk-ct__body :is(figure, .wp-block-image, .wp-block-gallery, .gallery):where(:not(.tk-sg *)) {
 	margin: var(--tk-ct-figure-gap) 0;
 }
 
-.tk-ct.tk-ct .tk-ct__body.tk-ct__body figure.wp-block-table {
+.tk-ct.tk-ct .tk-ct__body.tk-ct__body figure.wp-block-table:where(:not(.tk-sg *)) {
 	margin: 0 0 var(--tk-ct-gap);
 }
 
-.tk-ct .tk-ct__body figcaption,
-.tk-ct .tk-ct__body .wp-caption-text,
-.tk-ct .tk-ct__body .gallery-caption {
+.tk-ct .tk-ct__body figcaption:where(:not(.tk-sg *)),
+.tk-ct .tk-ct__body .wp-caption-text:where(:not(.tk-sg *)),
+.tk-ct .tk-ct__body .gallery-caption:where(:not(.tk-sg *)) {
 	margin: var(--tk-ct-caption-gap) 0 0;
 	color: var(--tk-ct-caption);
 	font-size: .95em;
@@ -528,62 +528,62 @@
 }
 
 /* گالری بلوکی: کنار هم با فاصلهٔ طرح، زیرنویس کل گالری زیرش */
-.tk-ct .tk-ct__body .wp-block-gallery.has-nested-images {
+.tk-ct .tk-ct__body .wp-block-gallery.has-nested-images:where(:not(.tk-sg *)) {
 	gap: var(--tk-ct-gallery-gap);
 }
 
-.tk-ct.tk-ct .tk-ct__body.tk-ct__body .wp-block-gallery figure.wp-block-image {
+.tk-ct.tk-ct .tk-ct__body.tk-ct__body .wp-block-gallery figure.wp-block-image:where(:not(.tk-sg *)) {
 	margin: 0;
 }
 
-.tk-ct .tk-ct__body .wp-block-gallery.has-nested-images figure.wp-block-image img {
+.tk-ct .tk-ct__body .wp-block-gallery.has-nested-images figure.wp-block-image img:where(:not(.tk-sg *)) {
 	border-radius: var(--tk-ct-img-radius);
 }
 
-.tk-ct .tk-ct__body .wp-block-gallery.has-nested-images figure.wp-block-image figcaption {
+.tk-ct .tk-ct__body .wp-block-gallery.has-nested-images figure.wp-block-image figcaption:where(:not(.tk-sg *)) {
 	border-radius: 0 0 var(--tk-ct-img-radius) var(--tk-ct-img-radius);
 }
 
-.tk-ct .tk-ct__body .wp-block-gallery > .blocks-gallery-caption {
+.tk-ct .tk-ct__body .wp-block-gallery > .blocks-gallery-caption:where(:not(.tk-sg *)) {
 	flex-basis: 100%;
 	margin-top: calc(var(--tk-ct-caption-gap) - var(--tk-ct-gallery-gap));
 }
 
 /* گالری کلاسیک [gallery] */
-.tk-ct .tk-ct__body .gallery {
+.tk-ct .tk-ct__body .gallery:where(:not(.tk-sg *)) {
 	display: grid;
 	grid-template-columns: repeat(var(--tk-ct-gallery-cols, 3), minmax(0, 1fr));
 	gap: var(--tk-ct-gallery-gap);
 }
 
-.tk-ct .tk-ct__body .gallery-columns-1 { --tk-ct-gallery-cols: 1; }
-.tk-ct .tk-ct__body .gallery-columns-2 { --tk-ct-gallery-cols: 2; }
-.tk-ct .tk-ct__body .gallery-columns-4 { --tk-ct-gallery-cols: 4; }
+.tk-ct .tk-ct__body .gallery-columns-1:where(:not(.tk-sg *)) { --tk-ct-gallery-cols: 1; }
+.tk-ct .tk-ct__body .gallery-columns-2:where(:not(.tk-sg *)) { --tk-ct-gallery-cols: 2; }
+.tk-ct .tk-ct__body .gallery-columns-4:where(:not(.tk-sg *)) { --tk-ct-gallery-cols: 4; }
 
-.tk-ct .tk-ct__body .gallery-item {
+.tk-ct .tk-ct__body .gallery-item:where(:not(.tk-sg *)) {
 	width: auto !important;
 	max-width: none !important;
 	margin: 0 !important;
 }
 
-.tk-ct .tk-ct__body .gallery br {
+.tk-ct .tk-ct__body .gallery br:where(:not(.tk-sg *)) {
 	display: none;
 }
 
 /* ویدیو و امبد واکنش‌گرا */
-.tk-ct .tk-ct__body :is(iframe, video, embed, object) {
+.tk-ct .tk-ct__body :is(iframe, video, embed, object):where(:not(.tk-sg *)) {
 	max-width: 100%;
 	border-radius: var(--tk-ct-img-radius);
 }
 
-.tk-ct .tk-ct__body .wp-block-embed iframe {
+.tk-ct .tk-ct__body .wp-block-embed iframe:where(:not(.tk-sg *)) {
 	width: 100%;
 }
 
 /* ---------- کد و خط ---------- */
 
-.tk-ct .tk-ct__body :not(pre) > code,
-.tk-ct .tk-ct__body kbd {
+.tk-ct .tk-ct__body :not(pre) > code:where(:not(.tk-sg *)),
+.tk-ct .tk-ct__body kbd:where(:not(.tk-sg *)) {
 	padding: .15em .4em;
 	border-radius: 6px;
 	background: var(--tk-ct-code-bg);
@@ -593,7 +593,7 @@
 	unicode-bidi: isolate;
 }
 
-.tk-ct .tk-ct__body pre {
+.tk-ct .tk-ct__body pre:where(:not(.tk-sg *)) {
 	padding: 16px 20px;
 	overflow-x: auto;
 	border-radius: var(--tk-ct-code-radius);
@@ -605,7 +605,7 @@
 	text-align: left;
 }
 
-.tk-ct .tk-ct__body hr {
+.tk-ct .tk-ct__body hr:where(:not(.tk-sg *)) {
 	height: 0;
 	margin: var(--tk-ct-hr-gap) 0;
 	border: 0;
@@ -697,7 +697,7 @@
 		font-size: 14px;
 	}
 
-	.tk-ct .tk-ct__body :is(th, td) {
+	.tk-ct .tk-ct__body :is(th, td):where(:not(.tk-sg *)) {
 		padding: 14px 12px;
 	}
 
@@ -707,8 +707,8 @@
 	}
 
 	/* جدولی که کارت ندارد (colspan و…) در موبایل همان جدول می‌ماند */
-	.tk-ct .tk-ct__body > .tk-ct__table,
-	.tk-ct .tk-ct__body :not(.tk-ct__tbl) > .tk-ct__table {
+	.tk-ct .tk-ct__body > .tk-ct__table:where(:not(.tk-sg *)),
+	.tk-ct .tk-ct__body :not(.tk-ct__tbl) > .tk-ct__table:where(:not(.tk-sg *)) {
 		display: block;
 	}
 }

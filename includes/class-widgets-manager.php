@@ -37,6 +37,7 @@ final class Widgets_Manager {
 		Widgets\Toc\Toc::class                       => [],
 		Widgets\Reviews\Reviews::class               => [],
 		Widgets\Reviews_Summary\Reviews_Summary::class => [],
+		Widgets\Suggest\Suggest::class               => [],
 	];
 
 	public function hook(): void {

@@ -103,7 +103,7 @@
 		} ).join( ',' );
 		var used = {};
 		var heads = Array.prototype.filter.call( scope.querySelectorAll( sel ), function ( h ) {
-			return ! h.closest( '.tk-toc' ) && h.textContent.trim();
+			return ! h.closest( '.tk-toc, .tk-sg' ) && h.textContent.trim();
 		} );
 		if ( ! heads.length ) {
 			return;

@@ -31,6 +31,8 @@ final class Listing_Styles {
 		'tekto-product-slider' => [ 'listing_id' ],
 		'tekto-product-list'   => [ 'listing_id' ],
 		'tekto-post-showcase'  => [ 'listing_id', 'featured_listing_id' ],
+		'tekto-suggest'        => [ 'listing_id', 'listing_mobile' ],
+		'tekto-content'        => [ 'suggest_listing_id', 'suggest_listing_mobile' ],
 	];
 
 	/** @var array<int,bool> قالب‌هایی که اعلام شده‌اند */

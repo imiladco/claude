@@ -158,5 +158,82 @@ trait Content_Controls {
 		] );
 
 		$this->end_controls_section();
+
+		$this->register_suggest_controls();
+	}
+
+	/** محصول پیشنهادی وسط متن (درج خودکار یا جای شورت‌کد) */
+	private function register_suggest_controls(): void {
+		$this->start_controls_section( 'section_suggest', [ 'label' => esc_html__( 'محصول پیشنهادی وسط متن', 'tekto-core' ) ] );
+
+		$this->add_control( 'suggest_on', [
+			'label'       => esc_html__( 'نمایش محصول پیشنهادی', 'tekto-core' ),
+			'type'        => Controls_Manager::SWITCHER,
+			'description' => esc_html__( 'فقط برای نوشته‌ها. اگر شورت‌کد [tekto_suggest] در متن باشد، همان‌جا می‌آید و درج خودکار انجام نمی‌شود.', 'tekto-core' ),
+		] );
+
+		$on = [ 'suggest_on' => 'yes' ];
+		$this->suggest_content_controls( 'suggest_', $on );
+
+		$this->add_control( 'suggest_place_heading', [
+			'label'     => esc_html__( 'جای درج خودکار', 'tekto-core' ),
+			'type'      => Controls_Manager::HEADING,
+			'separator' => 'before',
+			'condition' => $on,
+		] );
+		$this->add_control( 'suggest_mode', [
+			'label'     => esc_html__( 'بعد از', 'tekto-core' ),
+			'type'      => Controls_Manager::CHOOSE,
+			'default'   => 'percent',
+			'toggle'    => false,
+			'options'   => [
+				'percent'   => [ 'title' => esc_html__( 'درصدی از متن (برای کوتاه و بلند)', 'tekto-core' ), 'icon' => 'eicon-percentage' ],
+				'paragraph' => [ 'title' => esc_html__( 'پاراگراف شمارهٔ…', 'tekto-core' ), 'icon' => 'eicon-editor-paragraph' ],
+			],
+			'condition' => $on,
+		] );
+		$this->add_control( 'suggest_pct', [
+			'label'       => esc_html__( 'درصد متن', 'tekto-core' ),
+			'type'        => Controls_Manager::SLIDER,
+			'size_units'  => [ '%' ],
+			'range'       => [ '%' => [ 'min' => 10, 'max' => 90, 'step' => 5 ] ],
+			'default'     => [ 'unit' => '%', 'size' => 40 ],
+			'description' => esc_html__( 'بعد از پاراگرافی که در این نقطهٔ متن است؛ نوشتهٔ ۱۰ پاراگرافی با ۴۰٪ ← بعد از پاراگراف ۴.', 'tekto-core' ),
+			'condition'   => $on + [ 'suggest_mode' => 'percent' ],
+		] );
+		$this->add_control( 'suggest_n', [
+			'label'     => esc_html__( 'شمارهٔ پاراگراف', 'tekto-core' ),
+			'type'      => Controls_Manager::NUMBER,
+			'min'       => 1,
+			'max'       => 50,
+			'default'   => 3,
+			'condition' => $on + [ 'suggest_mode' => 'paragraph' ],
+		] );
+		$this->add_control( 'suggest_min', [
+			'label'       => esc_html__( 'نوشتهٔ کوتاه: کمتر از (پاراگراف)', 'tekto-core' ),
+			'type'        => Controls_Manager::NUMBER,
+			'min'         => 1,
+			'max'         => 30,
+			'default'     => 4,
+			'condition'   => $on,
+		] );
+		$this->add_control( 'suggest_short', [
+			'label'     => esc_html__( 'در نوشتهٔ کوتاه', 'tekto-core' ),
+			'type'      => Controls_Manager::SELECT,
+			'default'   => 'end',
+			'options'   => [
+				'end'  => esc_html__( 'انتهای متن', 'tekto-core' ),
+				'none' => esc_html__( 'نمایش داده نشود', 'tekto-core' ),
+			],
+			'condition' => $on,
+		] );
+		$this->add_control( 'suggest_place_note', [
+			'type'            => Controls_Manager::RAW_HTML,
+			'raw'             => esc_html__( 'همیشه بین پاراگراف‌های اصلی؛ هیچ‌وقت داخل جدول، فهرست یا نقل‌قول. اگر نقطهٔ انتخابی آخر متن باشد، انتهای متن.', 'tekto-core' ),
+			'content_classes' => 'elementor-descriptor',
+			'condition'       => $on,
+		] );
+
+		$this->end_controls_section();
 	}
 }

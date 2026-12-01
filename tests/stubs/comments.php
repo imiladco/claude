@@ -126,3 +126,34 @@ function selected( $a, $b = true, $echo = true ) { $r = (string) $a === (string)
 function remove_filter( $hook, $cb ) { $GLOBALS['wp_filters'][ $hook ] = array_values( array_filter( $GLOBALS['wp_filters'][ $hook ] ?? [], function ( $x ) use ( $cb ) { return $x !== $cb; } ) ); return true; }
 function __return_zero() { return 0; }
 function untrailingslashit( $s ) { return rtrim( (string) $s, '/\\' ); }
+
+/* ---------- محصول پیشنهادی ---------- */
+function add_shortcode( $tag, $cb ) { $GLOBALS['wp_shortcodes'][ $tag ] = $cb; }
+function shortcode_atts( $pairs, $atts, $tag = '' ) { $out = []; foreach ( $pairs as $k => $v ) { $out[ $k ] = array_key_exists( $k, (array) $atts ) ? $atts[ $k ] : $v; } return $out; }
+function doing_filter( $hook = null ) { return in_array( $hook, $GLOBALS['wp_doing_filters'] ?? [], true ); }
+function wp_enqueue_style( $handle ) { $GLOBALS['wp_enqueued_styles'][] = $handle; }
+function update_post_meta( $id, $key, $value ) { $GLOBALS['wp_meta'][ (int) $id ][ $key ] = $value; return true; }
+function delete_post_meta( $id, $key ) { unset( $GLOBALS['wp_meta'][ (int) $id ][ $key ] ); return true; }
+function delete_transient( $key ) { unset( $GLOBALS['wp_transients'][ $key ] ); return true; }
+function wp_next_scheduled( $hook, $args = [] ) { return $GLOBALS['wp_cron'][ $hook . wp_json_encode( $args ) ] ?? false; }
+function wp_schedule_single_event( $ts, $hook, $args = [] ) { $GLOBALS['wp_cron'][ $hook . wp_json_encode( $args ) ] = $ts; return true; }
+function wp_is_post_revision( $id ) { return false; }
+function wp_is_post_autosave( $id ) { return false; }
+
+/** فقط کوئری فهرست عنوان محصولات */
+class TK_Test_WPDB {
+	public $posts = 'wp_posts';
+	public $queries = 0;
+	public function get_results( $sql ) {
+		$this->queries++;
+		$rows = [];
+		foreach ( $GLOBALS['wp_posts'] as $p ) {
+			if ( 'product' === $p->post_type && 'publish' === $p->post_status && '' === $p->post_password ) {
+				$rows[] = (object) [ 'ID' => $p->ID, 'post_title' => $p->post_title ];
+			}
+		}
+		return $rows;
+	}
+	public function esc_like( $t ) { return addcslashes( $t, '_%\\' ); }
+	public function prepare( $q, ...$a ) { return $q; }
+}

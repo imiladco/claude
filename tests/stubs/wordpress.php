@@ -59,6 +59,7 @@ function wp_script_is( $handle, $list = 'enqueued' ) { return 'registered' === $
 function wp_enqueue_script( $handle ) { $GLOBALS['wp_enqueued'][] = $handle; }
 define( 'MINUTE_IN_SECONDS', 60 );
 define( 'HOUR_IN_SECONDS', 3600 );
+if ( ! defined( 'WEEK_IN_SECONDS' ) ) { define( 'WEEK_IN_SECONDS', 604800 ); }
 define( 'DAY_IN_SECONDS', 86400 );
 function wp_timezone() { return new DateTimeZone( $GLOBALS['wp_tz'] ); }
 function wp_timezone_string() { return $GLOBALS['wp_tz']; }
@@ -113,6 +114,22 @@ class WP_Error {
 function has_term( $terms, $tax, $post ) { return (bool) array_intersect( (array) $terms, $GLOBALS['wp_terms'][ $post ] ?? [] ); }
 /** شبیه‌ساز get_posts فقط برای کوئری Sale_Deadline: فیلتر و مرتب‌سازی روی متای پایان فروش */
 function get_posts( $args ) {
+	// محصول پیشنهادی: محصولات موجود (به جای طبقه‌بندی product_visibility) و دسته
+	if ( isset( $args['tax_query'] ) && 'product' === ( $args['post_type'] ?? '' ) ) {
+		$GLOBALS['wp_queries'][] = $args;
+		$cats = [];
+		foreach ( $args['tax_query'] as $q ) {
+			if ( is_array( $q ) && 'product_cat' === ( $q['taxonomy'] ?? '' ) ) { $cats = $q['terms']; }
+		}
+		$ids = [];
+		foreach ( $GLOBALS['wc_products'] as $id => $p ) {
+			if ( 'variation' === $p->type || 'publish' !== $p->status || ! $p->in_stock ) { continue; }
+			if ( $cats && ! array_intersect( $cats, $GLOBALS['wp_post_terms'][ $id ]['product_cat'] ?? [] ) ) { continue; }
+			$ids[] = $id;
+		}
+		rsort( $ids );
+		return array_slice( $ids, 0, $args['posts_per_page'] );
+	}
 	if ( 'post' === ( $args['post_type'] ?? '' ) ) {
 		return array_values( array_filter( $GLOBALS['wp_posts'], function ( $p ) { return 'post' === $p->post_type; } ) );
 	}
@@ -171,7 +188,18 @@ function has_excerpt( $p ) { return '' !== (string) ( $p->post_excerpt ?? '' ); 
 function wpautop( $t ) { $t = trim( (string) $t ); if ( '' === $t ) { return ''; } $parts = preg_split( '/\n\s*\n/', $t ); return implode( "\n", array_map( function ( $p ) { return preg_match( '#^\s*<(h[1-6]|table|ul|ol|figure|blockquote|div|pre|hr)#i', $p ) ? $p : '<p>' . $p . '</p>'; }, $parts ) ); }
 function wptexturize( $t ) { return $t; }
 function shortcode_unautop( $t ) { return $t; }
-function do_shortcode( $t ) { return str_replace( '[year]', '2026', (string) $t ); }
+function do_shortcode( $t ) {
+	$t = str_replace( '[year]', '2026', (string) $t );
+	foreach ( $GLOBALS['wp_shortcodes'] ?? [] as $tag => $cb ) {
+		$t = preg_replace_callback( '/\[' . preg_quote( $tag, '/' ) . '([^\]]*)\]/', function ( $m ) use ( $cb ) {
+			preg_match_all( '/(\w+)="([^"]*)"/', $m[1], $a, PREG_SET_ORDER );
+			$atts = [];
+			foreach ( $a as $x ) { $atts[ $x[1] ] = $x[2]; }
+			return $cb( $atts );
+		}, $t );
+	}
+	return $t;
+}
 function has_blocks( $t ) { return false !== strpos( (string) $t, '<!-- wp:' ); }
 function do_blocks( $t ) { return preg_replace( '#<!-- /?wp:[^>]*-->\n?#', '', (string) $t ); }
 function wp_filter_content_tags( $t ) { return $t; }
@@ -234,6 +262,10 @@ function wp_reset_test_state(): void {
 	$GLOBALS['wp_term_ids']  = [];
 	$GLOBALS['el_rendered']  = [];
 	$GLOBALS['wp_comments']  = [];
+	$GLOBALS['wpdb'] = new TK_Test_WPDB();
+	$GLOBALS['wp_cron'] = [];
+	$GLOBALS['wp_shortcodes'] = [];
+	$GLOBALS['wp_doing_filters'] = [];
 	$GLOBALS['wp_comment_meta'] = [];
 	$GLOBALS['wp_comment_queries'] = [];
 	$GLOBALS['wp_current_user'] = new WP_User();

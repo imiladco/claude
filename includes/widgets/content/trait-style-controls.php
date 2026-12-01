@@ -30,6 +30,7 @@ trait Style_Controls {
 		$this->style_media();
 		$this->style_code();
 		$this->style_toggle();
+		$this->suggest_style_controls( 'suggest_', [ 'suggest_on' => 'yes' ], true );
 	}
 
 	/* ---------------- کمکی ---------------- */
@@ -106,7 +107,7 @@ trait Style_Controls {
 	private function style_headings(): void {
 		$this->section( 'section_style_headings', esc_html__( 'تیترها', 'tekto-core' ) );
 
-		$this->typo( 'headings_typography', self::$b . ' :is(h1,h2,h3,h4,h5,h6)', esc_html__( 'تایپوگرافی همهٔ تیترها', 'tekto-core' ) );
+		$this->typo( 'headings_typography', self::$b . ' :is(h1,h2,h3,h4,h5,h6):where(:not(.tk-sg *))', esc_html__( 'تایپوگرافی همهٔ تیترها', 'tekto-core' ) );
 		$this->color( 'headings_color', esc_html__( 'رنگ', 'tekto-core' ), '--tk-ct-heading' );
 		$this->size( 'heading_top', esc_html__( 'فاصلهٔ بالای تیتر', 'tekto-core' ), '--tk-ct-h-top', 0, 120, [ 'px', 'em' ] );
 		$this->size( 'heading_bottom', esc_html__( 'فاصلهٔ زیر تیتر', 'tekto-core' ), '--tk-ct-h-bottom', 0, 80, [ 'px', 'em' ] );
@@ -258,7 +259,7 @@ trait Style_Controls {
 			'label'      => esc_html__( 'فاصلهٔ داخلی خانه‌ها', 'tekto-core' ),
 			'type'       => Controls_Manager::DIMENSIONS,
 			'size_units' => [ 'px', 'em' ],
-			'selectors'  => [ self::$b . ' :is(th,td)' => 'padding: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};' ],
+			'selectors'  => [ self::$b . ' :is(th,td):where(:not(.tk-sg *))' => 'padding: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};' ],
 		] );
 
 		$this->size( 'table_min', esc_html__( 'حداقل عرض (اسکرول در موبایل)', 'tekto-core' ), '--tk-ct-tb-min', 0, 1200 );
@@ -286,19 +287,19 @@ trait Style_Controls {
 		$this->heading( 'heading_table_head', esc_html__( 'ردیف سرستون', 'tekto-core' ) );
 		$this->color( 'th_bg', esc_html__( 'پس‌زمینه', 'tekto-core' ), '--tk-ct-th-bg' );
 		$this->color( 'th_color', esc_html__( 'رنگ متن', 'tekto-core' ), '--tk-ct-th' );
-		$this->typo( 'th_typography', self::$b . ' th' );
+		$this->typo( 'th_typography', self::$b . ' th:where(:not(.tk-sg *))' );
 
 		$this->heading( 'heading_table_cells', esc_html__( 'خانه‌ها', 'tekto-core' ) );
 		$this->color( 'td_color', esc_html__( 'رنگ متن', 'tekto-core' ), '--tk-ct-td' );
 		$this->color( 'td_bg', esc_html__( 'پس‌زمینهٔ همهٔ ردیف‌ها', 'tekto-core' ), '--tk-ct-td-bg' );
 		$this->color( 'td_stripe', esc_html__( 'پس‌زمینهٔ ردیف‌های زوج (راه‌راه)', 'tekto-core' ), '--tk-ct-td-stripe' );
 		$this->color( 'td_hover', esc_html__( 'پس‌زمینهٔ هاور ردیف', 'tekto-core' ), '--tk-ct-td-hover' );
-		$this->typo( 'td_typography', self::$b . ' td' );
+		$this->typo( 'td_typography', self::$b . ' td:where(:not(.tk-sg *))' );
 
 		$this->add_control( 'first_col_bold', [
 			'label'     => esc_html__( 'ستون اول پررنگ', 'tekto-core' ),
 			'type'      => Controls_Manager::SWITCHER,
-			'selectors' => [ self::$b . ' td:first-child' => 'color: var(--tk-ct-th); font-weight: 600;' ],
+			'selectors' => [ self::$b . ' td:first-child:where(:not(.tk-sg *))' => 'color: var(--tk-ct-th); font-weight: 600;' ],
 		] );
 
 		$this->end_controls_section();
@@ -315,7 +316,7 @@ trait Style_Controls {
 		$this->size( 'quote_radius', esc_html__( 'گردی', 'tekto-core' ), '--tk-ct-q-radius', 0, 40 );
 		$this->size( 'quote_pad', esc_html__( 'فاصلهٔ داخلی', 'tekto-core' ), '--tk-ct-q-pad', 0, 60 );
 		$this->color( 'quote_color', esc_html__( 'رنگ متن', 'tekto-core' ), '--tk-ct-q' );
-		$this->typo( 'quote_typography', self::$b . ' blockquote' );
+		$this->typo( 'quote_typography', self::$b . ' blockquote:where(:not(.tk-sg *))' );
 
 		$this->end_controls_section();
 	}
@@ -328,14 +329,14 @@ trait Style_Controls {
 		$this->size( 'img_radius', esc_html__( 'گردی تصاویر', 'tekto-core' ), '--tk-ct-img-radius', 0, 60 );
 		$this->add_group_control( Group_Control_Box_Shadow::get_type(), [
 			'name'     => 'img_shadow',
-			'selector' => self::$b . ' img',
+			'selector' => self::$b . ' img:where(:not(.tk-sg *))',
 		] );
 		$this->size( 'gallery_gap', esc_html__( 'فاصلهٔ تصاویر گالری', 'tekto-core' ), '--tk-ct-gallery-gap', 0, 80 );
 		$this->size( 'figure_gap', esc_html__( 'فاصلهٔ تصویر با متن', 'tekto-core' ), '--tk-ct-figure-gap', 0, 120, [ 'px', 'em' ] );
 
 		$this->heading( 'heading_caption', esc_html__( 'زیرنویس تصویر', 'tekto-core' ) );
 		$this->color( 'caption_color', esc_html__( 'رنگ', 'tekto-core' ), '--tk-ct-caption' );
-		$this->typo( 'caption_typography', self::$b . ' figcaption' );
+		$this->typo( 'caption_typography', self::$b . ' figcaption:where(:not(.tk-sg *))' );
 		$this->add_responsive_control( 'caption_align', [
 			'label'     => esc_html__( 'چینش', 'tekto-core' ),
 			'type'      => Controls_Manager::CHOOSE,

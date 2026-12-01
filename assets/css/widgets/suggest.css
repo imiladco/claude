@@ -1,0 +1,91 @@
+/**
+ * «محصولات پیشنهادی» (.tk-sg) — قاب با عنوان روی لبهٔ بالا و یک محصول در
+ * قالب جت‌انجین. پیش‌فرض‌ها از طرح؛ کنترل‌ها متغیرها را عوض می‌کنند.
+ */
+
+.tk-sg {
+	--tk-sg-edge: #e7e4e7;
+	--tk-sg-edge-w: 1px;
+	--tk-sg-edge-style: solid;
+	--tk-sg-radius: 16px;
+	--tk-sg-bg: transparent;
+	--tk-sg-pad: 40px 48px 32px;
+	--tk-sg-title-bg: #fff;
+	--tk-sg-title-color: #0c090c;
+	--tk-sg-title-align: center;
+	--tk-sg-title-pad: 0 24px;
+	--tk-sg-title-inset: 32px;
+	--tk-sg-space-top: 56px;
+	--tk-sg-space-bottom: 40px;
+
+	display: block;
+	box-sizing: border-box;
+	margin: var(--tk-sg-space-top) 0 var(--tk-sg-space-bottom);
+	text-align: start;
+}
+
+/* ویجت مستقل: فاصلهٔ بیرونی را خودِ المنتور می‌دهد */
+.elementor-widget-tekto-suggest .tk-sg {
+	--tk-sg-space-top: 0px;
+	--tk-sg-space-bottom: 0px;
+}
+
+.tk-sg .tk-sg__frame {
+	position: relative;
+	box-sizing: border-box;
+	padding: var(--tk-sg-pad);
+	border: var(--tk-sg-edge-w) var(--tk-sg-edge-style) var(--tk-sg-edge);
+	border-radius: var(--tk-sg-radius);
+	background: var(--tk-sg-bg);
+}
+
+/* عنوان روی لبهٔ بالا؛ زمینه‌اش خط را قطع می‌کند (همرنگ زمینهٔ صفحه) */
+.tk-sg .tk-sg__title {
+	position: absolute;
+	top: calc(var(--tk-sg-edge-w) / -2);
+	inset-inline: var(--tk-sg-title-inset);
+	display: flex;
+	justify-content: var(--tk-sg-title-align);
+	transform: translateY(-50%);
+	pointer-events: none;
+}
+
+.tk-sg .tk-sg__title > span {
+	padding: var(--tk-sg-title-pad);
+	background: var(--tk-sg-title-bg);
+	color: var(--tk-sg-title-color);
+	font-size: 18px;
+	font-weight: 700;
+	line-height: 1.6;
+	pointer-events: auto;
+}
+
+.tk-sg .tk-sg__item > .elementor {
+	width: 100%;
+}
+
+.tk-sg .tk-sg__item--mobile {
+	display: none;
+}
+
+@media (max-width: 767px) {
+	.tk-sg {
+		--tk-sg-pad: 32px 20px 24px;
+		--tk-sg-title-pad: 0 16px;
+		--tk-sg-title-inset: 16px;
+		--tk-sg-space-top: 48px;
+		--tk-sg-space-bottom: 32px;
+	}
+
+	.tk-sg .tk-sg__title > span {
+		font-size: 16px;
+	}
+
+	.tk-sg .tk-sg__item--desktop {
+		display: none;
+	}
+
+	.tk-sg .tk-sg__item--mobile {
+		display: block;
+	}
+}

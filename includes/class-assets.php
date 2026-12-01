@@ -34,6 +34,7 @@ final class Assets {
 		'tekto-content'        => 'assets/css/widgets/content.css',
 		'tekto-toc'            => 'assets/css/widgets/toc.css',
 		'tekto-reviews'        => 'assets/css/widgets/reviews.css',
+		'tekto-suggest'        => 'assets/css/widgets/suggest.css',
 	];
 
 	/** هندل => [مسیر نسبی, وابستگی‌ها] */
