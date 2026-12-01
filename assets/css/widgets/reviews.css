@@ -106,11 +106,11 @@
 }
 
 .tk-rv .tk-rv__avatar.is-staff {
-	border: 1px solid var(--tk-rv-edge);
-	background: #fff;
-	object-fit: contain;
-	padding: 4px;
 	box-sizing: border-box;
+	padding: var(--tk-rv-staff-pad, 6px);
+	border: var(--tk-rv-staff-ring, 2px) solid var(--tk-rv-staff-edge, var(--tk-rv-edge));
+	background: var(--tk-rv-staff-bg, #fff);
+	object-fit: contain;
 }
 
 .tk-rv .tk-rv__who {
@@ -138,7 +138,13 @@
 	white-space: nowrap;
 	color: var(--tk-rv-name);
 	font-size: 16px;
-	font-weight: 500;
+	font-weight: 400;
+}
+
+/* پاسخ مدیر/پشتیبانی: نام پررنگ (طرح) */
+.tk-rv .tk-rv__name--staff {
+	color: var(--tk-rv-staff-name, var(--tk-rv-name));
+	font-weight: 700;
 }
 
 .tk-rv .tk-rv__badge {

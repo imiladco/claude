@@ -54,9 +54,16 @@ st_avatar_radius
 st_avatar_border
 st_avatar_border_w
 st_avatar_border_c
+st_staff_avatar_h
+st_staff_bg
+st_staff_edge
+st_staff_ring
+st_staff_pad
 st_name_h
 name_typo
 name_color_c
+st_staff_name_typo
+st_staff_name_color
 st_name_gap
 st_time_h
 st_time_typo

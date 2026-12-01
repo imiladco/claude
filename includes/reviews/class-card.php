@@ -83,7 +83,7 @@ final class Card {
 		$badge = (string) ( $o['badges'][ $role ] ?? '' );
 
 		$html = '<img class="tk-rv__avatar' . ( $staff ? ' is-staff' : '' ) . '" src="' . esc_url( $src ) . '" alt="" width="48" height="48" loading="lazy" decoding="async">'
-			. '<div class="tk-rv__who"><div class="tk-rv__line"><span class="tk-rv__name">' . esc_html( $name ) . '</span>'
+			. '<div class="tk-rv__who"><div class="tk-rv__line"><span class="tk-rv__name tk-rv__name--' . esc_attr( $role ) . '">' . esc_html( $name ) . '</span>'
 			. ( '' !== $badge ? '<span class="tk-rv__badge tk-rv__badge--' . esc_attr( $role ) . '">' . esc_html( $badge ) . '</span>' : '' ) . '</div>';
 
 		if ( ! $reply || ! $staff ) {

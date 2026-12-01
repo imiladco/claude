@@ -79,9 +79,23 @@ trait Style_Controls {
 		$this->kit_slider( 'st_avatar_border_w', esc_html__( 'ضخامت حاشیه', 'tekto-core' ), $w . ' .tk-rv__avatar', 'border-width', 0, 8, [ 'px' ], [ 'condition' => [ 'st_avatar_border!' => [ '', 'none' ] ] ] );
 		$this->kit_color( 'st_avatar_border_c', esc_html__( 'رنگ حاشیه', 'tekto-core' ), $w . ' .tk-rv__avatar', 'border-color', [ 'condition' => [ 'st_avatar_border!' => [ '', 'none' ] ] ] );
 
+		$this->kit_heading( 'st_staff_avatar_h', esc_html__( 'لوگوی پشتیبانی (پاسخ مدیر)', 'tekto-core' ) );
+		$this->kit_color( 'st_staff_bg', esc_html__( 'پس‌زمینه', 'tekto-core' ), $w, '--tk-rv-staff-bg' );
+		$this->kit_color( 'st_staff_edge', esc_html__( 'رنگ حلقه', 'tekto-core' ), $w, '--tk-rv-staff-edge' );
+		$this->kit_slider( 'st_staff_ring', esc_html__( 'ضخامت حلقه', 'tekto-core' ), $w, '--tk-rv-staff-ring', 0, 8 );
+		$this->kit_slider( 'st_staff_pad', esc_html__( 'فاصلهٔ لوگو تا حلقه', 'tekto-core' ), $w, '--tk-rv-staff-pad', 0, 30 );
+
 		$this->kit_heading( 'st_name_h', esc_html__( 'نام', 'tekto-core' ) );
+		$this->start_controls_tabs( 'st_name_tabs' );
+		$this->start_controls_tab( 'st_name_user', [ 'label' => esc_html__( 'کاربر', 'tekto-core' ) ] );
 		$this->kit_typo( 'name_typo', $w . ' .tk-rv__name' );
 		$this->kit_color( 'name_color_c', esc_html__( 'رنگ', 'tekto-core' ), $w, '--tk-rv-name' );
+		$this->end_controls_tab();
+		$this->start_controls_tab( 'st_name_staff', [ 'label' => esc_html__( 'پشتیبانی', 'tekto-core' ) ] );
+		$this->kit_typo( 'st_staff_name_typo', $w . ' .tk-rv__name--staff' );
+		$this->kit_color( 'st_staff_name_color', esc_html__( 'رنگ', 'tekto-core' ), $w, '--tk-rv-staff-name' );
+		$this->end_controls_tab();
+		$this->end_controls_tabs();
 		$this->kit_slider( 'st_name_gap', esc_html__( 'فاصلهٔ نام و نشان', 'tekto-core' ), $w . ' .tk-rv__line', 'column-gap', 0, 40 );
 
 		$this->kit_heading( 'st_time_h', esc_html__( 'زمان', 'tekto-core' ) );

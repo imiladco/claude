@@ -116,7 +116,7 @@ test( 'reviews list: markup like the design', function () {
 	T::contains( '<div class="tk-rv" data-tk-rv="', $html );
 	T::contains( '&quot;element&quot;:&quot;w123&quot;', $html );
 	T::contains( '<article class="tk-rv__card" id="comment-1" data-id="1">', $html );
-	T::contains( '<span class="tk-rv__name">ملیکا</span><span class="tk-rv__badge tk-rv__badge--buyer">خریدار</span>', $html );
+	T::contains( '<span class="tk-rv__name tk-rv__name--buyer">ملیکا</span><span class="tk-rv__badge tk-rv__badge--buyer">خریدار</span>', $html );
 	T::contains( '<span class="tk-rv__badge tk-rv__badge--user">کاربر</span>', $html );
 	T::contains( '<time class="tk-rv__time" datetime="2026-10-01T08:00:00+00:00">', $html );
 	T::contains( '<span>۵.۰</span></div>', $html );
@@ -129,7 +129,7 @@ test( 'reviews list: markup like the design', function () {
 	T::contains( '<span class="tk-rv__vote-num">۹</span>', $html );
 	T::contains( '<div class="tk-rv__reply" id="comment-4">', $html );
 	T::contains( '<img class="tk-rv__avatar is-staff" src="https://shop.test/icon.png"', $html );
-	T::contains( '<span class="tk-rv__name">تکتو</span><span class="tk-rv__badge tk-rv__badge--staff">پشتیبانی</span>', $html );
+	T::contains( '<span class="tk-rv__name tk-rv__name--staff">تکتو</span><span class="tk-rv__badge tk-rv__badge--staff">پشتیبانی</span>', $html );
 	T::not_contains( 'اسپم', $html );
 	T::not_contains( '<script', $html );
 	T::true( strpos( $html, 'id="comment-2"' ) < strpos( $html, 'id="comment-3"' ), 'newest first' );
@@ -301,4 +301,14 @@ test( 'reviews blog: everyone can comment even when WordPress requires login', f
 
 	$post->comment_status = 'closed';
 	T::eq( 'closed', Store::can_review( $post, false, true )['code'], 'closed post stays closed' );
+} );
+
+test( 'reviews: staff reply name and logo differ from users (design)', function () {
+	rv_fixture();
+	$html = rv_render( Reviews::class );
+	T::contains( 'tk-rv__name tk-rv__name--staff', $html );
+	T::contains( 'tk-rv__name tk-rv__name--user', $html );
+	$css = file_get_contents( TEKTO_CORE_PATH . 'assets/css/widgets/reviews.css' );
+	T::true( (bool) preg_match( '/\.tk-rv__name--staff \{[^}]*font-weight: 700/', $css ), 'staff name bold' );
+	T::true( (bool) preg_match( '/\.tk-rv \.tk-rv__name \{[^}]*font-weight: 400/', $css ), 'user name regular' );
 } );
