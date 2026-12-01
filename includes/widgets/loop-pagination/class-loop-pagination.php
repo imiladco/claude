@@ -1,6 +1,7 @@
 <?php
 namespace Tekto_Core\Widgets\Loop_Pagination;
 
+use Tekto_Core\Integrations\List_Source;
 use Tekto_Core\Integrations\Loop_Filter;
 use Tekto_Core\Support\Icons;
 use Tekto_Core\Widgets\Widget_Base;
@@ -10,9 +11,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * ویجت «صفحه‌بندی بلاگ»: صفحه‌بندی Loop Grid المنتور با Query ID یکسان.
- * تعداد صفحه‌ها از خودِ کوئری لوپ گرید (Loop_Filter)؛ کلیک بدون بارگذاری
- * صفحه، لوپ گرید و صفحه‌بندی را جایگزین می‌کند (loop.js).
+ * ویجت «صفحه‌بندی»: برای بلاگ و فروشگاه — Loop Grid المنتور، صفحه‌های
+ * آرشیو (Listing Grid جت‌انجین در فروشگاه/دسته‌ها) یا کوئری Query Builder.
+ * تعداد صفحه‌ها از خودِ فهرست (List_Source)؛ کلیک بدون بارگذاری صفحه،
+ * فهرست و صفحه‌بندی را جایگزین می‌کند (loop.js).
+ *
+ * نام داخلی tekto-loop-pagination برای سازگاری با صفحه‌های ذخیره‌شده ثابت است.
  */
 class Loop_Pagination extends Widget_Base {
 
@@ -24,7 +28,7 @@ class Loop_Pagination extends Widget_Base {
 	}
 
 	public function get_title(): string {
-		return esc_html__( 'صفحه‌بندی بلاگ', 'tekto-core' );
+		return esc_html__( 'صفحه‌بندی', 'tekto-core' );
 	}
 
 	public function get_icon(): string {
@@ -32,7 +36,7 @@ class Loop_Pagination extends Widget_Base {
 	}
 
 	public function get_keywords(): array {
-		return [ 'pagination', 'pages', 'loop grid', 'blog', 'صفحه‌بندی', 'صفحه', 'بلاگ', 'مقالات', 'تکتو' ];
+		return [ 'pagination', 'pages', 'loop grid', 'listing grid', 'jetengine', 'shop', 'products', 'blog', 'صفحه‌بندی', 'صفحه', 'فروشگاه', 'محصولات', 'بلاگ', 'مقالات', 'تکتو' ];
 	}
 
 	public function get_style_depends(): array {
@@ -57,13 +61,13 @@ class Loop_Pagination extends Widget_Base {
 				'prev' => Icons::wrap( Icons::DESIGN === $c->arrow_icon_type ? Icons::design( 'chevron-right' ) : $icon, 'tk-pg__icon tk-pg__icon--prev' . ( Icons::DESIGN === $c->arrow_icon_type ? '' : ' is-mirrored' ) ),
 				'next' => Icons::wrap( $icon, 'tk-pg__icon tk-pg__icon--next' ),
 			];
-			$data    = [ 'query' => $c->query_id, 'target' => $c->target, 'ajax' => $c->ajax, 'scroll' => $c->scroll, 'offset' => $c->scroll_offset ];
+			$data    = [ 'query' => $c->key(), 'source' => $c->source, 'target' => $c->target, 'ajax' => $c->ajax, 'scroll' => $c->scroll, 'offset' => $c->scroll_offset ];
 
 			$build = static function () use ( $c, $icons, $data, $editing ) {
-				$query = Loop_Filter::query( $c->query_id );
-				if ( $query ) {
-					$total   = (int) ( $query->max_num_pages ?? 0 );
-					$current = Loop_Filter::current_page();
+				$pages = List_Source::pages( $c->source, $c->query_id, $c->jet_query );
+				if ( $pages ) {
+					$total   = $pages['total'];
+					$current = $pages['current'];
 				} elseif ( $editing ) {
 					$total   = 12; // پیش‌نمایش طرح در ویرایشگر
 					$current = 1;
@@ -80,12 +84,14 @@ class Loop_Pagination extends Widget_Base {
 				return '' !== $html ? $html : '<nav class="tk-pg is-empty" data-tk-loop="' . esc_attr( (string) wp_json_encode( $data ) ) . '" hidden></nav>';
 			};
 
-			if ( $editing && ! Loop_Filter::query( $c->query_id ) ) {
-				$this->editor_notice( __( 'پیش‌نمایش نمونه (۱۲ صفحه). در سایت تعداد صفحه‌ها از Loop Grid با همین Query ID خوانده می‌شود.', 'tekto-core' ) );
+			$ready = null !== List_Source::pages( $c->source, $c->query_id, $c->jet_query );
+			if ( $editing && ! $ready ) {
+				$this->editor_notice( __( 'پیش‌نمایش نمونه (۱۲ صفحه). در سایت تعداد صفحه‌ها از همان فهرست خوانده می‌شود.', 'tekto-core' ) );
 			}
 
-			// لوپ گرید هنوز رندر نشده (صفحه‌بندی بالای آن است): بعد از رندر کل صفحه
-			echo Loop_Filter::query( $c->query_id ) || $editing ? $build() : Loop_Filter::defer( $build ); // phpcs:ignore WordPress.Security.EscapeOutput -- Renderer escapes.
+			// لوپ گرید هنوز رندر نشده (صفحه‌بندی بالای آن است): بعد از رندر کل صفحه.
+			// آرشیو و جت‌انجین همیشه آماده‌اند (کوئری اصلی / شمارش مستقل از صفحه).
+			echo $ready || $editing || List_Source::LOOP !== $c->source ? $build() : Loop_Filter::defer( $build ); // phpcs:ignore WordPress.Security.EscapeOutput -- Renderer escapes.
 		} catch ( \Throwable $e ) {
 			if ( defined( 'WP_DEBUG' ) && WP_DEBUG ) {
 				error_log( 'Tekto Core loop pagination: ' . $e->getMessage() . ' @ ' . $e->getFile() . ':' . $e->getLine() ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions

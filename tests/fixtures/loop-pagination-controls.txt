@@ -1,5 +1,8 @@
 section_loop
+source
+source_help_archive
 query_id
+jet_query
 target
 ajax
 scroll_top

@@ -8,11 +8,14 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * تنظیمات خام المنتور → پیکربندی صفحه‌بندی بلاگ.
+ * تنظیمات خام المنتور → پیکربندی صفحه‌بندی.
  */
 final class Config {
 
+	/** @var string loop | archive | jet (List_Source) */
+	public $source = 'loop';
 	public $query_id = 'tekto_blog';
+	public $jet_query = 0;
 	public $target = '';
 	public $ajax = true;
 	public $scroll = true;
@@ -46,7 +49,9 @@ final class Config {
 			return '' !== $v ? $v : $default;
 		};
 
+		$c->source        = \Tekto_Core\Integrations\List_Source::source( $s['source'] ?? '' );
 		$c->query_id      = sanitize_key( (string) ( $s['query_id'] ?? '' ) ) ?: 'tekto_blog';
+		$c->jet_query     = absint( $s['jet_query'] ?? 0 );
 		$c->target        = trim( wp_strip_all_tags( (string) ( $s['target'] ?? '' ) ) );
 		$c->ajax          = $on( 'ajax', true );
 		$c->scroll        = $on( 'scroll_top', true );
@@ -69,5 +74,10 @@ final class Config {
 		$c->aria_label     = $text( 'aria_label', __( 'صفحه‌بندی', 'tekto-core' ) );
 
 		return $c;
+	}
+
+	/** کلید همگام‌سازی فهرست (همان در loop.js) */
+	public function key(): string {
+		return \Tekto_Core\Integrations\List_Source::key( $this->source, $this->query_id, $this->jet_query );
 	}
 }

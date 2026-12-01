@@ -1,9 +1,11 @@
 /**
- * اتصال ویجت‌های تکتو به Loop Grid المنتور — بارگذاری بدون رفرش.
+ * اتصال ویجت‌های تکتو به فهرست‌ها — Loop Grid المنتور و Listing Grid
+ * جت‌انجین (فروشگاه، دسته‌ها، Query Builder) — بارگذاری بدون رفرش.
  *
  *  - سربرگ فیلتر بلاگ: section-header.js رویداد tekto:sync با شناسهٔ
  *    loop-{Query ID} و فیلتر {term, url} می‌فرستد.
- *  - صفحه‌بندی بلاگ: کلیک روی لینک‌های nav.tk-pg[data-tk-loop].
+ *  - صفحه‌بندی: کلیک روی لینک‌های nav.tk-pg[data-tk-loop]؛ query = کلید فهرست
+ *    (Query ID لوپ گرید، archive یا jet-{شناسه}).
  *
  * هر دو نشانیِ تازه را می‌گیرند (سرور کوئری همان لوپ گرید را فیلتر و
  * صفحه‌بندی کرده)، لوپ گرید و همهٔ صفحه‌بندی‌های همان شناسه را از پاسخ
@@ -14,7 +16,7 @@
 ( function () {
 	'use strict';
 
-	var GRIDS = '.elementor-widget-loop-grid, .elementor-widget-posts, .elementor-widget-archive-posts';
+	var GRIDS = '.elementor-widget-loop-grid, .elementor-widget-posts, .elementor-widget-archive-posts, .elementor-widget-jet-listing-grid, .elementor-widget-wc-archive-products';
 	var pending = {};
 
 	function json( text, fallback ) {
@@ -152,7 +154,7 @@
 				}
 
 				document.dispatchEvent( new CustomEvent( 'tekto:sync-loaded', {
-					detail: { sync: o.sync || 'loop-' + o.query, count: node.querySelectorAll( '.e-loop-item, .elementor-post' ).length },
+					detail: { sync: o.sync || 'loop-' + o.query, count: node.querySelectorAll( '.e-loop-item, .elementor-post, .jet-listing-grid__item, li.product' ).length },
 				} ) );
 			} )
 			.catch( function ( err ) {
@@ -188,7 +190,7 @@
 		} );
 	} );
 
-	/* ---------- صفحه‌بندی بلاگ ---------- */
+	/* ---------- صفحه‌بندی ---------- */
 
 	document.addEventListener( 'click', function ( e ) {
 		var link = e.target.closest && e.target.closest( '.tk-pg[data-tk-loop] a.tk-pg__item' );

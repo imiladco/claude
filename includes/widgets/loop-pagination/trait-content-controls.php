@@ -8,13 +8,32 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * تب محتوا: اتصال به Loop Grid ← شماره‌ها ← قبلی و بعدی ← موبایل.
+ * تب محتوا: اتصال به فهرست ← شماره‌ها ← قبلی و بعدی ← موبایل.
  */
 trait Content_Controls {
 
 	private function register_content_controls(): void {
 		$this->start_controls_section( 'section_loop', [
-			'label' => esc_html__( 'اتصال به Loop Grid', 'tekto-core' ),
+			'label' => esc_html__( 'اتصال به فهرست', 'tekto-core' ),
+		] );
+
+		$this->add_control( 'source', [
+			'label'       => esc_html__( 'فهرست با', 'tekto-core' ),
+			'type'        => Controls_Manager::SELECT,
+			'default'     => 'loop',
+			'options'     => [
+				'loop'    => esc_html__( 'Loop Grid المنتور (Query ID)', 'tekto-core' ),
+				'archive' => esc_html__( 'صفحهٔ آرشیو: فروشگاه، دستهٔ محصول، بلاگ (Listing Grid جت‌انجین / قالب آرشیو)', 'tekto-core' ),
+				'jet'     => esc_html__( 'کوئری Query Builder جت‌انجین', 'tekto-core' ),
+			],
+			'label_block' => true,
+		] );
+
+		$this->add_control( 'source_help_archive', [
+			'type'            => Controls_Manager::RAW_HTML,
+			'raw'             => esc_html__( 'برای فروشگاه و دسته‌های محصول: در Listing Grid جت‌انجین «Use as Archive Template» را روشن کنید و «Posts number» را با تعداد محصول در هر صفحهٔ ووکامرس یکی بگذارید (یا خالی). صفحه‌بندی از کوئری اصلی همان صفحه خوانده می‌شود؛ فیلترها و مرتب‌سازی ووکامرس هم روی همان اعمال می‌شوند.', 'tekto-core' ),
+			'content_classes' => 'elementor-descriptor',
+			'condition'       => [ 'source' => 'archive' ],
 		] );
 
 		$this->add_control( 'query_id', [
@@ -22,24 +41,33 @@ trait Content_Controls {
 			'type'        => Controls_Manager::TEXT,
 			'default'     => 'tekto_blog',
 			'description' => esc_html__( 'همان Query ID ویجت Loop Grid (و سربرگ فیلتر بلاگ). در Loop Grid صفحه‌بندی خودش را روی «None» بگذارید.', 'tekto-core' ),
+			'condition'   => [ 'source' => 'loop' ],
+		] );
+
+		$this->add_control( 'jet_query', [
+			'label'       => esc_html__( 'شناسهٔ کوئری (Query Builder)', 'tekto-core' ),
+			'type'        => Controls_Manager::NUMBER,
+			'min'         => 1,
+			'description' => esc_html__( 'عدد آخر نشانی صفحهٔ ویرایش کوئری در جت‌انجین › Query Builder (…&id=12). همان کوئری‌ای که Listing Grid با «Use Custom Query» از آن استفاده می‌کند.', 'tekto-core' ),
+			'condition'   => [ 'source' => 'jet' ],
 		] );
 
 		$this->add_control( 'target', [
-			'label'       => esc_html__( 'کدام Loop Grid (اختیاری)', 'tekto-core' ),
+			'label'       => esc_html__( 'کدام فهرست (اختیاری)', 'tekto-core' ),
 			'type'        => Controls_Manager::TEXT,
-			'placeholder' => '#blog-grid',
-			'description' => esc_html__( 'خالی = نزدیک‌ترین Loop Grid پیش از همین صفحه‌بندی.', 'tekto-core' ),
+			'placeholder' => '#products-grid',
+			'description' => esc_html__( 'خالی = نزدیک‌ترین Loop Grid / Listing Grid پیش از همین صفحه‌بندی.', 'tekto-core' ),
 		] );
 
 		$this->add_control( 'ajax', [
 			'label'       => esc_html__( 'بدون بارگذاری صفحه', 'tekto-core' ),
 			'type'        => Controls_Manager::SWITCHER,
 			'default'     => 'yes',
-			'description' => esc_html__( 'فقط نوشته‌ها و صفحه‌بندی عوض می‌شوند و نشانی صفحه به‌روز می‌شود. خاموش = لینک عادی.', 'tekto-core' ),
+			'description' => esc_html__( 'فقط فهرست و صفحه‌بندی عوض می‌شوند و نشانی صفحه به‌روز می‌شود. خاموش = لینک عادی.', 'tekto-core' ),
 		] );
 
 		$this->add_control( 'scroll_top', [
-			'label'     => esc_html__( 'رفتن به بالای نوشته‌ها', 'tekto-core' ),
+			'label'     => esc_html__( 'رفتن به بالای فهرست', 'tekto-core' ),
 			'type'      => Controls_Manager::SWITCHER,
 			'default'   => 'yes',
 			'condition' => [ 'ajax' => 'yes' ],

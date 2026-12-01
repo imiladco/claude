@@ -88,7 +88,8 @@ final class Loop_Filter {
 		$out = [];
 		foreach ( $elements as $el ) {
 			$type = $el['widgetType'] ?? '';
-			if ( in_array( $type, self::WIDGETS, true ) ) {
+			$source = (string) ( $el['settings']['source'] ?? '' );
+			if ( in_array( $type, self::WIDGETS, true ) && ( 'tekto-loop-pagination' !== $type || in_array( $source, [ '', 'loop' ], true ) ) ) {
 				$id         = sanitize_key( (string) ( $el['settings']['query_id'] ?? '' ) ) ?: 'tekto_blog';
 				$out[ $id ] = ! empty( $out[ $id ] ) || 'tekto-loop-pagination' === $type;
 			}
