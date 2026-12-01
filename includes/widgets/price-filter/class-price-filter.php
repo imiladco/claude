@@ -62,13 +62,10 @@ class Price_Filter extends Widget_Base {
 			'type'        => Controls_Manager::SELECT,
 			'default'     => 'full',
 			'options'     => [
-				'full'    => esc_html__( 'عدد کامل: «۱۲,۸۰۰,۰۰۰ تومان»', 'tekto-core' ),
-				'auto'    => esc_html__( 'با حروف: «۱۲ میلیون و ۸۰۰ هزار تومان»', 'tekto-core' ),
-				'compact' => esc_html__( 'کوتاه: «۱۲٫۸ میلیون تومان»', 'tekto-core' ),
-				'1000'    => esc_html__( 'همه به هزار: «۱۲٬۸۰۰ هزار تومان»', 'tekto-core' ),
-				'1000000' => esc_html__( 'همه به میلیون: «۱۲٫۸ میلیون تومان»', 'tekto-core' ),
+				'full' => esc_html__( 'عدد کامل: «۱۲,۸۰۰,۰۰۰ تومان»', 'tekto-core' ),
+				'auto' => esc_html__( 'با حروف: «۱۲ میلیون و ۸۰۰ هزار تومان»', 'tekto-core' ),
 			],
-			'description' => esc_html__( 'هر مبلغ با واحد خودش (هزار، میلیون، میلیارد). واحد پول از ووکامرس › تنظیمات › واحد پول خوانده می‌شود (تومان، ریال، هزار تومان…)، پس صفرها و حروف همیشه با قیمت محصولات یکی است. در هوشمند/کوتاه/کامل خانه‌ها عدد کامل می‌گیرند و هنگام تایپ جداکننده می‌خورند.', 'tekto-core' ),
+			'description' => esc_html__( 'مبلغ زیر نوار. خانه‌های «از / تا» همیشه عدد کامل می‌گیرند. واحد پول از ووکامرس › تنظیمات › واحد پول (تومان، ریال، هزار تومان…)، پس صفرها همیشه با قیمت محصولات یکی است.', 'tekto-core' ),
 			'separator'   => 'before',
 		] );
 		$this->add_control( 'label_suffix', [ 'label' => esc_html__( 'نام واحد پول', 'tekto-core' ), 'type' => Controls_Manager::TEXT, 'placeholder' => esc_html__( 'خالی = طبق ووکامرس (تومان)', 'tekto-core' ) ] );

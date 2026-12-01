@@ -24,11 +24,7 @@ final class Config {
 	public $state = 'open';
 
 	/**
-	 * شکل نمایش مبلغ:
-	 *  auto     «۱۲ میلیون و ۸۰۰ هزار تومان» (هر مبلغ با واحد خودش)
-	 *  compact  «۱۲٫۸ میلیون تومان»
-	 *  full     «۱۲٬۸۰۰٬۰۰۰ تومان»
-	 *  1000 / 1000000  همه به «هزار …» یا «میلیون …»
+	 * شکل نمایش مبلغ: full «۱۲,۸۰۰,۰۰۰ تومان» | auto «۱۲ میلیون و ۸۰۰ هزار تومان»
 	 */
 	public $mode = 'full';
 	/** نام واحد پول فروشگاه بدون «هزار» (تومان، ریال، $…) و ضریبِ «هزار» خودش */
@@ -78,14 +74,14 @@ final class Config {
 		$c->collapsible = $on( 'collapsible', true );
 		$c->state       = in_array( $s['state'] ?? '', [ 'closed', 'closed_mobile' ], true ) ? $s['state'] : 'open';
 
-		$mode    = (string) ( $s['unit'] ?? 'full' );
-		$c->mode = '1' === $mode ? 'full' : ( in_array( $mode, [ 'auto', 'compact', 'full', '1000', '1000000' ], true ) ? $mode : 'auto' );
+		// دو حالت: عدد کامل | با حروف («کوتاه»ِ نسخه‌های قبل = با حروف؛ هزار/میلیون = عدد کامل)
+		$c->mode = in_array( $s['unit'] ?? 'full', [ 'auto', 'compact' ], true ) ? 'auto' : 'full';
 		[ $c->currency, $c->currency_factor ] = self::currency();
 		$c->currency = $text( 'label_suffix', $c->currency );
-		if ( ! self::persian( $c->currency ) && in_array( $c->mode, [ 'auto', 'compact' ], true ) ) {
+		if ( ! self::persian( $c->currency ) && 'auto' === $c->mode ) {
 			$c->mode = 'full'; // «میلیون» کنار $ معنا ندارد
 		}
-		$c->input_unit   = is_numeric( $c->mode ) ? (int) $c->mode : 1;
+		$c->input_unit   = 1;
 		$c->input_suffix = $text( 'input_suffix', self::unit_label( $c->input_unit, $c->currency ) );
 		$c->scale        = 'linear' === ( $s['scale'] ?? '' ) ? 'linear' : 'smart';
 		$c->from_label   = $text( 'from_label', __( 'از قیمت :', 'tekto-core' ) );

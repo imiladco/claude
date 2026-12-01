@@ -24,7 +24,7 @@ const php = ( code ) => execFileSync( 'php', [ '-r', `
 const linear = php( `echo pr_render( [ 'scale' => 'linear' ] );` );
 // «هزار تومان» ووکامرس فارسی: قیمت‌ها به هزار تومان ذخیره شده‌اند
 const thousandToman = php( `$GLOBALS['wc_settings']['code'] = 'IRHT'; $GLOBALS['wc_settings']['symbol'] = 'هزار تومان'; $GLOBALS['wc_prices'] = [ 801 => [ 373.5, 373.5 ], 802 => [ 2224, 2224 ], 803 => [ 400, 30000 ] ]; echo pr_render();` );
-const phpMoney = JSON.parse( php( `$out = []; foreach ( [ 'auto', 'compact', 'full', '1000', '1000000' ] as $m ) { $c = Tekto_Core\\Widgets\\Price_Filter\\Config::from_settings( [ 'unit' => $m ] ); foreach ( [ 0, 950, 1000, 373500, 700000, 1234567, 12800000, 30000000, 1250000000, 2500.5 ] as $n ) { $out[ $m ][] = Tekto_Core\\Widgets\\Price_Filter\\Renderer::money( $n, $c ); } } echo json_encode( $out, JSON_UNESCAPED_UNICODE );` ) );
+const phpMoney = JSON.parse( php( `$out = []; foreach ( [ 'auto', 'full' ] as $m ) { $c = Tekto_Core\\Widgets\\Price_Filter\\Config::from_settings( [ 'unit' => $m ] ); foreach ( [ 0, 950, 1000, 373500, 700000, 1234567, 12800000, 30000000, 1250000000, 2500.5 ] as $n ) { $out[ $m ][] = Tekto_Core\\Widgets\\Price_Filter\\Renderer::money( $n, $c ); } } echo json_encode( $out, JSON_UNESCAPED_UNICODE );` ) );
 // همان ویجت وقتی برند «یونیتی» انتخاب شده: فقط محصول ۸۰۲ و ۸۰۳ (۳۵۰ تا ۶۸۵ هزار)
 const narrowed = execFileSync( 'php', [ '-r', `
 	require '${ root }tests/bootstrap.php';
@@ -236,7 +236,7 @@ const tests = {
 		const base = t.q( 'form.tk-pr' ).tektoPrice.cfg;
 		const nums = [ 0, 950, 1000, 373500, 700000, 1234567, 12800000, 30000000, 1250000000, 2500.5 ];
 		for ( const [ mode, expected ] of Object.entries( phpMoney ) ) {
-			const cfg = { ...base, mode: [ '1000', '1000000' ].includes( mode ) ? mode : mode, inUnit: [ '1000', '1000000' ].includes( mode ) ? +mode : 1 };
+			const cfg = { ...base, mode };
 			assert.deepEqual( nums.map( ( n ) => t.w.tektoPriceFilter.money( n, cfg ) ), expected, mode );
 		}
 	},

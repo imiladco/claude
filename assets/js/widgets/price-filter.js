@@ -75,16 +75,7 @@
 			}
 			return parts.join( ' ' + w[ 3 ] + ' ' ) + cur;
 		}
-		if ( cfg.mode === 'compact' ) {
-			for ( i = 0; i < 3; i++ ) {
-				if ( m >= sizes[ i ] ) {
-					return format( m / sizes[ i ], cfg.persian ) + ' ' + w[ i ] + cur;
-				}
-			}
-		}
-		var unit = +cfg.inUnit || 1;
-		var word = unit === 1e6 ? w[ 1 ] + ' ' : ( unit === 1e3 ? w[ 2 ] + ' ' : '' );
-		return format( m / unit, cfg.persian ) + ' ' + ( word + ( cfg.currency || '' ) ).trim();
+		return format( m, cfg.persian ) + cur;
 	}
 
 	function parse( text ) {

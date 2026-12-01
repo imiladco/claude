@@ -83,8 +83,7 @@ final class Renderer {
 
 	/**
 	 * مبلغ به شکل انتخابی (همان الگوریتم price-filter.js):
-	 * auto «۱۲ میلیون و ۸۰۰ هزار تومان»، compact «۱۲٫۸ میلیون تومان»،
-	 * full «۱۲٬۸۰۰٬۰۰۰ تومان»، 1000/1000000 «۱۲٬۸۰۰ هزار تومان».
+	 * full «۱۲,۸۰۰,۰۰۰ تومان»، auto «۱۲ میلیون و ۸۰۰ هزار تومان».
 	 */
 	public static function money( float $m, Config $c ): string {
 		$m     = max( 0, $m );
@@ -105,16 +104,7 @@ final class Renderer {
 
 			return implode( ' ' . __( 'و', 'tekto-core' ) . ' ', $parts ) . ' ' . $c->currency;
 		}
-		if ( 'compact' === $c->mode ) {
-			foreach ( $words as $size => $word ) {
-				if ( $m >= $size ) {
-					return self::number( $m / $size, $c->persian ) . ' ' . $word . ' ' . $c->currency;
-				}
-			}
-		}
-		$unit = is_numeric( $c->mode ) ? (int) $c->mode : 1;
-
-		return self::number( $m / $unit, $c->persian ) . ' ' . Config::unit_label( $unit, $c->currency );
+		return self::number( $m, $c->persian ) . ' ' . $c->currency;
 	}
 
 	public static function render( Config $c, array $v, string $uid, string $chevron, array $kept ): string {

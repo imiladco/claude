@@ -116,13 +116,11 @@ test( 'price amounts: plain number + currency by default; words optional', funct
 	T::eq( '۱۲ میلیون و ۸۰۰ هزار تومان', Renderer::money( 12800000, $c ) );
 	T::eq( '۱ میلیارد و ۲۵۰ میلیون تومان', Renderer::money( 1250000000, $c ) );
 
-	$c = Config::from_settings( [ 'unit' => 'compact' ] );
-	T::eq( '۱۲٫۸ میلیون تومان', Renderer::money( 12800000, $c ) );
-	T::eq( '۳۷۳٫۵ هزار تومان', Renderer::money( 373500, $c ) );
 	T::eq( '۱۲,۸۰۰,۰۰۰ تومان', Renderer::money( 12800000, Config::from_settings( [ 'unit' => 'full' ] ) ) );
-	T::eq( '۱۲,۸۰۰ هزار تومان', Renderer::money( 12800000, Config::from_settings( [ 'unit' => '1000' ] ) ) );
-	T::eq( '۱۲٫۸ میلیون تومان', Renderer::money( 12800000, Config::from_settings( [ 'unit' => '1000000' ] ) ) );
-	T::eq( '۱۲,۸۰۰,۰۰۰ تومان', Renderer::money( 12800000, Config::from_settings( [ 'unit' => '1' ] ) ), 'old setting «store unit» = full' );
+	// تنظیمات نسخه‌های قبل
+	T::eq( 'auto', Config::from_settings( [ 'unit' => 'compact' ] )->mode );
+	T::eq( 'full', Config::from_settings( [ 'unit' => '1000' ] )->mode );
+	T::eq( 'full', Config::from_settings( [ 'unit' => '1' ] )->mode );
 	T::eq( '12,800,000 تومان', Renderer::money( 12800000, Config::from_settings( [ 'unit' => 'full', 'persian_digits' => '' ] ) ) );
 } );
 
@@ -144,10 +142,10 @@ test( 'price widget markup: like the design, synced, accessible', function () {
 	T::not_contains( 'name="min_price"', $html, 'price params come from the inputs' );
 	T::not_contains( 'name="paged"', $html );
 
-	$html = pr_render( [ 'unit' => '1000', 'show_slider' => '' ] );
+	$html = pr_render( [ 'unit' => 'auto', 'show_slider' => '' ] );
 	T::not_contains( 'tk-pr__slider', $html );
-	T::contains( 'name="tk_pmin" value="۲۰۰"><span class="tk-pr__suffix">هزار تومان</span>', $html );
-	T::contains( '<input type="hidden" name="tk_pu" value="1000">', $html );
+	T::contains( '<span class="tk-pr__lo">۲۰۰ هزار تومان</span>', $html );
+	T::contains( 'name="tk_pmin" value="۲۰۰,۰۰۰"><span class="tk-pr__suffix">تومان</span>', $html, 'boxes always take the full number' );
 
 	// فهرست بی‌محصول: هیچ؛ ویرایشگر: پیش‌نمایش طرح ۰ تا ۷۰۰ هزار
 	$GLOBALS['wc_prices'] = [];
