@@ -35,6 +35,9 @@ class WP_Query {
 			}
 		}
 		$this->posts = array_slice( $this->posts, 0, $args['posts_per_page'] );
+		if ( 'ids' === ( $args['fields'] ?? '' ) ) {
+			$this->posts = array_map( function ( $p ) { return $p->ID; }, $this->posts );
+		}
 	}
 }
 
@@ -88,6 +91,17 @@ function esc_attr__( $t, $d = '' ) { return esc_attr( $t ); }
 function rest_url( $path ) { return 'https://shop.test/wp-json/' . $path; }
 function get_terms( $args ) {
 	$terms = array_values( $GLOBALS['wp_term_data'] ?? [] );
+	// فیلتر محصولات: طبقه‌بندی (اگر ترم دارد)، والد، حذف
+	if ( isset( $args['taxonomy'] ) ) {
+		$terms = array_values( array_filter( $terms, function ( $t ) use ( $args ) { return ! isset( $t->taxonomy ) || $t->taxonomy === $args['taxonomy']; } ) );
+	}
+	if ( isset( $args['parent'] ) ) {
+		$terms = array_values( array_filter( $terms, function ( $t ) use ( $args ) { return (int) $t->parent === (int) $args['parent']; } ) );
+	}
+	if ( ! empty( $args['exclude'] ) ) {
+		$terms = array_values( array_filter( $terms, function ( $t ) use ( $args ) { return ! in_array( $t->term_id, $args['exclude'], true ); } ) );
+	}
+
 	if ( ! empty( $args['include'] ) ) {
 		$terms = array_values( array_filter( $terms, function ( $t ) use ( $args ) { return in_array( $t->term_id, $args['include'], true ); } ) );
 	}
@@ -265,6 +279,9 @@ function wp_reset_test_state(): void {
 	$GLOBALS['wpdb'] = new TK_Test_WPDB();
 	$_GET = [];
 	unset( $GLOBALS['wp_pagenum_base'] );
+	if ( class_exists( '\\Tekto_Core\\Integrations\\List_Terms', false ) ) {
+		\Tekto_Core\Integrations\List_Terms::reset();
+	}
 	$GLOBALS['wp_cron'] = [];
 	$GLOBALS['wp_shortcodes'] = [];
 	$GLOBALS['wp_doing_filters'] = [];

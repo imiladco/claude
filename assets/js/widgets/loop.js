@@ -234,6 +234,8 @@
 		current.replaceWith( node );
 		runScripts( node );
 		runElementor( node );
+		// ویجت‌ها حالت خود را (باز/بسته، اسکرول، فوکوس) از نسخهٔ قبلی منتقل کنند
+		document.dispatchEvent( new CustomEvent( 'tekto:swap', { detail: { from: current, to: node } } ) );
 		return node;
 	}
 
@@ -349,7 +351,8 @@
 			}
 
 			// صفحه‌بندی: صفحه‌خوان و کیبورد از ابتدای فهرست تازه ادامه دهند
-			if ( o.history === 'push' ) {
+			// (فیلتر و جستجو فوکوس را روی خودشان نگه می‌دارند)
+			if ( o.focus ) {
 				if ( ! node.hasAttribute( 'tabindex' ) ) {
 					node.setAttribute( 'tabindex', '-1' );
 				}
@@ -372,7 +375,8 @@
 				if ( ! next ) {
 					return;
 				}
-				if ( w === mine || w.contains( document.activeElement ) ) {
+				// data-tk-sync-replace: خودش هم عوض شود (مثلاً فیلتری که گزینه‌هایش به انتخاب بستگی دارد)
+				if ( ( w === mine || w.contains( document.activeElement ) ) && ! el.hasAttribute( 'data-tk-sync-replace' ) ) {
 					Array.prototype.forEach.call( w.querySelectorAll( '[role="status"]' ), function ( status, i ) {
 						var fresh = next.querySelectorAll( '[role="status"]' )[ i ];
 						if ( fresh ) {
@@ -445,6 +449,7 @@
 			history: 'push',
 			scroll: cfg.scroll,
 			offset: cfg.offset,
+			focus: true,
 		} );
 	}, true );
 

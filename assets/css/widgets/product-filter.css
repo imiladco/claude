@@ -1,0 +1,460 @@
+/**
+ * «فیلتر محصولات» (.tk-pf) — پیش‌فرض‌ها از طرح فروشگاه تکتو.
+ */
+
+.tk-pf {
+	--tk-pf-box: 20px;
+	--tk-pf-box-radius: 4px;
+	--tk-pf-box-border: 1.5px;
+	--tk-pf-box-bg: #fff;
+	--tk-pf-box-edge: #e7e4e7;
+	--tk-pf-box-bg-hover: #fff;
+	--tk-pf-box-edge-hover: #c9c2c9;
+	--tk-pf-box-on: #ff491a;
+	--tk-pf-box-on-edge: #ff491a;
+	--tk-pf-check: #fff;
+	--tk-pf-row-gap: 18px;
+	--tk-pf-head-space: 24px;
+	--tk-pf-max: 280px;
+	--tk-pf-bar: 4px;
+	--tk-pf-thumb: #e7e4e7;
+	--tk-pf-track: transparent;
+	--tk-pf-dur: .28s;
+
+	display: flex;
+	flex-direction: column;
+	gap: 24px;
+	margin: 0;
+}
+
+.tk-pf .tk-pf__group {
+	box-sizing: border-box;
+	padding: 24px;
+	border: 1px solid #e7e4e7;
+	border-radius: 12px;
+	background: #fff;
+}
+
+/* ---------- سربرگ ---------- */
+
+.tk-pf .tk-pf__head,
+.tk-pf .tk-pf__head:hover,
+.tk-pf .tk-pf__head:focus {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	box-sizing: border-box;
+	width: 100%;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	background: none;
+	box-shadow: none;
+	color: inherit;
+	font: inherit;
+	text-align: start;
+	cursor: pointer;
+}
+
+.tk-pf .tk-pf__group.is-static .tk-pf__head {
+	cursor: default;
+}
+
+.tk-pf :is(.tk-pf__head, .tk-pf__more, .tk-pf__chip, .tk-pf__clear):focus:not(:focus-visible) {
+	outline: none;
+}
+
+.tk-pf .tk-pf__head:focus-visible {
+	outline: 2px solid #ff491a;
+	outline-offset: 4px;
+	border-radius: 6px;
+}
+
+.tk-pf .tk-pf__title {
+	flex: 1 1 auto;
+	color: #0c090c;
+	font-size: 18px;
+	font-weight: 700;
+	line-height: 1.6;
+}
+
+.tk-pf .tk-pf__badge {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-width: 22px;
+	height: 22px;
+	padding: 0 6px;
+	box-sizing: border-box;
+	border-radius: 11px;
+	background: #fff1ec;
+	color: #ff491a;
+	font-size: 12px;
+	font-weight: 700;
+}
+
+.tk-pf .tk-pf__chevron {
+	display: inline-flex;
+	color: #79697b;
+	font-size: 20px;
+	transform: rotate(0deg);
+	transition: transform var(--tk-pf-dur) cubic-bezier(.4, 0, .2, 1);
+}
+
+.tk-pf .tk-pf__group.is-open .tk-pf__chevron {
+	transform: rotate(180deg);
+}
+
+/* ---------- باز و بسته (بدون اندازه‌گیری: grid 0fr ↔ 1fr) ---------- */
+
+.tk-pf .tk-pf__body {
+	display: grid;
+	grid-template-rows: 0fr;
+	transition: grid-template-rows var(--tk-pf-dur) cubic-bezier(.4, 0, .2, 1);
+}
+
+.tk-pf .tk-pf__group.is-open .tk-pf__body {
+	grid-template-rows: 1fr;
+}
+
+.tk-pf .tk-pf__inner {
+	min-height: 0;
+	overflow: hidden;
+}
+
+.tk-pf .tk-pf__fieldset {
+	min-width: 0;
+	margin: 0;
+	padding: var(--tk-pf-head-space) 0 0;
+	border: 0;
+}
+
+.tk-pf .tk-pf__group:not(.is-open) .tk-pf__inner {
+	visibility: hidden;
+	transition: visibility 0s linear var(--tk-pf-dur);
+}
+
+/* ---------- گزینه‌ها ---------- */
+
+.tk-pf .tk-pf__list {
+	display: flex;
+	flex-direction: column;
+	gap: var(--tk-pf-row-gap);
+	max-height: var(--tk-pf-max);
+	margin: 0;
+	padding: 0 0 0 0;
+	overflow-y: auto;
+	overscroll-behavior: contain;
+	list-style: none;
+	scrollbar-width: thin;
+	scrollbar-color: var(--tk-pf-thumb) var(--tk-pf-track);
+}
+
+.tk-pf .tk-pf__list::-webkit-scrollbar {
+	width: var(--tk-pf-bar);
+}
+
+.tk-pf .tk-pf__list::-webkit-scrollbar-track {
+	background: var(--tk-pf-track);
+}
+
+.tk-pf .tk-pf__list::-webkit-scrollbar-thumb {
+	border-radius: 10px;
+	background: var(--tk-pf-thumb);
+}
+
+/* لبهٔ پایین وقتی گزینهٔ بیشتری هست (کلاس از جاوااسکریپت) */
+.tk-pf-fade-yes .tk-pf .tk-pf__list.can-scroll-down {
+	-webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 36px), transparent);
+	mask-image: linear-gradient(to bottom, #000 calc(100% - 36px), transparent);
+}
+
+.tk-pf .tk-pf__item {
+	margin: 0;
+	padding: 0;
+}
+
+.tk-pf .tk-pf__item.is-extra,
+.tk-pf .tk-pf__item.is-filtered {
+	display: none;
+}
+
+.tk-pf .tk-pf__group.is-more .tk-pf__item.is-extra:not(.is-filtered) {
+	display: block;
+}
+
+.tk-pf .tk-pf__opt {
+	position: relative;
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	margin: 0;
+	cursor: pointer;
+	user-select: none;
+}
+
+.tk-pf .tk-pf__input {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	margin: 0;
+	opacity: 0;
+	pointer-events: none;
+}
+
+.tk-pf .tk-pf__box {
+	display: inline-flex;
+	flex: 0 0 auto;
+	align-items: center;
+	justify-content: center;
+	box-sizing: border-box;
+	width: var(--tk-pf-box);
+	height: var(--tk-pf-box);
+	border: var(--tk-pf-box-border) solid var(--tk-pf-box-edge);
+	border-radius: var(--tk-pf-box-radius);
+	background: var(--tk-pf-box-bg);
+	color: var(--tk-pf-check);
+	font-size: calc(var(--tk-pf-box) * .7);
+	transition: background-color .18s, border-color .18s, transform .18s;
+}
+
+.tk-pf .tk-pf__box svg {
+	stroke-width: 3;
+	opacity: 0;
+	transform: scale(.5);
+	transition: opacity .18s, transform .22s cubic-bezier(.34, 1.56, .64, 1);
+}
+
+.tk-pf .tk-pf__opt:hover .tk-pf__box {
+	border-color: var(--tk-pf-box-edge-hover);
+	background: var(--tk-pf-box-bg-hover);
+}
+
+.tk-pf .tk-pf__input:checked + .tk-pf__box {
+	border-color: var(--tk-pf-box-on-edge);
+	background: var(--tk-pf-box-on);
+}
+
+.tk-pf .tk-pf__input:checked + .tk-pf__box svg {
+	opacity: 1;
+	transform: none;
+}
+
+.tk-pf-anim-pop .tk-pf .tk-pf__input:checked + .tk-pf__box {
+	animation: tk-pf-pop .28s cubic-bezier(.34, 1.56, .64, 1);
+}
+
+@keyframes tk-pf-pop {
+	40% { transform: scale(.82); }
+	to { transform: none; }
+}
+
+.tk-pf-anim-draw .tk-pf .tk-pf__box svg path {
+	stroke-dasharray: 24;
+	stroke-dashoffset: 24;
+	transition: stroke-dashoffset .3s ease .05s;
+}
+
+.tk-pf-anim-draw .tk-pf .tk-pf__input:checked + .tk-pf__box svg path {
+	stroke-dashoffset: 0;
+}
+
+.tk-pf .tk-pf__input:focus-visible + .tk-pf__box {
+	outline: 2px solid #ff491a;
+	outline-offset: 2px;
+}
+
+.tk-pf .tk-pf__name {
+	flex: 1 1 auto;
+	min-width: 0;
+	color: #a69ca7;
+	font-size: 15px;
+	line-height: 1.6;
+	transition: color .18s;
+}
+
+.tk-pf .tk-pf__item:not(.is-disabled) .tk-pf__opt:hover .tk-pf__name {
+	color: #79697b;
+}
+
+.tk-pf .tk-pf__item.is-selected .tk-pf__name {
+	color: #0c090c;
+	font-weight: 700;
+}
+
+.tk-pf .tk-pf__count {
+	flex: 0 0 auto;
+	color: #a69ca7;
+	font-size: 12px;
+	line-height: 1;
+}
+
+.tk-pf .tk-pf__item.is-disabled .tk-pf__opt {
+	opacity: .45;
+	cursor: not-allowed;
+}
+
+/* ---------- جستجو داخل بخش، بیشتر، هیچ ---------- */
+
+.tk-pf .tk-pf__search {
+	display: block;
+	box-sizing: border-box;
+	width: 100%;
+	margin: 0 0 16px;
+	padding: 10px 14px;
+	border: 1px solid #e7e4e7;
+	border-radius: 8px;
+	background: #fafafa;
+	box-shadow: none;
+	color: #0c090c;
+	font: inherit;
+	font-size: 14px;
+	outline: none;
+}
+
+.tk-pf .tk-pf__search:focus {
+	border-color: #c9c2c9;
+	background: #fff;
+}
+
+.tk-pf .tk-pf__more,
+.tk-pf .tk-pf__more:hover,
+.tk-pf .tk-pf__more:focus {
+	margin: 16px 0 0;
+	padding: 0;
+	border: 0;
+	background: none;
+	box-shadow: none;
+	color: #ff491a;
+	font: inherit;
+	font-size: 14px;
+	font-weight: 600;
+	cursor: pointer;
+}
+
+.tk-pf .tk-pf__none {
+	margin: 0;
+	color: #a69ca7;
+	font-size: 14px;
+}
+
+/* ---------- فیلترهای فعال ---------- */
+
+.tk-pf .tk-pf__chips[hidden] {
+	display: none;
+}
+
+.tk-pf .tk-pf__chips {
+	padding: 20px 24px;
+	border: 1px solid #e7e4e7;
+	border-radius: 12px;
+	background: #fff;
+}
+
+.tk-pf .tk-pf__chips-head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	margin-bottom: 14px;
+}
+
+.tk-pf .tk-pf__chips-title {
+	color: #0c090c;
+	font-size: 15px;
+	font-weight: 700;
+}
+
+.tk-pf .tk-pf__clear,
+.tk-pf .tk-pf__clear:hover,
+.tk-pf .tk-pf__clear:focus {
+	padding: 0;
+	border: 0;
+	background: none;
+	box-shadow: none;
+	color: #ff491a;
+	font: inherit;
+	font-size: 13px;
+	cursor: pointer;
+}
+
+.tk-pf .tk-pf__chips-list {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+}
+
+.tk-pf .tk-pf__chip,
+.tk-pf .tk-pf__chip:focus {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	margin: 0;
+	padding: 6px 12px;
+	border: 1px solid #e7e4e7;
+	border-radius: 20px;
+	background: #fafafa;
+	box-shadow: none;
+	color: #0c090c;
+	font: inherit;
+	font-size: 13px;
+	line-height: 1.4;
+	cursor: pointer;
+	transition: border-color .18s, background-color .18s, transform .18s;
+	animation: tk-pf-chip-in .22s ease-out;
+}
+
+.tk-pf .tk-pf__chip:hover {
+	border-color: #ff491a;
+	background: #fff6f3;
+}
+
+.tk-pf .tk-pf__chip-x {
+	color: #79697b;
+	font-size: 16px;
+	line-height: 1;
+}
+
+@keyframes tk-pf-chip-in {
+	from { opacity: 0; transform: scale(.85); }
+	to { opacity: 1; transform: none; }
+}
+
+/* ---------- دکمهٔ اعمال ---------- */
+
+.tk-pf .tk-pf__apply {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-height: 52px;
+	padding: 0 24px;
+	border: 1px solid #ff491a;
+	border-radius: 10px;
+	background: #ff491a;
+	color: #fff;
+	font: inherit;
+	font-size: 15px;
+	font-weight: 700;
+	cursor: pointer;
+}
+
+/* با جاوااسکریپت در حالت فوری لازم نیست (بدون آن، فرم با همین دکمه کار می‌کند) */
+.tk-pf.is-js.tk-pf--apply-instant .tk-pf__apply {
+	display: none;
+}
+
+.tk-pf.is-busy .tk-pf__group {
+	opacity: .7;
+	transition: opacity .2s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.tk-pf {
+		--tk-pf-dur: 1ms;
+	}
+
+	.tk-pf .tk-pf__input:checked + .tk-pf__box,
+	.tk-pf .tk-pf__chip {
+		animation: none;
+	}
+}

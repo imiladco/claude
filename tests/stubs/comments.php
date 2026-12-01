@@ -144,9 +144,16 @@ function wp_is_post_autosave( $id ) { return false; }
 class TK_Test_WPDB {
 	public $posts = 'wp_posts';
 	public $prefix = 'wp_';
+	public $term_relationships = 'wp_term_relationships';
+	public $term_taxonomy = 'wp_term_taxonomy';
 	public $queries = 0;
 	public function get_results( $sql ) {
 		$this->queries++;
+		if ( false !== strpos( $sql, 'term_relationships' ) ) {
+			preg_match( '/IN \(([0-9,]+)\)/', $sql, $m );
+			$ids = array_map( 'intval', explode( ',', $m[1] ?? '' ) );
+			return array_values( array_filter( $GLOBALS['wp_term_rel'] ?? [], function ( $r ) use ( $ids ) { return in_array( (int) $r->object_id, $ids, true ); } ) );
+		}
 		$rows = [];
 		foreach ( $GLOBALS['wp_posts'] as $p ) {
 			if ( 'product' === $p->post_type && 'publish' === $p->post_status && '' === $p->post_password ) {
@@ -169,3 +176,8 @@ function is_shop() { return ! empty( $GLOBALS['wp_is']['shop'] ); }
 function is_product_taxonomy() { return ! empty( $GLOBALS['wp_is']['product_taxonomy'] ); }
 function is_admin() { return ! empty( $GLOBALS['wp_is']['admin'] ); }
 function get_page_uri( $id ) { $p = get_post( $id ); return $p ? (string) ( $p->post_name ?? '' ) : ''; }
+
+function is_taxonomy_hierarchical( $tax ) { return in_array( $tax, [ 'product_cat', 'category' ], true ); }
+function wp_list_pluck( $list, $field ) { return array_map( function ( $x ) use ( $field ) { return is_object( $x ) ? $x->$field : $x[ $field ]; }, (array) $list ); }
+function get_term_by( $f, $v, $tax ) { foreach ( $GLOBALS['wp_term_data'] ?? [] as $t ) { if ( ( $t->$f ?? null ) == $v && ( ! isset( $t->taxonomy ) || $t->taxonomy === $tax ) ) { return $t; } } return false; }
+function sanitize_title( $t ) { return strtolower( (string) $t ); }

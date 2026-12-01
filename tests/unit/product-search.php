@@ -196,7 +196,8 @@ test( 'product search icons: one slot that morphs, custom icons, both mode', fun
 
 test( 'product search: JetEngine listings with their own query, and same-size replica queries', function () {
 	$GLOBALS['wp_query'] = psr_query( [ 'posts_per_page' => 12 ] );
-	$GLOBALS['wp_query']->query = [ 'product_cat' => 'm', List_Search::VAR => 'میگر' ];
+	$GLOBALS['wp_query']->query = [ 'product_cat' => 'm', List_Search::VAR => 'میگر', List_Search::MARK => 1 ];
+	$_GET['keyword'] = 'میگر';
 
 	$args = List_Search::jet_listing_args( [ 'post_type' => 'product', 'posts_per_page' => 9, 'suppress_filters' => true ], null, [] );
 	T::eq( 'میگر', $args[ List_Search::VAR ] );
@@ -220,6 +221,7 @@ test( 'product search: JetEngine listings with their own query, and same-size re
 
 	// بدون جستجو: هیچ
 	$GLOBALS['wp_query']->query = [ 'product_cat' => 'm' ];
+	unset( $_GET['keyword'] );
 	T::eq( [ 'post_type' => 'product' ], List_Search::jet_listing_args( [ 'post_type' => 'product' ] ) );
 	unset( $GLOBALS['wp_query'] );
 } );

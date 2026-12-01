@@ -25,6 +25,8 @@ final class List_Search {
 
 	public const PARAM = 'keyword';
 	public const VAR   = 'tk_search';
+	/** علامت «فهرستِ این درخواست شرط تکتو دارد» در متغیرهای درخواست */
+	public const MARK  = 'tk_list';
 	public const MAX   = 80;
 
 	public static function hook(): void {
@@ -55,14 +57,13 @@ final class List_Search {
 	 * @param array $settings تنظیمات ویجت Listing Grid
 	 */
 	public static function jet_listing_args( $args, $render = null, $settings = [] ) {
-		$term = self::active();
-		if ( '' === $term || ! is_array( $args ) || is_admin() ) {
+		if ( ! self::marked() || ! is_array( $args ) || is_admin() ) {
 			return $args;
 		}
 		$type = $args['post_type'] ?? 'post';
 		if ( 'product' === $type || ( is_array( $type ) && in_array( 'product', $type, true ) ) ) {
-			$args[ self::VAR ]         = $term;
-			$args['suppress_filters'] = false; // شرط از posts_search اعمال می‌شود
+			$args                     = self::apply_args( $args );
+			$args['suppress_filters'] = false; // شرط جستجو از posts_search اعمال می‌شود
 		}
 
 		return $args;
@@ -90,9 +91,36 @@ final class List_Search {
 		if ( ! is_array( $vars ) || is_admin() ) {
 			return $vars;
 		}
-		$term = self::requested();
-		if ( '' !== $term && self::is_product_request( $vars ) ) {
-			$vars[ self::VAR ] = $term;
+		if ( self::is_product_request( $vars ) ) {
+			List_Terms::context_from_vars( $vars );
+		}
+		if ( self::has_conditions() && self::is_product_request( $vars ) ) {
+			$vars = self::apply_args( self::lead( $vars ) );
+			$vars[ self::MARK ] = 1;
+		}
+
+		return $vars;
+	}
+
+	/**
+	 * شرط طبقه‌بندیِ خودِ صفحه (product_cat=slug و…) اولِ tax_query.
+	 *
+	 * وردپرس «دستهٔ صفحه» (queried object: عنوان، بردکرامپ، قالب) را از
+	 * اولین شرط هر طبقه‌بندی می‌سازد و پارامتر tax_query را پیش از شرط خودِ
+	 * صفحه می‌گذارد؛ بدون این، با فیلتر «زیر دسته» همان زیر دسته دستهٔ صفحه
+	 * می‌شد. تکرار همان شرط در کوئری بی‌اثر است.
+	 */
+	public static function lead( array $vars ): array {
+		$lead = [];
+		foreach ( List_Terms::taxonomies() as $tax ) {
+			if ( isset( $vars[ $tax ] ) && is_string( $vars[ $tax ] ) && '' !== $vars[ $tax ] ) {
+				$parts  = array_filter( explode( '/', $vars[ $tax ] ) );
+				$lead[] = [ 'taxonomy' => $tax, 'field' => 'slug', 'terms' => [ sanitize_title( (string) end( $parts ) ) ], 'include_children' => true ];
+			}
+		}
+		if ( $lead ) {
+			$existing          = isset( $vars['tax_query'] ) && is_array( $vars['tax_query'] ) ? $vars['tax_query'] : [];
+			$vars['tax_query'] = array_merge( $lead, $existing ); // phpcs:ignore WordPress.DB.SlowDBQuery
 		}
 
 		return $vars;
@@ -134,9 +162,8 @@ final class List_Search {
 			self::replica( $query );
 			return;
 		}
-		$term = self::requested();
-		if ( '' !== $term && self::is_product_list( $query ) ) {
-			self::apply( $query, $term );
+		if ( self::has_conditions() && ! $query->get( self::MARK ) && self::is_product_list( $query ) ) {
+			self::apply_all( $query );
 		}
 	}
 
@@ -149,8 +176,7 @@ final class List_Search {
 	 */
 	public static function replica( $query ): void {
 		global $wp_query;
-		$term = self::active();
-		if ( '' === $term || '' !== (string) $query->get( self::VAR ) || ! is_object( $wp_query ) ) {
+		if ( ! self::marked() || $query->get( self::MARK ) || ! is_object( $wp_query ) ) {
 			return;
 		}
 		$type = $query->get( 'post_type' );
@@ -163,7 +189,7 @@ final class List_Search {
 		$per  = (int) $query->get( 'posts_per_page' );
 		$main = (int) $wp_query->get( 'posts_per_page' );
 		if ( $per > 1 && $per === $main ) {
-			$query->set( self::VAR, $term );
+			self::apply_all( $query );
 		}
 	}
 
@@ -178,6 +204,48 @@ final class List_Search {
 		$taxonomies = function_exists( 'get_object_taxonomies' ) ? (array) get_object_taxonomies( 'product' ) : [];
 
 		return $taxonomies && method_exists( $query, 'is_tax' ) && $query->is_tax( $taxonomies );
+	}
+
+	/** این درخواست جستجو یا فیلتر طبقه‌بندی دارد؟ */
+	public static function has_conditions(): bool {
+		return '' !== self::requested() || (bool) List_Terms::requested();
+	}
+
+	/** فهرست اصلی این درخواست شرط گرفته؟ (فیلتر request علامت زده) */
+	public static function marked(): bool {
+		global $wp_query;
+
+		return is_object( $wp_query ) && ! empty( $wp_query->query[ self::MARK ] );
+	}
+
+	/** همهٔ شرط‌ها (جستجو + طبقه‌بندی‌ها) روی آرگومان‌های یک کوئری */
+	public static function apply_args( array $args ): array {
+		$term = self::requested();
+		if ( '' !== $term ) {
+			$args[ self::VAR ] = $term;
+		}
+		$clauses = List_Terms::clauses();
+		if ( $clauses ) {
+			$args['tax_query'] = List_Terms::merge( $args['tax_query'] ?? [], $clauses ); // phpcs:ignore WordPress.DB.SlowDBQuery
+		}
+
+		return $args;
+	}
+
+	/** همهٔ شرط‌ها روی یک WP_Query (یا هر شیئی با get/set) */
+	public static function apply_all( $query ): void {
+		if ( ! is_object( $query ) || ! method_exists( $query, 'set' ) ) {
+			return;
+		}
+		$term = self::requested();
+		if ( '' !== $term ) {
+			$query->set( self::VAR, $term );
+		}
+		$clauses = List_Terms::clauses();
+		if ( $clauses ) {
+			$query->set( 'tax_query', List_Terms::merge( $query->get( 'tax_query' ), $clauses ) );
+		}
+		$query->set( self::MARK, 1 );
 	}
 
 	/** شرط جست‌وجو روی یک کوئری (WP_Query یا هر شیئی با set) */
