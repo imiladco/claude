@@ -1,0 +1,231 @@
+<?php
+use Tekto_Core\Reviews\Rest;
+use Tekto_Core\Reviews\Store;
+use Tekto_Core\Reviews\Votes;
+use Tekto_Core\Widgets\Reviews\Config;
+use Tekto_Core\Widgets\Reviews\Renderer;
+use Tekto_Core\Widgets\Reviews\Reviews;
+use Tekto_Core\Widgets\Reviews_Summary\Reviews_Summary;
+
+function rv_render( $widget, array $settings = [] ): string {
+	$w = new $widget();
+	$w->settings = widget_defaults( new $widget(), $settings );
+	ob_start();
+	$w->render_public();
+	return (string) ob_get_clean();
+}
+
+/** محصول ۵۰۰ با سه نظر، یک پاسخ پشتیبانی و پاسخِ پاسخ */
+function rv_fixture(): WP_Post {
+	$GLOBALS['wp_the_id'] = 500;
+	$post = new WP_Post( 500, 'product', [ 'post_title' => 'مولتی‌متر فلوک', 'thumb' => true ] );
+	$GLOBALS['wc_products'][500] = new WC_Product( 500, [ 'average_rating' => 4.33, 'review_count' => 3 ] );
+	$GLOBALS['wp_options']['thread_comments'] = 1;
+	$GLOBALS['wp_users_caps'][7] = [ 'moderate_comments' ];
+	new WP_Comment( 1, 500, [ 'comment_author' => 'ملیکا', 'comment_content' => "خیلی خوب بود\n\nممنون", 'comment_date_gmt' => '2026-10-01 08:00:00', 'meta' => [ 'rating' => '5', 'verified' => '1', 'tk_likes' => 2 ] ] );
+	new WP_Comment( 2, 500, [ 'comment_author' => 'علی', 'comment_content' => 'معمولی', 'comment_date_gmt' => '2026-10-05 08:00:00', 'meta' => [ 'rating' => '3' ] ] );
+	new WP_Comment( 3, 500, [ 'comment_author' => 'سارا', 'comment_content' => '<script>x</script>عالی https://a.test', 'comment_date_gmt' => '2026-10-03 08:00:00', 'meta' => [ 'rating' => '5', 'tk_likes' => 9 ] ] );
+	new WP_Comment( 4, 500, [ 'comment_author' => 'admin', 'user_id' => 7, 'comment_parent' => 1, 'comment_type' => 'comment', 'comment_content' => 'سلام، ممنون از شما', 'comment_date_gmt' => '2026-10-02 08:00:00' ] );
+	new WP_Comment( 5, 500, [ 'comment_author' => 'ملیکا', 'comment_parent' => 4, 'comment_type' => 'comment', 'comment_content' => 'خواهش', 'comment_date_gmt' => '2026-10-02 09:00:00' ] );
+	new WP_Comment( 6, 500, [ 'comment_author' => 'اسپم', 'comment_approved' => '0', 'comment_content' => 'x', 'meta' => [ 'rating' => '1' ] ] );
+	return $post;
+}
+
+test( 'reviews controls: balanced, unique, match fixture', function () {
+	check_controls( new Reviews(), 'reviews-controls.txt', [ 'includes/widgets/reviews/class-config.php' => [] ] );
+	check_controls( new Reviews_Summary(), 'reviews-summary-controls.txt', [ 'includes/widgets/reviews-summary/class-config.php' => [] ] );
+} );
+
+test( 'reviews store: stats, permissions per site settings, roles', function () {
+	$post = rv_fixture();
+	T::eq( [ 'average' => 4.3, 'count' => 3 ], Store::stats( $post ), 'product → WooCommerce numbers' );
+
+	$blog = new WP_Post( 501, 'post' );
+	new WP_Comment( 20, 501, [ 'comment_type' => 'comment', 'meta' => [ 'rating' => '4' ] ] );
+	new WP_Comment( 21, 501, [ 'comment_type' => 'comment', 'meta' => [ 'rating' => '5' ] ] );
+	new WP_Comment( 22, 501, [ 'comment_type' => 'comment' ] );
+	T::eq( [ 'average' => 4.5, 'count' => 3 ], Store::stats( $blog ), 'post → from comment meta' );
+
+	T::true( Store::can_review( $post )['ok'] );
+	$GLOBALS['wp_options']['comment_registration'] = 1;
+	T::eq( 'login', Store::can_review( $post )['code'] );
+	$GLOBALS['wp_current_user'] = new WP_User( 9, [ 'user_email' => 'a@b.c' ] );
+	T::true( Store::can_review( $post )['ok'] );
+	$GLOBALS['wp_options']['woocommerce_review_rating_verification_required'] = 'yes';
+	T::eq( 'buyers', Store::can_review( $post )['code'] );
+	T::true( Store::can_review( $post, true )['ok'], 'replies are not limited to buyers' );
+	$GLOBALS['wc_bought'][9] = [ 500 ];
+	T::true( Store::can_review( $post )['ok'] );
+	$GLOBALS['wp_options']['thread_comments'] = 0;
+	T::eq( 'no_threads', Store::can_review( $post, true )['code'] );
+	$GLOBALS['wp_options']['woocommerce_enable_reviews'] = 'no';
+	T::eq( 'disabled', Store::can_review( $post )['code'] );
+	$post->comment_status = 'closed';
+	T::eq( 'closed', Store::can_review( $post )['code'] );
+
+	T::true( Store::rating_required( $post ) );
+	T::false( Store::rating_required( $blog ) );
+	T::eq( 'buyer', Store::role( get_comment( 1 ) ) );
+	T::eq( 'user', Store::role( get_comment( 2 ) ) );
+	T::eq( 'staff', Store::role( get_comment( 4 ) ) );
+	T::eq( '۴.۳', Store::number( 4.33, true ) );
+	T::eq( '4', Store::number( 4.33, false, false ) );
+} );
+
+test( 'reviews store: sorting, paging and flattened replies', function () {
+	$post = rv_fixture();
+	$ids  = function ( $r ) { return array_map( function ( $c ) { return (int) $c->comment_ID; }, $r['comments'] ); };
+	T::eq( [ 2, 3, 1 ], $ids( Store::query( $post, 1, 5, 'newest' ) ) );
+	T::eq( 3, Store::query( $post, 1, 5, 'newest' )['total'], 'unapproved and replies excluded' );
+	T::eq( [ 1, 3, 2 ], $ids( Store::query( $post, 1, 5, 'oldest' ) ) );
+	T::eq( [ 3, 1, 2 ], $ids( Store::query( $post, 1, 5, 'helpful' ) ) );
+	T::eq( [ 3, 1, 2 ], $ids( Store::query( $post, 1, 5, 'rating_high' ) ) );
+	T::eq( [ 2 ], array_slice( $ids( Store::query( $post, 1, 5, 'rating_low' ) ), 0, 1 ) );
+	T::eq( [ 3 ], $ids( Store::query( $post, 2, 1, 'newest' ) ) );
+
+	$by = Store::replies( 500, [ 1, 2, 3 ] );
+	T::eq( [ 1 ], array_keys( $by ) );
+	T::eq( [ '4', '5' ], array_map( function ( $c ) { return $c->comment_ID; }, $by[1] ), 'reply of reply stays under the root' );
+
+	T::eq( "<p>xعالی <a href=\"https://a.test\" rel=\"nofollow\">https://a.test</a></p>", Store::text( get_comment( 3 ) ), 'tags stripped (kses keeps text), links clickable' );
+} );
+
+test( 'reviews votes: one vote per person, toggle and switch', function () {
+	rv_fixture();
+	T::eq( [ 'likes' => 0, 'dislikes' => 0, 'mine' => '' ], Votes::counts( 2 ) );
+	$r = Votes::vote( 2, 'like' );
+	T::eq( [ 1, 0, 'like' ], [ $r['likes'], $r['dislikes'], $r['mine'] ] );
+	$r = Votes::vote( 2, 'like' );
+	T::eq( [ 0, 0, '' ], [ $r['likes'], $r['dislikes'], $r['mine'] ], 'second click removes' );
+	Votes::vote( 2, 'like' );
+	$r = Votes::vote( 2, 'dislike' );
+	T::eq( [ 0, 1, 'dislike' ], [ $r['likes'], $r['dislikes'], $r['mine'] ], 'switch' );
+	$_SERVER['REMOTE_ADDR'] = '5.6.7.8';
+	$r = Votes::vote( 2, 'dislike' );
+	T::eq( [ 0, 2, 'dislike' ], [ $r['likes'], $r['dislikes'], $r['mine'] ], 'another guest' );
+	$GLOBALS['wp_current_user'] = new WP_User( 3 );
+	T::eq( 'u3', Votes::voter() );
+	$r = Votes::vote( 2, 'bogus' );
+	T::eq( 2, $r['dislikes'], 'unknown direction ignored' );
+} );
+
+test( 'reviews list: markup like the design', function () {
+	rv_fixture();
+	$GLOBALS['wp_site_icon'] = 'https://shop.test/icon.png';
+	$html = rv_render( Reviews::class );
+	T::contains( '<div class="tk-rv" data-tk-rv="', $html );
+	T::contains( '&quot;element&quot;:&quot;w123&quot;', $html );
+	T::contains( '<article class="tk-rv__card" id="comment-1" data-id="1">', $html );
+	T::contains( '<span class="tk-rv__name">ملیکا</span><span class="tk-rv__badge tk-rv__badge--buyer">خریدار</span>', $html );
+	T::contains( '<span class="tk-rv__badge tk-rv__badge--user">کاربر</span>', $html );
+	T::contains( '<time class="tk-rv__time" datetime="2026-10-01T08:00:00+00:00">', $html );
+	T::contains( '<span>۵.۰</span></div>', $html );
+	T::contains( '<span class="tk-rv__count">۲ پاسخ</span>', $html );
+	T::contains( 'aria-controls="tk-rv-reply-1"', $html );
+	T::contains( '<form class="tk-rv__reply-form" id="tk-rv-reply-1" method="post" action="https://shop.test/wp-comments-post.php" hidden>', $html );
+	T::contains( '<input type="hidden" name="comment_parent" value="1">', $html );
+	T::contains( 'name="author" required', $html, 'guest fields' );
+	T::contains( 'data-vote="like" data-id="3" aria-pressed="false"', $html );
+	T::contains( '<span class="tk-rv__vote-num">۹</span>', $html );
+	T::contains( '<div class="tk-rv__reply" id="comment-4">', $html );
+	T::contains( '<img class="tk-rv__avatar is-staff" src="https://shop.test/icon.png"', $html );
+	T::contains( '<span class="tk-rv__name">تکتو</span><span class="tk-rv__badge tk-rv__badge--staff">پشتیبانی</span>', $html );
+	T::not_contains( 'اسپم', $html );
+	T::not_contains( '<script', $html );
+	T::true( strpos( $html, 'id="comment-2"' ) < strpos( $html, 'id="comment-3"' ), 'newest first' );
+	T::contains( '<button type="button" class="tk-rv__more" hidden>', $html );
+
+	$html = rv_render( Reviews::class, [ 'per_page' => 2, 'show_votes' => '', 'show_sort' => 'yes', 'badge_user' => '' ] );
+	T::contains( '<button type="button" class="tk-rv__more">', $html );
+	T::not_contains( 'tk-rv__vote', $html );
+	T::contains( '<select', $html );
+	T::not_contains( 'tk-rv__badge--user', $html, 'empty badge text hides it' );
+
+	$GLOBALS['wp_options']['thread_comments'] = 0;
+	T::not_contains( 'tk-rv__reply-form', rv_render( Reviews::class ), 'no reply form when threads are off' );
+
+	$c = Config::from_settings( [] );
+	T::eq( 3, Renderer::page( $c, get_post( 500 ), 2, 'newest' )['total'] );
+} );
+
+test( 'reviews summary: stats, stars, modal form per permissions', function () {
+	rv_fixture();
+	$html = rv_render( Reviews_Summary::class );
+	T::contains( '<div class="tk-rvs__title"><span class="tk-rvs__dot" aria-hidden="true"></span>نظرات کاربران</div>', $html );
+	T::contains( '<strong class="tk-rvs__avg" data-avg>۴.۳</strong>', $html );
+	T::contains( '<span class="tk-rvs__count" data-count>از ۳ نظر کاربران</span>', $html );
+	T::contains( 'style="--tk-fill:100%"', $html );
+	T::contains( 'style="--tk-fill:30%"', $html );
+	T::contains( 'data-empty hidden>', $html );
+	T::contains( '<a class="tk-rvs__open" href="#tk-rvm-w123" role="button" aria-haspopup="dialog" aria-controls="tk-rvm-w123">', $html );
+	T::contains( '<div class="tk-rvm" id="tk-rvm-w123" role="dialog" aria-modal="true"', $html );
+	T::contains( '<span class="tk-rvm__name">مولتی‌متر فلوک</span>', $html );
+	T::contains( '<fieldset class="tk-rvm__rating" data-required>', $html );
+	T::eq( 5, substr_count( $html, 'name="rating"' ) );
+	T::contains( 'name="author"', $html );
+	T::contains( '<input type="hidden" name="comment_post_ID" value="500">', $html );
+	T::contains( 'data-close>انصراف</a>', $html );
+
+	$GLOBALS['wp_current_user'] = new WP_User( 9, [ 'display_name' => 'میلاد' ] );
+	$html = rv_render( Reviews_Summary::class );
+	T::contains( 'ارسال به‌عنوان میلاد', $html );
+	T::not_contains( 'name="author"', $html );
+
+	$GLOBALS['wp_options']['woocommerce_review_rating_verification_required'] = 'yes';
+	$html = rv_render( Reviews_Summary::class );
+	T::contains( 'فقط خریداران این محصول', $html );
+	T::not_contains( 'tk-rvm__form', $html );
+	T::not_contains( 'tk-rvs__open', rv_render( Reviews_Summary::class, [ 'blocked' => 'hide' ] ) );
+
+	$GLOBALS['wc_products'][500]->review_count = 0;
+	$GLOBALS['wc_products'][500]->average_rating = 0;
+	$html = rv_render( Reviews_Summary::class );
+	T::contains( 'data-full hidden>', $html );
+	T::contains( 'data-empty><span class="tk-rvs__count">هنوز نظری ثبت نشده است</span>', $html );
+} );
+
+test( 'reviews rest: submit through the WordPress comment path, rating rules', function () {
+	rv_fixture();
+	Rest::register();
+	T::true( isset( $GLOBALS['wp_rest_routes']['tekto/v1/reviews'], $GLOBALS['wp_rest_routes']['tekto/v1/reviews/vote'] ) );
+
+	$r = Rest::submit( new WP_REST_Request( [ 'comment_post_ID' => 500, 'comment' => 'خوب', 'author' => 'رضا', 'email' => 'r@x.y' ] ) );
+	T::true( $r instanceof WP_Error );
+	T::eq( 'rating', $r->get_error_code(), 'products need a rating' );
+
+	$r = Rest::submit( new WP_REST_Request( [ 'comment_post_ID' => 500, 'comment' => 'خوب', 'author' => 'رضا', 'email' => 'r@x.y', 'rating' => 9 ] ) );
+	T::eq( 'approved', $r->data['status'] );
+	T::eq( '5', get_comment_meta( $r->data['id'], 'rating', true ), 'clamped to 5' );
+	T::false( isset( $_POST['rating'] ), 'cleans up' );
+
+	$r = Rest::submit( new WP_REST_Request( [ 'comment_post_ID' => 500, 'comment_parent' => 1, 'comment' => 'پاسخ', 'author' => 'رضا', 'email' => 'r@x.y' ] ) );
+	T::eq( 'approved', $r->data['status'], 'replies need no rating' );
+	T::eq( '', get_comment_meta( $r->data['id'], 'rating', true ) );
+
+	$GLOBALS['wp_options']['comment_moderation'] = 1;
+	$r = Rest::submit( new WP_REST_Request( [ 'comment_post_ID' => 500, 'comment' => 'x', 'rating' => 4, 'author' => 'a', 'email' => 'b@c.d' ] ) );
+	T::eq( 'pending', $r->data['status'] );
+
+	$r = Rest::submit( new WP_REST_Request( [ 'comment_post_ID' => 500, 'comment' => '  ', 'rating' => 4 ] ) );
+	T::eq( 'خطا: لطفاً متن دیدگاه را بنویسید.', $r->get_error_message(), 'WordPress errors without HTML' );
+
+	$GLOBALS['wp_options']['comment_registration'] = 1;
+	$r = Rest::submit( new WP_REST_Request( [ 'comment_post_ID' => 500, 'comment' => 'x', 'rating' => 4 ] ) );
+	T::eq( 'login', $r->get_error_code() );
+	T::eq( [ 'status' => 403 ], $r->get_error_data() );
+
+	// امتیاز دیدگاه نوشته‌ها
+	new WP_Post( 501, 'post' );
+	$_POST['rating'] = '4';
+	Rest::save_post_rating( 30, 1, [ 'comment_post_ID' => 501, 'comment_parent' => 0 ] );
+	T::eq( 4, get_comment_meta( 30, 'rating', true ) );
+	Rest::save_post_rating( 31, 1, [ 'comment_post_ID' => 501, 'comment_parent' => 30 ] );
+	T::eq( '', get_comment_meta( 31, 'rating', true ), 'not for replies' );
+
+	$v = Rest::vote( new WP_REST_Request( [ 'id' => 6, 'vote' => 'like' ] ) );
+	T::true( $v instanceof WP_Error, 'cannot vote on unapproved' );
+	$v = Rest::vote( new WP_REST_Request( [ 'id' => 1, 'vote' => 'like' ] ) );
+	T::eq( 3, $v->data['likes'], 'earlier counts (imports) are kept as a base' );
+	$v = Rest::vote( new WP_REST_Request( [ 'id' => 1, 'vote' => 'like' ] ) );
+	T::eq( 2, $v->data['likes'] );
+} );

@@ -15,6 +15,7 @@ require TEKTO_CORE_PATH . 'includes/class-autoloader.php';
 require __DIR__ . '/stubs/wordpress.php';
 require __DIR__ . '/stubs/woocommerce.php';
 require __DIR__ . '/stubs/elementor.php';
+require __DIR__ . '/stubs/comments.php';
 
 /* ---------------- اجراکنندهٔ تست ---------------- */
 

@@ -1,0 +1,1012 @@
+/**
+ * نظرات — «نظرات کاربران» (.tk-rv)، «خلاصه و ثبت نظر» (.tk-rvs) و پنجرهٔ
+ * ثبت نظر (.tk-rvm). پیش‌فرض‌ها از طرح تکتو.
+ */
+
+.tk-rv,
+.tk-rvs,
+.tk-rvm {
+	--tk-rv-bg: #fff;
+	--tk-rv-edge: #e7e4e7;
+	--tk-rv-name: #0c090c;
+	--tk-rv-text: #79697b;
+	--tk-rv-muted: #79697b;
+	--tk-rv-star: #fe9a00;
+	--tk-rv-badge-user: #00bc7d;
+	--tk-rv-badge-staff: #ff491a;
+	--tk-rv-soft: #fafafa;
+	--tk-rv-accent: #ff491a;
+	--tk-rv-radius: 12px;
+	--tk-rv-pad: 32px;
+	--tk-rv-gap: 24px;
+	--tk-rv-avatar: 48px;
+}
+
+.tk-rv__sr {
+	position: absolute !important;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+
+/* ---------- فهرست ---------- */
+
+.tk-rv .tk-rv__list {
+	display: flex;
+	flex-direction: column;
+	gap: var(--tk-rv-gap);
+}
+
+.tk-rv .tk-rv__toolbar {
+	display: flex;
+	justify-content: flex-end;
+	margin-bottom: 16px;
+}
+
+.tk-rv .tk-rv__sort {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	color: var(--tk-rv-muted);
+	font-size: 14px;
+}
+
+.tk-rv .tk-rv__sort select {
+	padding: 6px 10px;
+	border: 1px solid var(--tk-rv-edge);
+	border-radius: 8px;
+	background: #fff;
+	color: var(--tk-rv-name);
+	font: inherit;
+}
+
+.tk-rv .tk-rv__empty {
+	margin: 0;
+	padding: var(--tk-rv-pad);
+	border: 1px dashed var(--tk-rv-edge);
+	border-radius: var(--tk-rv-radius);
+	color: var(--tk-rv-muted);
+	text-align: center;
+}
+
+.tk-rv .tk-rv__card {
+	padding: var(--tk-rv-pad);
+	border: 1px solid var(--tk-rv-edge);
+	border-radius: var(--tk-rv-radius);
+	background: var(--tk-rv-bg);
+	scroll-margin-top: 120px;
+}
+
+.tk-rv .tk-rv__card.is-new {
+	animation: tk-rv-new 1.4s ease-out;
+}
+
+@keyframes tk-rv-new {
+	from { box-shadow: 0 0 0 3px rgba(255, 73, 26, .35); }
+	to { box-shadow: 0 0 0 0 rgba(255, 73, 26, 0); }
+}
+
+/* سرِ کارت: تصویر، نام، نشان، زمان | امتیاز */
+.tk-rv .tk-rv__head {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+}
+
+.tk-rv .tk-rv__avatar {
+	flex-shrink: 0;
+	width: var(--tk-rv-avatar);
+	height: var(--tk-rv-avatar);
+	margin: 0;
+	border-radius: 50%;
+	object-fit: cover;
+}
+
+.tk-rv .tk-rv__avatar.is-staff {
+	border: 1px solid var(--tk-rv-edge);
+	background: #fff;
+	object-fit: contain;
+	padding: 4px;
+	box-sizing: border-box;
+}
+
+.tk-rv .tk-rv__who {
+	display: flex;
+	flex: 1 1 auto;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px 16px;
+	min-width: 0;
+}
+
+.tk-rv .tk-rv__line {
+	display: inline-flex;
+	align-items: center;
+	gap: 12px;
+}
+
+.tk-rv .tk-rv__line {
+	flex-wrap: wrap;
+	row-gap: 6px;
+}
+
+.tk-rv .tk-rv__name {
+	white-space: nowrap;
+	color: var(--tk-rv-name);
+	font-size: 16px;
+	font-weight: 500;
+}
+
+.tk-rv .tk-rv__badge {
+	padding: 2px 12px;
+	border: 1px solid currentColor;
+	border-radius: 6px;
+	color: var(--tk-rv-badge-user);
+	font-size: 13px;
+	line-height: 1.8;
+	white-space: nowrap;
+}
+
+.tk-rv .tk-rv__badge--staff {
+	color: var(--tk-rv-badge-staff);
+}
+
+/* زمان با خط جداکننده کنار نام (دسکتاپ) */
+.tk-rv .tk-rv__time {
+	position: relative;
+	padding-inline-start: 17px;
+	color: var(--tk-rv-muted);
+	font-size: 14px;
+}
+
+.tk-rv .tk-rv__time::before {
+	position: absolute;
+	top: 50%;
+	inset-inline-start: 0;
+	width: 1px;
+	height: 16px;
+	background: var(--tk-rv-edge);
+	transform: translateY(-50%);
+	content: "";
+}
+
+.tk-rv .tk-rv__score {
+	display: inline-flex;
+	flex-shrink: 0;
+	align-items: center;
+	gap: 8px;
+	margin-inline-start: auto;
+	padding: 6px 16px;
+	border: 1px solid var(--tk-rv-edge);
+	border-radius: 6px;
+	color: var(--tk-rv-name);
+	font-size: 16px;
+	font-weight: 500;
+	line-height: 1.4;
+}
+
+.tk-rv .tk-rv__star {
+	color: var(--tk-rv-star);
+	font-size: 20px;
+}
+
+/* متن و تصویرها */
+.tk-rv .tk-rv__text {
+	margin-top: 16px;
+	color: var(--tk-rv-text);
+	font-size: 15px;
+	line-height: 1.9;
+	overflow-wrap: anywhere;
+}
+
+.tk-rv .tk-rv__text p {
+	margin: 0 0 .6em;
+}
+
+.tk-rv .tk-rv__text p:last-child {
+	margin-bottom: 0;
+}
+
+.tk-rv .tk-rv__images {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	margin-top: 16px;
+}
+
+.tk-rv .tk-rv__image-link {
+	display: block;
+	overflow: hidden;
+	width: 64px;
+	height: 64px;
+	border: 1px solid var(--tk-rv-edge);
+	border-radius: 6px;
+}
+
+.tk-rv .tk-rv__image {
+	display: block;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+
+/* پایین کارت */
+.tk-rv .tk-rv__foot {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	margin-top: 24px;
+	font-size: 15px;
+}
+
+.tk-rv .tk-rv__actions {
+	display: inline-flex;
+	align-items: center;
+	gap: 12px;
+}
+
+.tk-rv .tk-rv__reply-toggle,
+.tk-rv .tk-rv__reply-toggle:hover,
+.tk-rv .tk-rv__reply-toggle:focus,
+.tk-rv .tk-rv__vote,
+.tk-rv .tk-rv__vote:hover,
+.tk-rv .tk-rv__vote:focus {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	background: none;
+	box-shadow: none;
+	color: var(--tk-rv-name);
+	font: inherit;
+	cursor: pointer;
+}
+
+.tk-rv .tk-rv__reply-icon,
+.tk-rv .tk-rv__vote-icon {
+	color: var(--tk-rv-muted);
+	font-size: 22px;
+}
+
+.tk-rv .tk-rv__count {
+	color: var(--tk-rv-muted);
+}
+
+.tk-rv .tk-rv__votes {
+	display: inline-flex;
+	align-items: center;
+	gap: 16px;
+}
+
+.tk-rv .tk-rv__vote.is-mine .tk-rv__vote-icon,
+.tk-rv .tk-rv__vote.is-mine {
+	color: var(--tk-rv-accent);
+}
+
+.tk-rv .tk-rv__vote:disabled {
+	opacity: .5;
+	cursor: wait;
+}
+
+.tk-rv :is(.tk-rv__reply-toggle, .tk-rv__vote):focus:not(:focus-visible) {
+	outline: none;
+}
+
+/* فرم پاسخ و پاسخ‌ها (کادر خاکستری) */
+.tk-rv .tk-rv__reply-form,
+.tk-rv .tk-rv__reply {
+	margin-top: 24px;
+	padding: 24px 32px;
+	border-radius: 10px;
+	background: var(--tk-rv-soft);
+}
+
+.tk-rv .tk-rv__reply-form[hidden] {
+	display: none;
+}
+
+.tk-rv .tk-rv__reply-form textarea {
+	display: block;
+	box-sizing: border-box;
+	width: 100%;
+	min-height: 48px;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	background: transparent;
+	box-shadow: none;
+	color: var(--tk-rv-name);
+	font: inherit;
+	font-size: 15px;
+	line-height: 1.8;
+	resize: none;
+	field-sizing: content;
+	outline: none;
+}
+
+.tk-rv .tk-rv__reply-form textarea::placeholder {
+	color: #b5abb6;
+}
+
+.tk-rv .tk-rv__guest {
+	display: flex;
+	gap: 8px;
+	margin-top: 12px;
+}
+
+.tk-rv .tk-rv__guest input {
+	flex: 1 1 0;
+	min-width: 0;
+	padding: 8px 12px;
+	border: 1px solid var(--tk-rv-edge);
+	border-radius: 8px;
+	background: #fff;
+	font: inherit;
+	font-size: 14px;
+}
+
+.tk-rv .tk-rv__reply-bar {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	margin-top: 8px;
+}
+
+.tk-rv .tk-rv__reply-submit,
+.tk-rv .tk-rv__reply-submit:hover,
+.tk-rv .tk-rv__reply-submit:focus {
+	margin: 0 auto 0 0;
+	padding: 0;
+	border: 0;
+	background: none;
+	box-shadow: none;
+	color: var(--tk-rv-name);
+	font: inherit;
+	font-size: 16px;
+	font-weight: 600;
+	cursor: pointer;
+}
+
+[dir="ltr"] .tk-rv .tk-rv__reply-submit {
+	margin: 0 0 0 auto;
+}
+
+.tk-rv .tk-rv__reply-submit:disabled {
+	opacity: .5;
+}
+
+.tk-rv .tk-rv__msg {
+	color: var(--tk-rv-muted);
+	font-size: 13px;
+}
+
+.tk-rv .tk-rv__msg.is-error {
+	color: #d63638;
+}
+
+.tk-rv .tk-rv__replies .tk-rv__reply + .tk-rv__reply {
+	margin-top: 12px;
+}
+
+.tk-rv .tk-rv__reply .tk-rv__text {
+	margin-top: 16px;
+}
+
+.tk-rv .tk-rv__more,
+.tk-rv .tk-rv__more:hover,
+.tk-rv .tk-rv__more:focus {
+	display: block;
+	width: 100%;
+	margin: var(--tk-rv-gap) 0 0;
+	padding: 14px;
+	border: 1px solid var(--tk-rv-edge);
+	border-radius: 10px;
+	background: #fff;
+	box-shadow: none;
+	color: var(--tk-rv-name);
+	font: inherit;
+	font-weight: 600;
+	cursor: pointer;
+}
+
+.tk-rv .tk-rv__more[hidden] {
+	display: none;
+}
+
+.tk-rv .tk-rv__more.is-busy {
+	opacity: .6;
+	cursor: wait;
+}
+
+/* ---------- خلاصه ---------- */
+
+.tk-rvs {
+	--tk-rvs-edge: var(--tk-rv-edge);
+	--tk-rvs-accent: var(--tk-rv-accent);
+	--tk-rvs-star: var(--tk-rv-star);
+	--tk-rvs-dark: #0c090c;
+	--tk-rvs-muted: #79697b;
+	--tk-rvs-dot: #efefef;
+	--tk-rvs-radius: 12px;
+	--tk-rvs-pad: 24px;
+	--tk-rvs-btn-height: 64px;
+	--tk-rvs-star-size: 22px;
+	--tk-rvs-dir: column;
+	--tk-rvs-stars: flex;
+	--tk-rvs-one: none;
+	--tk-rvs-main-edge: transparent;
+	--tk-rvs-main-pad: 0;
+	--tk-rvs-box-edge: var(--tk-rvs-edge);
+	--tk-rvs-box-pad: var(--tk-rvs-pad);
+	--tk-rvs-btn-edge: var(--tk-rvs-accent);
+	--tk-rvs-btn-h: var(--tk-rvs-btn-height);
+	--tk-rvs-btn-grow: 1;
+}
+
+.tk-rvs .tk-rvs__title {
+	display: flex;
+	align-items: center;
+	gap: 16px;
+	margin-bottom: 40px;
+	color: var(--tk-rvs-dark);
+	font-size: 18px;
+	font-weight: 700;
+}
+
+.tk-rvs .tk-rvs__dot {
+	width: 8px;
+	height: 8px;
+	border-radius: 50%;
+	background: var(--tk-rvs-dot);
+}
+
+.tk-rvs .tk-rvs__main {
+	display: flex;
+	flex-direction: var(--tk-rvs-dir);
+	align-items: stretch;
+	gap: 20px;
+	padding: var(--tk-rvs-main-pad);
+	border: 1px solid var(--tk-rvs-main-edge);
+	border-radius: var(--tk-rvs-radius);
+}
+
+.tk-rvs .tk-rvs__box {
+	display: flex;
+	flex: 1 1 auto;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 16px;
+	padding: var(--tk-rvs-box-pad);
+	border: 1px solid var(--tk-rvs-box-edge);
+	border-radius: var(--tk-rvs-radius);
+}
+
+.tk-rvs .tk-rvs__summary {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+}
+
+.tk-rvs .tk-rvs__star-one {
+	display: var(--tk-rvs-one);
+	color: var(--tk-rvs-star);
+	font-size: 26px;
+}
+
+.tk-rvs .tk-rvs__avg {
+	color: var(--tk-rvs-dark);
+	font-size: 22px;
+	font-weight: 800;
+	line-height: 1;
+}
+
+.tk-rvs .tk-rvs__count {
+	color: var(--tk-rvs-muted);
+	font-size: 14px;
+}
+
+.tk-rvs .tk-rvs__stars {
+	display: var(--tk-rvs-stars);
+	gap: 6px;
+}
+
+/* ستاره‌های امتیاز توپُر (طرح)؛ خالی‌ها خاکستری */
+.tk-rvs :is(.tk-rvs__s-empty, .tk-rvs__s-full, .tk-rvs__star-one) svg,
+.tk-rv .tk-rv__star svg {
+	fill: currentColor;
+}
+
+/* ستارهٔ نیمه‌پر: لایهٔ پر روی لایهٔ خالی، با عرض درصدی */
+.tk-rvs .tk-rvs__s {
+	position: relative;
+	display: inline-flex;
+	font-size: var(--tk-rvs-star-size);
+}
+
+.tk-rvs .tk-rvs__s-empty {
+	color: var(--tk-rvs-edge);
+}
+
+.tk-rvs .tk-rvs__s-full {
+	position: absolute;
+	inset: 0;
+	overflow: hidden;
+	color: var(--tk-rvs-star);
+	clip-path: inset(0 0 0 calc(100% - var(--tk-fill)));
+}
+
+[dir="ltr"] .tk-rvs .tk-rvs__s-full {
+	clip-path: inset(0 calc(100% - var(--tk-fill)) 0 0);
+}
+
+.tk-rvs .tk-rvs__open,
+.tk-rvs .tk-rvs__open:hover,
+.tk-rvs .tk-rvs__open:focus {
+	display: inline-flex;
+	flex: 0 0 auto;
+	flex-grow: var(--tk-rvs-btn-grow);
+	align-items: center;
+	justify-content: center;
+	gap: 10px;
+	box-sizing: border-box;
+	min-height: var(--tk-rvs-btn-h);
+	padding: 0 16px;
+	border: 1px solid var(--tk-rvs-btn-edge);
+	border-radius: var(--tk-rvs-radius);
+	background: transparent;
+	color: var(--tk-rvs-accent);
+	font-size: 16px;
+	font-weight: 700;
+	text-decoration: none;
+	transition: background-color .2s;
+}
+
+.tk-rvs .tk-rvs__open:hover,
+.tk-rvs .tk-rvs__open:focus-visible {
+	background: #fff6f3;
+}
+
+.tk-rvs .tk-rvs__plus {
+	font-size: 22px;
+}
+
+/* ---------- پنجرهٔ ثبت نظر ---------- */
+
+.tk-rvm {
+	position: fixed;
+	z-index: 99999;
+	inset: 0;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	padding: 16px;
+}
+
+.tk-rvm[hidden] {
+	display: none;
+}
+
+/* بدون جاوااسکریپت: لینک #… پنجره را باز می‌کند */
+.tk-rvm:target {
+	display: flex;
+}
+
+.tk-rvm .tk-rvm__backdrop {
+	position: absolute;
+	inset: 0;
+	background: rgba(12, 9, 12, .55);
+	cursor: default;
+}
+
+.tk-rvm .tk-rvm__panel {
+	position: relative;
+	box-sizing: border-box;
+	width: min(560px, 100%);
+	max-height: calc(100vh - 32px);
+	overflow-y: auto;
+	padding: 24px 32px 32px;
+	border-radius: 16px;
+	background: #fff;
+	animation: tk-rvm-in .25s ease-out;
+}
+
+@keyframes tk-rvm-in {
+	from { opacity: 0; transform: translateY(16px); }
+	to { opacity: 1; transform: none; }
+}
+
+.tk-rvm .tk-rvm__head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 16px;
+	padding-bottom: 20px;
+	border-bottom: 1px dashed var(--tk-rv-edge);
+}
+
+.tk-rvm .tk-rvm__title {
+	margin: 0;
+	color: #0c090c;
+	font-size: 18px;
+	font-weight: 700;
+	line-height: 1.5;
+}
+
+.tk-rvm .tk-rvm__close {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 44px;
+	height: 44px;
+	border: 1px solid var(--tk-rv-edge);
+	border-radius: 8px;
+	color: #0c090c;
+	font-size: 20px;
+	text-decoration: none;
+}
+
+.tk-rvm .tk-rvm__product {
+	display: flex;
+	align-items: center;
+	gap: 20px;
+	margin-top: 20px;
+	color: #0c090c;
+	font-size: 15px;
+}
+
+.tk-rvm .tk-rvm__thumb-box {
+	display: inline-flex;
+	flex-shrink: 0;
+	overflow: hidden;
+	width: 64px;
+	height: 64px;
+	border: 1px solid var(--tk-rv-edge);
+	border-radius: 6px;
+}
+
+.tk-rvm .tk-rvm__thumb {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+
+.tk-rvm .tk-rvm__form {
+	display: flex;
+	flex-direction: column;
+	gap: 20px;
+	margin-top: 24px;
+}
+
+.tk-rvm .tk-rvm__row {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 20px;
+}
+
+/* فیلد با برچسب شناور (طرح: «نام و نام خانوادگی» روی لبه) */
+.tk-rvm .tk-rvm__field {
+	position: relative;
+}
+
+.tk-rvm .tk-rvm__input,
+.tk-rvm .tk-rvm__text {
+	display: block;
+	box-sizing: border-box;
+	width: 100%;
+	margin: 0;
+	padding: 16px;
+	border: 1px solid var(--tk-rv-edge);
+	border-radius: 8px;
+	background: var(--tk-rv-soft);
+	box-shadow: none;
+	color: #0c090c;
+	font: inherit;
+	font-size: 14px;
+	transition: border-color .2s, background-color .2s;
+}
+
+.tk-rvm .tk-rvm__input {
+	height: 56px;
+}
+
+.tk-rvm .tk-rvm__input:focus,
+.tk-rvm .tk-rvm__text:focus,
+.tk-rvm .tk-rvm__input:not(:placeholder-shown) {
+	border-color: #c9c2c9;
+	background: #fff;
+	outline: none;
+}
+
+.tk-rvm .tk-rvm__label {
+	position: absolute;
+	top: 50%;
+	inset-inline-start: 12px;
+	padding: 0 4px;
+	background: transparent;
+	color: #b5abb6;
+	font-size: 14px;
+	line-height: 1;
+	pointer-events: none;
+	transform: translateY(-50%);
+	transition: top .2s, font-size .2s, color .2s, background-color .2s;
+}
+
+.tk-rvm .tk-rvm__input:focus + .tk-rvm__label,
+.tk-rvm .tk-rvm__input:not(:placeholder-shown) + .tk-rvm__label {
+	top: 0;
+	background: #fff;
+	color: #0c090c;
+	font-size: 12px;
+}
+
+.tk-rvm .tk-rvm__input::placeholder {
+	color: transparent;
+}
+
+.tk-rvm .tk-rvm__input:focus::placeholder {
+	color: #b5abb6;
+}
+
+.tk-rvm .tk-rvm__text {
+	min-height: 116px;
+	resize: vertical;
+}
+
+.tk-rvm .tk-rvm__text::placeholder {
+	color: #b5abb6;
+}
+
+.tk-rvm .tk-rvm__as {
+	margin: 0;
+	color: var(--tk-rv-muted);
+	font-size: 14px;
+}
+
+/* ستاره‌های انتخابی (رادیو، از ۵ به ۱ در DOM؛ ~ برای پر کردن کمترها) */
+.tk-rvm .tk-rvm__rating {
+	margin: 0;
+	padding: 14px;
+	border: 1px solid var(--tk-rv-edge);
+	border-radius: 8px;
+	background: var(--tk-rv-soft);
+}
+
+.tk-rvm .tk-rvm__rating.is-invalid {
+	border-color: #d63638;
+}
+
+.tk-rvm .tk-rvm__stars {
+	display: flex;
+	flex-direction: row-reverse;
+	justify-content: center;
+	gap: 14px;
+}
+
+.tk-rvm .tk-rvm__stars input {
+	position: absolute;
+	opacity: 0;
+	pointer-events: none;
+}
+
+.tk-rvm .tk-rvm__stars label {
+	display: inline-flex;
+	color: var(--tk-rv-star);
+	font-size: 26px;
+	cursor: pointer;
+	transition: transform .15s;
+}
+
+.tk-rvm .tk-rvm__stars label:hover {
+	transform: scale(1.12);
+}
+
+.tk-rvm .tk-rvm__star svg {
+	fill: transparent;
+	transition: fill .15s;
+}
+
+/* انتخاب‌شده و کمترها پر می‌شوند */
+.tk-rvm .tk-rvm__stars input:checked ~ label .tk-rvm__star svg,
+.tk-rvm .tk-rvm__stars label:hover ~ label .tk-rvm__star svg,
+.tk-rvm .tk-rvm__stars label:hover .tk-rvm__star svg {
+	fill: currentColor !important;
+}
+
+.tk-rvm .tk-rvm__stars:hover input:checked ~ label:not(:hover ~ label):not(:hover) .tk-rvm__star svg {
+	fill: transparent !important;
+}
+
+.tk-rvm .tk-rvm__stars input:focus-visible + label {
+	outline: 2px solid var(--tk-rv-accent);
+	outline-offset: 2px;
+	border-radius: 4px;
+}
+
+.tk-rvm .tk-rvm__msg {
+	min-height: 1.4em;
+	margin: -8px 0 0;
+	color: var(--tk-rv-muted);
+	font-size: 14px;
+}
+
+.tk-rvm .tk-rvm__msg:empty {
+	display: none;
+}
+
+.tk-rvm .tk-rvm__msg.is-error {
+	color: #d63638;
+}
+
+.tk-rvm .tk-rvm__msg.is-ok {
+	color: #00a36c;
+}
+
+.tk-rvm .tk-rvm__actions {
+	display: flex;
+	gap: 20px;
+	margin-top: 8px;
+}
+
+.tk-rvm .tk-rvm__submit,
+.tk-rvm .tk-rvm__submit:hover,
+.tk-rvm .tk-rvm__submit:focus,
+.tk-rvm .tk-rvm__cancel {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	box-sizing: border-box;
+	min-width: 114px;
+	height: 58px;
+	padding: 0 24px;
+	border: 1px solid var(--tk-rv-accent);
+	border-radius: 8px;
+	background: var(--tk-rv-accent);
+	box-shadow: none;
+	color: #fff;
+	font: inherit;
+	font-size: 15px;
+	font-weight: 700;
+	text-decoration: none;
+	cursor: pointer;
+}
+
+.tk-rvm .tk-rvm__cancel {
+	border-color: var(--tk-rv-edge);
+	background: #fff;
+	color: #0c090c;
+}
+
+.tk-rvm .tk-rvm__submit:disabled {
+	opacity: .6;
+	cursor: wait;
+}
+
+.tk-rvm .tk-rvm__blocked {
+	margin-top: 24px;
+	color: var(--tk-rv-muted);
+	text-align: center;
+}
+
+.tk-rvm .tk-rvm__blocked .tk-rvm__submit {
+	margin-top: 8px;
+}
+
+html.tk-rvm-open {
+	overflow: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.tk-rvm .tk-rvm__panel,
+	.tk-rv .tk-rv__card.is-new {
+		animation: none;
+	}
+}
+
+/* ---------- موبایل (طرح) ---------- */
+
+@media (max-width: 767px) {
+	.tk-rv,
+	.tk-rvs,
+	.tk-rvm {
+		--tk-rv-pad: 20px;
+		--tk-rv-gap: 20px;
+		--tk-rv-avatar: 40px;
+	}
+
+	.tk-rv .tk-rv__head {
+		align-items: flex-start;
+	}
+
+	/* زمان زیر نام */
+	.tk-rv .tk-rv__who {
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 6px;
+	}
+
+	.tk-rv .tk-rv__time {
+		padding-inline-start: 0;
+		font-size: 13px;
+	}
+
+	.tk-rv .tk-rv__time::before {
+		display: none;
+	}
+
+	.tk-rv .tk-rv__name {
+		font-size: 15px;
+	}
+
+	.tk-rv .tk-rv__score {
+		align-self: center;
+		padding: 4px 12px;
+		font-size: 15px;
+	}
+
+	.tk-rv .tk-rv__text {
+		font-size: 14px;
+	}
+
+	.tk-rv .tk-rv__line {
+		gap: 8px;
+	}
+
+	.tk-rv .tk-rv__badge {
+		padding: 0 8px;
+		font-size: 12px;
+	}
+
+	.tk-rv .tk-rv__foot {
+		gap: 8px;
+		font-size: 14px;
+	}
+
+	.tk-rv .tk-rv__actions,
+	.tk-rv .tk-rv__votes {
+		gap: 8px;
+	}
+
+	.tk-rv .tk-rv__reply-icon,
+	.tk-rv .tk-rv__vote-icon {
+		font-size: 20px;
+	}
+
+	.tk-rv .tk-rv__reply-form,
+	.tk-rv .tk-rv__reply {
+		padding: 20px;
+	}
+
+	/* پنجره از پایین (طرح موبایل) */
+	.tk-rvm {
+		align-items: flex-end;
+		padding: 0;
+	}
+
+	.tk-rvm .tk-rvm__panel {
+		width: 100%;
+		max-height: 90vh;
+		padding: 20px 16px 24px;
+		border-radius: 16px 16px 0 0;
+	}
+
+	.tk-rvm .tk-rvm__row {
+		gap: 12px;
+	}
+
+	.tk-rvm .tk-rvm__actions {
+		gap: 12px;
+	}
+}
+
+.tk-rvs .tk-rvs__summary[hidden],
+.tk-rvs .tk-rvs__stars[hidden] {
+	display: none;
+}

@@ -103,7 +103,13 @@ function wp_get_attachment_image( $id, $size, $icon = false, $attr = [] ) {
 }
 function wp_kses( $html, $allowed ) { return strip_tags( (string) $html, '<' . implode( '><', array_keys( $allowed ) ) . '>' ); }
 function is_wp_error( $x ) { return $x instanceof WP_Error; }
-class WP_Error {}
+class WP_Error {
+	public $code; public $message; public $data;
+	public function __construct( $code = '', $message = '', $data = '' ) { $this->code = $code; $this->message = $message; $this->data = $data; }
+	public function get_error_code() { return $this->code; }
+	public function get_error_message() { return $this->message; }
+	public function get_error_data() { return $this->data; }
+}
 function has_term( $terms, $tax, $post ) { return (bool) array_intersect( (array) $terms, $GLOBALS['wp_terms'][ $post ] ?? [] ); }
 /** شبیه‌ساز get_posts فقط برای کوئری Sale_Deadline: فیلتر و مرتب‌سازی روی متای پایان فروش */
 function get_posts( $args ) {
@@ -149,7 +155,7 @@ function get_avatar_data( $id, $args = [] ) { return [ 'url' => $GLOBALS['wp_ava
 function wp_safe_remote_head( $url, $args = [] ) { $GLOBALS['wp_http'][] = $url; return $GLOBALS['wp_http_reply'] ?? [ 'response' => [ 'code' => 404 ] ]; }
 function wp_remote_retrieve_response_code( $r ) { return $r['response']['code'] ?? 0; }
 function wp_parse_url( $url, $c = -1 ) { return parse_url( $url, $c ); }
-function get_avatar_url( $id, $args = [] ) { return 'https://gravatar.test/' . $id . '?s=' . ( $args['size'] ?? 96 ) . ( isset( $args['default'] ) ? '&d=' . rawurlencode( $args['default'] ) : '' ); }
+function get_avatar_url( $id, $args = [] ) { if ( is_object( $id ) ) { $id = 'c' . $id->comment_ID; } return 'https://gravatar.test/' . $id . '?s=' . ( $args['size'] ?? 96 ) . ( isset( $args['default'] ) ? '&d=' . rawurlencode( $args['default'] ) : '' ); }
 function wp_get_attachment_image_url( $id, $size ) { return 'https://shop.test/img-' . $id . '-' . $size . '.png'; }
 function get_comments_link( $post ) { return get_permalink( $post ) . '#comments'; }
 function strip_shortcodes( $c ) { return preg_replace( '/\[[^\]]+\]/', '', $c ); }
@@ -227,6 +233,17 @@ function wp_reset_test_state(): void {
 	$GLOBALS['wp_meta']      = [];
 	$GLOBALS['wp_term_ids']  = [];
 	$GLOBALS['el_rendered']  = [];
+	$GLOBALS['wp_comments']  = [];
+	$GLOBALS['wp_comment_meta'] = [];
+	$GLOBALS['wp_comment_queries'] = [];
+	$GLOBALS['wp_current_user'] = new WP_User();
+	$GLOBALS['wp_users_caps'] = [];
+	$GLOBALS['wc_bought'] = [];
+	$GLOBALS['wp_site_icon'] = '';
+	$GLOBALS['wp_rest_routes'] = [];
+	$_POST = [];
+	$_SERVER['REMOTE_ADDR'] = '1.2.3.4';
+	$_SERVER['HTTP_USER_AGENT'] = 'test';
 	$GLOBALS['wc_on_sale']   = [];
 	$GLOBALS['wp_term_data'] = [];
 	$GLOBALS['wp_term_meta'] = [];

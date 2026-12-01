@@ -35,6 +35,8 @@ final class Widgets_Manager {
 		Widgets\Loop_Pagination\Loop_Pagination::class => [],
 		Widgets\Content\Content::class               => [],
 		Widgets\Toc\Toc::class                       => [],
+		Widgets\Reviews\Reviews::class               => [],
+		Widgets\Reviews_Summary\Reviews_Summary::class => [],
 	];
 
 	public function hook(): void {
