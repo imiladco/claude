@@ -156,6 +156,45 @@
 		} );
 	}
 
+	/** ویجت سطح اول (نه ویجتِ داخل کارت یک فهرست) */
+	function topWidgets( root ) {
+		return Array.prototype.filter.call( root.querySelectorAll( '.elementor-widget[data-id]' ), function ( w ) {
+			return ! ( w.parentElement && w.parentElement.closest( '.elementor-widget' ) );
+		} );
+	}
+
+	function normalized( el ) {
+		return el ? el.innerHTML.replace( /\s+/g, ' ' ).replace( / (?:nonce|data-nonce|data-wpnonce)="[^"]*"/g, '' ) : '';
+	}
+
+	/**
+	 * فهرست ناشناخته (کلاس ویجتش را نمی‌شناسیم): ویجت سطح اولی که در صفحهٔ
+	 * بعد محتوایش عوض شده — نزدیک‌ترینِ پیش از صفحه‌بندی، وگرنه پس از آن.
+	 */
+	function changedWidget( doc, origin ) {
+		var mine = widgetOf( origin );
+		var list = topWidgets( document ).filter( function ( w ) {
+			return w !== mine && ! w.contains( origin ) && ! w.querySelector( '.tk-pg' ) && w.querySelectorAll( 'a[href]' ).length > 1;
+		} );
+		var changed = list.filter( function ( w ) {
+			var other = doc.querySelector( '.elementor-widget[data-id="' + esc( w.getAttribute( 'data-id' ) ) + '"]' );
+			return other && normalized( other ) !== normalized( w );
+		} );
+		var before = changed.filter( function ( w ) {
+			// eslint-disable-next-line no-bitwise
+			return w.compareDocumentPosition( origin ) & Node.DOCUMENT_POSITION_FOLLOWING;
+		} );
+
+		return before[ before.length - 1 ] || changed[ 0 ] || null;
+	}
+
+	/** برای عیب‌یابی: ویجت‌های نزدیک صفحه‌بندی و کلاسشان */
+	function describe( origin ) {
+		return topWidgets( document ).map( function ( w ) {
+			return w.getAttribute( 'data-widget_type' ) || ( w.className.match( /elementor-widget-[\w-]+/ ) || [ '' ] )[ 0 ];
+		} ).filter( Boolean ).join( '، ' );
+	}
+
 	/** همان فهرست در صفحهٔ تازه: با data-id، وگرنه با ترتیبش بین فهرست‌های اصلی */
 	function freshFor( doc, grid ) {
 		var id = grid.getAttribute( 'data-id' );
@@ -202,19 +241,20 @@
 			fallback( o.url, 'مرورگر قدیمی' );
 			return;
 		}
-		if ( ! grid ) {
-			fallback( o.url, 'فهرست (Loop Grid / Listing Grid) کنار صفحه‌بندی پیدا نشد؛ در تنظیمات صفحه‌بندی «کدام فهرست» را با CSS ID فهرست پر کنید.' );
-			return;
-		}
-
 		if ( pending[ o.query ] && pending[ o.query ].abort ) {
 			pending[ o.query ].abort();
 		}
 		var ctrl = window.AbortController ? new AbortController() : null;
 		pending[ o.query ] = ctrl;
-		grid.classList.add( 'tk-loop-loading' );
-		grid.setAttribute( 'aria-busy', 'true' );
-		var height = grid.offsetHeight;
+		var height = 0;
+		function busy( el ) {
+			el.classList.add( 'tk-loop-loading' );
+			el.setAttribute( 'aria-busy', 'true' );
+			height = el.offsetHeight;
+		}
+		if ( grid ) {
+			busy( grid );
+		}
 
 		fetchPage( o.url, ctrl ? ctrl.signal : undefined )
 			.then( function ( html ) {
@@ -222,6 +262,13 @@
 					return;
 				}
 				var doc = new DOMParser().parseFromString( html, 'text/html' );
+				if ( ! grid ) {
+					grid = changedWidget( doc, origin );
+					if ( ! grid ) {
+						throw new Error( 'فهرست کنار صفحه‌بندی پیدا نشد. ویجت‌های صفحه: ' + describe( origin ) + ' — در Listing Grid یک CSS ID بدهید و در صفحه‌بندی «کدام فهرست» را #همان بگذارید.' );
+					}
+					busy( grid );
+				}
 				var fresh = freshFor( doc, grid );
 				if ( ! fresh ) {
 					throw new Error( 'همین فهرست در پاسخ صفحهٔ بعد پیدا نشد' );
@@ -241,7 +288,9 @@
 				if ( err && err.name === 'AbortError' ) {
 					return;
 				}
-				grid.classList.remove( 'tk-loop-loading' );
+				if ( grid ) {
+					grid.classList.remove( 'tk-loop-loading' );
+				}
 				fallback( o.url, err && err.message ? err.message : String( err ) );
 			} );
 

@@ -91,13 +91,26 @@ const tests = {
 		assert.equal( t.q( 'li.product' ).textContent, 'p2' );
 	},
 
+	async 'unknown widget and markup: the widget whose content changed on the next page'() {
+		const menu = '<div class="elementor-element elementor-widget elementor-widget-nav-menu" data-id="m1"><a href="/a">a</a><a href="/b">b</a></div>';
+		const odd = ( n ) => menu + `<div class="elementor-element elementor-widget elementor-widget-my-shop-grid" data-id="g9"><div class="cards"><a href="/p${ n }">p${ n }</a><a href="/q${ n }">q${ n }</a></div></div>`;
+		const t = setup( odd, 'archive' );
+		const menuNode = t.q( '[data-id="m1"]' );
+		t.q( '.tk-pg a' ).click();
+		await flush();
+		assert.equal( t.q( '.cards a' ).textContent, 'p2' );
+		assert.equal( t.q( '[data-id="m1"]' ), menuNode, 'unchanged widgets untouched' );
+		assert.equal( t.calls.length, 1 );
+	},
+
 	async 'no list on the page: full load with the reason in the console'() {
-		const t = setup( () => '<div class="elementor-element" data-id="x">نه فهرست</div>', 'archive' );
+		const t = setup( () => '<div class="elementor-element elementor-widget elementor-widget-heading" data-id="x">نه فهرست</div>', 'archive' );
 		const warns = [];
 		t.w.console.warn = ( m ) => warns.push( String( m ) );
 		t.q( '.tk-pg a' ).click();
 		await flush();
 		assert.match( warns[ 0 ] || '', /پیدا نشد/ );
+		assert.match( warns[ 0 ] || '', /elementor-widget-heading/, 'lists the page widgets for diagnosis' );
 	},
 
 	async 'Loop Grid still works'() {
