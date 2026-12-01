@@ -17,7 +17,21 @@
 	'use strict';
 
 	var GRIDS = '.elementor-widget-loop-grid, .elementor-widget-posts, .elementor-widget-archive-posts, .elementor-widget-jet-listing-grid, .elementor-widget-wc-archive-products';
+	// فهرست شناخته‌نشده (افزونه/نسخهٔ دیگر): ویجتی که یکی از این‌ها را دارد
+	var CONTENT = '.jet-listing-grid, .elementor-loop-container, ul.products, .elementor-posts-container';
 	var pending = {};
+
+	function esc( v ) {
+		return window.CSS && window.CSS.escape ? window.CSS.escape( v ) : String( v ).replace( /["\\]/g, '\\$&' );
+	}
+
+	/** چرا به بارگذاری کامل برگشت — در کنسول مرورگر برای عیب‌یابی */
+	function fallback( url, reason ) {
+		if ( window.console && window.console.warn ) {
+			window.console.warn( '[Tekto] صفحه‌بندی بی‌رفرش انجام نشد، بارگذاری کامل: ' + reason );
+		}
+		window.location.href = url;
+	}
 	var cache = {}; // نشانی → Promise<string> (حداکثر ۸ صفحه)
 	var cacheKeys = [];
 
@@ -52,12 +66,12 @@
 	function adoptAssets( doc ) {
 		Array.prototype.forEach.call( doc.querySelectorAll( 'link[rel="stylesheet"][href]' ), function ( link ) {
 			var href = link.getAttribute( 'href' );
-			if ( ! document.querySelector( 'link[rel="stylesheet"][href="' + href.replace( /"/g, '\\"' ) + '"]' ) ) {
+			if ( ! document.querySelector( 'link[rel="stylesheet"][href="' + esc( href ) + '"]' ) ) {
 				document.head.appendChild( document.importNode( link, true ) );
 			}
 		} );
 		Array.prototype.forEach.call( doc.querySelectorAll( 'style[id]' ), function ( style ) {
-			if ( ! document.getElementById( style.id ) ) {
+			if ( style.id && ! document.getElementById( style.id ) ) {
 				document.head.appendChild( document.importNode( style, true ) );
 			}
 		} );
@@ -104,11 +118,11 @@
 				el = null;
 			}
 			if ( el && ! el.matches( GRIDS ) ) {
-				el = el.closest( GRIDS ) || el.querySelector( GRIDS ) || el;
+				el = el.closest( GRIDS ) || el.querySelector( GRIDS ) || widgetOf( el ) || el;
 			}
 			return el;
 		}
-		var all = Array.prototype.slice.call( document.querySelectorAll( GRIDS ) );
+		var all = grids( document );
 		var after = all.filter( function ( g ) {
 			// eslint-disable-next-line no-bitwise
 			return origin.compareDocumentPosition( g ) & Node.DOCUMENT_POSITION_FOLLOWING;
@@ -120,6 +134,40 @@
 			return before[ before.length - 1 ] || after[ 0 ] || null;
 		}
 		return after[ 0 ] || before[ before.length - 1 ] || null;
+	}
+
+	/**
+	 * فهرست‌های اصلی سند: ویجت‌های شناخته‌شده، وگرنه ویجتی که محتوای فهرست
+	 * دارد. فهرستِ داخل کارت‌های یک فهرست دیگر (مثلاً Listing Grid برند داخل
+	 * کارت محصول) حساب نمی‌شود — قبلاً همان آخرین فهرست صفحه انتخاب می‌شد.
+	 */
+	function grids( root ) {
+		var list = Array.prototype.slice.call( root.querySelectorAll( GRIDS ) );
+		if ( ! list.length ) {
+			list = Array.prototype.map.call( root.querySelectorAll( CONTENT ), function ( c ) {
+				return c.closest( '.elementor-element[data-id]' );
+			} ).filter( function ( w, i, arr ) {
+				return w && arr.indexOf( w ) === i;
+			} );
+		}
+		return list.filter( function ( g ) {
+			var up = g.parentElement;
+			return ! ( up && ( up.closest( GRIDS ) || ( up.closest( CONTENT ) && list.indexOf( up.closest( '.elementor-element[data-id]' ) ) !== -1 ) ) );
+		} );
+	}
+
+	/** همان فهرست در صفحهٔ تازه: با data-id، وگرنه با ترتیبش بین فهرست‌های اصلی */
+	function freshFor( doc, grid ) {
+		var id = grid.getAttribute( 'data-id' );
+		var found = id ? doc.querySelectorAll( '.elementor-element[data-id="' + esc( id ) + '"]' ) : [];
+		for ( var i = 0; i < found.length; i++ ) {
+			if ( ! found[ i ].parentElement || ! found[ i ].parentElement.closest( GRIDS ) ) {
+				return found[ i ];
+			}
+		}
+		var mine = grids( document );
+		var theirs = grids( doc );
+		return theirs[ mine.indexOf( grid ) ] || null;
 	}
 
 	function widgetOf( el ) {
@@ -149,10 +197,13 @@
 	 */
 	function load( origin, o ) {
 		var grid = gridFor( origin, o.target, o.direction );
-		var gridId = grid && grid.getAttribute( 'data-id' );
 
-		if ( ! grid || ! gridId || ! window.fetch || ! window.DOMParser ) {
-			window.location.href = o.url;
+		if ( ! window.fetch || ! window.DOMParser ) {
+			fallback( o.url, 'مرورگر قدیمی' );
+			return;
+		}
+		if ( ! grid ) {
+			fallback( o.url, 'فهرست (Loop Grid / Listing Grid) کنار صفحه‌بندی پیدا نشد؛ در تنظیمات صفحه‌بندی «کدام فهرست» را با CSS ID فهرست پر کنید.' );
 			return;
 		}
 
@@ -171,78 +222,90 @@
 					return;
 				}
 				var doc = new DOMParser().parseFromString( html, 'text/html' );
-				var fresh = doc.querySelector( '.elementor-element[data-id="' + gridId + '"]' );
+				var fresh = freshFor( doc, grid );
 				if ( ! fresh ) {
-					throw new Error( 'grid not found' );
+					throw new Error( 'همین فهرست در پاسخ صفحهٔ بعد پیدا نشد' );
 				}
 
-				adoptAssets( doc );
+				// از اینجا جابه‌جایی انجام شده؛ خطای مراحل بعد نباید صفحه را دوباره بار کند
 				var node = swap( grid, fresh );
-				// ارتفاع قبلی تا تصویرها برسند؛ صفحه نمی‌پرد
-				if ( height ) {
-					node.style.minHeight = height + 'px';
-					setTimeout( function () {
-						node.style.minHeight = '';
-					}, 600 );
-				}
-				node.classList.add( 'tk-loop-loaded' );
-				setTimeout( function () {
-					node.classList.remove( 'tk-loop-loaded' );
-				}, 400 );
-				if ( doc.title ) {
-					document.title = doc.title;
-				}
-
-				// همهٔ صفحه‌بندی‌های همین شناسه (تعداد صفحه با فیلتر عوض می‌شود)
-				Array.prototype.forEach.call( document.querySelectorAll( '.tk-pg[data-tk-loop]' ), function ( nav ) {
-					var cfg = json( nav.getAttribute( 'data-tk-loop' ), {} );
-					var w = widgetOf( nav );
-					var id = w && w.getAttribute( 'data-id' );
-					if ( cfg.query !== o.query || ! id ) {
-						return;
-					}
-					var next = doc.querySelector( '.elementor-element[data-id="' + id + '"]' );
-					if ( next ) {
-						swap( w, next );
-					}
-				} );
-
-				if ( o.history && window.history ) {
-					var state = { tkLoop: o.query, url: o.url };
-					if ( o.history === 'push' && window.history.pushState ) {
-						window.history.pushState( state, '', o.url );
-					} else if ( window.history.replaceState ) {
-						window.history.replaceState( state, '', o.url );
+				try {
+					after( doc, node );
+				} catch ( e ) {
+					if ( window.console && window.console.warn ) {
+						window.console.warn( '[Tekto] صفحه‌بندی: ', e );
 					}
 				}
-
-				if ( o.scroll ) {
-					var top = node.getBoundingClientRect().top + window.pageYOffset - ( o.offset || 0 );
-					if ( top < window.pageYOffset ) {
-						window.scrollTo( { top: Math.max( 0, top ), behavior: window.matchMedia && window.matchMedia( '(prefers-reduced-motion: reduce)' ).matches ? 'auto' : 'smooth' } );
-					}
-				}
-
-				// صفحه‌بندی: صفحه‌خوان و کیبورد از ابتدای فهرست تازه ادامه دهند
-				if ( o.history === 'push' ) {
-					if ( ! node.hasAttribute( 'tabindex' ) ) {
-						node.setAttribute( 'tabindex', '-1' );
-					}
-					try {
-						node.focus( { preventScroll: true } );
-					} catch ( e ) {}
-				}
-
-				document.dispatchEvent( new CustomEvent( 'tekto:sync-loaded', {
-					detail: { sync: o.sync || 'loop-' + o.query, count: node.querySelectorAll( '.e-loop-item, .elementor-post, .jet-listing-grid__item, li.product' ).length },
-				} ) );
 			} )
 			.catch( function ( err ) {
 				if ( err && err.name === 'AbortError' ) {
 					return;
 				}
-				window.location.href = o.url;
+				grid.classList.remove( 'tk-loop-loading' );
+				fallback( o.url, err && err.message ? err.message : String( err ) );
 			} );
+
+		function after( doc, node ) {
+			if ( o.history && window.history ) {
+				var state = { tkLoop: o.query, url: o.url };
+				if ( o.history === 'push' && window.history.pushState ) {
+					window.history.pushState( state, '', o.url );
+				} else if ( window.history.replaceState ) {
+					window.history.replaceState( state, '', o.url );
+				}
+			}
+
+			adoptAssets( doc );
+			// ارتفاع قبلی تا تصویرها برسند؛ صفحه نمی‌پرد
+			if ( height ) {
+				node.style.minHeight = height + 'px';
+				setTimeout( function () {
+					node.style.minHeight = '';
+				}, 600 );
+			}
+			node.classList.add( 'tk-loop-loaded' );
+			setTimeout( function () {
+				node.classList.remove( 'tk-loop-loaded' );
+			}, 400 );
+			if ( doc.title ) {
+				document.title = doc.title;
+			}
+
+			// همهٔ صفحه‌بندی‌های همین شناسه (تعداد صفحه با فیلتر عوض می‌شود)
+			Array.prototype.forEach.call( document.querySelectorAll( '.tk-pg[data-tk-loop]' ), function ( nav ) {
+				var cfg = json( nav.getAttribute( 'data-tk-loop' ), {} );
+				var w = widgetOf( nav );
+				var id = w && w.getAttribute( 'data-id' );
+				if ( cfg.query !== o.query || ! id ) {
+					return;
+				}
+				var next = doc.querySelector( '.elementor-element[data-id="' + esc( id ) + '"]' );
+				if ( next ) {
+					swap( w, next );
+				}
+			} );
+
+			if ( o.scroll ) {
+				var top = node.getBoundingClientRect().top + window.pageYOffset - ( o.offset || 0 );
+				if ( top < window.pageYOffset ) {
+					window.scrollTo( { top: Math.max( 0, top ), behavior: window.matchMedia && window.matchMedia( '(prefers-reduced-motion: reduce)' ).matches ? 'auto' : 'smooth' } );
+				}
+			}
+
+			// صفحه‌بندی: صفحه‌خوان و کیبورد از ابتدای فهرست تازه ادامه دهند
+			if ( o.history === 'push' ) {
+				if ( ! node.hasAttribute( 'tabindex' ) ) {
+					node.setAttribute( 'tabindex', '-1' );
+				}
+				try {
+					node.focus( { preventScroll: true } );
+				} catch ( e ) {}
+			}
+
+			document.dispatchEvent( new CustomEvent( 'tekto:sync-loaded', {
+				detail: { sync: o.sync || 'loop-' + o.query, count: node.querySelectorAll( '.e-loop-item, .elementor-post, .jet-listing-grid__item, li.product' ).length },
+			} ) );
+		}
 	}
 
 	/* ---------- سربرگ فیلتر بلاگ ---------- */
@@ -272,7 +335,10 @@
 
 	/* ---------- صفحه‌بندی ---------- */
 
-	document.addEventListener( 'click', function ( e ) {
+	// مرحلهٔ capture روی window: پیش از اسکریپت‌هایی که همهٔ لینک‌ها را
+	// می‌گیرند (Page Transitions المنتور، instant.page و…) و با بارگذاری کامل
+	// می‌روند؛ وقتی ما کلیک را گرفتیم، به آن‌ها نمی‌رسد.
+	window.addEventListener( 'click', function ( e ) {
 		var link = e.target.closest && e.target.closest( '.tk-pg[data-tk-loop] a.tk-pg__item' );
 		if ( ! link || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey ) {
 			return;
@@ -287,6 +353,7 @@
 			return;
 		}
 		e.preventDefault();
+		e.stopPropagation();
 		load( nav, {
 			query: cfg.query,
 			target: cfg.target,
@@ -296,7 +363,7 @@
 			scroll: cfg.scroll,
 			offset: cfg.offset,
 		} );
-	} );
+	}, true );
 
 	// پیش‌بارگذاری صفحهٔ بعد با هاور/فوکوس (کلیک تقریباً فوری)
 	function prefetch( e ) {

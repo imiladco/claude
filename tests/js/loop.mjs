@@ -13,7 +13,8 @@ const nav = ( key, page ) => `<div class="elementor-element" data-id="pg1"><nav 
 const page = ( grid, key, n ) => `<html><head><title>فروشگاه - صفحه ${ n }</title><link rel="stylesheet" href="https://shop.test/css/page-${ n }.css"><style id="tk-dyn-${ n }">.x{}</style></head><body>${ grid( n ) }${ nav( key, n ) }</body></html>`;
 
 function setup( grid, key ) {
-	const dom = new JSDOM( page( grid, key, 1 ), { runScripts: 'dangerously', pretendToBeVisual: true, url: 'https://shop.test/shop/' } );
+	const vc = new ( require( 'jsdom' ).VirtualConsole )();
+	const dom = new JSDOM( page( grid, key, 1 ), { virtualConsole: vc, runScripts: 'dangerously', pretendToBeVisual: true, url: 'https://shop.test/shop/' } );
 	const w = dom.window;
 	const calls = [];
 	w.fetch = ( url ) => {
@@ -27,6 +28,8 @@ function setup( grid, key ) {
 }
 
 const jetGrid = ( n ) => `<div class="elementor-element elementor-widget-jet-listing-grid" data-id="g1"><div class="jet-listing-grid__item">product page ${ n }</div><script>window.tkRan = (window.tkRan || 0) + 1;</script><script type="application/json">{"a":1}</script></div>`;
+// کارت محصول با Listing Grid برند داخلش (همان data-id در هر کارت)
+const nestedGrid = ( n ) => `<div class="elementor-element elementor-widget-jet-listing-grid" data-id="g1"><div class="jet-listing-grid"><div class="jet-listing-grid__item">product page ${ n }<div class="elementor-element elementor-widget-jet-listing-grid" data-id="brand"><div class="jet-listing-grid__item">brand</div></div></div><div class="jet-listing-grid__item">second ${ n }<div class="elementor-element elementor-widget-jet-listing-grid" data-id="brand"><div class="jet-listing-grid__item">brand</div></div></div></div></div>`;
 const loopGrid = ( n ) => `<div class="elementor-element elementor-widget-loop-grid" data-id="g1"><div class="e-loop-item">post page ${ n }</div></div>`;
 
 const tests = {
@@ -58,6 +61,43 @@ const tests = {
 		await flush();
 		assert.equal( t.calls.length, 1, 'no second request' );
 		assert.equal( t.q( '.jet-listing-grid__item' ).textContent, 'product page 2' );
+	},
+
+	async 'nested listing inside cards: the main list is swapped, not the last inner one'() {
+		const t = setup( nestedGrid, 'archive' );
+		t.q( '.tk-pg a' ).click();
+		await flush();
+		assert.equal( t.calls.length, 1 );
+		assert.match( t.q( '[data-id="g1"]' ).textContent, /product page 2/ );
+		assert.equal( t.w.document.querySelectorAll( '[data-id="g1"]' ).length, 1 );
+		assert.equal( t.w.document.querySelectorAll( '[data-id="brand"]' ).length, 2 );
+	},
+
+	async 'link-hijacking scripts (page transitions) do not get the click'() {
+		const t = setup( jetGrid, 'archive' );
+		let hijacked = false;
+		t.w.document.addEventListener( 'click', () => { hijacked = true; } );
+		t.q( '.tk-pg a' ).click();
+		await flush();
+		assert.equal( hijacked, false );
+		assert.equal( t.q( '.jet-listing-grid__item' ).textContent, 'product page 2' );
+	},
+
+	async 'unknown list widget: found by its content'() {
+		const custom = ( n ) => `<div class="elementor-element elementor-widget-some-shop" data-id="g1"><ul class="products"><li class="product">p${ n }</li></ul></div>`;
+		const t = setup( custom, 'archive' );
+		t.q( '.tk-pg a' ).click();
+		await flush();
+		assert.equal( t.q( 'li.product' ).textContent, 'p2' );
+	},
+
+	async 'no list on the page: full load with the reason in the console'() {
+		const t = setup( () => '<div class="elementor-element" data-id="x">نه فهرست</div>', 'archive' );
+		const warns = [];
+		t.w.console.warn = ( m ) => warns.push( String( m ) );
+		t.q( '.tk-pg a' ).click();
+		await flush();
+		assert.match( warns[ 0 ] || '', /پیدا نشد/ );
 	},
 
 	async 'Loop Grid still works'() {
