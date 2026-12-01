@@ -164,6 +164,42 @@ trait Style_Kit {
 		$this->end_controls_tabs();
 	}
 
+	/** انتخاب آیکون ستاره (تب محتوا) — مشترک خلاصه و فهرست */
+	private function star_controls( bool $fill_from = false ): void {
+		$this->add_control( 'star_type', [
+			'label'     => esc_html__( 'آیکون ستاره', 'tekto-core' ),
+			'type'      => Controls_Manager::SELECT,
+			'default'   => 'outline',
+			'options'   => [
+				'outline' => esc_html__( 'ستارهٔ توخالی (طرح تکتو)', 'tekto-core' ),
+				'solid'   => esc_html__( 'ستارهٔ توپُر', 'tekto-core' ),
+				'custom'  => esc_html__( 'آیکون دلخواه (کتابخانه / آپلود SVG)', 'tekto-core' ),
+			],
+			'separator' => 'before',
+		] );
+		$this->add_control( 'star_icon', [
+			'label'       => esc_html__( 'انتخاب آیکون', 'tekto-core' ),
+			'type'        => Controls_Manager::ICONS,
+			'skin'        => 'inline',
+			'label_block' => false,
+			'condition'   => [ 'star_type' => 'custom' ],
+			'description' => esc_html__( 'ستاره‌های خالی همین آیکون با رنگ «ستارهٔ خالی» هستند؛ رنگ‌ها از تب استایل.', 'tekto-core' ),
+		] );
+		if ( $fill_from ) {
+			$this->add_control( 'star_from', [
+				'label'       => esc_html__( 'پر شدن ستاره‌ها از', 'tekto-core' ),
+				'type'        => Controls_Manager::CHOOSE,
+				'default'     => 'left',
+				'toggle'      => false,
+				'options'     => [
+					'right' => [ 'title' => esc_html__( 'راست', 'tekto-core' ), 'icon' => 'eicon-h-align-right' ],
+					'left'  => [ 'title' => esc_html__( 'چپ (طرح)', 'tekto-core' ), 'icon' => 'eicon-h-align-left' ],
+				],
+				'description' => esc_html__( 'طرح: ستاره‌های پر سمت چپ، خالی‌ها سمت راست.', 'tekto-core' ),
+			] );
+		}
+	}
+
 	/** جا (راست/وسط/چپ) واکنش‌گرا؛ $css با {{VALUE}} */
 	private function kit_align( string $id, string $label, string $selector, string $css, bool $stretch = false ): void {
 		$options = [

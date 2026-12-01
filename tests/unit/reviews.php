@@ -312,3 +312,21 @@ test( 'reviews: staff reply name and logo differ from users (design)', function 
 	T::true( (bool) preg_match( '/\.tk-rv__name--staff \{[^}]*font-weight: 700/', $css ), 'staff name bold' );
 	T::true( (bool) preg_match( '/\.tk-rv \.tk-rv__name \{[^}]*font-weight: 400/', $css ), 'user name regular' );
 } );
+
+test( 'reviews stars: outline by default, filled from the left, solid or custom icon', function () {
+	rv_fixture();
+	$sum = rv_render( Reviews_Summary::class );
+	T::contains( 'class="tk-rvs__stars tk-rvs__stars--from-left"', $sum );
+	T::contains( 'tk-icon tk-rvs__s-full tk-star tk-star--outline', $sum );
+	T::contains( 'tk-icon tk-rvs__star-one tk-star tk-star--outline', $sum );
+	T::contains( 'class="tk-rvm__stars tk-rvm__stars--from-left"', $sum );
+	T::contains( 'tk-icon tk-rv__star tk-star tk-star--outline', rv_render( Reviews::class ) );
+
+	$sum = rv_render( Reviews_Summary::class, [ 'star_type' => 'solid', 'star_from' => 'right' ] );
+	T::contains( 'tk-rvs__stars--from-right', $sum );
+	T::contains( 'tk-star--solid', $sum );
+
+	// آیکون دلخواهِ خالی = ستارهٔ طرح
+	T::contains( 'tk-star--outline', rv_render( Reviews_Summary::class, [ 'star_type' => 'custom', 'star_icon' => [] ] ) );
+	T::contains( 'tk-star--solid', rv_render( Reviews::class, [ 'star_type' => 'solid' ] ) );
+} );

@@ -84,6 +84,7 @@ trait Style_Controls {
 		$this->kit_color( 'star_c', esc_html__( 'رنگ ستارهٔ پر', 'tekto-core' ), $w, '--tk-rvs-star' );
 		$this->kit_color( 'st_star_empty', esc_html__( 'رنگ ستارهٔ خالی', 'tekto-core' ), $w . ' .tk-rvs__s-empty' );
 		$this->kit_slider( 'star_size', esc_html__( 'اندازه', 'tekto-core' ), $w, '--tk-rvs-star-size', 8, 60 );
+		$this->kit_slider( 'st_star_stroke', esc_html__( 'ضخامت خط ستارهٔ توخالی', 'tekto-core' ), $w . ', #tk-rvm-{{ID}}', '--tk-star-stroke: {{SIZE}};', 1, 4, [ 'px' ], [ 'range' => [ 'px' => [ 'min' => 1, 'max' => 4, 'step' => 0.1 ] ], 'condition' => [ 'star_type' => 'outline' ] ] );
 		$this->kit_slider( 'st_star_gap', esc_html__( 'فاصلهٔ ستاره‌ها', 'tekto-core' ), $w . ' .tk-rvs__stars', 'gap', 0, 30 );
 		$this->kit_slider( 'st_one_size', esc_html__( 'اندازهٔ تک‌ستاره (چیدمان نواری)', 'tekto-core' ), $w . ' .tk-rvs__star-one', 'font-size', 8, 60, [ 'px' ], [ 'separator' => 'before' ] );
 		$this->end_controls_section();
@@ -196,7 +197,8 @@ trait Style_Controls {
 		$this->kit_color( 'st_label_active', esc_html__( 'رنگ برچسب روی لبه', 'tekto-core' ), $m . ' .tk-rvm__input:is(:focus, :not(:placeholder-shown)) + .tk-rvm__label' );
 
 		$this->kit_heading( 'st_pick_h', esc_html__( 'انتخاب ستاره', 'tekto-core' ) );
-		$this->kit_color( 'st_pick_color', esc_html__( 'رنگ ستاره', 'tekto-core' ), $m . ' .tk-rvm__stars label' );
+		$this->kit_color( 'st_pick_color', esc_html__( 'رنگ ستاره', 'tekto-core' ), $m, '--tk-rv-star' );
+		$this->kit_color( 'st_pick_off', esc_html__( 'رنگ ستارهٔ انتخاب‌نشده (آیکون دلخواه)', 'tekto-core' ), $m, '--tk-rvm-star-off', [ 'condition' => [ 'star_type' => 'custom' ] ] );
 		$this->kit_slider( 'st_pick_size', esc_html__( 'اندازه', 'tekto-core' ), $m . ' .tk-rvm__stars label', 'font-size', 12, 60 );
 		$this->kit_slider( 'st_pick_gap', esc_html__( 'فاصله', 'tekto-core' ), $m . ' .tk-rvm__stars', 'gap', 0, 40 );
 		$this->kit_color( 'st_pick_bg', esc_html__( 'پس‌زمینهٔ کادر', 'tekto-core' ), $m . ' .tk-rvm__rating', 'background-color' );

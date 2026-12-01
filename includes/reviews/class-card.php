@@ -32,7 +32,7 @@ final class Card {
 		$html .= '<header class="tk-rv__head">' . self::who( $c, $o );
 		if ( $rating > 0 ) {
 			$html .= '<div class="tk-rv__score" aria-label="' . esc_attr( sprintf( /* translators: %s rating */ __( 'امتیاز %s از ۵', 'tekto-core' ), Store::number( $rating, $o['decimal'], $o['persian'] ) ) ) . '">'
-				. Icons::wrap( Icons::design( 'star' ), 'tk-rv__star' ) . '<span>' . esc_html( Store::number( $rating, $o['decimal'], $o['persian'] ) ) . '</span></div>';
+				. ( $o['star'] ?? Star::html( Star::OUTLINE, [], 'tk-rv__star' ) ) . '<span>' . esc_html( Store::number( $rating, $o['decimal'], $o['persian'] ) ) . '</span></div>';
 		}
 		$html .= '</header>';
 

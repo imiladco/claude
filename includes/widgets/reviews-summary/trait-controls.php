@@ -42,6 +42,7 @@ trait Controls {
 		$this->add_control( 'empty_text', [ 'label' => esc_html__( 'متن بدون نظر', 'tekto-core' ), 'type' => Controls_Manager::TEXT, 'default' => esc_html__( 'هنوز نظری ثبت نشده است', 'tekto-core' ) ] );
 		$this->add_control( 'decimal', [ 'label' => esc_html__( 'امتیاز با یک رقم اعشار', 'tekto-core' ), 'type' => Controls_Manager::SWITCHER, 'default' => 'yes' ] );
 		$this->add_control( 'persian_digits', [ 'label' => esc_html__( 'ارقام فارسی', 'tekto-core' ), 'type' => Controls_Manager::SWITCHER, 'default' => 'yes' ] );
+		$this->star_controls( true );
 
 		$this->add_control( 'show_button', [ 'label' => esc_html__( 'دکمهٔ ثبت نظر', 'tekto-core' ), 'type' => Controls_Manager::SWITCHER, 'default' => 'yes', 'separator' => 'before' ] );
 		$this->add_control( 'button_text', [ 'label' => esc_html__( 'متن دکمه', 'tekto-core' ), 'type' => Controls_Manager::TEXT, 'default' => esc_html__( 'ثبت نظر', 'tekto-core' ), 'condition' => [ 'show_button' => 'yes' ] ] );

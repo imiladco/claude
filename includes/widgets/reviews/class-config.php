@@ -16,6 +16,8 @@ final class Config {
 	public $sort = 'newest';
 	public $show_sort = false;
 	public $access = 'everyone';
+	public $star_type = 'outline';
+	public $star_icon = [];
 	public $show_votes = true;
 	public $show_replies = true;
 	public $reply_open = false;
@@ -49,6 +51,8 @@ final class Config {
 		$c->relative_days = max( 0, min( 365, (int) ( '' !== (string) ( $s['relative_days'] ?? '' ) ? $s['relative_days'] : 7 ) ) );
 		$c->date_format   = $text( 'date_format', 'Y/n/j' );
 		$c->decimal       = $on( 'decimal', true );
+		$c->star_type     = \Tekto_Core\Reviews\Star::type( $s['star_type'] ?? '' );
+		$c->star_icon     = is_array( $s['star_icon'] ?? null ) ? $s['star_icon'] : [];
 		$c->persian       = $on( 'persian_digits', true );
 		$c->badges        = [
 			'user'  => trim( (string) ( $s['badge_user'] ?? __( 'کاربر', 'tekto-core' ) ) ),
@@ -71,6 +75,7 @@ final class Config {
 	public function card_options( \WP_Post $post, array $ctx = [] ): array {
 		return [
 			'decimal'       => $this->decimal,
+			'star'          => \Tekto_Core\Reviews\Star::html( $this->star_type, $this->star_icon, 'tk-rv__star' ),
 			'persian'       => $this->persian,
 			'relative_days' => $this->relative_days,
 			'date_format'   => $this->date_format,

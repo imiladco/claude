@@ -11,6 +11,8 @@ show_replies
 reply_open
 decimal
 persian_digits
+star_type
+star_icon
 relative_days
 date_format
 heading_badges
@@ -85,6 +87,7 @@ st_score_typo
 st_score_color
 star_color_c
 st_score_star
+st_score_stroke
 st_score_gap
 st_score_box_h
 st_score_bg

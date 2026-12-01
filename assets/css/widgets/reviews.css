@@ -527,10 +527,23 @@
 	gap: 6px;
 }
 
-/* ستاره‌های امتیاز توپُر (طرح)؛ خالی‌ها خاکستری */
-.tk-rvs :is(.tk-rvs__s-empty, .tk-rvs__s-full, .tk-rvs__star-one) svg,
-.tk-rv .tk-rv__star svg {
+/* ستاره: توخالی با خط ضخیم (طرح)، یا توپُر؛ آیکون دلخواه رنگ خودش را از color می‌گیرد */
+:is(.tk-rv, .tk-rvs, .tk-rvm) .tk-star--outline svg {
+	fill: none;
+	stroke-width: var(--tk-star-stroke, 2.4);
+}
+
+:is(.tk-rv, .tk-rvs, .tk-rvm) .tk-star--solid svg {
 	fill: currentColor;
+}
+
+/* ترتیب طرح: ستاره‌های پر سمت چپ (از چپ پر می‌شوند)؛ «از راست» برعکس */
+.tk-rvs .tk-rvs__stars--from-left {
+	direction: ltr;
+}
+
+.tk-rvs .tk-rvs__stars--from-right {
+	direction: rtl;
 }
 
 /* ستارهٔ نیمه‌پر: لایهٔ پر روی لایهٔ خالی، با عرض درصدی */
@@ -549,11 +562,11 @@
 	inset: 0;
 	overflow: hidden;
 	color: var(--tk-rvs-star);
-	clip-path: inset(0 0 0 calc(100% - var(--tk-fill)));
+	clip-path: inset(0 calc(100% - var(--tk-fill)) 0 0);
 }
 
-[dir="ltr"] .tk-rvs .tk-rvs__s-full {
-	clip-path: inset(0 calc(100% - var(--tk-fill)) 0 0);
+.tk-rvs .tk-rvs__stars--from-right .tk-rvs__s-full {
+	clip-path: inset(0 0 0 calc(100% - var(--tk-fill)));
 }
 
 .tk-rvs .tk-rvs__open,
@@ -826,6 +839,26 @@
 .tk-rvm .tk-rvm__star svg {
 	fill: transparent;
 	transition: fill .15s;
+}
+
+.tk-rvm .tk-rvm__stars--from-left {
+	direction: ltr;
+}
+
+.tk-rvm .tk-rvm__stars--from-right {
+	direction: rtl;
+}
+
+/* آیکون دلخواه: انتخاب‌نشده‌ها کم‌رنگ، انتخاب‌شده و کمترها رنگ ستاره */
+.tk-rvm .tk-rvm__stars.is-custom label {
+	color: var(--tk-rvm-star-off, #e7e4e7);
+	transition: color .15s, transform .15s;
+}
+
+.tk-rvm .tk-rvm__stars.is-custom input:checked ~ label,
+.tk-rvm .tk-rvm__stars.is-custom label:hover,
+.tk-rvm .tk-rvm__stars.is-custom label:hover ~ label {
+	color: var(--tk-rv-star);
 }
 
 /* انتخاب‌شده و کمترها پر می‌شوند */

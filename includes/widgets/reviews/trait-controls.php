@@ -85,6 +85,7 @@ trait Controls {
 		] );
 
 		$this->add_control( 'persian_digits', [ 'label' => esc_html__( 'ارقام فارسی', 'tekto-core' ), 'type' => Controls_Manager::SWITCHER, 'default' => 'yes' ] );
+		$this->star_controls();
 
 		$this->add_control( 'relative_days', [
 			'label'       => esc_html__( 'زمان نسبی تا (روز)', 'tekto-core' ),

@@ -34,10 +34,10 @@ final class Renderer {
 		$html .= '<div class="tk-rvs__main"><div class="tk-rvs__box">';
 		// هر دو حالت در خروجی هستند تا بعد از اولین نظر، جاوااسکریپت فقط جابه‌جا کند
 		$has   = $stats['count'] > 0;
-		$html .= '<div class="tk-rvs__summary" data-full' . ( $has ? '' : ' hidden' ) . '>' . Icons::wrap( Icons::design( 'star' ), 'tk-rvs__star-one' )
+		$html .= '<div class="tk-rvs__summary" data-full' . ( $has ? '' : ' hidden' ) . '>' . \Tekto_Core\Reviews\Star::html( $c->star_type, $c->star_icon, 'tk-rvs__star-one' )
 			. '<strong class="tk-rvs__avg" data-avg>' . esc_html( $avg ) . '</strong>'
 			. '<span class="tk-rvs__count" data-count>' . esc_html( sprintf( $c->count_text, $count ) ) . '</span></div>'
-			. self::stars( $stats['average'], $has );
+			. self::stars( $stats['average'], $has, $c );
 		$html .= '<div class="tk-rvs__summary is-empty" data-empty' . ( $has ? ' hidden' : '' ) . '><span class="tk-rvs__count">' . esc_html( $c->empty_text ) . '</span></div>';
 		$html .= '</div>';
 
@@ -56,11 +56,14 @@ final class Renderer {
 	}
 
 	/** پنج ستاره با پر شدن نسبی (۴.۵ = چهار و نیم) */
-	public static function stars( float $avg, bool $visible = true ): string {
-		$html = '<div class="tk-rvs__stars"' . ( $visible ? '' : ' hidden' ) . ' role="img" aria-label="' . esc_attr( sprintf( /* translators: %s rating */ __( 'امتیاز %s از ۵', 'tekto-core' ), Jalali::digits( number_format( $avg, 1 ) ) ) ) . '">';
+	public static function stars( float $avg, bool $visible = true, ?Config $c = null ): string {
+		$c     = $c ?? Config::from_settings( [] );
+		$empty = \Tekto_Core\Reviews\Star::html( $c->star_type, $c->star_icon, 'tk-rvs__s-empty' );
+		$full  = \Tekto_Core\Reviews\Star::html( $c->star_type, $c->star_icon, 'tk-rvs__s-full' );
+		$html  = '<div class="tk-rvs__stars tk-rvs__stars--from-' . $c->star_from . '"' . ( $visible ? '' : ' hidden' ) . ' role="img" aria-label="' . esc_attr( sprintf( /* translators: %s rating */ __( 'امتیاز %s از ۵', 'tekto-core' ), Jalali::digits( number_format( $avg, 1 ) ) ) ) . '">';
 		for ( $i = 1; $i <= 5; $i++ ) {
 			$fill  = max( 0, min( 1, $avg - ( $i - 1 ) ) );
-			$html .= '<span class="tk-rvs__s" style="--tk-fill:' . round( $fill * 100 ) . '%">' . Icons::wrap( Icons::design( 'star' ), 'tk-rvs__s-empty' ) . Icons::wrap( Icons::design( 'star' ), 'tk-rvs__s-full' ) . '</span>';
+			$html .= '<span class="tk-rvs__s" style="--tk-fill:' . round( $fill * 100 ) . '%">' . $empty . $full . '</span>';
 		}
 
 		return $html . '</div>';
@@ -114,11 +117,11 @@ final class Renderer {
 		}
 
 		if ( $rating ) {
-			$html .= '<fieldset class="tk-rvm__rating"' . ( $need ? ' data-required' : '' ) . '><legend class="tk-rv__sr">' . esc_html__( 'امتیاز شما', 'tekto-core' ) . ( $need ? ' *' : '' ) . '</legend><div class="tk-rvm__stars">';
+			$html .= '<fieldset class="tk-rvm__rating"' . ( $need ? ' data-required' : '' ) . '><legend class="tk-rv__sr">' . esc_html__( 'امتیاز شما', 'tekto-core' ) . ( $need ? ' *' : '' ) . '</legend><div class="tk-rvm__stars tk-rvm__stars--from-' . $c->star_from . ( \Tekto_Core\Reviews\Star::CUSTOM === $c->star_type && ! empty( $c->star_icon['value'] ) ? ' is-custom' : '' ) . '">';
 			for ( $i = 5; $i >= 1; $i-- ) {
 				/* translators: %d stars */
 				$label = sprintf( _n( '%d ستاره', '%d ستاره', $i, 'tekto-core' ), $i );
-				$html .= '<input type="radio" id="' . esc_attr( $id . '-r' . $i ) . '" name="rating" value="' . $i . '"><label for="' . esc_attr( $id . '-r' . $i ) . '" title="' . esc_attr( Jalali::digits( $label ) ) . '"><span class="tk-rv__sr">' . esc_html( Jalali::digits( $label ) ) . '</span>' . Icons::wrap( Icons::design( 'star' ), 'tk-rvm__star' ) . '</label>';
+				$html .= '<input type="radio" id="' . esc_attr( $id . '-r' . $i ) . '" name="rating" value="' . $i . '"><label for="' . esc_attr( $id . '-r' . $i ) . '" title="' . esc_attr( Jalali::digits( $label ) ) . '"><span class="tk-rv__sr">' . esc_html( Jalali::digits( $label ) ) . '</span>' . \Tekto_Core\Reviews\Star::html( $c->star_type, $c->star_icon, 'tk-rvm__star' ) . '</label>';
 			}
 			$html .= '</div></fieldset>';
 		}

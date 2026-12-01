@@ -6,6 +6,9 @@ count_text
 empty_text
 decimal
 persian_digits
+star_type
+star_icon
+star_from
 show_button
 button_text
 access
@@ -53,6 +56,7 @@ st_stars
 star_c
 st_star_empty
 star_size
+st_star_stroke
 st_star_gap
 st_one_size
 st_btn
@@ -124,6 +128,7 @@ st_label_color
 st_label_active
 st_pick_h
 st_pick_color
+st_pick_off
 st_pick_size
 st_pick_gap
 st_pick_bg

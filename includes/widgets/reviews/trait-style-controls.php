@@ -132,6 +132,7 @@ trait Style_Controls {
 		$this->kit_color( 'st_score_color', esc_html__( 'رنگ عدد', 'tekto-core' ), $score );
 		$this->kit_color( 'star_color_c', esc_html__( 'رنگ ستاره', 'tekto-core' ), $w, '--tk-rv-star' );
 		$this->kit_slider( 'st_score_star', esc_html__( 'اندازهٔ ستاره', 'tekto-core' ), $w . ' .tk-rv__star', 'font-size', 8, 48 );
+		$this->kit_slider( 'st_score_stroke', esc_html__( 'ضخامت خط ستارهٔ توخالی', 'tekto-core' ), $w, '--tk-star-stroke: {{SIZE}};', 1, 4, [ 'px' ], [ 'range' => [ 'px' => [ 'min' => 1, 'max' => 4, 'step' => 0.1 ] ], 'condition' => [ 'star_type' => 'outline' ] ] );
 		$this->kit_slider( 'st_score_gap', esc_html__( 'فاصلهٔ ستاره و عدد', 'tekto-core' ), $score, 'gap', 0, 24 );
 		$this->kit_heading( 'st_score_box_h', esc_html__( 'کادر', 'tekto-core' ) );
 		$this->kit_box( 'st_score', $score );

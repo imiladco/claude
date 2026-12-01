@@ -24,6 +24,9 @@ final class Config {
 	public $form_title = '';
 	public $show_product = true;
 	public $post_rating = true;
+	public $star_type = 'outline';
+	public $star_icon = [];
+	public $star_from = 'left';
 	public $placeholder = '';
 	public $submit_text = '';
 	public $cancel_text = '';
@@ -52,6 +55,9 @@ final class Config {
 		$c->form_title   = $text( 'form_title', __( 'نظر خود را ثبت کنید', 'tekto-core' ) );
 		$c->show_product = $on( 'show_product', true );
 		$c->post_rating  = $on( 'post_rating', true );
+		$c->star_type    = \Tekto_Core\Reviews\Star::type( $s['star_type'] ?? '' );
+		$c->star_icon    = is_array( $s['star_icon'] ?? null ) ? $s['star_icon'] : [];
+		$c->star_from    = 'right' === ( $s['star_from'] ?? '' ) ? 'right' : 'left';
 		$c->placeholder  = $text( 'placeholder', __( 'متن توضیحات خود را وارد کنید', 'tekto-core' ) );
 		$c->submit_text  = $text( 'submit_text', __( 'ثبت نظر', 'tekto-core' ) );
 		$c->cancel_text  = $text( 'cancel_text', __( 'انصراف', 'tekto-core' ) );
