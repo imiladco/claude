@@ -4,6 +4,7 @@ namespace Tekto_Core\Widgets\Product_Search;
 use Elementor\Controls_Manager;
 use Tekto_Core\Integrations\List_Search;
 use Tekto_Core\Integrations\List_Source;
+use Tekto_Core\Support\Icons;
 use Tekto_Core\Widgets\List_Link_Controls;
 use Tekto_Core\Widgets\Reviews\Style_Kit;
 use Tekto_Core\Widgets\Widget_Base;
@@ -118,6 +119,57 @@ class Product_Search extends Widget_Base {
 		] );
 		$this->end_controls_section();
 
+		$this->start_controls_section( 'section_icons', [ 'label' => esc_html__( 'آیکون‌ها', 'tekto-core' ) ] );
+		$this->add_control( 'icons', [
+			'label'       => esc_html__( 'رفتار آیکون‌ها', 'tekto-core' ),
+			'type'        => Controls_Manager::CHOOSE,
+			'default'     => 'morph',
+			'toggle'      => false,
+			'options'     => [
+				'morph' => [ 'title' => esc_html__( 'تبدیل در یک جا: جستجو ↔ پاک کردن ↔ بارگذاری', 'tekto-core' ), 'icon' => 'eicon-sync' ],
+				'both'  => [ 'title' => esc_html__( 'کنار هم: پاک کردن با انیمیشن ظاهر می‌شود', 'tekto-core' ), 'icon' => 'eicon-ellipsis-h' ],
+			],
+			'description' => esc_html__( 'تبدیل: با شروع تایپ آیکون جستجو به «پاک کردن» تبدیل می‌شود (Enter جستجو می‌کند) و هنگام بارگذاری به چرخنده.', 'tekto-core' ),
+		] );
+		foreach ( [
+			'search' => [ esc_html__( 'آیکون جستجو', 'tekto-core' ), esc_html__( 'ذره‌بین (طرح تکتو)', 'tekto-core' ) ],
+			'clear'  => [ esc_html__( 'آیکون پاک کردن', 'tekto-core' ), esc_html__( 'ضربدر (طرح تکتو)', 'tekto-core' ) ],
+		] as $key => [ $label, $design ] ) {
+			$this->add_control( $key . '_icon_type', [
+				'label'     => $label,
+				'type'      => Controls_Manager::SELECT,
+				'default'   => Icons::DESIGN,
+				'options'   => [
+					Icons::DESIGN => $design,
+					Icons::CUSTOM => esc_html__( 'دلخواه (کتابخانه / آپلود SVG)', 'tekto-core' ),
+				],
+				'separator' => 'before',
+			] );
+			$this->add_control( $key . '_icon', [
+				'label'     => esc_html__( 'انتخاب آیکون', 'tekto-core' ),
+				'type'      => Controls_Manager::ICONS,
+				'skin'      => 'inline',
+				'condition' => [ $key . '_icon_type' => Icons::CUSTOM ],
+			] );
+		}
+		$this->add_control( 'busy_icon_type', [
+			'label'     => esc_html__( 'آیکون بارگذاری', 'tekto-core' ),
+			'type'      => Controls_Manager::SELECT,
+			'default'   => 'spinner',
+			'options'   => [
+				'spinner' => esc_html__( 'حلقهٔ چرخان', 'tekto-core' ),
+				'custom'  => esc_html__( 'آیکون دلخواه (می‌چرخد)', 'tekto-core' ),
+			],
+			'separator' => 'before',
+		] );
+		$this->add_control( 'busy_icon', [
+			'label'     => esc_html__( 'انتخاب آیکون', 'tekto-core' ),
+			'type'      => Controls_Manager::ICONS,
+			'skin'      => 'inline',
+			'condition' => [ 'busy_icon_type' => 'custom' ],
+		] );
+		$this->end_controls_section();
+
 		$this->start_controls_section( 'section_list', [ 'label' => esc_html__( 'اتصال به فهرست', 'tekto-core' ), 'condition' => [ 'scope' => 'list' ] ] );
 		$this->list_link_controls();
 		$this->end_controls_section();
@@ -147,10 +199,8 @@ class Product_Search extends Widget_Base {
 		$this->kit_color( 'st_ph_color', esc_html__( 'رنگ متن راهنما', 'tekto-core' ), $f . ' .tk-ps__input::placeholder' );
 		$this->end_controls_section();
 
-		$this->kit_section( 'st_icon', esc_html__( 'آیکون جستجو و پاک کردن', 'tekto-core' ) );
-		$this->kit_slider( 'st_icon_size', esc_html__( 'اندازهٔ آیکون', 'tekto-core' ), $f . ' .tk-ps__icon', 'font-size', 12, 48 );
-		$this->kit_color( 'st_icon_color', esc_html__( 'رنگ آیکون', 'tekto-core' ), $f . ' .tk-ps__submit' );
-		$this->kit_color( 'st_icon_hover', esc_html__( 'رنگ آیکون در هاور', 'tekto-core' ), $f . ' .tk-ps__submit:hover' );
+		$this->kit_section( 'st_icon', esc_html__( 'آیکون‌ها و انیمیشن', 'tekto-core' ) );
+		$this->kit_slider( 'st_icon_size', esc_html__( 'اندازهٔ آیکون', 'tekto-core' ), $f, '--tk-ps-icon: {{SIZE}}{{UNIT}};', 12, 48 );
 		$this->add_responsive_control( 'st_icon_side', [
 			'label'                => esc_html__( 'جای آیکون', 'tekto-core' ),
 			'type'                 => Controls_Manager::CHOOSE,
@@ -161,8 +211,36 @@ class Product_Search extends Widget_Base {
 			'selectors_dictionary' => [ 'end' => '--tk-ps-icon-order: 3;', 'start' => '--tk-ps-icon-order: -1;' ],
 			'selectors'            => [ $f => '{{VALUE}}' ],
 		] );
-		$this->kit_color( 'st_clear_color', esc_html__( 'رنگ دکمهٔ پاک کردن', 'tekto-core' ), $f . ' .tk-ps__clear', 'color', [ 'separator' => 'before' ] );
-		$this->kit_slider( 'st_gap', esc_html__( 'فاصلهٔ اجزا', 'tekto-core' ), $f, 'gap', 0, 32 );
+		$this->kit_slider( 'st_gap', esc_html__( 'فاصله تا متن', 'tekto-core' ), $f, 'gap', 0, 32 );
+
+		$this->add_control( 'icon_anim', [
+			'label'     => esc_html__( 'انیمیشن تبدیل', 'tekto-core' ),
+			'type'      => Controls_Manager::SELECT,
+			'default'   => 'rotate',
+			'options'   => [
+				'rotate' => esc_html__( 'چرخش و بزرگ‌شدن (فنری)', 'tekto-core' ),
+				'flip'   => esc_html__( 'ورق خوردن', 'tekto-core' ),
+				'slide'  => esc_html__( 'بالا و پایین', 'tekto-core' ),
+				'fade'   => esc_html__( 'محو شدن', 'tekto-core' ),
+			],
+			'separator' => 'before',
+		] );
+		$this->kit_slider( 'st_anim_dur', esc_html__( 'سرعت (میلی‌ثانیه)', 'tekto-core' ), $f, '--tk-ps-dur: {{SIZE}}ms;', 100, 900, [ 'px' ], [ 'size_units' => [ 'px' ], 'range' => [ 'px' => [ 'min' => 100, 'max' => 900, 'step' => 20 ] ] ] );
+
+		$this->start_controls_tabs( 'st_icon_tabs' );
+		foreach ( [
+			'search' => [ esc_html__( 'جستجو', 'tekto-core' ), '.tk-ps__submit' ],
+			'clear'  => [ esc_html__( 'پاک کردن', 'tekto-core' ), '.tk-ps__clear' ],
+			'busy'   => [ esc_html__( 'بارگذاری', 'tekto-core' ), '.tk-ps__busy' ],
+		] as $key => [ $label, $el ] ) {
+			$this->start_controls_tab( 'st_icon_tab_' . $key, [ 'label' => $label ] );
+			$this->kit_color( 'st_icon_color_' . $key, esc_html__( 'رنگ', 'tekto-core' ), $f . ' ' . $el );
+			if ( 'busy' !== $key ) {
+				$this->kit_color( 'st_icon_hover_' . $key, esc_html__( 'رنگ در هاور', 'tekto-core' ), $f . ' ' . $el . ':hover' );
+			}
+			$this->end_controls_tab();
+		}
+		$this->end_controls_tabs();
 		$this->end_controls_section();
 
 		$m = '{{WRAPPER}} .tk-ps__status';

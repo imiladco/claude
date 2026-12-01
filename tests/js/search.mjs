@@ -11,7 +11,7 @@ const search = readFileSync( root + 'assets/js/widgets/product-search.js', 'utf8
 const wait = ( ms ) => new Promise( ( r ) => setTimeout( r, ms ) );
 const flush = async () => { for ( let i = 0; i < 8; i++ ) { await wait( 0 ); } };
 
-const form = ( id, value, status = '' ) => `<div class="elementor-element elementor-widget elementor-widget-tekto-product-search" data-id="${ id }"><form class="tk-ps" role="search" action="https://shop.test/product-category/m/" data-tk-ps='{"query":"archive","sync":true,"live":true,"min":2,"delay":60,"param":"keyword"}' data-tk-sync="archive"><input class="tk-ps__input" name="keyword" value="${ value }"><button type="button" class="tk-ps__clear"${ value ? '' : ' hidden' }>x</button><button type="submit" class="tk-ps__submit">s</button><span class="tk-ps__status" role="status">${ status }</span></form></div>`;
+const form = ( id, value, status = '' ) => `<div class="elementor-element elementor-widget elementor-widget-tekto-product-search" data-id="${ id }"><form class="tk-ps tk-ps--morph${ value ? ' has-value' : '' }" role="search" action="https://shop.test/product-category/m/" data-tk-ps='{"query":"archive","sync":true,"live":true,"min":2,"delay":60,"param":"keyword"}' data-tk-sync="archive"><input class="tk-ps__input" name="keyword" value="${ value }"><span class="tk-ps__slot"><button type="submit" class="tk-ps__btn tk-ps__submit">s</button><button type="button" class="tk-ps__btn tk-ps__clear">x</button><span class="tk-ps__busy"></span></span><span class="tk-ps__status" role="status">${ status }</span></form></div>`;
 const grid = ( items ) => `<div class="elementor-element elementor-widget elementor-widget-jet-listing-grid" data-id="g1">${ items.map( ( t ) => `<div class="jet-listing-grid__item"><a href="/p/${ t }">${ t }</a></div>` ).join( '' ) }</div>`;
 const nav = ( key ) => `<div class="elementor-element elementor-widget" data-id="pg"><nav class="tk-pg" data-tk-loop='{"query":"${ key }","ajax":true}'><a class="tk-pg__item" href="/2">2</a></nav></div>`;
 
@@ -125,14 +125,14 @@ const tests = {
 
 	async 'clear button and Escape remove the keyword and show everything'() {
 		const t = setup( 'https://shop.test/product-category/m/?keyword=%D9%81%D9%84%D9%88%DA%A9' );
-		assert.equal( t.q( '[data-id="s1"] .tk-ps__clear' ).hidden, false );
+		assert.ok( t.q( '[data-id="s1"] form' ).classList.contains( 'has-value' ), 'clear icon state' );
 		t.q( '[data-id="s1"] .tk-ps__clear' ).click();
 		await flush();
 		await wait( 20 );
 		await flush();
 		assert.equal( new URL( t.calls[ 0 ] ).searchParams.has( 'keyword' ), false );
 		assert.equal( t.w.document.querySelectorAll( '.jet-listing-grid__item' ).length, 3 );
-		assert.equal( t.q( '[data-id="s1"] .tk-ps__clear' ).hidden, true );
+		assert.equal( t.q( '[data-id="s1"] form' ).classList.contains( 'has-value' ), false, 'back to the search icon' );
 	},
 
 	async 'unknown list widget below the search: found by what changed, not a widget above'() {

@@ -114,13 +114,13 @@ test( 'product search widget: shop, category (only that category), elsewhere →
 	$GLOBALS['wp_pagenum_base'] = 'https://shop.test/shop/';
 	$_GET                       = [ 'orderby' => 'price', 'min_price' => '100', 'paged' => '3', 'keyword' => 'فلوک', 'bad key' => 'x' ];
 	$html = psr_render();
-	T::contains( '<form class="tk-ps has-value" role="search" method="get" action="https://shop.test/shop/"', $html );
+	T::contains( '<form class="tk-ps tk-ps--morph tk-ps--anim-rotate has-value" role="search" method="get" action="https://shop.test/shop/"', $html );
 	T::contains( 'data-tk-sync="archive"', $html );
 	T::contains( 'name="keyword" value="فلوک" placeholder="جستجو در محصولات …"', $html );
 	T::contains( '<input type="hidden" name="orderby" value="price"><input type="hidden" name="min_price" value="100">', $html, 'other filters kept (AND) even without JS' );
 	T::not_contains( 'name="paged"', $html, 'back to page 1' );
 	T::not_contains( 'bad key', $html );
-	T::not_contains( '<button type="button" class="tk-ps__clear" aria-label="پاک کردن جستجو" hidden', $html, 'clear visible with a value' );
+	T::contains( '<form class="tk-ps tk-ps--morph tk-ps--anim-rotate has-value"', $html, 'state class: clear icon shown' );
 
 	// دسته
 	unset( $GLOBALS['wp_is']['shop'] );
@@ -132,7 +132,7 @@ test( 'product search widget: shop, category (only that category), elsewhere →
 	T::contains( 'action="https://shop.test/product-category/multimeter/"', $html, 'searches inside the category' );
 	T::contains( 'placeholder="جستجو در مولتی‌متر …"', $html );
 	T::contains( 'placeholder="جستجو در این دسته …"', psr_render() );
-	T::contains( 'class="tk-ps__clear" aria-label="پاک کردن جستجو" hidden', $html );
+	T::contains( '<form class="tk-ps tk-ps--morph tk-ps--anim-rotate" role="search"', $html, 'empty: search icon' );
 
 	// «کل فروشگاه» در دسته → به فروشگاه، بدون همگام‌سازی
 	$html = psr_render( [ 'scope' => 'shop' ] );
@@ -175,4 +175,21 @@ test( 'product search: in the request vars of shop pages (JetEngine re-queries f
 
 	unset( $_GET['keyword'] );
 	T::eq( [ 'product_cat' => 'm' ], List_Search::request( [ 'product_cat' => 'm' ] ), 'no keyword: nothing added' );
+} );
+
+
+test( 'product search icons: one slot that morphs, custom icons, both mode', function () {
+	$html = psr_render();
+	T::contains( '<span class="tk-ps__slot"><button type="submit" class="tk-ps__btn tk-ps__submit" aria-label="جستجو"><span class="tk-icon tk-ps__icon tk-ps__icon--search"', $html );
+	T::contains( '<button type="button" class="tk-ps__btn tk-ps__clear" aria-label="پاک کردن جستجو"><span class="tk-icon tk-ps__icon tk-ps__icon--clear"', $html );
+	T::contains( '<span class="tk-ps__busy" aria-hidden="true"></span></span>', $html, 'spinner in the same slot' );
+	T::not_contains( ' hidden>', $html, 'no display toggling — CSS animates' );
+
+	$html = psr_render( [ 'icons' => 'both', 'icon_anim' => 'flip' ] );
+	T::contains( 'tk-ps--both tk-ps--anim-flip', $html );
+	T::contains( '<span class="tk-ps__clear-wrap"><button type="button" class="tk-ps__btn tk-ps__clear"', $html );
+
+	// آیکون دلخواهِ خالی = آیکون طرح
+	T::contains( 'tk-ps__icon--search', psr_render( [ 'search_icon_type' => 'custom', 'search_icon' => [] ] ) );
+	T::contains( '<span class="tk-ps__busy" aria-hidden="true">', psr_render( [ 'busy_icon_type' => 'custom', 'busy_icon' => [] ] ), 'empty custom loader → ring' );
 } );

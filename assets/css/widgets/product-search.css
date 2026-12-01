@@ -65,77 +65,169 @@
 	-webkit-appearance: none;
 }
 
-.tk-ps .tk-ps__submit,
-.tk-ps .tk-ps__submit:hover,
-.tk-ps .tk-ps__submit:focus,
-.tk-ps .tk-ps__clear,
-.tk-ps .tk-ps__clear:hover,
-.tk-ps .tk-ps__clear:focus {
+.tk-ps {
+	--tk-ps-icon: 24px;
+	--tk-ps-dur: 360ms;
+	/* حالت پنهانِ آیکون (انیمیشن تبدیل) */
+	--tk-ps-out: rotate(-90deg) scale(.3);
+	--tk-ps-ease: cubic-bezier(.34, 1.56, .64, 1);
+}
+
+.tk-ps--anim-flip {
+	--tk-ps-out: perspective(80px) rotateY(90deg);
+	--tk-ps-ease: cubic-bezier(.4, 0, .2, 1);
+}
+
+.tk-ps--anim-slide {
+	--tk-ps-out: translateY(70%);
+	--tk-ps-ease: cubic-bezier(.22, 1, .36, 1);
+}
+
+.tk-ps--anim-fade {
+	--tk-ps-out: scale(.85);
+	--tk-ps-ease: ease;
+}
+
+/* یک جا برای همهٔ آیکون‌ها: روی هم، فقط یکی دیده می‌شود */
+.tk-ps .tk-ps__slot {
+	position: relative;
 	display: inline-flex;
 	flex: 0 0 auto;
+	order: var(--tk-ps-icon-order);
+	width: calc(var(--tk-ps-icon) + 12px);
+	height: calc(var(--tk-ps-icon) + 12px);
+}
+
+.tk-ps .tk-ps__btn,
+.tk-ps .tk-ps__btn:hover,
+.tk-ps .tk-ps__btn:focus {
+	display: inline-flex;
 	align-items: center;
 	justify-content: center;
+	box-sizing: border-box;
 	margin: 0;
-	padding: 4px;
+	padding: 0;
 	border: 0;
 	border-radius: 6px;
 	background: none;
 	box-shadow: none;
 	color: #0c090c;
 	cursor: pointer;
-	transition: color .2s, opacity .2s;
 }
 
-.tk-ps .tk-ps__submit {
-	order: var(--tk-ps-icon-order);
-}
-
-.tk-ps .tk-ps__clear {
-	order: 2;
-	color: #a69ca7;
-}
-
-.tk-ps .tk-ps__clear[hidden] {
-	display: none;
+.tk-ps .tk-ps__slot > .tk-ps__btn,
+.tk-ps .tk-ps__busy {
+	position: absolute;
+	inset: 0;
 }
 
 .tk-ps .tk-ps__icon {
-	font-size: 24px;
+	font-size: var(--tk-ps-icon);
+	transition: color .2s;
 }
 
-.tk-ps .tk-ps__clear-icon {
-	font-size: 18px;
+.tk-ps .tk-ps__icon--clear {
+	font-size: calc(var(--tk-ps-icon) * .8);
 }
 
-.tk-ps :is(.tk-ps__submit, .tk-ps__clear):focus-visible {
-	outline: 2px solid #ff491a;
-	outline-offset: 2px;
+.tk-ps .tk-ps__clear {
+	color: #79697b;
 }
 
-/* در حال جستجو: چرخندهٔ کوچک به جای آیکون */
-.tk-ps.is-busy .tk-ps__icon {
+/*
+ * دیده/پنهان با انیمیشن: visibility دیرتر پنهان می‌شود تا محو شدن دیده شود؛
+ * آیکون پنهان فوکوس و کلیک نمی‌گیرد و صفحه‌خوان هم نمی‌خواندش.
+ */
+.tk-ps .tk-ps__slot > .tk-ps__btn,
+.tk-ps .tk-ps__busy,
+.tk-ps .tk-ps__clear-wrap > .tk-ps__clear {
+	opacity: 1;
+	visibility: visible;
+	transform: none;
+	transition: opacity var(--tk-ps-dur) ease, transform var(--tk-ps-dur) var(--tk-ps-ease), visibility 0s;
+}
+
+.tk-ps--morph.has-value .tk-ps__submit,
+.tk-ps--morph:not(.has-value) .tk-ps__clear,
+.tk-ps:not(.is-busy) .tk-ps__busy,
+.tk-ps.is-busy .tk-ps__slot > .tk-ps__btn {
+	opacity: 0;
 	visibility: hidden;
+	transform: var(--tk-ps-out);
+	pointer-events: none;
+	transition: opacity calc(var(--tk-ps-dur) * .7) ease, transform var(--tk-ps-dur) var(--tk-ps-ease), visibility 0s linear var(--tk-ps-dur);
 }
 
-.tk-ps.is-busy .tk-ps__submit {
-	position: relative;
+/* «کنار هم»: پاک کردن با باز شدن جا ظاهر می‌شود (بدون پرش) */
+.tk-ps .tk-ps__clear-wrap {
+	display: inline-flex;
+	flex: 0 0 auto;
+	order: 2;
+	overflow: hidden;
+	max-width: calc(var(--tk-ps-icon) + 12px);
+	height: calc(var(--tk-ps-icon) + 12px);
+	transition: max-width var(--tk-ps-dur) var(--tk-ps-ease), margin var(--tk-ps-dur) ease;
 }
 
-.tk-ps.is-busy .tk-ps__submit::after {
-	position: absolute;
-	inset: 0;
-	width: 18px;
-	height: 18px;
-	margin: auto;
+.tk-ps .tk-ps__clear-wrap > .tk-ps__clear {
+	width: calc(var(--tk-ps-icon) + 12px);
+	height: 100%;
+}
+
+.tk-ps--both:not(.has-value) .tk-ps__clear-wrap {
+	max-width: 0;
+	margin-inline-start: -12px; /* فاصلهٔ gap هم جمع شود */
+}
+
+.tk-ps--both:not(.has-value) .tk-ps__clear-wrap > .tk-ps__clear {
+	opacity: 0;
+	visibility: hidden;
+	transform: var(--tk-ps-out);
+	transition: opacity calc(var(--tk-ps-dur) * .7) ease, transform var(--tk-ps-dur) var(--tk-ps-ease), visibility 0s linear var(--tk-ps-dur);
+}
+
+/* بارگذاری: حلقهٔ چرخان یا آیکون دلخواهِ چرخان */
+.tk-ps .tk-ps__busy {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	color: #0c090c;
+	pointer-events: none;
+}
+
+.tk-ps .tk-ps__busy:not(.is-custom)::before {
+	box-sizing: border-box;
+	width: calc(var(--tk-ps-icon) * .8);
+	height: calc(var(--tk-ps-icon) * .8);
 	border: 2px solid currentColor;
 	border-inline-end-color: transparent;
 	border-radius: 50%;
-	animation: tk-ps-spin .6s linear infinite;
+	animation: tk-ps-spin .7s linear infinite;
 	content: "";
+}
+
+.tk-ps .tk-ps__busy.is-custom .tk-ps__icon {
+	animation: tk-ps-spin .9s linear infinite;
 }
 
 @keyframes tk-ps-spin {
 	to { transform: rotate(360deg); }
+}
+
+.tk-ps .tk-ps__btn:focus-visible {
+	outline: 2px solid #ff491a;
+	outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.tk-ps {
+		--tk-ps-dur: 1ms;
+	}
+
+	.tk-ps .tk-ps__busy::before,
+	.tk-ps .tk-ps__busy .tk-ps__icon {
+		animation-duration: 1.6s;
+	}
 }
 
 /* پیام زیر کادر: «پیدا نشد» (پیش‌فرض) یا تعداد هم */
@@ -162,11 +254,6 @@
 	color: #d63638;
 }
 
-@media (prefers-reduced-motion: reduce) {
-	.tk-ps.is-busy .tk-ps__submit::after {
-		animation-duration: 1.5s;
-	}
-}
 
 @media (max-width: 767px) {
 	.tk-ps {

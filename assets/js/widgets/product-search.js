@@ -97,12 +97,9 @@
 		}
 	};
 
+	/** فقط کلاس حالت؛ جابه‌جایی و انیمیشن آیکون‌ها با CSS */
 	Search.prototype.toggleClear = function () {
-		var has = !! this.input.value;
-		this.form.classList.toggle( 'has-value', has );
-		if ( this.clearBtn ) {
-			this.clearBtn.hidden = ! has;
-		}
+		this.form.classList.toggle( 'has-value', !! this.input.value );
 	};
 
 	Search.prototype.typed = function () {

@@ -2,6 +2,7 @@
 namespace Tekto_Core\Widgets\Product_Search;
 
 use Tekto_Core\Integrations\List_Source;
+use Tekto_Core\Support\Icons;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -27,6 +28,18 @@ final class Config {
 	public $label = '';
 	/** @var string empty (فقط «پیدا نشد») | all (تعداد هم) | none (فقط صفحه‌خوان) */
 	public $status = 'empty';
+
+	/** @var string morph (یک جا: جستجو ↔ پاک کردن ↔ بارگذاری) | both (کنار هم) */
+	public $icons = 'morph';
+	/** @var string rotate | flip | fade | slide */
+	public $anim = 'rotate';
+	public $search_icon_type = Icons::DESIGN;
+	public $search_icon = [];
+	public $clear_icon_type = Icons::DESIGN;
+	public $clear_icon = [];
+	/** @var string spinner (حلقهٔ چرخان) | custom (آیکون دلخواهِ چرخان) */
+	public $busy_icon_type = 'spinner';
+	public $busy_icon = [];
 
 	public static function from_settings( array $s ): self {
 		$c    = new self();
@@ -55,6 +68,15 @@ final class Config {
 		$c->placeholder_term = $text( 'placeholder_term', __( 'جستجو در این دسته …', 'tekto-core' ) );
 		$c->label            = $text( 'label', __( 'جستجوی محصول', 'tekto-core' ) );
 		$c->status           = in_array( $s['status'] ?? '', [ 'all', 'none' ], true ) ? $s['status'] : 'empty';
+
+		$c->icons            = 'both' === ( $s['icons'] ?? '' ) ? 'both' : 'morph';
+		$c->anim             = in_array( $s['icon_anim'] ?? '', [ 'flip', 'fade', 'slide' ], true ) ? $s['icon_anim'] : 'rotate';
+		$c->search_icon_type = Icons::CUSTOM === ( $s['search_icon_type'] ?? '' ) ? Icons::CUSTOM : Icons::DESIGN;
+		$c->search_icon      = is_array( $s['search_icon'] ?? null ) ? $s['search_icon'] : [];
+		$c->clear_icon_type  = Icons::CUSTOM === ( $s['clear_icon_type'] ?? '' ) ? Icons::CUSTOM : Icons::DESIGN;
+		$c->clear_icon       = is_array( $s['clear_icon'] ?? null ) ? $s['clear_icon'] : [];
+		$c->busy_icon_type   = 'custom' === ( $s['busy_icon_type'] ?? '' ) ? 'custom' : 'spinner';
+		$c->busy_icon        = is_array( $s['busy_icon'] ?? null ) ? $s['busy_icon'] : [];
 
 		return $c;
 	}
