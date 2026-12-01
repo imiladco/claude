@@ -14,7 +14,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 class Reviews extends Widget_Base {
 
-	use Controls;
+	use Controls, Style_Controls;
 
 	public function get_name(): string {
 		return Rest::LIST;

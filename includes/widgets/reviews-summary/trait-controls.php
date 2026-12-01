@@ -24,8 +24,8 @@ trait Controls {
 				'bar'  => [ 'title' => esc_html__( 'نوار افقی', 'tekto-core' ), 'icon' => 'eicon-ellipsis-h' ],
 			],
 			'selectors_dictionary' => [
-				'card' => '--tk-rvs-dir: column; --tk-rvs-stars: flex; --tk-rvs-one: none; --tk-rvs-main-edge: transparent; --tk-rvs-main-pad: 0; --tk-rvs-box-edge: var(--tk-rvs-edge); --tk-rvs-box-pad: var(--tk-rvs-pad); --tk-rvs-btn-edge: var(--tk-rvs-accent); --tk-rvs-btn-h: var(--tk-rvs-btn-height); --tk-rvs-btn-grow: 1;',
-				'bar'  => '--tk-rvs-dir: row; --tk-rvs-stars: none; --tk-rvs-one: inline-flex; --tk-rvs-main-edge: var(--tk-rvs-edge); --tk-rvs-main-pad: 16px 24px; --tk-rvs-box-edge: transparent; --tk-rvs-box-pad: 0; --tk-rvs-btn-edge: transparent; --tk-rvs-btn-h: auto; --tk-rvs-btn-grow: 0;',
+				'card' => '--tk-rvs-dir: column; --tk-rvs-stars: flex; --tk-rvs-one: none; --tk-rvs-main-bg: transparent; --tk-rvs-main-edge: transparent; --tk-rvs-main-w: 0px; --tk-rvs-main-pad: 0px; --tk-rvs-main-shadow: none; --tk-rvs-box-bg: var(--tk-rvs-frame-bg); --tk-rvs-box-edge: var(--tk-rvs-frame-edge); --tk-rvs-box-w: var(--tk-rvs-frame-w); --tk-rvs-box-pad: var(--tk-rvs-frame-pad, var(--tk-rvs-pad)); --tk-rvs-box-shadow: var(--tk-rvs-frame-shadow); --tk-rvs-btn-edge: var(--tk-rvs-accent); --tk-rvs-btn-h: var(--tk-rvs-btn-height); --tk-rvs-btn-grow: 1;',
+				'bar'  => '--tk-rvs-dir: row; --tk-rvs-stars: none; --tk-rvs-one: inline-flex; --tk-rvs-main-bg: var(--tk-rvs-frame-bg); --tk-rvs-main-edge: var(--tk-rvs-frame-edge); --tk-rvs-main-w: var(--tk-rvs-frame-w); --tk-rvs-main-pad: var(--tk-rvs-frame-pad, 16px 24px); --tk-rvs-main-shadow: var(--tk-rvs-frame-shadow); --tk-rvs-box-bg: transparent; --tk-rvs-box-edge: transparent; --tk-rvs-box-w: 0px; --tk-rvs-box-pad: 0px; --tk-rvs-box-shadow: none; --tk-rvs-btn-edge: transparent; --tk-rvs-btn-h: auto; --tk-rvs-btn-grow: 0;',
 			],
 			'selectors'            => [ '{{WRAPPER}} .tk-rvs' => '{{VALUE}}' ],
 			'description'          => esc_html__( 'کارت: امتیاز و ستاره‌ها در کادر، دکمه زیرش (طرح ستون کناری). نوار: «⭐ ۴.۵ از ۱۲۴ نظر … + ثبت نظر» در یک ردیف.', 'tekto-core' ),
@@ -84,28 +84,6 @@ trait Controls {
 		$this->add_control( 'cancel_text', [ 'label' => esc_html__( 'دکمهٔ انصراف', 'tekto-core' ), 'type' => Controls_Manager::TEXT, 'default' => esc_html__( 'انصراف', 'tekto-core' ) ] );
 		$this->end_controls_section();
 
-		$this->start_controls_section( 'section_style', [ 'label' => esc_html__( 'رنگ‌ها و اندازه‌ها', 'tekto-core' ), 'tab' => Controls_Manager::TAB_STYLE ] );
-		foreach ( [
-			'edge_c'   => [ esc_html__( 'رنگ حاشیه', 'tekto-core' ), '--tk-rvs-edge' ],
-			'accent_c' => [ esc_html__( 'رنگ دکمه (نارنجی)', 'tekto-core' ), '--tk-rvs-accent' ],
-			'star_c'   => [ esc_html__( 'رنگ ستاره', 'tekto-core' ), '--tk-rvs-star' ],
-			'title_c'  => [ esc_html__( 'رنگ عنوان و امتیاز', 'tekto-core' ), '--tk-rvs-dark' ],
-			'muted_c'  => [ esc_html__( 'رنگ متن تعداد', 'tekto-core' ), '--tk-rvs-muted' ],
-			'dot_c'    => [ esc_html__( 'رنگ نقطهٔ عنوان', 'tekto-core' ), '--tk-rvs-dot' ],
-		] as $key => [ $label, $var ] ) {
-			$this->add_control( $key, [ 'label' => $label, 'type' => Controls_Manager::COLOR, 'selectors' => [ '{{WRAPPER}} .tk-rvs' => $var . ': {{VALUE}};' ] ] );
-		}
-		foreach ( [
-			'radius'     => [ esc_html__( 'گردی', 'tekto-core' ), '--tk-rvs-radius', 0, 40 ],
-			'pad'        => [ esc_html__( 'فاصلهٔ داخلی کادر', 'tekto-core' ), '--tk-rvs-pad', 0, 60 ],
-			'btn_height' => [ esc_html__( 'ارتفاع دکمه', 'tekto-core' ), '--tk-rvs-btn-height', 32, 100 ],
-			'star_size'  => [ esc_html__( 'اندازهٔ ستاره‌ها', 'tekto-core' ), '--tk-rvs-star-size', 10, 40 ],
-		] as $key => [ $label, $var, $min, $max ] ) {
-			$this->add_responsive_control( $key, [ 'label' => $label, 'type' => Controls_Manager::SLIDER, 'size_units' => [ 'px' ], 'range' => [ 'px' => [ 'min' => $min, 'max' => $max ] ], 'selectors' => [ '{{WRAPPER}} .tk-rvs' => $var . ': {{SIZE}}px;' ] ] );
-		}
-		$this->add_group_control( Group_Control_Typography::get_type(), [ 'name' => 'title_typo', 'label' => esc_html__( 'عنوان', 'tekto-core' ), 'selector' => '{{WRAPPER}} .tk-rvs__title' ] );
-		$this->add_group_control( Group_Control_Typography::get_type(), [ 'name' => 'avg_typo', 'label' => esc_html__( 'عدد امتیاز', 'tekto-core' ), 'selector' => '{{WRAPPER}} .tk-rvs__avg' ] );
-		$this->add_group_control( Group_Control_Typography::get_type(), [ 'name' => 'btn_typo', 'label' => esc_html__( 'دکمه', 'tekto-core' ), 'selector' => '{{WRAPPER}} .tk-rvs__open' ] );
-		$this->end_controls_section();
+		$this->style_controls();
 	}
 }

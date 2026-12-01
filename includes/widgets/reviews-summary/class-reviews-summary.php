@@ -15,7 +15,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 class Reviews_Summary extends Widget_Base {
 
-	use Controls;
+	use Controls, Style_Controls;
 
 	public function get_name(): string {
 		return 'tekto-reviews-summary';

@@ -72,6 +72,7 @@
 }
 
 .tk-rv .tk-rv__card {
+	transition: background-color .25s, border-color .25s, box-shadow .25s, transform .25s;
 	padding: var(--tk-rv-pad);
 	border: 1px solid var(--tk-rv-edge);
 	border-radius: var(--tk-rv-radius);
@@ -115,8 +116,9 @@
 .tk-rv .tk-rv__who {
 	display: flex;
 	flex: 1 1 auto;
+	flex-direction: var(--tk-rv-who-dir, row);
 	flex-wrap: wrap;
-	align-items: center;
+	align-items: var(--tk-rv-who-align, center);
 	gap: 6px 16px;
 	min-width: 0;
 }
@@ -156,7 +158,7 @@
 /* زمان با خط جداکننده کنار نام (دسکتاپ) */
 .tk-rv .tk-rv__time {
 	position: relative;
-	padding-inline-start: 17px;
+	padding-inline-start: var(--tk-rv-time-pad, 17px);
 	color: var(--tk-rv-muted);
 	font-size: 14px;
 }
@@ -165,6 +167,7 @@
 	position: absolute;
 	top: 50%;
 	inset-inline-start: 0;
+	display: var(--tk-rv-sep, block);
 	width: 1px;
 	height: 16px;
 	background: var(--tk-rv-edge);
@@ -248,6 +251,7 @@
 
 .tk-rv .tk-rv__reply-icon,
 .tk-rv .tk-rv__vote-icon {
+	transition: color .2s;
 	color: var(--tk-rv-muted);
 	font-size: 22px;
 }
@@ -381,6 +385,7 @@
 .tk-rv .tk-rv__more:hover,
 .tk-rv .tk-rv__more:focus {
 	display: block;
+	transition: color .2s, background-color .2s, border-color .2s, box-shadow .2s;
 	width: 100%;
 	margin: var(--tk-rv-gap) 0 0;
 	padding: 14px;
@@ -416,13 +421,28 @@
 	--tk-rvs-pad: 24px;
 	--tk-rvs-btn-height: 64px;
 	--tk-rvs-star-size: 22px;
+	/* «قاب امتیاز» (تب استایل): در چیدمان کارت روی کادر امتیاز، در
+	   چیدمان نواری روی کل نوار می‌نشیند — چیدمان فقط جای آن را عوض می‌کند */
+	--tk-rvs-frame-bg: transparent;
+	--tk-rvs-frame-edge: var(--tk-rvs-edge);
+	--tk-rvs-frame-style: solid;
+	--tk-rvs-frame-w: 1px;
+	--tk-rvs-frame-radius: var(--tk-rvs-radius);
+	--tk-rvs-frame-shadow: none;
+	/* چیدمان کارت (همان دیکشنری کنترل «چیدمان») */
 	--tk-rvs-dir: column;
 	--tk-rvs-stars: flex;
 	--tk-rvs-one: none;
+	--tk-rvs-main-bg: transparent;
 	--tk-rvs-main-edge: transparent;
-	--tk-rvs-main-pad: 0;
-	--tk-rvs-box-edge: var(--tk-rvs-edge);
-	--tk-rvs-box-pad: var(--tk-rvs-pad);
+	--tk-rvs-main-w: 0px;
+	--tk-rvs-main-pad: 0px;
+	--tk-rvs-main-shadow: none;
+	--tk-rvs-box-bg: var(--tk-rvs-frame-bg);
+	--tk-rvs-box-edge: var(--tk-rvs-frame-edge);
+	--tk-rvs-box-w: var(--tk-rvs-frame-w);
+	--tk-rvs-box-pad: var(--tk-rvs-frame-pad, var(--tk-rvs-pad));
+	--tk-rvs-box-shadow: var(--tk-rvs-frame-shadow);
 	--tk-rvs-btn-edge: var(--tk-rvs-accent);
 	--tk-rvs-btn-h: var(--tk-rvs-btn-height);
 	--tk-rvs-btn-grow: 1;
@@ -451,8 +471,10 @@
 	align-items: stretch;
 	gap: 20px;
 	padding: var(--tk-rvs-main-pad);
-	border: 1px solid var(--tk-rvs-main-edge);
-	border-radius: var(--tk-rvs-radius);
+	border: var(--tk-rvs-main-w) var(--tk-rvs-frame-style) var(--tk-rvs-main-edge);
+	border-radius: var(--tk-rvs-frame-radius);
+	background: var(--tk-rvs-main-bg);
+	box-shadow: var(--tk-rvs-main-shadow);
 }
 
 .tk-rvs .tk-rvs__box {
@@ -463,8 +485,11 @@
 	justify-content: center;
 	gap: 16px;
 	padding: var(--tk-rvs-box-pad);
-	border: 1px solid var(--tk-rvs-box-edge);
-	border-radius: var(--tk-rvs-radius);
+	border: var(--tk-rvs-box-w) var(--tk-rvs-frame-style) var(--tk-rvs-box-edge);
+	border-radius: var(--tk-rvs-frame-radius);
+	background: var(--tk-rvs-box-bg);
+	box-shadow: var(--tk-rvs-box-shadow);
+	text-align: center;
 }
 
 .tk-rvs .tk-rvs__summary {
@@ -544,12 +569,17 @@
 	font-size: 16px;
 	font-weight: 700;
 	text-decoration: none;
-	transition: background-color .2s;
+	transition: background-color .2s, color .2s, border-color .2s, box-shadow .2s;
 }
 
 .tk-rvs .tk-rvs__open:hover,
 .tk-rvs .tk-rvs__open:focus-visible {
 	background: #fff6f3;
+}
+
+.tk-rvs .tk-rvs__open svg,
+.tk-rvs .tk-rvs__plus {
+	transition: color .2s, transform .2s;
 }
 
 .tk-rvs .tk-rvs__plus {
@@ -619,6 +649,7 @@
 }
 
 .tk-rvm .tk-rvm__close {
+	transition: color .2s, background-color .2s, border-color .2s;
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
@@ -829,6 +860,7 @@
 
 .tk-rvm .tk-rvm__actions {
 	display: flex;
+	justify-content: var(--tk-rvm-btn-justify, flex-start);
 	gap: 20px;
 	margin-top: 8px;
 }
@@ -841,6 +873,7 @@
 	align-items: center;
 	justify-content: center;
 	box-sizing: border-box;
+	flex-grow: var(--tk-rvm-btn-grow, 0);
 	min-width: 114px;
 	height: 58px;
 	padding: 0 24px;
@@ -903,20 +936,20 @@ html.tk-rvm-open {
 		align-items: flex-start;
 	}
 
-	/* زمان زیر نام */
+	/* زمان زیر نام (کنترل «جای زمان» برای هر دستگاه عوضش می‌کند) */
+	.tk-rv {
+		--tk-rv-who-dir: column;
+		--tk-rv-who-align: flex-start;
+		--tk-rv-time-pad: 0;
+		--tk-rv-sep: none;
+	}
+
 	.tk-rv .tk-rv__who {
-		flex-direction: column;
-		align-items: flex-start;
 		gap: 6px;
 	}
 
 	.tk-rv .tk-rv__time {
-		padding-inline-start: 0;
 		font-size: 13px;
-	}
-
-	.tk-rv .tk-rv__time::before {
-		display: none;
 	}
 
 	.tk-rv .tk-rv__name {
