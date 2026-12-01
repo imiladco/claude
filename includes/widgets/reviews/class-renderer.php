@@ -14,13 +14,13 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class Renderer {
 
 	/** @return array{html:string,more:bool,total:int} یک صفحه کارت (برای اولین نمایش و REST) */
-	public static function page( Config $c, \WP_Post $post, int $page, string $sort ): array {
+	public static function page( Config $c, \WP_Post $post, int $page, string $sort, array $ctx = [] ): array {
 		$result = Store::query( $post, $page, $c->per_page, $sort );
 		$ids    = array_map( static function ( $cm ) {
 			return (int) $cm->comment_ID;
 		}, $result['comments'] );
 		$tree   = Store::replies( $post->ID, $ids );
-		$o      = $c->card_options( $post );
+		$o      = $c->card_options( $post, $ctx );
 		$html   = '';
 
 		foreach ( $result['comments'] as $cm ) {
@@ -31,7 +31,7 @@ final class Renderer {
 	}
 
 	public static function render( Config $c, \WP_Post $post, array $data ): string {
-		$page = self::page( $c, $post, 1, $c->sort );
+		$page = self::page( $c, $post, 1, $c->sort, [ 'el' => $data['element'] ?? '', 'doc' => $data['document'] ?? 0 ] );
 
 		$html = '<div class="tk-rv" data-tk-rv="' . esc_attr( (string) wp_json_encode( $data + [ 'more' => $page['more'], 'sort' => $c->sort ] ) ) . '">';
 

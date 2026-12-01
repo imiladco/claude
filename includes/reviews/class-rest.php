@@ -73,7 +73,8 @@ final class Rest {
 			return new \WP_Error( 'not_found', __( 'مطلب پیدا نشد.', 'tekto-core' ), [ 'status' => 404 ] );
 		}
 
-		$allowed = Store::can_review( $post, $parent > 0 );
+		$open    = self::open_access( $request, $post );
+		$allowed = Store::can_review( $post, $parent > 0, $open );
 		if ( ! $allowed['ok'] ) {
 			return new \WP_Error( $allowed['code'], $allowed['message'], [ 'status' => 403 ] );
 		}
@@ -85,6 +86,9 @@ final class Rest {
 
 		// همان مسیر فرم دیدگاه وردپرس: ورود، فلود، تکراری، اسپم، تأیید مدیر
 		$_POST['rating'] = $parent ? '' : (string) $rating; // phpcs:ignore WordPress.Security.NonceVerification -- REST request; WooCommerce reads it.
+		if ( $open ) {
+			add_filter( 'pre_option_comment_registration', '__return_zero' );
+		}
 		$comment = wp_handle_comment_submission( wp_unslash( [
 			'comment_post_ID' => $post->ID,
 			'comment_parent'  => $parent,
@@ -94,6 +98,7 @@ final class Rest {
 			'comment'         => (string) $request->get_param( 'comment' ),
 		] ) );
 		unset( $_POST['rating'] );
+		remove_filter( 'pre_option_comment_registration', '__return_zero' );
 
 		if ( is_wp_error( $comment ) ) {
 			return new \WP_Error( $comment->get_error_code(), wp_strip_all_tags( $comment->get_error_message() ), [ 'status' => 400 ] );
@@ -107,6 +112,22 @@ final class Rest {
 			'id'      => (int) $comment->comment_ID,
 			'stats'   => Store::stats( $post ),
 		] );
+	}
+
+	/**
+	 * «همه می‌توانند نظر بدهند»؟ از تنظیم همان ویجتی که فرم را ساخته؛ سند
+	 * باید خود نوشته یا یک قالب المنتور باشد تا ویجتِ صفحهٔ دیگری نتواند
+	 * شرط ورودِ این نوشته را باز کند. پیدا نشد = تنظیمات وردپرس.
+	 */
+	private static function open_access( \WP_REST_Request $request, \WP_Post $post ): bool {
+		$doc = absint( $request->get_param( 'tk_doc' ) );
+		$el  = sanitize_key( (string) $request->get_param( 'tk_el' ) );
+		if ( ! $doc || '' === $el || ( $doc !== $post->ID && 'elementor_library' !== get_post_type( $doc ) ) ) {
+			return false;
+		}
+		$found = Element_Settings::find_any( $doc, $el, [ 'tekto-reviews-summary', self::LIST ] );
+
+		return null !== $found && 'site' !== ( $found['settings']['access'] ?? 'everyone' );
 	}
 
 	/** امتیاز دیدگاه نوشته‌ها (محصول را ووکامرس ذخیره می‌کند) */
@@ -150,7 +171,7 @@ final class Rest {
 		$sort = in_array( $request->get_param( 'sort' ), Store::SORTS, true ) ? (string) $request->get_param( 'sort' ) : $c->sort;
 		$page = max( 1, (int) $request->get_param( 'page' ) );
 
-		$response = rest_ensure_response( \Tekto_Core\Widgets\Reviews\Renderer::page( $c, $post, $page, $sort ) );
+		$response = rest_ensure_response( \Tekto_Core\Widgets\Reviews\Renderer::page( $c, $post, $page, $sort, [ 'el' => (string) $request->get_param( 'element_id' ), 'doc' => (int) $request->get_param( 'document' ) ] ) );
 		$response->header( 'Cache-Control', 'private, no-store' );
 
 		return $response;

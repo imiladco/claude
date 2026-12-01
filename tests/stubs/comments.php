@@ -107,6 +107,8 @@ function _n( $single, $plural, $n ) { return 1 === (int) $n ? $single : $plural;
 function wp_handle_comment_submission( $data ) {
 	if ( '' === trim( (string) $data['comment'] ) ) { return new WP_Error( 'require_valid_comment', '<strong>خطا</strong>: لطفاً متن دیدگاه را بنویسید.' ); }
 	$user = wp_get_current_user();
+	$reg  = apply_filters( 'pre_option_comment_registration', false );
+	if ( ! $user->ID && ( false !== $reg ? $reg : get_option( 'comment_registration' ) ) ) { return new WP_Error( 'not_logged_in', 'Sorry, you must be logged in to comment.' ); }
 	if ( ! $user->ID && get_option( 'require_name_email' ) && ( '' === $data['author'] || '' === $data['email'] ) ) { return new WP_Error( 'require_name_email', 'نام و ایمیل لازم است.' ); }
 	$id = max( array_merge( [ 900 ], array_keys( $GLOBALS['wp_comments'] ) ) ) + 1;
 	$c  = new WP_Comment( $id, (int) $data['comment_post_ID'], [
@@ -121,3 +123,5 @@ function wp_handle_comment_submission( $data ) {
 	return $c;
 }
 function selected( $a, $b = true, $echo = true ) { $r = (string) $a === (string) $b ? ' selected=\'selected\'' : ''; if ( $echo ) { echo $r; } return $r; }
+function remove_filter( $hook, $cb ) { $GLOBALS['wp_filters'][ $hook ] = array_values( array_filter( $GLOBALS['wp_filters'][ $hook ] ?? [], function ( $x ) use ( $cb ) { return $x !== $cb; } ) ); return true; }
+function __return_zero() { return 0; }

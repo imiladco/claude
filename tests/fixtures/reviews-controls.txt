@@ -5,7 +5,7 @@ show_sort
 more_text
 empty_text
 section_card
-show_images
+access
 show_votes
 show_replies
 reply_open
@@ -15,7 +15,6 @@ relative_days
 date_format
 heading_badges
 badge_user
-badge_buyer
 badge_staff
 badges_note
 staff_name

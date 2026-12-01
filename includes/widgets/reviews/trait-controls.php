@@ -58,13 +58,22 @@ trait Controls {
 
 		$this->start_controls_section( 'section_card', [ 'label' => esc_html__( 'کارت نظر', 'tekto-core' ) ] );
 
-		$this->add_control( 'show_images', [ 'label' => esc_html__( 'تصویرهای پیوست', 'tekto-core' ), 'type' => Controls_Manager::SWITCHER, 'default' => 'yes' ] );
+		$this->add_control( 'access', [
+			'label'       => esc_html__( 'چه کسی می‌تواند پاسخ بدهد', 'tekto-core' ),
+			'type'        => Controls_Manager::SELECT,
+			'default'     => 'everyone',
+			'options'     => [
+				'everyone' => esc_html__( 'همه (بدون نیاز به ورود)', 'tekto-core' ),
+				'site'     => esc_html__( 'طبق تنظیمات گفت‌وگوی وردپرس', 'tekto-core' ),
+			],
+			'description' => esc_html__( '«همه»: مهمان‌ها با نام (و ایمیل اگر در تنظیمات گفت‌وگو لازم باشد) پاسخ می‌دهند؛ تأیید مدیر و ضداسپم وردپرس سر جایشان هستند. دیدگاهِ بسته‌شدهٔ یک نوشته همیشه بسته می‌ماند.', 'tekto-core' ),
+		] );
 		$this->add_control( 'show_votes', [ 'label' => esc_html__( 'لایک و دیسلایک', 'tekto-core' ), 'type' => Controls_Manager::SWITCHER, 'default' => 'yes' ] );
 		$this->add_control( 'show_replies', [ 'label' => esc_html__( 'پاسخ‌ها و تعداد پاسخ', 'tekto-core' ), 'type' => Controls_Manager::SWITCHER, 'default' => 'yes' ] );
 		$this->add_control( 'reply_open', [
 			'label'       => esc_html__( 'فرم پاسخ همیشه باز', 'tekto-core' ),
 			'type'        => Controls_Manager::SWITCHER,
-			'description' => esc_html__( 'خاموش = با «پاسخ به این پیام» باز می‌شود. پاسخ دادن طبق تنظیمات گفت‌وگوی وردپرس (دیدگاه‌های تودرتو، ورود لازم).', 'tekto-core' ),
+			'description' => esc_html__( 'خاموش = با «پاسخ به این پیام» باز می‌شود. پاسخ فقط وقتی «دیدگاه‌های تودرتو» در تنظیمات گفت‌وگو روشن باشد.', 'tekto-core' ),
 		] );
 
 		$this->add_control( 'decimal', [
@@ -95,11 +104,10 @@ trait Controls {
 
 		$this->add_control( 'heading_badges', [ 'label' => esc_html__( 'نشان‌ها', 'tekto-core' ), 'type' => Controls_Manager::HEADING, 'separator' => 'before' ] );
 		$this->add_control( 'badge_user', [ 'label' => esc_html__( 'کاربر', 'tekto-core' ), 'type' => Controls_Manager::TEXT, 'default' => esc_html__( 'کاربر', 'tekto-core' ) ] );
-		$this->add_control( 'badge_buyer', [ 'label' => esc_html__( 'خریدار تأییدشده', 'tekto-core' ), 'type' => Controls_Manager::TEXT, 'default' => esc_html__( 'خریدار', 'tekto-core' ) ] );
 		$this->add_control( 'badge_staff', [ 'label' => esc_html__( 'مدیر / پشتیبانی', 'tekto-core' ), 'type' => Controls_Manager::TEXT, 'default' => esc_html__( 'پشتیبانی', 'tekto-core' ) ] );
 		$this->add_control( 'badges_note', [
 			'type'            => Controls_Manager::RAW_HTML,
-			'raw'             => esc_html__( 'خالی = بدون نشان. پشتیبانی = کاربرانی که دیدگاه‌ها را مدیریت می‌کنند (مدیر، مدیر فروشگاه).', 'tekto-core' ),
+			'raw'             => esc_html__( 'خالی = بدون نشان. پشتیبانی = کاربرانی که دیدگاه‌ها را مدیریت می‌کنند (مدیر، ویرایشگر).', 'tekto-core' ),
 			'content_classes' => 'elementor-descriptor',
 		] );
 

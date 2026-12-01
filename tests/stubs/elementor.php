@@ -95,9 +95,14 @@ class Plugin {
 	public $preview;
 	public $frontend;
 	public $documents;
+	public $elements_manager;
 }
 
 Plugin::$instance          = new Plugin();
+/** فقط تنظیمات ذخیره‌شده (پیش‌فرض‌ها را ویجت واقعی ادغام می‌کند؛ اینجا کافی است) */
+Plugin::$instance->elements_manager = new class() {
+	public function create_element_instance( $data ) { return new class( $data['settings'] ?? [] ) { private $s; public function __construct( $s ) { $this->s = $s; } public function get_settings_for_display() { return $this->s; } }; }
+};
 Plugin::$instance->editor  = new class() { public $edit = false; public function is_edit_mode() { return $this->edit; } };
 Plugin::$instance->preview = new class() { public function is_preview_mode() { return false; } };
 /** رندر قالب: شناسهٔ قالب و شیء جاری جت‌انجین را چاپ می‌کند تا تست ببیند چه چیزی با چه کانتکستی رندر شد */

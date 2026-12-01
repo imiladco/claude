@@ -49,7 +49,7 @@ final class Renderer {
 		$html .= '</div>';
 
 		if ( $show ) {
-			$html .= self::modal( $c, $post, $allowed, $modal );
+			$html .= self::modal( $c, $post, $allowed, $modal, [ 'el' => $data['element'] ?? '', 'doc' => $data['document'] ?? 0 ] );
 		}
 
 		return $html . '</div>';
@@ -66,7 +66,7 @@ final class Renderer {
 		return $html . '</div>';
 	}
 
-	public static function modal( Config $c, \WP_Post $post, array $allowed, string $id ): string {
+	public static function modal( Config $c, \WP_Post $post, array $allowed, string $id, array $ctx = [] ): string {
 		$title_id = $id . '-title';
 
 		$html  = '<div class="tk-rvm" id="' . esc_attr( $id ) . '" role="dialog" aria-modal="true" aria-labelledby="' . esc_attr( $title_id ) . '" hidden>';
@@ -80,21 +80,21 @@ final class Renderer {
 			$html .= '<div class="tk-rvm__product">' . ( $thumb ? '<span class="tk-rvm__thumb-box">' . $thumb . '</span>' : '' ) . '<span class="tk-rvm__name">' . esc_html( get_the_title( $post ) ) . '</span></div>';
 		}
 
-		$html .= $allowed['ok'] ? self::form( $c, $post, $id ) : self::blocked( $allowed );
+		$html .= $allowed['ok'] ? self::form( $c, $post, $id, $ctx ) : self::blocked( $allowed, $post, $id );
 
 		return $html . '</div></div>';
 	}
 
-	private static function blocked( array $allowed ): string {
+	private static function blocked( array $allowed, \WP_Post $post, string $id ): string {
 		$html = '<div class="tk-rvm__blocked"><p>' . esc_html( $allowed['message'] ) . '</p>';
 		if ( 'login' === $allowed['code'] ) {
-			$html .= '<a class="tk-rvm__submit" href="' . esc_url( wp_login_url( (string) get_permalink() ) ) . '">' . esc_html__( 'ورود / ثبت‌نام', 'tekto-core' ) . '</a>';
+			$html .= '<a class="tk-rvm__submit" href="' . esc_url( wp_login_url( (string) get_permalink( $post ) . '#' . $id ) ) . '">' . esc_html__( 'ورود / ثبت‌نام', 'tekto-core' ) . '</a>';
 		}
 
 		return $html . '</div>';
 	}
 
-	private static function form( Config $c, \WP_Post $post, string $id ): string {
+	private static function form( Config $c, \WP_Post $post, string $id, array $ctx = [] ): string {
 		$guest    = ! is_user_logged_in();
 		$required = (bool) get_option( 'require_name_email' );
 		$rating   = Store::is_product( $post ) || $c->post_rating;
@@ -125,7 +125,7 @@ final class Renderer {
 
 		$html .= '<label class="tk-rv__sr" for="' . esc_attr( $id . '-text' ) . '">' . esc_html__( 'متن نظر', 'tekto-core' ) . '</label>'
 			. '<textarea class="tk-rvm__text" id="' . esc_attr( $id . '-text' ) . '" name="comment" rows="4" required maxlength="5000" placeholder="' . esc_attr( $c->placeholder ) . '"></textarea>'
-			. '<input type="hidden" name="comment_post_ID" value="' . (int) $post->ID . '"><input type="hidden" name="comment_parent" value="0">'
+			. '<input type="hidden" name="comment_post_ID" value="' . (int) $post->ID . '"><input type="hidden" name="comment_parent" value="0">' . \Tekto_Core\Reviews\Card::context( $ctx )
 			. '<p class="tk-rvm__msg" role="status" aria-live="polite"></p>'
 			. '<div class="tk-rvm__actions"><button type="submit" class="tk-rvm__submit">' . esc_html( $c->submit_text ) . '</button>'
 			. '<a class="tk-rvm__cancel" href="#" role="button" data-close>' . esc_html( $c->cancel_text ) . '</a></div>';

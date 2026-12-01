@@ -46,17 +46,19 @@ class Reviews_Summary extends Widget_Base {
 			$c    = Config::from_settings( $this->get_settings_for_display() );
 			$post = \Tekto_Core\Widgets\Content\Source::post( 'auto' );
 			if ( ! $post || in_array( $post->post_type, [ 'elementor_library', 'jet-engine' ], true ) ) {
-				$this->editor_notice( __( 'این ویجت را در قالب صفحهٔ محصول یا نوشته بگذارید.', 'tekto-core' ) );
+				$this->editor_notice( __( 'این ویجت را در قالب تک‌نوشته (یا خود نوشته) بگذارید.', 'tekto-core' ) );
 				return;
 			}
 
-			echo Renderer::render( $c, $post, Store::stats( $post ), Store::can_review( $post ), $this->get_id(), [ // phpcs:ignore WordPress.Security.EscapeOutput -- Renderer escapes.
+			echo Renderer::render( $c, $post, Store::stats( $post ), Store::can_review( $post, false, 'everyone' === $c->access ), $this->get_id(), [ // phpcs:ignore WordPress.Security.EscapeOutput -- Renderer escapes.
 				'rest'    => Rest::url(),
 				'nonce'   => is_user_logged_in() ? wp_create_nonce( 'wp_rest' ) : '',
 				'post'    => $post->ID,
 				'decimal' => $c->decimal,
 				'persian' => $c->persian,
 				'count'   => $c->count_text,
+				'element' => $this->get_id(),
+				'document' => $this->document_id(),
 			] );
 		} catch ( \Throwable $e ) {
 			if ( defined( 'WP_DEBUG' ) && WP_DEBUG ) {
@@ -64,5 +66,11 @@ class Reviews_Summary extends Widget_Base {
 			}
 			$this->editor_notice( __( 'خطا در نمایش خلاصهٔ نظرات؛ جزئیات در debug.log.', 'tekto-core' ) );
 		}
+	}
+
+	private function document_id(): int {
+		$document = class_exists( '\Elementor\Plugin' ) && isset( \Elementor\Plugin::$instance->documents ) ? \Elementor\Plugin::$instance->documents->get_current() : null;
+
+		return $document ? (int) $document->get_main_id() : (int) get_the_ID();
 	}
 }

@@ -45,7 +45,7 @@ class Reviews extends Widget_Base {
 			$c    = Config::from_settings( $this->get_settings_for_display() );
 			$post = \Tekto_Core\Widgets\Content\Source::post( 'auto' );
 			if ( ! $post || in_array( $post->post_type, [ 'elementor_library', 'jet-engine' ], true ) ) {
-				$this->editor_notice( __( 'این ویجت را در قالب صفحهٔ محصول یا نوشته بگذارید.', 'tekto-core' ) );
+				$this->editor_notice( __( 'این ویجت را در قالب تک‌نوشته (یا خود نوشته) بگذارید.', 'tekto-core' ) );
 				return;
 			}
 

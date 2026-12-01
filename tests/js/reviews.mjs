@@ -82,7 +82,8 @@ const tests = {
 		form.dispatchEvent( new t.w.Event( 'change', { bubbles: true } ) );
 		form.dispatchEvent( new t.w.Event( 'submit', { cancelable: true } ) );
 		assert.equal( t.calls[ 0 ].url, 'https://shop.test/wp-json/tekto/v1/reviews' );
-		assert.deepEqual( t.calls[ 0 ].body, { author: 'رضا', email: '', rating: '4', comment: 'عالی', comment_post_ID: '500', comment_parent: '0' } );
+		assert.deepEqual( t.calls[ 0 ].body, { author: 'رضا', email: '', rating: '4', comment: 'عالی', comment_post_ID: '500', comment_parent: '0', tk_el: 'w123', tk_doc: t.calls[ 0 ].body.tk_doc } );
+		assert.match( t.calls[ 0 ].body.tk_doc, /^\d+$/ );
 		await flush();
 		assert.equal( t.q( '[data-avg]' ).textContent, '۴.۵' );
 		assert.equal( t.q( '[data-count]' ).textContent, 'از ۴ نظر کاربران' );

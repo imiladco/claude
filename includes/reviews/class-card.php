@@ -12,7 +12,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  *
  *   article.tk-rv__card#comment-{id}
  *     header.tk-rv__head > img.tk-rv__avatar + .tk-rv__who(name, badge, time) + .tk-rv__score
- *     .tk-rv__text, .tk-rv__images
+ *     .tk-rv__text
  *     footer.tk-rv__foot > button.tk-rv__reply-toggle + .tk-rv__count | .tk-rv__votes(like, dislike)
  *     form.tk-rv__reply-form (بدون جاوااسکریپت هم به wp-comments-post.php می‌رود)
  *     .tk-rv__replies > .tk-rv__reply (پاسخ پشتیبانی با لوگو و نشان)
@@ -20,7 +20,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class Card {
 
 	/**
-	 * @param array{decimal:bool,persian:bool,relative_days:int,date_format:string,show_images:bool,show_votes:bool,show_replies:bool,reply_open:bool,badges:array,staff_name:string,staff_logo:string,can_reply:array,guest:bool} $o
+	 * @param array{decimal:bool,persian:bool,relative_days:int,date_format:string,show_votes:bool,show_replies:bool,reply_open:bool,badges:array,staff_name:string,staff_logo:string,can_reply:array,guest:bool} $o
 	 * @param \WP_Comment[] $replies
 	 */
 	public static function render( \WP_Comment $c, array $replies, array $o ): string {
@@ -38,9 +38,6 @@ final class Card {
 
 		$html .= '<div class="tk-rv__text">' . Store::text( $c ) . '</div>';
 
-		if ( $o['show_images'] ) {
-			$html .= self::images( Store::images( $c ) );
-		}
 
 		$count  = count( $replies );
 		$form   = 'tk-rv-reply-' . $id;
@@ -104,23 +101,6 @@ final class Card {
 			. Icons::wrap( Icons::design( 'like' === $dir ? 'thumb-up' : 'thumb-down' ), 'tk-rv__vote-icon' ) . '<span class="tk-rv__vote-num">' . esc_html( $num ) . '</span></button>';
 	}
 
-	/** @param int[] $ids */
-	private static function images( array $ids ): string {
-		if ( ! $ids ) {
-			return '';
-		}
-		$html = '<div class="tk-rv__images">';
-		foreach ( $ids as $img ) {
-			$full  = (string) wp_get_attachment_image_url( $img, 'large' );
-			$thumb = (string) wp_get_attachment_image( $img, 'thumbnail', false, [ 'class' => 'tk-rv__image', 'loading' => 'lazy' ] );
-			if ( '' !== $thumb ) {
-				$html .= '<a class="tk-rv__image-link" href="' . esc_url( $full ) . '" target="_blank" rel="noopener">' . $thumb . '</a>';
-			}
-		}
-
-		return $html . '</div>';
-	}
-
 	public static function reply_form( \WP_Comment $c, string $id, array $o ): string {
 		$guest = ! is_user_logged_in();
 
@@ -129,7 +109,17 @@ final class Card {
 			. '<textarea id="' . esc_attr( $id ) . '-text" name="comment" rows="2" required maxlength="5000" placeholder="' . esc_attr__( 'پاسخ به این پیام را یادداشت کنید …', 'tekto-core' ) . '"></textarea>'
 			. ( $guest ? '<div class="tk-rv__guest"><input type="text" name="author" required placeholder="' . esc_attr__( 'نام', 'tekto-core' ) . '" autocomplete="name"><input type="email" name="email" ' . ( get_option( 'require_name_email' ) ? 'required ' : '' ) . 'placeholder="' . esc_attr__( 'ایمیل', 'tekto-core' ) . '" autocomplete="email"></div>' : '' )
 			. '<input type="hidden" name="comment_post_ID" value="' . (int) $c->comment_post_ID . '"><input type="hidden" name="comment_parent" value="' . (int) $c->comment_ID . '">'
+			. self::context( $o['ctx'] ?? [] )
 			. '<div class="tk-rv__reply-bar"><span class="tk-rv__msg" role="status"></span><button type="submit" class="tk-rv__reply-submit">' . esc_html__( 'ثبت پاسخ', 'tekto-core' ) . '</button></div>'
 			. '</form>';
+	}
+
+	/** شناسهٔ ویجت و سند، تا سرور تنظیم «چه کسی می‌تواند نظر بدهد» را بخواند */
+	public static function context( array $ctx ): string {
+		if ( empty( $ctx['el'] ) || empty( $ctx['doc'] ) ) {
+			return '';
+		}
+
+		return '<input type="hidden" name="tk_el" value="' . esc_attr( (string) $ctx['el'] ) . '"><input type="hidden" name="tk_doc" value="' . (int) $ctx['doc'] . '">';
 	}
 }

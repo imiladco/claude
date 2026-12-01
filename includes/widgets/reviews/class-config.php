@@ -15,7 +15,7 @@ final class Config {
 	public $per_page = 5;
 	public $sort = 'newest';
 	public $show_sort = false;
-	public $show_images = true;
+	public $access = 'everyone';
 	public $show_votes = true;
 	public $show_replies = true;
 	public $reply_open = false;
@@ -42,7 +42,7 @@ final class Config {
 		$c->per_page      = max( 1, min( 30, (int) ( $s['per_page'] ?? 5 ) ?: 5 ) );
 		$c->sort          = in_array( $s['sort'] ?? '', Store::SORTS, true ) ? $s['sort'] : 'newest';
 		$c->show_sort     = $on( 'show_sort', false );
-		$c->show_images   = $on( 'show_images', true );
+		$c->access        = 'site' === ( $s['access'] ?? '' ) ? 'site' : 'everyone';
 		$c->show_votes    = $on( 'show_votes', true );
 		$c->show_replies  = $on( 'show_replies', true );
 		$c->reply_open    = $on( 'reply_open', false );
@@ -68,20 +68,20 @@ final class Config {
 	}
 
 	/** گزینه‌های کارت برای Card::render */
-	public function card_options( \WP_Post $post ): array {
+	public function card_options( \WP_Post $post, array $ctx = [] ): array {
 		return [
 			'decimal'       => $this->decimal,
 			'persian'       => $this->persian,
 			'relative_days' => $this->relative_days,
 			'date_format'   => $this->date_format,
-			'show_images'   => $this->show_images,
 			'show_votes'    => $this->show_votes,
 			'show_replies'  => $this->show_replies,
 			'reply_open'    => $this->reply_open,
 			'badges'        => $this->badges,
 			'staff_name'    => $this->staff_name,
 			'staff_logo'    => $this->staff_logo,
-			'can_reply'     => Store::can_review( $post, true ),
+			'can_reply'     => Store::can_review( $post, true, 'everyone' === $this->access ),
+			'ctx'           => $ctx,
 		];
 	}
 }

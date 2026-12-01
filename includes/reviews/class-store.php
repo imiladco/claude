@@ -50,10 +50,12 @@ final class Store {
 	/**
 	 * آیا کاربر فعلی می‌تواند نظر (یا پاسخ) بدهد؟ طبق تنظیمات خودِ سایت:
 	 * دیدگاه باز، نظرات محصول فعال، ورود لازم، فقط خریداران.
+	 * $open: «همه می‌توانند نظر بدهند» — شرط «ورود لازم» وردپرس نادیده گرفته می‌شود
+	 * (بسته بودن دیدگاهِ خودِ نوشته همیشه رعایت می‌شود).
 	 *
 	 * @return array{ok:bool,code:string,message:string}
 	 */
-	public static function can_review( \WP_Post $post, bool $reply = false ): array {
+	public static function can_review( \WP_Post $post, bool $reply = false, bool $open = false ): array {
 		$no = static function ( string $code, string $message ): array {
 			return [ 'ok' => false, 'code' => $code, 'message' => $message ];
 		};
@@ -64,7 +66,7 @@ final class Store {
 		if ( self::is_product( $post ) && 'no' === get_option( 'woocommerce_enable_reviews', 'yes' ) ) {
 			return $no( 'disabled', __( 'نظرات محصولات غیرفعال است.', 'tekto-core' ) );
 		}
-		if ( get_option( 'comment_registration' ) && ! is_user_logged_in() ) {
+		if ( ! $open && get_option( 'comment_registration' ) && ! is_user_logged_in() ) {
 			return $no( 'login', __( 'برای ثبت نظر وارد حساب کاربری شوید.', 'tekto-core' ) );
 		}
 		if ( $reply && ! get_option( 'thread_comments' ) ) {
@@ -170,24 +172,6 @@ final class Store {
 	/** متن نظر: HTML امن دیدگاه وردپرس، پاراگراف، لینک‌های قابل کلیک */
 	public static function text( \WP_Comment $c ): string {
 		return wpautop( make_clickable( wp_kses( (string) $c->comment_content, [ 'a' => [ 'href' => [], 'rel' => [] ], 'strong' => [], 'b' => [], 'em' => [], 'i' => [], 'br' => [], 'p' => [], 'ul' => [], 'ol' => [], 'li' => [], 'code' => [], 'blockquote' => [] ] ) ) );
-	}
-
-	/**
-	 * تصویرهای پیوست: متای tk_images (شناسه‌های رسانه) یا متاهای رایج
-	 * افزونه‌های عکس نظر.
-	 *
-	 * @return int[]
-	 */
-	public static function images( \WP_Comment $c ): array {
-		foreach ( [ 'tk_images', 'reviews-images', 'ivole_review_image2' ] as $key ) {
-			$raw = get_comment_meta( (int) $c->comment_ID, $key, true );
-			$ids = array_filter( array_map( 'absint', is_array( $raw ) ? $raw : explode( ',', (string) $raw ) ) );
-			if ( $ids ) {
-				return array_slice( array_values( $ids ), 0, 6 );
-			}
-		}
-
-		return [];
 	}
 
 	/**

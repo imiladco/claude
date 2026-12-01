@@ -8,6 +8,7 @@ decimal
 persian_digits
 show_button
 button_text
+access
 blocked
 section_form
 form_title

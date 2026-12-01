@@ -17,6 +17,7 @@ final class Config {
 	public $button_text = '';
 	public $show_button = true;
 	public $blocked = 'message';
+	public $access = 'everyone';
 	public $decimal = true;
 	public $persian = true;
 
@@ -44,6 +45,7 @@ final class Config {
 		$c->button_text = $text( 'button_text', __( 'ثبت نظر', 'tekto-core' ) );
 		$c->show_button = $on( 'show_button', true );
 		$c->blocked     = 'hide' === ( $s['blocked'] ?? '' ) ? 'hide' : 'message';
+		$c->access      = 'site' === ( $s['access'] ?? '' ) ? 'site' : 'everyone';
 		$c->decimal     = $on( 'decimal', true );
 		$c->persian     = $on( 'persian_digits', true );
 

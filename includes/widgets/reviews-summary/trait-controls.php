@@ -45,15 +45,26 @@ trait Controls {
 
 		$this->add_control( 'show_button', [ 'label' => esc_html__( 'دکمهٔ ثبت نظر', 'tekto-core' ), 'type' => Controls_Manager::SWITCHER, 'default' => 'yes', 'separator' => 'before' ] );
 		$this->add_control( 'button_text', [ 'label' => esc_html__( 'متن دکمه', 'tekto-core' ), 'type' => Controls_Manager::TEXT, 'default' => esc_html__( 'ثبت نظر', 'tekto-core' ), 'condition' => [ 'show_button' => 'yes' ] ] );
+		$this->add_control( 'access', [
+			'label'       => esc_html__( 'چه کسی می‌تواند نظر بدهد', 'tekto-core' ),
+			'type'        => Controls_Manager::SELECT,
+			'default'     => 'everyone',
+			'options'     => [
+				'everyone' => esc_html__( 'همه (بدون نیاز به ورود)', 'tekto-core' ),
+				'site'     => esc_html__( 'طبق تنظیمات گفت‌وگوی وردپرس', 'tekto-core' ),
+			],
+			'description' => esc_html__( '«همه»: مهمان‌ها با نام (و ایمیل اگر در تنظیمات گفت‌وگو لازم باشد) نظر می‌دهند؛ تأیید مدیر و ضداسپم وردپرس سر جایشان هستند. دیدگاهِ بسته‌شدهٔ یک نوشته همیشه بسته می‌ماند.', 'tekto-core' ),
+			'condition'   => [ 'show_button' => 'yes' ],
+		] );
 		$this->add_control( 'blocked', [
 			'label'       => esc_html__( 'وقتی کاربر اجازهٔ نظر ندارد', 'tekto-core' ),
 			'type'        => Controls_Manager::SELECT,
 			'default'     => 'message',
 			'options'     => [
-				'message' => esc_html__( 'دکمه بماند؛ پیام (ورود لازم، فقط خریداران…)', 'tekto-core' ),
+				'message' => esc_html__( 'دکمه بماند؛ پیام دلیل (دیدگاه بسته، ورود لازم)', 'tekto-core' ),
 				'hide'    => esc_html__( 'دکمه پنهان شود', 'tekto-core' ),
 			],
-			'description' => esc_html__( 'طبق تنظیمات سایت: دیدگاه باز/بسته، ورود لازم (تنظیمات › گفت‌وگو)، فقط خریداران (ووکامرس › محصولات).', 'tekto-core' ),
+			'description' => esc_html__( 'مثلاً وقتی دیدگاه این نوشته بسته است (یا با «طبق تنظیمات وردپرس»، ورود لازم است).', 'tekto-core' ),
 			'condition'   => [ 'show_button' => 'yes' ],
 		] );
 
@@ -61,12 +72,12 @@ trait Controls {
 
 		$this->start_controls_section( 'section_form', [ 'label' => esc_html__( 'پنجرهٔ ثبت نظر', 'tekto-core' ), 'condition' => [ 'show_button' => 'yes' ] ] );
 		$this->add_control( 'form_title', [ 'label' => esc_html__( 'عنوان', 'tekto-core' ), 'type' => Controls_Manager::TEXT, 'default' => esc_html__( 'نظر خود را ثبت کنید', 'tekto-core' ) ] );
-		$this->add_control( 'show_product', [ 'label' => esc_html__( 'تصویر و نام محصول', 'tekto-core' ), 'type' => Controls_Manager::SWITCHER, 'default' => 'yes' ] );
+		$this->add_control( 'show_product', [ 'label' => esc_html__( 'تصویر شاخص و عنوان نوشته', 'tekto-core' ), 'type' => Controls_Manager::SWITCHER, 'default' => 'yes' ] );
 		$this->add_control( 'post_rating', [
-			'label'       => esc_html__( 'امتیاز برای نوشته‌ها هم', 'tekto-core' ),
+			'label'       => esc_html__( 'انتخاب امتیاز (ستاره)', 'tekto-core' ),
 			'type'        => Controls_Manager::SWITCHER,
 			'default'     => 'yes',
-			'description' => esc_html__( 'محصول همیشه امتیاز دارد (اجباری بودنش از تنظیمات ووکامرس).', 'tekto-core' ),
+			'description' => esc_html__( 'اختیاری است؛ میانگین از نظرهایی که امتیاز دارند حساب می‌شود.', 'tekto-core' ),
 		] );
 		$this->add_control( 'placeholder', [ 'label' => esc_html__( 'راهنمای متن', 'tekto-core' ), 'type' => Controls_Manager::TEXT, 'default' => esc_html__( 'متن توضیحات خود را وارد کنید', 'tekto-core' ) ] );
 		$this->add_control( 'submit_text', [ 'label' => esc_html__( 'دکمهٔ ثبت', 'tekto-core' ), 'type' => Controls_Manager::TEXT, 'default' => esc_html__( 'ثبت نظر', 'tekto-core' ) ] );

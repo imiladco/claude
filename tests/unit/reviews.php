@@ -32,7 +32,7 @@ function rv_fixture(): WP_Post {
 }
 
 test( 'reviews controls: balanced, unique, match fixture', function () {
-	check_controls( new Reviews(), 'reviews-controls.txt', [ 'includes/widgets/reviews/class-config.php' => [] ] );
+	check_controls( new Reviews(), 'reviews-controls.txt', [ 'includes/widgets/reviews/class-config.php' => [ 'badge_buyer' ] ], ); // نشان خریدار برای ووکامرسِ بعدی
 	check_controls( new Reviews_Summary(), 'reviews-summary-controls.txt', [ 'includes/widgets/reviews-summary/class-config.php' => [] ] );
 } );
 
@@ -208,6 +208,7 @@ test( 'reviews rest: submit through the WordPress comment path, rating rules', f
 
 	$r = Rest::submit( new WP_REST_Request( [ 'comment_post_ID' => 500, 'comment' => '  ', 'rating' => 4 ] ) );
 	T::eq( 'خطا: لطفاً متن دیدگاه را بنویسید.', $r->get_error_message(), 'WordPress errors without HTML' );
+	$GLOBALS['wp_options']['comment_moderation'] = 0;
 
 	$GLOBALS['wp_options']['comment_registration'] = 1;
 	$r = Rest::submit( new WP_REST_Request( [ 'comment_post_ID' => 500, 'comment' => 'x', 'rating' => 4 ] ) );
@@ -228,4 +229,76 @@ test( 'reviews rest: submit through the WordPress comment path, rating rules', f
 	T::eq( 3, $v->data['likes'], 'earlier counts (imports) are kept as a base' );
 	$v = Rest::vote( new WP_REST_Request( [ 'id' => 1, 'vote' => 'like' ] ) );
 	T::eq( 2, $v->data['likes'] );
+} );
+
+/** نوشتهٔ بلاگ ۶۰۰ با ویجت‌های نظرات در سند خودش */
+function rv_blog( array $summary = [], array $list = [] ): WP_Post {
+	$GLOBALS['wp_the_id'] = 600;
+	$post = new WP_Post( 600, 'post', [ 'post_title' => 'مقایسه فلوک و یونیتی', 'thumb' => true ] );
+	$GLOBALS['wp_options']['thread_comments'] = 1;
+	new WP_Comment( 40, 600, [ 'comment_type' => 'comment', 'comment_author' => 'نگار', 'comment_content' => 'مقاله مفیدی بود', 'meta' => [ 'rating' => '4', 'tk_images' => '12,13' ] ] );
+	new WP_Comment( 41, 600, [ 'comment_type' => 'comment', 'comment_author' => 'امیر', 'comment_content' => 'ممنون' ] );
+	new WP_Comment( 42, 600, [ 'comment_type' => 'pingback', 'comment_author' => 'سایت دیگر', 'comment_content' => 'لینک' ] );
+	$GLOBALS['el_docs'][600] = [ [ 'id' => 'c1', 'elType' => 'container', 'elements' => [
+		[ 'id' => 'rs1', 'elType' => 'widget', 'widgetType' => 'tekto-reviews-summary', 'settings' => $summary, 'elements' => [] ],
+		[ 'id' => 'rl1', 'elType' => 'widget', 'widgetType' => 'tekto-reviews', 'settings' => $list, 'elements' => [] ],
+	] ] ];
+	return $post;
+}
+
+test( 'reviews blog: post comments, optional rating, no images, no buyer wording', function () {
+	$post = rv_blog();
+	T::eq( [ 'average' => 4.0, 'count' => 3 ], Store::stats( $post ) );
+	T::eq( [ 41, 40 ], array_map( function ( $c ) { return (int) $c->comment_ID; }, Store::query( $post, 1, 5, 'newest' )['comments'] ), 'pingbacks excluded' );
+
+	$list = rv_render( Reviews::class );
+	T::contains( 'id="comment-40"', $list );
+	T::not_contains( 'tk-rv__image', $list, 'attached images never shown' );
+	T::not_contains( 'tk-rv__score', substr( $list, strpos( $list, 'id="comment-41"' ), 600 ), 'unrated comment has no score box' );
+	T::contains( '<input type="hidden" name="tk_el" value="w123"><input type="hidden" name="tk_doc" value="600">', $list );
+
+	$sum = rv_render( Reviews_Summary::class );
+	T::contains( '<span class="tk-rvm__name">مقایسه فلوک و یونیتی</span>', $sum );
+	T::contains( '<fieldset class="tk-rvm__rating">', $sum, 'rating optional on posts' );
+	T::contains( '<input type="hidden" name="tk_el" value="w123"><input type="hidden" name="tk_doc" value="600">', $sum );
+	T::not_contains( 'name="image', $sum );
+	T::not_contains( 'type="file"', $sum );
+	T::not_contains( 'tk-rvm__rating', rv_render( Reviews_Summary::class, [ 'post_rating' => '' ] ) );
+} );
+
+test( 'reviews blog: everyone can comment even when WordPress requires login', function () {
+	$post = rv_blog();
+	$GLOBALS['wp_options']['comment_registration'] = 1;
+
+	T::true( Store::can_review( $post, false, true )['ok'] );
+	T::contains( 'tk-rvm__form', rv_render( Reviews_Summary::class ), 'default = everyone' );
+	T::contains( 'name="author"', rv_render( Reviews_Summary::class ) );
+	T::contains( 'tk-rv__reply-form', rv_render( Reviews::class ) );
+	$blocked = rv_render( Reviews_Summary::class, [ 'access' => 'site' ] );
+	T::contains( 'برای ثبت نظر وارد', $blocked );
+	T::contains( rawurlencode( 'https://shop.test/?p=600#tk-rvm-w123' ), $blocked, 'back to the open form after login' );
+	T::not_contains( 'tk-rv__reply-form', rv_render( Reviews::class, [ 'access' => 'site' ] ) );
+
+	$base = [ 'comment_post_ID' => 600, 'comment' => 'سلام', 'author' => 'مهمان', 'email' => 'g@x.y' ];
+	$r = Rest::submit( new WP_REST_Request( $base + [ 'tk_el' => 'rs1', 'tk_doc' => 600 ] ) );
+	T::eq( 'approved', $r->data['status'], 'guest comment accepted' );
+	T::eq( 'comment', get_comment( $r->data['id'] )->comment_type );
+	T::eq( [], $GLOBALS['wp_filters']['pre_option_comment_registration'], 'login rule restored after' );
+
+	$r = Rest::submit( new WP_REST_Request( $base + [ 'comment_parent' => 40, 'tk_el' => 'rl1', 'tk_doc' => 600 ] ) );
+	T::eq( 'approved', $r->data['status'], 'guest reply accepted' );
+
+	T::eq( 'login', Rest::submit( new WP_REST_Request( $base ) )->get_error_code(), 'no widget context → site rules' );
+	T::eq( 'login', Rest::submit( new WP_REST_Request( $base + [ 'tk_el' => 'nope', 'tk_doc' => 600 ] ) )->get_error_code() );
+
+	// ویجتِ «همه» در صفحهٔ دیگری نمی‌تواند شرط این نوشته را باز کند
+	new WP_Post( 700, 'page' );
+	$GLOBALS['el_docs'][700] = $GLOBALS['el_docs'][600];
+	T::eq( 'login', Rest::submit( new WP_REST_Request( $base + [ 'tk_el' => 'rs1', 'tk_doc' => 700 ] ) )->get_error_code() );
+
+	rv_blog( [ 'access' => 'site' ] );
+	T::eq( 'login', Rest::submit( new WP_REST_Request( $base + [ 'tk_el' => 'rs1', 'tk_doc' => 600 ] ) )->get_error_code(), 'widget set to site rules' );
+
+	$post->comment_status = 'closed';
+	T::eq( 'closed', Store::can_review( $post, false, true )['code'], 'closed post stays closed' );
 } );
