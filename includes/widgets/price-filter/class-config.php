@@ -39,6 +39,7 @@ final class Config {
 	public $bounds = 'auto';
 	public $fixed_min = 0;
 	public $fixed_max = 0;
+	public $in_stock = true;
 	/** @var string instant | button */
 	public $apply = 'instant';
 	public $apply_text = '';
@@ -79,6 +80,7 @@ final class Config {
 		$c->bounds      = 'fixed' === ( $s['bounds'] ?? '' ) ? 'fixed' : 'auto';
 		$c->fixed_min   = max( 0, (float) ( $s['fixed_min'] ?? 0 ) );
 		$c->fixed_max   = max( 0, (float) ( $s['fixed_max'] ?? 0 ) );
+		$c->in_stock    = $on( 'in_stock', true );
 		$c->apply       = 'button' === ( $s['apply'] ?? '' ) ? 'button' : 'instant';
 		$c->apply_text  = $text( 'apply_text', __( 'اعمال', 'tekto-core' ) );
 		$c->persian     = $on( 'persian_digits', true );

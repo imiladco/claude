@@ -83,6 +83,13 @@ class Price_Filter extends Widget_Base {
 			'description' => esc_html__( 'خودکار با دسته، جستجو و فیلترهای دیگر عوض می‌شود.', 'tekto-core' ),
 			'separator'   => 'before',
 		] );
+		$this->add_control( 'in_stock', [
+			'label'       => esc_html__( 'فقط محصولات موجود', 'tekto-core' ),
+			'type'        => Controls_Manager::SWITCHER,
+			'default'     => 'yes',
+			'description' => esc_html__( 'یک محصول ناموجودِ گران یا ارزان دو سر نوار را کش نمی‌دهد.', 'tekto-core' ),
+			'condition'   => [ 'bounds' => 'auto' ],
+		] );
 		$this->add_control( 'fixed_min', [ 'label' => esc_html__( 'کمترین (به واحد نمایش)', 'tekto-core' ), 'type' => Controls_Manager::NUMBER, 'min' => 0, 'default' => 0, 'condition' => [ 'bounds' => 'fixed' ] ] );
 		$this->add_control( 'fixed_max', [ 'label' => esc_html__( 'بیشترین (به واحد نمایش)', 'tekto-core' ), 'type' => Controls_Manager::NUMBER, 'min' => 0, 'default' => 700, 'condition' => [ 'bounds' => 'fixed' ] ] );
 		$this->add_control( 'step', [ 'label' => esc_html__( 'گام (به واحد نمایش)', 'tekto-core' ), 'type' => Controls_Manager::NUMBER, 'min' => 0, 'placeholder' => esc_html__( 'خالی = خودکار', 'tekto-core' ) ] );

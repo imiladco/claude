@@ -13,6 +13,7 @@ show_slider
 show_labels
 show_inputs
 bounds
+in_stock
 fixed_min
 fixed_max
 step

@@ -29,7 +29,11 @@ class WP_Query {
 			$this->posts = array_slice( $GLOBALS['wp_query_posts'], 0, max( 0, (int) $args['posts_per_page'] ) );
 			return;
 		}
+		$no_stock = false !== strpos( wp_json_encode( $args['tax_query'] ?? [] ), '"terms":["outofstock"],"operator":"NOT IN"' );
 		foreach ( $GLOBALS['wc_products'] as $id => $p ) {
+			if ( $no_stock && ! $p->in_stock ) {
+				continue;
+			}
 			if ( 'variation' !== $p->type ) {
 				$this->posts[] = $GLOBALS['wp_posts'][ $id ] ?? new WP_Post( $id, 'product' );
 			}

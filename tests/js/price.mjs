@@ -13,6 +13,17 @@ const wait = ( ms ) => new Promise( ( r ) => setTimeout( r, ms ) );
 const flush = async () => { for ( let i = 0; i < 8; i++ ) { await wait( 0 ); } };
 
 // مارکاپ واقعی سرور: ۱۲۰ تا ۶۹۰ هزار تومان، گام ۱۰
+// همان ویجت وقتی برند «یونیتی» انتخاب شده: فقط محصول ۸۰۲ و ۸۰۳ (۳۵۰ تا ۶۸۵ هزار)
+const narrowed = execFileSync( 'php', [ '-r', `
+	require '${ root }tests/bootstrap.php';
+	foreach ( glob( '${ root }tests/unit/*.php' ) as $f ) { require_once $f; }
+	wp_reset_test_state();
+	pr_fixture();
+	unset( $GLOBALS['wc_products'][801], $GLOBALS['wc_prices'][801] );
+	$GLOBALS['wp_pagenum_base'] = 'https://shop.test/shop/';
+	echo pr_render();
+` ], { encoding: 'utf8' } );
+
 const widget = execFileSync( 'php', [ '-r', `
 	require '${ root }tests/bootstrap.php';
 	foreach ( glob( '${ root }tests/unit/*.php' ) as $f ) { require_once $f; }
@@ -123,6 +134,30 @@ const tests = {
 		t.q( 'form.tk-pr' ).dispatchEvent( new t.w.Event( 'submit', { cancelable: true } ) );
 		await flush();
 		assert.equal( new URL( t.calls[ 0 ] ).searchParams.get( 'min_price' ), '250000' );
+	},
+
+	async 'another filter changes the list: the price bar gets its new bounds by itself'() {
+		const page = ( pr, items ) => `<html><body><div class="elementor-element elementor-widget" data-id="f1"><form class="tk-pf" data-tk-sync="archive"><button id="brand" type="button">یونیتی</button></form></div><div class="elementor-element elementor-widget" data-id="pr1">${ pr }</div><div class="elementor-element elementor-widget elementor-widget-jet-listing-grid" data-id="g1">${ items }</div></body></html>`;
+		const url = 'https://shop.test/shop/';
+		const dom = new JSDOM( page( widget, '<div class="jet-listing-grid__item">a</div>' ), { runScripts: 'outside-only', pretendToBeVisual: true, url, virtualConsole: new VirtualConsole() } );
+		const w = dom.window;
+		w.fetch = () => Promise.resolve( { ok: true, text: () => Promise.resolve( page( narrowed, '<div class="jet-listing-grid__item">b</div>' ) ) } );
+		w.scrollTo = () => {};
+		w.eval( loop );
+		w.eval( price );
+		w.tektoPriceFilter.init();
+		w.document.querySelector( '.tk-pr .tk-pf__head' ).click(); // کاربر بستش
+		assert.equal( w.document.querySelector( '.tk-pr__thumb--min' ).min, '120' );
+
+		w.tektoLoop.load( w.document.querySelector( '#brand' ), { query: 'archive', url: url + '?pf_product_brand=40', history: 'push', direction: 'after' } );
+		await flush();
+		const min = w.document.querySelector( '.tk-pr__thumb--min' );
+		assert.equal( min.min, '350', 'new lower end' );
+		assert.equal( w.document.querySelector( '.tk-pr__thumb--max' ).max, '685', 'new upper end (finer step for a narrower range)' );
+		assert.equal( w.document.querySelector( '.tk-pr__lo' ).textContent, '۳۵۰ هزار تومان' );
+		assert.equal( w.document.querySelector( '.tk-pr__input--min' ).value, '۳۵۰' );
+		assert.ok( w.document.querySelector( 'form.tk-pr' ).tektoPrice, 'new widget is live' );
+		assert.equal( w.document.querySelector( '.tk-pr .tk-pf__group' ).classList.contains( 'is-open' ), false, 'stays closed as the user left it' );
 	},
 
 	async 'number helpers'() {

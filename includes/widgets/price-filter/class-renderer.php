@@ -27,7 +27,7 @@ final class Renderer {
 	public static function values( Config $c, bool $editing ): array {
 		[ $raw_min, $raw_max ] = 'fixed' === $c->bounds && $c->fixed_max > $c->fixed_min
 			? [ $c->fixed_min * $c->unit, $c->fixed_max * $c->unit ]
-			: List_Price::bounds();
+			: List_Price::bounds( $c->in_stock );
 		$empty = $raw_max <= 0;
 		if ( $empty && $editing ) {
 			[ $raw_min, $raw_max ] = [ 0, 700 * $c->unit ]; // پیش‌نمایش طرح
@@ -39,11 +39,13 @@ final class Renderer {
 		$min  = floor( $min / $step ) * $step;
 		$max  = max( $min + $step, ceil( $max / $step ) * $step );
 
+		// انتخاب قبلی روی دو سرِ تازه (بعد از فیلتر دیگر): بیرون‌زده‌ها به لبه
+		// می‌چسبند؛ انتخابی که کل بازهٔ تازه را می‌پوشاند یعنی «بدون محدودیت»
 		$req = List_Price::requested();
 		$lo  = null !== ( $req[0] ?? null ) ? max( $min, min( $max, $req[0] / $c->unit ) ) : $min;
 		$hi  = null !== ( $req[1] ?? null ) ? max( $min, min( $max, $req[1] / $c->unit ) ) : $max;
 
-		return [ 'min' => $min, 'max' => $max, 'lo' => min( $lo, $hi ), 'hi' => max( $lo, $hi ), 'step' => $step, 'empty' => $empty && ! $editing ];
+		return [ 'min' => $min, 'max' => $max, 'lo' => min( $lo, $hi ), 'hi' => max( $lo, $hi ), 'step' => $step, 'empty' => $empty && ! $editing, 'filtered' => min( $lo, $hi ) > $min || max( $lo, $hi ) < $max ];
 	}
 
 	public static function number( float $n, bool $persian ): string {
@@ -70,8 +72,8 @@ final class Renderer {
 			'remember'=> $c->remember,
 			'uid'     => $uid,
 		];
-		$open  = 'closed' !== $c->state || null !== List_Price::requested();
-		$group = 'tk-pf__group' . ( $open ? ' is-open' : '' ) . ( 'closed_mobile' === $c->state && null === List_Price::requested() ? ' is-closed-mobile' : '' ) . ( $c->collapsible ? '' : ' is-static' );
+		$open  = 'closed' !== $c->state || $v['filtered'];
+		$group = 'tk-pf__group' . ( $open ? ' is-open' : '' ) . ( 'closed_mobile' === $c->state && ! $v['filtered'] ? ' is-closed-mobile' : '' ) . ( $c->collapsible ? '' : ' is-static' );
 
 		$html  = '<form class="tk-pf tk-pr tk-pf--apply-' . esc_attr( $c->apply ) . '" method="get" action="' . esc_url( strtok( (string) get_pagenum_link( 1, false ), '?' ) ) . '" data-tk-pr="' . esc_attr( (string) wp_json_encode( $data ) ) . '" data-tk-sync="' . esc_attr( $c->key() ) . '">';
 		$html .= '<section class="' . esc_attr( $group ) . '" data-key="price">';

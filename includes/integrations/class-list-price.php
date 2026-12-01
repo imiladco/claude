@@ -85,14 +85,21 @@ final class List_Price {
 
 	/**
 	 * کمترین و بیشترین قیمتِ محصولاتِ همین فهرست با همهٔ شرط‌های دیگر
-	 * (جز قیمت)؛ برای دو سر نوار. کش تا تغییر محصولات.
+	 * (دستهٔ صفحه، جستجو، دسته‌ها، برند… جز خودِ قیمت)؛ برای دو سر نوار.
+	 * با هر فیلتر تازه دوباره حساب می‌شود (کش جدا برای هر ترکیب، تا تغییر
+	 * محصولات).
 	 *
+	 * @param bool $in_stock فقط محصولات موجود (ناموجودِ گران نوار را کش ندهد)
 	 * @return array{0:float,1:float}
 	 */
-	public static function bounds(): array {
+	public static function bounds( bool $in_stock = true ): array {
 		global $wpdb;
 		$args = Term_Facets::base_args( '' );
 		unset( $args[ self::VAR ] ); // دو سر نوار بدون شرط قیمتِ خودش
+		if ( $in_stock ) {
+			$args['tax_query'][] = [ 'taxonomy' => 'product_visibility', 'field' => 'name', 'terms' => [ 'outofstock' ], 'operator' => 'NOT IN' ];
+			$args['tax_query']['relation'] = 'AND';
+		}
 		$key = 'tk_pr_' . md5( wp_json_encode( [ $args, get_option( 'tk_pf_cache_ver', '1' ) ] ) );
 		$hit = get_transient( $key );
 		if ( is_array( $hit ) ) {

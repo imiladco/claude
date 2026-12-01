@@ -117,3 +117,24 @@ test( 'price widget markup: like the design, synced, accessible', function () {
 	T::eq( '', pr_render() );
 	T::contains( 'max="700"', pr_render( [], true ) );
 } );
+
+
+test( 'price bounds: in-stock products only (option), selection covering the range = no limit', function () {
+	pr_fixture();
+	new WP_Post( 804, 'product', [ 'post_title' => 'ناموجود گران' ] );
+	new WC_Product( 804, [ 'status' => 'publish', 'in_stock' => false ] );
+	$GLOBALS['wc_prices'][804] = [ 9000000, 9000000 ];
+
+	T::eq( [ 120000.0, 685000.0 ], List_Price::bounds( true ), 'an expensive out-of-stock product does not stretch the bar' );
+	T::eq( [ 120000.0, 9000000.0 ], List_Price::bounds( false ) );
+	T::eq( 690.0, Renderer::values( Config::from_settings( [] ), false )['max'] );
+	T::eq( 9000.0, Renderer::values( Config::from_settings( [ 'in_stock' => '' ] ), false )['max'] );
+
+	// انتخاب قبلی ۱۰۰ تا ۸۰۰ هزار، بعد از فیلتر دیگر بازه ۱۲۰ تا ۶۹۰ شد: یعنی «بدون محدودیت»
+	$_GET = [ 'min_price' => '100000', 'max_price' => '800000' ];
+	$v = Renderer::values( Config::from_settings( [] ), false );
+	T::eq( [ 120.0, 690.0 ], [ $v['lo'], $v['hi'] ] );
+	T::false( $v['filtered'] );
+	$_GET = [ 'min_price' => '300000' ];
+	T::true( Renderer::values( Config::from_settings( [] ), false )['filtered'] );
+} );
