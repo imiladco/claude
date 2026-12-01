@@ -138,3 +138,35 @@ test( 'price bounds: in-stock products only (option), selection covering the ran
 	$_GET = [ 'min_price' => '300000' ];
 	T::true( Renderer::values( Config::from_settings( [] ), false )['filtered'] );
 } );
+
+
+test( 'price units follow the store currency: letters and zeros always match the product prices', function () {
+	T::eq( [ 'تومان', 1 ], Config::currency() );
+	T::eq( 'هزار تومان', Config::from_settings( [] )->label_suffix );
+
+	$GLOBALS['wc_settings']['code']   = 'IRR';
+	$GLOBALS['wc_settings']['symbol'] = 'ریال';
+	T::eq( 'هزار ریال', Config::from_settings( [] )->label_suffix, 'rial store: «thousand rial», not «thousand toman»' );
+	T::eq( 'ریال', Config::from_settings( [ 'unit' => '1' ] )->input_suffix );
+
+	$GLOBALS['wc_settings']['code']   = 'IRHT';
+	$GLOBALS['wc_settings']['symbol'] = 'هزار تومان';
+	T::eq( [ 'تومان', 1000 ], Config::currency() );
+	T::eq( 'هزار تومان', Config::from_settings( [ 'unit' => '1' ] )->label_suffix, 'prices already in thousand toman' );
+	T::eq( 'میلیون تومان', Config::from_settings( [] )->label_suffix, '× 1000 of thousand toman = million toman' );
+
+	$GLOBALS['wc_settings']['code']   = 'USD';
+	$GLOBALS['wc_settings']['symbol'] = '&#36;';
+	T::eq( '$', Config::from_settings( [ 'unit' => '1' ] )->label_suffix );
+
+	// مدیر سایت: دو سر نوار به شکل قیمت فروشگاه و به شکل نوار، کنار هم
+	$GLOBALS['wc_settings']['code']   = 'IRT';
+	$GLOBALS['wc_settings']['symbol'] = 'تومان';
+	pr_fixture();
+	$GLOBALS['wp_current_caps'] = [ 'edit_theme_options' ];
+	$html = pr_render();
+	T::contains( 'tk-pr-why', $html );
+	T::contains( '120,000 تومان تا 690,000 تومان — در نوار: ۱۲۰ هزار تومان تا ۶۹۰ هزار تومان', $html );
+	unset( $GLOBALS['wp_current_caps'] );
+	T::not_contains( 'tk-pr-why', pr_render(), 'visitors never see it' );
+} );

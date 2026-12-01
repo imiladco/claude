@@ -84,7 +84,9 @@ function wc_get_price_to_display( $product, $args ) {
 function wc_get_price_decimals() { return $GLOBALS['wc_settings']['decimals']; }
 function wc_get_price_decimal_separator() { return $GLOBALS['wc_settings']['decimal_sep']; }
 function wc_get_price_thousand_separator() { return $GLOBALS['wc_settings']['thousand_sep']; }
-function get_woocommerce_currency_symbol() { return $GLOBALS['wc_settings']['symbol']; }
+function get_woocommerce_currency_symbol( $code = '' ) { return $GLOBALS['wc_settings']['symbol']; }
+function get_woocommerce_currency() { return $GLOBALS['wc_settings']['code'] ?? 'IRT'; }
+function wc_price( $n ) { return number_format( (float) $n ) . ' ' . $GLOBALS['wc_settings']['symbol']; }
 
 /* ---------- جت‌انجین ---------- */
 

@@ -23,8 +23,11 @@ final class Config {
 	/** @var string open | closed | closed_mobile */
 	public $state = 'open';
 
-	/** واحد نمایش: ۱ (تومان)، ۱۰۰۰ (هزار)، ۱۰۰۰۰۰۰ (میلیون) */
+	/** ضریب نمایش نسبت به «واحد ذخیرهٔ قیمت در فروشگاه»: ۱، ۱۰۰۰، ۱۰۰۰۰۰۰ */
 	public $unit = 1000;
+	/** نام واحد پول فروشگاه بدون «هزار» (تومان، ریال، $…) و ضریبِ «هزار» خودش */
+	public $currency = '';
+	public $currency_factor = 1;
 	public $label_suffix = '';
 	public $input_suffix = '';
 	public $from_label = '';
@@ -66,8 +69,10 @@ final class Config {
 		$c->collapsible = $on( 'collapsible', true );
 		$c->state       = in_array( $s['state'] ?? '', [ 'closed', 'closed_mobile' ], true ) ? $s['state'] : 'open';
 
-		$c->unit         = in_array( (int) ( $s['unit'] ?? 1000 ), [ 1, 1000, 1000000 ], true ) ? (int) ( $s['unit'] ?? 1000 ) : 1000;
-		$auto            = [ 1 => __( 'تومان', 'tekto-core' ), 1000 => __( 'هزار تومان', 'tekto-core' ), 1000000 => __( 'میلیون تومان', 'tekto-core' ) ][ $c->unit ];
+		$c->unit = in_array( (int) ( $s['unit'] ?? 1000 ), [ 1, 1000, 1000000 ], true ) ? (int) ( $s['unit'] ?? 1000 ) : 1000;
+		[ $c->currency, $c->currency_factor ] = self::currency();
+		// «هزار/میلیون» + همان واحدی که کنار قیمت‌های فروشگاه است؛ صفرها و حروف یکی
+		$auto            = self::unit_label( $c->unit * $c->currency_factor, $c->currency );
 		$c->label_suffix = $text( 'label_suffix', $auto );
 		$c->input_suffix = $text( 'input_suffix', $auto );
 		$c->from_label   = $text( 'from_label', __( 'از قیمت :', 'tekto-core' ) );
@@ -104,5 +109,36 @@ final class Config {
 		$nice = $frac <= 1 ? 1 : ( $frac <= 2 ? 2 : ( $frac <= 5 ? 5 : 10 ) );
 
 		return max( 1, $nice * $pow );
+	}
+
+	/**
+	 * واحد پول فروشگاه: [نام بدون «هزار»، ضریب]. «هزار تومان» (IRHT) و
+	 * «هزار ریال» (IRHR) ووکامرس فارسی: نام تومان/ریال با ضریب ۱۰۰۰.
+	 *
+	 * @return array{0:string,1:int}
+	 */
+	public static function currency(): array {
+		$code   = function_exists( 'get_woocommerce_currency' ) ? (string) get_woocommerce_currency() : 'IRT';
+		$symbol = function_exists( 'get_woocommerce_currency_symbol' ) ? trim( wp_strip_all_tags( html_entity_decode( (string) get_woocommerce_currency_symbol( $code ), ENT_QUOTES, 'UTF-8' ) ) ) : '';
+		$known  = [
+			'IRT'  => [ __( 'تومان', 'tekto-core' ), 1 ],
+			'IRR'  => [ __( 'ریال', 'tekto-core' ), 1 ],
+			'IRHT' => [ __( 'تومان', 'tekto-core' ), 1000 ],
+			'IRHR' => [ __( 'ریال', 'tekto-core' ), 1000 ],
+		];
+		if ( isset( $known[ $code ] ) ) {
+			// نمادی که مدیر سایت گذاشته (مثلاً «تومان» با فاصلهٔ دیگر) بر نام پیش‌فرض مقدم است
+			$name = '' !== $symbol ? trim( str_replace( [ 'هزار', 'هزار' ], '', $symbol ) ) : '';
+			return [ '' !== $name ? $name : $known[ $code ][0], $known[ $code ][1] ];
+		}
+
+		return [ '' !== $symbol ? $symbol : $code, 1 ];
+	}
+
+	/** «هزار تومان»، «میلیون ریال»… برای ضریب کلِ نسبت به واحد پایه */
+	public static function unit_label( int $factor, string $currency ): string {
+		$words = [ 1 => '', 1000 => __( 'هزار', 'tekto-core' ), 1000000 => __( 'میلیون', 'tekto-core' ), 1000000000 => __( 'میلیارد', 'tekto-core' ) ];
+
+		return trim( ( $words[ $factor ] ?? '' ) . ' ' . $currency );
 	}
 }

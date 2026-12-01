@@ -61,8 +61,8 @@ class Price_Filter extends Widget_Base {
 			'label'       => esc_html__( 'واحد نمایش', 'tekto-core' ),
 			'type'        => Controls_Manager::SELECT,
 			'default'     => '1000',
-			'options'     => [ '1' => esc_html__( 'تومان (همان قیمت فروشگاه)', 'tekto-core' ), '1000' => esc_html__( 'هزار تومان (طرح)', 'tekto-core' ), '1000000' => esc_html__( 'میلیون تومان', 'tekto-core' ) ],
-			'description' => esc_html__( 'قیمت‌های فروشگاه بر این عدد تقسیم می‌شوند؛ «۷۰۰» با هزار تومان یعنی ۷۰۰٬۰۰۰.', 'tekto-core' ),
+			'options'     => [ '1' => esc_html__( 'همان واحد فروشگاه (مثلاً تومان)', 'tekto-core' ), '1000' => esc_html__( 'هزار (طرح: «هزار تومان»)', 'tekto-core' ), '1000000' => esc_html__( 'میلیون', 'tekto-core' ) ],
+			'description' => esc_html__( 'نسبت به واحد پول فروشگاه (ووکامرس › تنظیمات › واحد پول): اگر فروشگاه به ریال است، «هزار ریال» نمایش داده می‌شود؛ حروف و صفرها همیشه با قیمت محصولات یکی است.', 'tekto-core' ),
 			'separator'   => 'before',
 		] );
 		$this->add_control( 'label_suffix', [ 'label' => esc_html__( 'واحد زیر نوار', 'tekto-core' ), 'type' => Controls_Manager::TEXT, 'placeholder' => esc_html__( 'خالی = طبق واحد', 'tekto-core' ) ] );
@@ -209,6 +209,25 @@ class Price_Filter extends Widget_Base {
 			$chevron = Icons::wrap( Icons::inner( Icons::type( $s['chevron_icon_type'] ?? Icons::DESIGN ), is_array( $s['chevron_icon'] ?? null ) ? $s['chevron_icon'] : [], 'chevron-down' ) ?: Icons::design( 'chevron-down' ), 'tk-pf__chevron-icon' );
 
 			echo Renderer::render( $c, $v, $this->get_id(), $chevron, self::kept( $_GET ) ); // phpcs:ignore WordPress.Security.EscapeOutput, WordPress.Security.NonceVerification.Recommended -- Renderer escapes; read-only.
+
+			// فقط مدیر سایت: واحد فروشگاه و دو سر نوار به همان شکلی که کنار محصولات دیده می‌شود
+			if ( ! $this->is_edit_mode() && function_exists( 'current_user_can' ) && current_user_can( 'edit_theme_options' ) && function_exists( 'wc_price' ) ) {
+				$shop = static function ( float $n ) {
+					return trim( wp_strip_all_tags( html_entity_decode( (string) wc_price( $n ), ENT_QUOTES, 'UTF-8' ) ) );
+				};
+				printf(
+					'<div class="tk-editor-notice tk-pr-why" role="note"><strong>%s</strong> %s</div>',
+					esc_html__( 'فیلتر قیمت (فقط مدیر سایت می‌بیند):', 'tekto-core' ),
+					esc_html( sprintf(
+						/* translators: 1: min in shop format, 2: max in shop format, 3: min in filter, 4: max in filter */
+						__( 'ارزان‌ترین و گران‌ترینِ این فهرست در فروشگاه: %1$s تا %2$s — در نوار: %3$s تا %4$s.', 'tekto-core' ),
+						$shop( $v['min'] * $c->unit ),
+						$shop( $v['max'] * $c->unit ),
+						Renderer::number( $v['min'], $c->persian ) . ' ' . $c->label_suffix,
+						Renderer::number( $v['max'], $c->persian ) . ' ' . $c->label_suffix
+					) )
+				);
+			}
 		} catch ( \Throwable $e ) {
 			if ( defined( 'WP_DEBUG' ) && WP_DEBUG ) {
 				error_log( 'Tekto Core price filter: ' . $e->getMessage() . ' @ ' . $e->getFile() . ':' . $e->getLine() ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions
