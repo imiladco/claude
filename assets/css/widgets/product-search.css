@@ -1,0 +1,130 @@
+/**
+ * «جستجوی محصول» (.tk-ps) — پیش‌فرض‌ها از طرح فروشگاه تکتو.
+ */
+
+.tk-ps {
+	--tk-ps-icon-order: 3;
+
+	position: relative;
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	box-sizing: border-box;
+	min-height: 72px;
+	margin: 0;
+	padding: 0 24px;
+	border: 1px solid #e7e4e7;
+	border-radius: 12px;
+	background: #fff;
+	transition: border-color .2s, box-shadow .2s, background-color .2s;
+}
+
+.tk-ps:focus-within {
+	border-color: #c9c2c9;
+	box-shadow: 0 0 0 3px rgba(255, 73, 26, .08);
+}
+
+.tk-ps .tk-ps__label,
+.tk-ps .tk-ps__status {
+	position: absolute !important;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+
+.tk-ps .tk-ps__input,
+.tk-ps .tk-ps__input:focus {
+	flex: 1 1 auto;
+	order: 1;
+	min-width: 0;
+	height: auto;
+	margin: 0;
+	padding: 8px 0;
+	border: 0;
+	border-radius: 0;
+	background: transparent;
+	box-shadow: none;
+	color: #0c090c;
+	font: inherit;
+	font-size: 15px;
+	line-height: 1.6;
+	outline: none;
+	-webkit-appearance: none;
+	appearance: none;
+}
+
+.tk-ps .tk-ps__input::placeholder {
+	color: #a69ca7;
+	opacity: 1;
+}
+
+/* دکمهٔ پاک کردن خودِ مرورگر؛ دکمهٔ خودمان را داریم */
+.tk-ps .tk-ps__input::-webkit-search-cancel-button,
+.tk-ps .tk-ps__input::-webkit-search-decoration {
+	-webkit-appearance: none;
+}
+
+.tk-ps .tk-ps__submit,
+.tk-ps .tk-ps__submit:hover,
+.tk-ps .tk-ps__submit:focus,
+.tk-ps .tk-ps__clear,
+.tk-ps .tk-ps__clear:hover,
+.tk-ps .tk-ps__clear:focus {
+	display: inline-flex;
+	flex: 0 0 auto;
+	align-items: center;
+	justify-content: center;
+	margin: 0;
+	padding: 4px;
+	border: 0;
+	border-radius: 6px;
+	background: none;
+	box-shadow: none;
+	color: #0c090c;
+	cursor: pointer;
+	transition: color .2s, opacity .2s;
+}
+
+.tk-ps .tk-ps__submit {
+	order: var(--tk-ps-icon-order);
+}
+
+.tk-ps .tk-ps__clear {
+	order: 2;
+	color: #a69ca7;
+}
+
+.tk-ps .tk-ps__clear[hidden] {
+	display: none;
+}
+
+.tk-ps .tk-ps__icon {
+	font-size: 24px;
+}
+
+.tk-ps .tk-ps__clear-icon {
+	font-size: 18px;
+}
+
+.tk-ps :is(.tk-ps__submit, .tk-ps__clear):focus-visible {
+	outline: 2px solid #ff491a;
+	outline-offset: 2px;
+}
+
+/* در حال جستجو: آیکون کمی کم‌رنگ */
+.tk-ps.is-busy .tk-ps__submit {
+	opacity: .45;
+}
+
+@media (max-width: 767px) {
+	.tk-ps {
+		min-height: 56px;
+		padding: 0 16px;
+	}
+
+	.tk-ps .tk-ps__input {
+		font-size: 16px; /* iOS زوم نکند */
+	}
+}

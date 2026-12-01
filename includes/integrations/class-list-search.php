@@ -1,0 +1,203 @@
+<?php
+namespace Tekto_Core\Integrations;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/**
+ * جست‌وجوی داخل فهرست — پارامتر ?keyword= روی همان نشانیِ فهرست.
+ *
+ * عمداً جست‌وجوی خودِ وردپرس (?s=) نیست: s نوع صفحه را «نتایج جست‌وجو»
+ * می‌کند (قالب، دسته و شرط‌های قالب آرشیو از دست می‌روند). keyword فقط یک
+ * شرط دیگر روی همان کوئری است، پس در دسته فقط محصولات همان دسته و با همهٔ
+ * فیلترهای دیگر نشانی (مرتب‌سازی، قیمت، موجودی…) «و» می‌شود.
+ *
+ *  - کوئری اصلی محصولات (فروشگاه، دسته، برچسب، ویژگی — wc_query=product_query)
+ *  - Loop Grid المنتور با Query ID (Loop_Filter)
+ *  - کوئری Query Builder جت‌انجین (List_Source)
+ *
+ * تطبیق: همهٔ کلمه‌ها در عنوان (یکدست: ي/ی، ك/ک، نیم‌فاصله، ارقام فارسی/
+ * لاتین)، یا کل عبارت در SKU محصول/گونه. نتیجه‌هایی که کل عبارت در عنوانشان
+ * است اول می‌آیند (مگر مرتب‌سازی انتخاب شده باشد).
+ */
+final class List_Search {
+
+	public const PARAM = 'keyword';
+	public const VAR   = 'tk_search';
+	public const MAX   = 80;
+
+	public static function hook(): void {
+		add_action( 'pre_get_posts', [ self::class, 'main_query' ], 20 );
+		add_filter( 'posts_search', [ self::class, 'where' ], 20, 2 );
+		add_filter( 'posts_search_orderby', [ self::class, 'orderby' ], 20, 2 );
+		add_filter( 'posts_orderby', [ self::class, 'relevance' ], 20, 2 );
+		add_filter( 'wp_robots', [ self::class, 'robots' ] );
+	}
+
+	/** عبارت درخواست (پاک‌شده، حداکثر MAX نویسه) */
+	public static function requested(): string {
+		$raw = isset( $_GET[ self::PARAM ] ) && is_scalar( $_GET[ self::PARAM ] ) ? wp_unslash( (string) $_GET[ self::PARAM ] ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended, WordPress.Security.ValidatedSanitizedInput -- read-only filter, sanitized below.
+		$raw = trim( preg_replace( '/\s+/u', ' ', wp_strip_all_tags( $raw ) ) );
+
+		return function_exists( 'mb_substr' ) ? mb_substr( $raw, 0, self::MAX ) : substr( $raw, 0, self::MAX );
+	}
+
+	/** کوئری اصلی فهرست محصولات (هر صفحهٔ آرشیو ووکامرس) */
+	public static function main_query( $query ): void {
+		if ( ! is_object( $query ) || ! method_exists( $query, 'is_main_query' ) || ! $query->is_main_query() || is_admin() ) {
+			return;
+		}
+		$term = self::requested();
+		if ( '' !== $term && self::is_product_list( $query ) ) {
+			self::apply( $query, $term );
+		}
+	}
+
+	public static function is_product_list( $query ): bool {
+		if ( 'product_query' === $query->get( 'wc_query' ) ) {
+			return true;
+		}
+		$type = $query->get( 'post_type' );
+		if ( 'product' === $type || ( is_array( $type ) && in_array( 'product', $type, true ) ) ) {
+			return true;
+		}
+		$taxonomies = function_exists( 'get_object_taxonomies' ) ? (array) get_object_taxonomies( 'product' ) : [];
+
+		return $taxonomies && method_exists( $query, 'is_tax' ) && $query->is_tax( $taxonomies );
+	}
+
+	/** شرط جست‌وجو روی یک کوئری (WP_Query یا هر شیئی با set) */
+	public static function apply( $query, string $term ): void {
+		if ( '' === $term || ! is_object( $query ) || ! method_exists( $query, 'set' ) ) {
+			return;
+		}
+		$query->set( self::VAR, $term );
+		$query->set( 'paged', max( 1, (int) $query->get( 'paged' ) ) );
+	}
+
+	/* ---------------- SQL ---------------- */
+
+	/** @param \WP_Query $query */
+	public static function where( $search, $query ) {
+		$term = is_object( $query ) ? (string) $query->get( self::VAR ) : '';
+		if ( '' === $term ) {
+			return $search;
+		}
+		$sql = self::sql( $term, self::is_products( $query ) );
+
+		return '' !== $sql ? (string) $search . ' AND ' . $sql : $search;
+	}
+
+	/** WP جست‌وجوی خودش را با «مرتب‌سازی مرتبط» نمی‌خواهد؛ ما خودمان */
+	public static function orderby( $orderby, $query ) {
+		return is_object( $query ) && '' !== (string) $query->get( self::VAR ) ? '' : $orderby;
+	}
+
+	/** کل عبارت در عنوان = اول؛ فقط وقتی کاربر مرتب‌سازی انتخاب نکرده */
+	public static function relevance( $orderby, $query ) {
+		global $wpdb;
+		$term = is_object( $query ) ? (string) $query->get( self::VAR ) : '';
+		if ( '' === $term || isset( $_GET['orderby'] ) || ! isset( $wpdb ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+			return $orderby;
+		}
+		$like  = '%' . $wpdb->esc_like( self::normalize( $term ) ) . '%';
+		$first = $wpdb->prepare( 'CASE WHEN ' . self::title_expr() . ' LIKE %s THEN 0 ELSE 1 END', $like ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- expression built from constants.
+
+		return $first . ( '' !== trim( (string) $orderby ) ? ', ' . $orderby : '' );
+	}
+
+	private static function is_products( $query ): bool {
+		$type = $query->get( 'post_type' );
+
+		return 'product_query' === $query->get( 'wc_query' ) || 'product' === $type || ( is_array( $type ) && in_array( 'product', $type, true ) ) || ( '' === $type && self::is_product_list( $query ) );
+	}
+
+	/**
+	 * شرط کامل: (همهٔ کلمه‌ها در عنوانِ یکدست‌شده) یا (عبارت در SKU).
+	 * هر کلمه با هر دو شکل ارقامش (۱۱۷ / 117).
+	 */
+	public static function sql( string $term, bool $products ): string {
+		global $wpdb;
+		if ( ! isset( $wpdb ) ) {
+			return '';
+		}
+		$words = self::words( $term );
+		if ( ! $words ) {
+			return '';
+		}
+
+		$title = self::title_expr();
+		$all   = [];
+		foreach ( $words as $word ) {
+			$any = [];
+			foreach ( self::variants( $word ) as $v ) {
+				$any[] = $wpdb->prepare( "{$title} LIKE %s", '%' . $wpdb->esc_like( $v ) . '%' ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+			}
+			$all[] = '(' . implode( ' OR ', $any ) . ')';
+		}
+		$sql = '(' . implode( ' AND ', $all ) . ')';
+
+		if ( $products ) {
+			$sku = trim( $term );
+			if ( self::len( $sku ) >= 2 ) {
+				$like  = '%' . $wpdb->esc_like( $sku ) . '%';
+				$table = $wpdb->prefix . 'wc_product_meta_lookup';
+				// SKU خود محصول یا یکی از گونه‌هایش (جدول ایندکس‌دار ووکامرس)
+				$sql = '(' . $sql . $wpdb->prepare( " OR {$wpdb->posts}.ID IN ( SELECT product_id FROM {$table} WHERE sku LIKE %s ) OR {$wpdb->posts}.ID IN ( SELECT v.post_parent FROM {$wpdb->posts} v INNER JOIN {$table} l ON l.product_id = v.ID WHERE v.post_type = 'product_variation' AND l.sku LIKE %s )", $like, $like ) . ')'; // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+			}
+		}
+
+		return $sql;
+	}
+
+	/** عنوان یکدست در SQL: بدون نیم‌فاصله و کشیده، ي→ی، ك→ک */
+	private static function title_expr(): string {
+		global $wpdb;
+		$col = "{$wpdb->posts}.post_title";
+		foreach ( [ "\u{200C}" => '', 'ـ' => '', 'ي' => 'ی', 'ى' => 'ی', 'ك' => 'ک' ] as $from => $to ) {
+			$col = "REPLACE({$col}, '{$from}', '{$to}')";
+		}
+
+		return $col;
+	}
+
+	/* ---------------- متن ---------------- */
+
+	public static function normalize( string $text ): string {
+		$text = strtr( $text, [ "\u{200C}" => '', 'ـ' => '', 'ي' => 'ی', 'ى' => 'ی', 'ك' => 'ک', 'ة' => 'ه', 'أ' => 'ا', 'إ' => 'ا' ] );
+
+		return trim( preg_replace( '/\s+/u', ' ', $text ) );
+	}
+
+	/** @return string[] کلمه‌های یکتا (حداکثر ۶) */
+	public static function words( string $term ): array {
+		$words = array_values( array_unique( array_filter( explode( ' ', self::normalize( $term ) ), static function ( $w ) {
+			return '' !== $w;
+		} ) ) );
+
+		return array_slice( $words, 0, 6 );
+	}
+
+	/** کلمه با ارقام فارسی و لاتین */
+	public static function variants( string $word ): array {
+		$fa  = strtr( $word, [ '0' => '۰', '1' => '۱', '2' => '۲', '3' => '۳', '4' => '۴', '5' => '۵', '6' => '۶', '7' => '۷', '8' => '۸', '9' => '۹' ] );
+		$en  = strtr( $word, [ '۰' => '0', '۱' => '1', '۲' => '2', '۳' => '3', '۴' => '4', '۵' => '5', '۶' => '6', '۷' => '7', '۸' => '8', '۹' => '9', '٠' => '0', '١' => '1', '٢' => '2', '٣' => '3', '٤' => '4', '٥' => '5', '٦' => '6', '٧' => '7', '٨' => '8', '٩' => '9' ] );
+
+		return array_values( array_unique( [ $word, $fa, $en ] ) );
+	}
+
+	private static function len( string $s ): int {
+		return function_exists( 'mb_strlen' ) ? mb_strlen( $s ) : strlen( $s );
+	}
+
+	/** نتیجهٔ جست‌وجو صفحهٔ تکراریِ آرشیو است؛ ایندکس نشود (لینک‌ها دنبال شوند) */
+	public static function robots( $robots ) {
+		if ( '' !== self::requested() ) {
+			$robots['noindex'] = true;
+			$robots['follow']  = true;
+		}
+
+		return $robots;
+	}
+}

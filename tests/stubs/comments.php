@@ -143,6 +143,7 @@ function wp_is_post_autosave( $id ) { return false; }
 /** فقط کوئری فهرست عنوان محصولات */
 class TK_Test_WPDB {
 	public $posts = 'wp_posts';
+	public $prefix = 'wp_';
 	public $queries = 0;
 	public function get_results( $sql ) {
 		$this->queries++;
@@ -155,6 +156,15 @@ class TK_Test_WPDB {
 		return $rows;
 	}
 	public function esc_like( $t ) { return addcslashes( $t, '_%\\' ); }
-	public function prepare( $q, ...$a ) { return $q; }
+	public function prepare( $q, ...$a ) {
+		if ( isset( $a[0] ) && is_array( $a[0] ) ) { $a = $a[0]; }
+		$i = 0;
+		return preg_replace_callback( '/%[sd]/', function ( $m ) use ( &$i, $a ) { $v = $a[ $i++ ] ?? ''; return '%d' === $m[0] ? (string) (int) $v : "'" . addslashes( (string) $v ) . "'"; }, $q );
+	}
 }
 function current_user_can( $cap, ...$a ) { return in_array( $cap, $GLOBALS['wp_current_caps'] ?? [], true ); }
+
+/* ---------- جستجوی محصول ---------- */
+function is_shop() { return ! empty( $GLOBALS['wp_is']['shop'] ); }
+function is_product_taxonomy() { return ! empty( $GLOBALS['wp_is']['product_taxonomy'] ); }
+function is_admin() { return ! empty( $GLOBALS['wp_is']['admin'] ); }

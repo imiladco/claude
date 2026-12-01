@@ -38,6 +38,7 @@ final class Widgets_Manager {
 		Widgets\Reviews\Reviews::class               => [],
 		Widgets\Reviews_Summary\Reviews_Summary::class => [],
 		Widgets\Suggest\Suggest::class               => [],
+		Widgets\Product_Search\Product_Search::class => [],
 	];
 
 	public function hook(): void {

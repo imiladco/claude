@@ -210,7 +210,7 @@ function in_the_loop() { return false; }
 function user_trailingslashit( $p ) { return rtrim( $p, '/' ) . '/'; }
 function wp_get_document_title() { return 'عنوان صفحه'; }
 function get_query_var( $var ) { return $GLOBALS['wp_query_vars'][ $var ] ?? ''; }
-function get_pagenum_link( $n ) { return 'https://shop.test/page/' . $n . '/'; }
+function get_pagenum_link( $n, $escape = true ) { $base = $GLOBALS['wp_pagenum_base'] ?? 'https://shop.test/'; $q = $_GET ? '?' . http_build_query( $_GET ) : ''; return 1 === (int) $n && isset( $GLOBALS['wp_pagenum_base'] ) ? $base . $q : 'https://shop.test/page/' . $n . '/'; }
 function home_url( $path = '' ) { return 'https://shop.test' . $path; }
 function get_bloginfo( $what ) { return 'name' === $what ? 'تکتو' : ''; }
 function get_the_title( $post ) { $p = is_object( $post ) ? $post : get_post( $post ); return $p ? (string) $p->post_title : ''; }
@@ -263,6 +263,8 @@ function wp_reset_test_state(): void {
 	$GLOBALS['el_rendered']  = [];
 	$GLOBALS['wp_comments']  = [];
 	$GLOBALS['wpdb'] = new TK_Test_WPDB();
+	$_GET = [];
+	unset( $GLOBALS['wp_pagenum_base'] );
 	$GLOBALS['wp_cron'] = [];
 	$GLOBALS['wp_shortcodes'] = [];
 	$GLOBALS['wp_doing_filters'] = [];

@@ -25,7 +25,7 @@ final class Loop_Filter {
 
 	public const PREFIX = 'tkf_';
 
-	private const WIDGETS = [ 'tekto-blog-header', 'tekto-loop-pagination' ];
+	private const WIDGETS = [ 'tekto-blog-header', 'tekto-loop-pagination', 'tekto-product-search' ];
 
 	/** @var array<string,bool> شناسه‌هایی که هوکشان ثبت شده */
 	private static $watched = [];
@@ -89,7 +89,7 @@ final class Loop_Filter {
 		foreach ( $elements as $el ) {
 			$type = $el['widgetType'] ?? '';
 			$source = (string) ( $el['settings']['source'] ?? '' );
-			if ( in_array( $type, self::WIDGETS, true ) && ( 'tekto-loop-pagination' !== $type || in_array( $source, [ '', 'loop' ], true ) ) ) {
+			if ( in_array( $type, self::WIDGETS, true ) && ( 'tekto-blog-header' === $type || in_array( $source, [ '', 'loop' ], true ) ) ) {
 				$id         = sanitize_key( (string) ( $el['settings']['query_id'] ?? '' ) ) ?: 'tekto_blog';
 				$out[ $id ] = ! empty( $out[ $id ] ) || 'tekto-loop-pagination' === $type;
 			}
@@ -131,6 +131,7 @@ final class Loop_Filter {
 		if ( isset( $requested[ $query_id ] ) ) {
 			self::apply( $query, $requested[ $query_id ] );
 		}
+		List_Search::apply( $query, List_Search::requested() );
 
 		if ( ! empty( self::$paginated[ $query_id ] ) ) {
 			// تعداد صفحه‌ها لازم است؛ و لوپ گریدی که صفحه‌بندی خودش خاموش است هم صفحه را بگیرد

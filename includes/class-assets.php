@@ -35,6 +35,7 @@ final class Assets {
 		'tekto-toc'            => 'assets/css/widgets/toc.css',
 		'tekto-reviews'        => 'assets/css/widgets/reviews.css',
 		'tekto-suggest'        => 'assets/css/widgets/suggest.css',
+		'tekto-product-search' => 'assets/css/widgets/product-search.css',
 	];
 
 	/** هندل => [مسیر نسبی, وابستگی‌ها] */
@@ -52,6 +53,7 @@ final class Assets {
 		'tekto-content'        => [ 'assets/js/widgets/content.js', [] ],
 		'tekto-toc'            => [ 'assets/js/widgets/toc.js', [] ],
 		'tekto-reviews'        => [ 'assets/js/widgets/reviews.js', [] ],
+		'tekto-product-search' => [ 'assets/js/widgets/product-search.js', [ 'tekto-loop' ] ],
 	];
 
 	public function hook(): void {

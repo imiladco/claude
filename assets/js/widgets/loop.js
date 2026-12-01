@@ -351,6 +351,32 @@
 				} catch ( e ) {}
 			}
 
+			// ویجت‌های دیگرِ همین فهرست (جستجو، تعداد، مرتب‌سازی، فیلترها…):
+			// از پاسخ تازه؛ جز ویجتی که درخواست داده یا کاربر داخلش است
+			// (فوکوس و جای مکان‌نما در جستجو از دست نرود) — آن‌ها فقط وضعیتشان.
+			var mine = widgetOf( origin );
+			Array.prototype.forEach.call( document.querySelectorAll( '[data-tk-sync]' ), function ( el ) {
+				if ( el.getAttribute( 'data-tk-sync' ) !== o.query ) {
+					return;
+				}
+				var w = widgetOf( el );
+				var id = w && w.getAttribute( 'data-id' );
+				var next = id ? doc.querySelector( '.elementor-element[data-id="' + esc( id ) + '"]' ) : null;
+				if ( ! next ) {
+					return;
+				}
+				if ( w === mine || w.contains( document.activeElement ) ) {
+					Array.prototype.forEach.call( w.querySelectorAll( '[role="status"]' ), function ( status, i ) {
+						var fresh = next.querySelectorAll( '[role="status"]' )[ i ];
+						if ( fresh ) {
+							status.textContent = fresh.textContent;
+						}
+					} );
+					return;
+				}
+				swap( w, next );
+			} );
+
 			document.dispatchEvent( new CustomEvent( 'tekto:sync-loaded', {
 				detail: { sync: o.sync || 'loop-' + o.query, count: node.querySelectorAll( '.e-loop-item, .elementor-post, .jet-listing-grid__item, li.product' ).length },
 			} ) );
@@ -445,5 +471,27 @@
 		load( origin, { query: s.tkLoop, target: cfg.target, direction: nav ? 'before' : 'after', url: window.location.href, history: false } );
 	} );
 
-	window.tektoLoop = { load: load, gridFor: gridFor };
+	/**
+	 * نشانی تازهٔ همین فهرست: صفحه به ۱ برمی‌گردد (/page/N/ و paged حذف)،
+	 * پارامترهای داده‌شده تنظیم/حذف (null) و بقیهٔ فیلترهای نشانی می‌مانند.
+	 */
+	function listUrl( params, from ) {
+		var u = new URL( from || window.location.href );
+		u.pathname = u.pathname.replace( /\/page\/\d+\/?$/, '/' );
+		[ 'paged', 'product-page' ].forEach( function ( k ) {
+			u.searchParams.delete( k );
+		} );
+		Object.keys( params || {} ).forEach( function ( k ) {
+			var v = params[ k ];
+			if ( v === null || v === '' || v === undefined ) {
+				u.searchParams.delete( k );
+			} else {
+				u.searchParams.set( k, v );
+			}
+		} );
+		u.hash = '';
+		return u.toString();
+	}
+
+	window.tektoLoop = { load: load, gridFor: gridFor, url: listUrl };
 }() );
