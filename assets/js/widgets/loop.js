@@ -18,6 +18,66 @@
 
 	var GRIDS = '.elementor-widget-loop-grid, .elementor-widget-posts, .elementor-widget-archive-posts, .elementor-widget-jet-listing-grid, .elementor-widget-wc-archive-products';
 	var pending = {};
+	var cache = {}; // نشانی → Promise<string> (حداکثر ۸ صفحه)
+	var cacheKeys = [];
+
+	/** یک درخواست برای هر نشانی؛ پیش‌بارگذاری با هاور همین را پر می‌کند */
+	function fetchPage( url, signal ) {
+		if ( cache[ url ] ) {
+			return cache[ url ];
+		}
+		var p = window.fetch( url, { credentials: 'same-origin', signal: signal, headers: { 'X-Requested-With': 'tekto-loop' } } )
+			.then( function ( r ) {
+				if ( ! r.ok ) {
+					throw new Error( 'HTTP ' + r.status );
+				}
+				return r.text();
+			} );
+		cache[ url ] = p;
+		cacheKeys.push( url );
+		if ( cacheKeys.length > 8 ) {
+			delete cache[ cacheKeys.shift() ];
+		}
+		p.catch( function () {
+			delete cache[ url ];
+		} );
+		return p;
+	}
+
+	/**
+	 * استایل‌ها و اسکریپت‌های صفحهٔ تازه که این صفحه ندارد (CSS ویجت‌هایی که
+	 * المنتور فقط هنگام نیاز بار می‌کند، CSS قالب‌های جت‌انجین و…) — وگرنه
+	 * کارت‌های صفحهٔ ۲ بی‌استایل می‌مانند.
+	 */
+	function adoptAssets( doc ) {
+		Array.prototype.forEach.call( doc.querySelectorAll( 'link[rel="stylesheet"][href]' ), function ( link ) {
+			var href = link.getAttribute( 'href' );
+			if ( ! document.querySelector( 'link[rel="stylesheet"][href="' + href.replace( /"/g, '\\"' ) + '"]' ) ) {
+				document.head.appendChild( document.importNode( link, true ) );
+			}
+		} );
+		Array.prototype.forEach.call( doc.querySelectorAll( 'style[id]' ), function ( style ) {
+			if ( ! document.getElementById( style.id ) ) {
+				document.head.appendChild( document.importNode( style, true ) );
+			}
+		} );
+	}
+
+	/** اسکریپت‌های داخل بخش تازه (importNode اجرایشان نمی‌کند) */
+	function runScripts( node ) {
+		Array.prototype.forEach.call( node.querySelectorAll( 'script' ), function ( old ) {
+			var type = old.getAttribute( 'type' );
+			if ( type && ! /javascript|module/i.test( type ) ) {
+				return; // JSON داده و قالب‌ها
+			}
+			var s = document.createElement( 'script' );
+			Array.prototype.forEach.call( old.attributes, function ( a ) {
+				s.setAttribute( a.name, a.value );
+			} );
+			s.textContent = old.textContent;
+			old.replaceWith( s );
+		} );
+	}
 
 	function json( text, fallback ) {
 		try {
@@ -78,6 +138,7 @@
 	function swap( current, fresh ) {
 		var node = document.importNode( fresh, true );
 		current.replaceWith( node );
+		runScripts( node );
 		runElementor( node );
 		return node;
 	}
@@ -102,26 +163,35 @@
 		pending[ o.query ] = ctrl;
 		grid.classList.add( 'tk-loop-loading' );
 		grid.setAttribute( 'aria-busy', 'true' );
+		var height = grid.offsetHeight;
 
-		fetch( o.url, { credentials: 'same-origin', signal: ctrl ? ctrl.signal : undefined, headers: { 'X-Requested-With': 'tekto-loop' } } )
-			.then( function ( r ) {
-				if ( ! r.ok ) {
-					throw new Error( 'HTTP ' + r.status );
-				}
-				return r.text();
-			} )
+		fetchPage( o.url, ctrl ? ctrl.signal : undefined )
 			.then( function ( html ) {
+				if ( ctrl && ctrl.signal.aborted ) {
+					return;
+				}
 				var doc = new DOMParser().parseFromString( html, 'text/html' );
 				var fresh = doc.querySelector( '.elementor-element[data-id="' + gridId + '"]' );
 				if ( ! fresh ) {
 					throw new Error( 'grid not found' );
 				}
 
+				adoptAssets( doc );
 				var node = swap( grid, fresh );
+				// ارتفاع قبلی تا تصویرها برسند؛ صفحه نمی‌پرد
+				if ( height ) {
+					node.style.minHeight = height + 'px';
+					setTimeout( function () {
+						node.style.minHeight = '';
+					}, 600 );
+				}
 				node.classList.add( 'tk-loop-loaded' );
 				setTimeout( function () {
 					node.classList.remove( 'tk-loop-loaded' );
 				}, 400 );
+				if ( doc.title ) {
+					document.title = doc.title;
+				}
 
 				// همهٔ صفحه‌بندی‌های همین شناسه (تعداد صفحه با فیلتر عوض می‌شود)
 				Array.prototype.forEach.call( document.querySelectorAll( '.tk-pg[data-tk-loop]' ), function ( nav ) {
@@ -151,6 +221,16 @@
 					if ( top < window.pageYOffset ) {
 						window.scrollTo( { top: Math.max( 0, top ), behavior: window.matchMedia && window.matchMedia( '(prefers-reduced-motion: reduce)' ).matches ? 'auto' : 'smooth' } );
 					}
+				}
+
+				// صفحه‌بندی: صفحه‌خوان و کیبورد از ابتدای فهرست تازه ادامه دهند
+				if ( o.history === 'push' ) {
+					if ( ! node.hasAttribute( 'tabindex' ) ) {
+						node.setAttribute( 'tabindex', '-1' );
+					}
+					try {
+						node.focus( { preventScroll: true } );
+					} catch ( e ) {}
 				}
 
 				document.dispatchEvent( new CustomEvent( 'tekto:sync-loaded', {
@@ -217,6 +297,21 @@
 			offset: cfg.offset,
 		} );
 	} );
+
+	// پیش‌بارگذاری صفحهٔ بعد با هاور/فوکوس (کلیک تقریباً فوری)
+	function prefetch( e ) {
+		var link = e.target.closest && e.target.closest( '.tk-pg[data-tk-loop] a.tk-pg__item' );
+		if ( ! link || editing() || link.dataset.tkPrefetched ) {
+			return;
+		}
+		var cfg = json( link.closest( '.tk-pg' ).getAttribute( 'data-tk-loop' ), {} );
+		if ( cfg.ajax ) {
+			link.dataset.tkPrefetched = '1';
+			fetchPage( link.href ).catch( function () {} );
+		}
+	}
+	document.addEventListener( 'pointerover', prefetch, { passive: true } );
+	document.addEventListener( 'focusin', prefetch );
 
 	// دکمهٔ «بازگشت» مرورگر بعد از صفحه‌بندی بی‌رفرش
 	window.addEventListener( 'popstate', function ( e ) {

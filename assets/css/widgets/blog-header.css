@@ -23,3 +23,8 @@
 		animation: none;
 	}
 }
+
+/* فوکوس برنامه‌ای فهرست بعد از صفحه‌بندی (برای صفحه‌خوان) کادر نمی‌خواهد */
+.elementor-element[tabindex="-1"]:focus {
+	outline: none;
+}

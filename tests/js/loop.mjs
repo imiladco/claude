@@ -10,10 +10,10 @@ const src = readFileSync( root + 'assets/js/widgets/loop.js', 'utf8' );
 const flush = async () => { for ( let i = 0; i < 6; i++ ) { await new Promise( ( r ) => setTimeout( r, 0 ) ); } };
 
 const nav = ( key, page ) => `<div class="elementor-element" data-id="pg1"><nav class="tk-pg" data-tk-loop='{"query":"${ key }","ajax":true}'><a class="tk-pg__item" href="https://shop.test/shop/page/${ page + 1 }/">${ page + 1 }</a><span aria-current="page">${ page }</span></nav></div>`;
-const page = ( grid, key, n ) => `<html><body>${ grid( n ) }${ nav( key, n ) }</body></html>`;
+const page = ( grid, key, n ) => `<html><head><title>فروشگاه - صفحه ${ n }</title><link rel="stylesheet" href="https://shop.test/css/page-${ n }.css"><style id="tk-dyn-${ n }">.x{}</style></head><body>${ grid( n ) }${ nav( key, n ) }</body></html>`;
 
 function setup( grid, key ) {
-	const dom = new JSDOM( page( grid, key, 1 ), { runScripts: 'outside-only', pretendToBeVisual: true, url: 'https://shop.test/shop/' } );
+	const dom = new JSDOM( page( grid, key, 1 ), { runScripts: 'dangerously', pretendToBeVisual: true, url: 'https://shop.test/shop/' } );
 	const w = dom.window;
 	const calls = [];
 	w.fetch = ( url ) => {
@@ -26,7 +26,7 @@ function setup( grid, key ) {
 	return { w, calls, q: ( s ) => w.document.querySelector( s ) };
 }
 
-const jetGrid = ( n ) => `<div class="elementor-element elementor-widget-jet-listing-grid" data-id="g1"><div class="jet-listing-grid__item">product page ${ n }</div></div>`;
+const jetGrid = ( n ) => `<div class="elementor-element elementor-widget-jet-listing-grid" data-id="g1"><div class="jet-listing-grid__item">product page ${ n }</div><script>window.tkRan = (window.tkRan || 0) + 1;</script><script type="application/json">{"a":1}</script></div>`;
 const loopGrid = ( n ) => `<div class="elementor-element elementor-widget-loop-grid" data-id="g1"><div class="e-loop-item">post page ${ n }</div></div>`;
 
 const tests = {
@@ -34,6 +34,7 @@ const tests = {
 		const t = setup( jetGrid, 'archive' );
 		let count = -1;
 		t.w.document.addEventListener( 'tekto:sync-loaded', ( e ) => { count = e.detail.count; } );
+		const ranBefore = t.w.tkRan || 0;
 		t.q( '.tk-pg a' ).click();
 		await flush();
 		assert.equal( t.calls[ 0 ], 'https://shop.test/shop/page/2/' );
@@ -41,6 +42,22 @@ const tests = {
 		assert.equal( t.q( '[aria-current="page"]' ).textContent, '2' );
 		assert.equal( t.w.location.href, 'https://shop.test/shop/page/2/' );
 		assert.equal( count, 1, 'item count for future “N products found”' );
+		assert.ok( t.q( 'link[href="https://shop.test/css/page-2.css"]' ), 'missing stylesheet of page 2 adopted' );
+		assert.ok( t.q( '#tk-dyn-2' ), 'missing inline style adopted' );
+		assert.equal( t.w.tkRan - ranBefore, 1, 'inline script inside the new list ran once' );
+		assert.equal( t.w.document.title, 'فروشگاه - صفحه 2' );
+		assert.equal( t.w.document.activeElement, t.q( '[data-id="g1"]' ), 'focus moved to the list' );
+	},
+
+	async 'hover prefetches; click reuses the same request'() {
+		const t = setup( jetGrid, 'archive' );
+		t.q( '.tk-pg a' ).dispatchEvent( new t.w.Event( 'pointerover', { bubbles: true } ) );
+		t.q( '.tk-pg a' ).dispatchEvent( new t.w.Event( 'pointerover', { bubbles: true } ) );
+		assert.equal( t.calls.length, 1 );
+		t.q( '.tk-pg a' ).click();
+		await flush();
+		assert.equal( t.calls.length, 1, 'no second request' );
+		assert.equal( t.q( '.jet-listing-grid__item' ).textContent, 'product page 2' );
 	},
 
 	async 'Loop Grid still works'() {

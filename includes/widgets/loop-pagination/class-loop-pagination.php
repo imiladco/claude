@@ -63,7 +63,9 @@ class Loop_Pagination extends Widget_Base {
 			];
 			$data    = [ 'query' => $c->key(), 'source' => $c->source, 'target' => $c->target, 'ajax' => $c->ajax, 'scroll' => $c->scroll, 'offset' => $c->scroll_offset ];
 
-			$build = static function () use ( $c, $icons, $data, $editing ) {
+			$admin = ! $editing && function_exists( 'current_user_can' ) && current_user_can( 'edit_theme_options' );
+
+			$build = static function () use ( $c, $icons, $data, $editing, $admin ) {
 				$pages = List_Source::pages( $c->source, $c->query_id, $c->jet_query );
 				if ( $pages ) {
 					$total   = $pages['total'];
@@ -72,16 +74,25 @@ class Loop_Pagination extends Widget_Base {
 					$total   = 12; // پیش‌نمایش طرح در ویرایشگر
 					$current = 1;
 				} else {
-					return '';
+					$total   = 0;
+					$current = 1;
 				}
 
-				$html = Renderer::render( $c, $current, $total, static function ( int $n ) use ( $editing ) {
+				$html = $total > 0 || $editing ? Renderer::render( $c, $current, $total, static function ( int $n ) use ( $editing ) {
 					return $editing ? '#' : (string) get_pagenum_link( $n );
-				}, $icons, $data );
+				}, $icons, $data ) : '';
 
-				// یک صفحه: جای خالی پنهان بماند تا فیلتر بعدی بتواند صفحه‌بندی را برگرداند
+				if ( '' !== $html ) {
+					return $html;
+				}
+
+				// چرا پنهان است؟ فقط مدیر سایت می‌بیند (بازدیدکننده هیچ‌وقت)
+				$why  = $admin ? List_Source::why( $c->source, $pages, $c->query_id, $c->jet_query ) : '';
+				$note = '' !== $why ? '<div class="tk-editor-notice tk-pg-why" role="note"><strong>' . esc_html__( 'صفحه‌بندی (فقط مدیر سایت می‌بیند):', 'tekto-core' ) . '</strong> ' . esc_html( $why ) . '</div>' : '';
+
+				// جای خالی پنهان بماند تا فیلتر بعدی بتواند صفحه‌بندی را برگرداند
 				// (المنتور ویجتِ بی‌خروجی را کلاً حذف می‌کند)
-				return '' !== $html ? $html : '<nav class="tk-pg is-empty" data-tk-loop="' . esc_attr( (string) wp_json_encode( $data ) ) . '" hidden></nav>';
+				return $note . '<nav class="tk-pg is-empty" data-tk-loop="' . esc_attr( (string) wp_json_encode( $data ) ) . '" hidden></nav>';
 			};
 
 			$ready = null !== List_Source::pages( $c->source, $c->query_id, $c->jet_query );

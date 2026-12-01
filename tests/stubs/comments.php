@@ -157,3 +157,4 @@ class TK_Test_WPDB {
 	public function esc_like( $t ) { return addcslashes( $t, '_%\\' ); }
 	public function prepare( $q, ...$a ) { return $q; }
 }
+function current_user_can( $cap, ...$a ) { return in_array( $cap, $GLOBALS['wp_current_caps'] ?? [], true ); }

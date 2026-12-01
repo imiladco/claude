@@ -95,6 +95,52 @@ final class List_Source {
 		];
 	}
 
+	/**
+	 * چرا فهرست صفحه‌بندی ندارد — برای راهنمای مدیر سایت (فقط مدیر می‌بیند).
+	 * رشتهٔ خالی = دلیلی نیست (صفحه‌بندی نمایش داده می‌شود).
+	 *
+	 * @param array{total:int,current:int,items:int}|null $pages
+	 */
+	public static function why( string $source, ?array $pages, string $query_id = '', int $jet_id = 0 ): string {
+		if ( self::ARCHIVE === $source ) {
+			global $wp_query;
+			if ( is_object( $wp_query ) && method_exists( $wp_query, 'is_singular' ) && $wp_query->is_singular() ) {
+				return __( 'این صفحه «آرشیو» نیست (یک برگه/نوشتهٔ معمولی است)، پس کوئری اصلی آن محصولات نیست. Listing Grid را در قالب آرشیو محصولات بگذارید (Theme Builder › Product Archive با شرط فروشگاه و دسته‌ها)، یا در Listing Grid از Query Builder استفاده کنید و «فهرست با» را «کوئری Query Builder» بگذارید.', 'tekto-core' );
+			}
+			if ( null === $pages ) {
+				return __( 'کوئری اصلی صفحه پیدا نشد.', 'tekto-core' );
+			}
+			if ( $pages['total'] < 2 ) {
+				$per = is_object( $wp_query ) && method_exists( $wp_query, 'get' ) ? (int) $wp_query->get( 'posts_per_page' ) : 0;
+				/* translators: 1: items, 2: per page */
+				return sprintf( __( 'فقط یک صفحه: %1$d مورد در این صفحه، %2$d مورد در هر صفحه. تعداد در هر صفحه را ووکامرس تعیین می‌کند (نمایش › سفارشی‌سازی › ووکامرس › کاتالوگ محصول: ستون × ردیف)، نه «Posts number» در Listing Grid. برای دیدن صفحه‌بندی حتی با یک صفحه، «پنهان وقتی یک صفحه است» را خاموش کنید.', 'tekto-core' ), $pages['items'], $per );
+			}
+			return '';
+		}
+
+		if ( self::JET === $source ) {
+			if ( $jet_id <= 0 ) {
+				return __( 'شناسهٔ کوئری Query Builder وارد نشده.', 'tekto-core' );
+			}
+			if ( null === $pages ) {
+				/* translators: %d query id */
+				return sprintf( __( 'کوئری شمارهٔ %d در Query Builder جت‌انجین پیدا نشد (شناسه را از نشانی صفحهٔ ویرایش کوئری بردارید).', 'tekto-core' ), $jet_id );
+			}
+			if ( $pages['total'] < 2 ) {
+				/* translators: %d items */
+				return sprintf( __( 'کوئری فقط یک صفحه دارد (%d مورد). «تعداد در هر صفحه» را در بخش Pagination خود کوئری بدهید.', 'tekto-core' ), $pages['items'] );
+			}
+			return '';
+		}
+
+		if ( null === $pages ) {
+			/* translators: %s query id */
+			return sprintf( __( 'Loop Grid با Query ID «%s» در این صفحه پیدا نشد.', 'tekto-core' ), $query_id );
+		}
+
+		return $pages['total'] < 2 ? __( 'Loop Grid فقط یک صفحه دارد.', 'tekto-core' ) : '';
+	}
+
 	/* ---------------- جت‌انجین Query Builder ---------------- */
 
 	/** کوئری ثبت‌شدهٔ Query Builder (از init با اولویت ۱۲ به بعد) */

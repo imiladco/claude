@@ -172,7 +172,8 @@ test( 'pagination: JetEngine Query Builder query — pages from the query, page 
 	$q->props = [];
 	\Tekto_Core\Integrations\List_Source::jet_page( $q );
 	T::eq( [], $q->props );
-	T::eq( '', lp_render( [ 'source' => 'jet', 'jet_query' => 99 ] ) );
+	T::contains( 'class="tk-pg is-empty"', lp_render( [ 'source' => 'jet', 'jet_query' => 99 ] ), 'hidden placeholder' );
+	T::not_contains( 'tk-pg-why', lp_render( [ 'source' => 'jet', 'jet_query' => 99 ] ), 'visitors never see the reason' );
 } );
 
 test( 'pagination: archive/jet widgets do not register Loop Grid query hooks', function () {
@@ -183,4 +184,34 @@ test( 'pagination: archive/jet widgets do not register Loop Grid query hooks', f
 	] ) );
 	T::eq( 'jet-5', ( Config::from_settings( [ 'source' => 'jet', 'jet_query' => '5' ] ) )->key() );
 	T::eq( 'tekto_blog', ( Config::from_settings( [] ) )->key(), 'old saved widgets: Loop Grid as before' );
+} );
+
+
+test( 'pagination: admins see why it is hidden, visitors never', function () {
+	Loop_Filter::reset();
+	$q = new class() {
+		public $max_num_pages = 1; public $found_posts = 7; public $singular = false;
+		public function is_singular() { return $this->singular; }
+		public function get( $k ) { return 'posts_per_page' === $k ? 16 : null; }
+	};
+	$GLOBALS['wp_query'] = $q;
+
+	$html = lp_render( [ 'source' => 'archive' ] );
+	T::not_contains( 'tk-pg-why', $html, 'visitor' );
+
+	$GLOBALS['wp_current_caps'] = [ 'edit_theme_options' ];
+	$html = lp_render( [ 'source' => 'archive' ] );
+	T::contains( 'tk-pg-why', $html );
+	T::contains( 'فقط یک صفحه: 7 مورد در این صفحه، 16 مورد در هر صفحه', $html );
+
+	$q->singular = true;
+	T::contains( 'این صفحه «آرشیو» نیست', lp_render( [ 'source' => 'archive' ] ) );
+
+	T::contains( 'کوئری شمارهٔ 99', lp_render( [ 'source' => 'jet', 'jet_query' => 99 ] ) );
+
+	// صفحه‌بندی واقعی: پیام نیست
+	$q->singular = false;
+	$q->max_num_pages = 3;
+	T::not_contains( 'tk-pg-why', lp_render( [ 'source' => 'archive' ] ) );
+	unset( $GLOBALS['wp_query'], $GLOBALS['wp_current_caps'] );
 } );
