@@ -260,6 +260,20 @@ class Product_Search extends Widget_Base {
 			$pages = '' !== $value && $ctx['sync'] ? List_Source::pages( $c->source, $c->query_id, $c->jet_query ) : null;
 
 			echo Renderer::render( $c, $ctx, $value, $this->get_id(), $pages ? $pages['items'] : -1 ); // phpcs:ignore WordPress.Security.EscapeOutput -- Renderer escapes.
+
+			// فقط مدیر سایت: تعداد واقعی نتیجه تا اگر فهرست چیز دیگری نشان داد، معلوم باشد
+			if ( '' !== $value && $pages && ! $this->is_edit_mode() && function_exists( 'current_user_can' ) && current_user_can( 'edit_theme_options' ) ) {
+				printf(
+					'<div class="tk-editor-notice tk-ps-why" role="note"><strong>%s</strong> %s</div>',
+					esc_html__( 'جستجو (فقط مدیر سایت می‌بیند):', 'tekto-core' ),
+					esc_html( sprintf(
+						/* translators: 1: term, 2: count */
+						__( 'برای «%1$s» %2$d محصول پیدا شد. اگر فهرست محصولات دیگری نشان می‌دهد، Listing Grid کوئری جداگانه‌ای دارد: «Use as Archive Template» را روشن کنید، یا «Posts number» را با تعداد محصول در هر صفحهٔ ووکامرس یکی کنید.', 'tekto-core' ),
+						$value,
+						$pages['items']
+					) )
+				);
+			}
 		} catch ( \Throwable $e ) {
 			if ( defined( 'WP_DEBUG' ) && WP_DEBUG ) {
 				error_log( 'Tekto Core product search: ' . $e->getMessage() . ' @ ' . $e->getFile() . ':' . $e->getLine() ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions

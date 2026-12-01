@@ -193,3 +193,33 @@ test( 'product search icons: one slot that morphs, custom icons, both mode', fun
 	T::contains( 'tk-ps__icon--search', psr_render( [ 'search_icon_type' => 'custom', 'search_icon' => [] ] ) );
 	T::contains( '<span class="tk-ps__busy" aria-hidden="true">', psr_render( [ 'busy_icon_type' => 'custom', 'busy_icon' => [] ] ), 'empty custom loader → ring' );
 } );
+
+test( 'product search: JetEngine listings with their own query, and same-size replica queries', function () {
+	$GLOBALS['wp_query'] = psr_query( [ 'posts_per_page' => 12 ] );
+	$GLOBALS['wp_query']->query = [ 'product_cat' => 'm', List_Search::VAR => 'میگر' ];
+
+	$args = List_Search::jet_listing_args( [ 'post_type' => 'product', 'posts_per_page' => 9, 'suppress_filters' => true ], null, [] );
+	T::eq( 'میگر', $args[ List_Search::VAR ] );
+	T::false( $args['suppress_filters'], 'filters on, so the condition applies' );
+	T::eq( [ 'post_type' => 'post' ], List_Search::jet_listing_args( [ 'post_type' => 'post' ] ), 'article listings untouched' );
+
+	$replica = psr_query( [ 'post_type' => 'product', 'posts_per_page' => 12 ], false );
+	List_Search::main_query( $replica );
+	T::eq( 'میگر', $replica->get( List_Search::VAR ), 'same page size = another copy of the list' );
+
+	foreach ( [
+		[ 'post_type' => 'product', 'posts_per_page' => 4 ],
+		[ 'post_type' => 'product', 'posts_per_page' => 12, 'post__in' => [ 1, 2 ] ],
+		[ 'post_type' => 'product', 'posts_per_page' => 12, 'orderby' => 'rand' ],
+		[ 'post_type' => 'post', 'posts_per_page' => 12 ],
+	] as $vars ) {
+		$q = psr_query( $vars, false );
+		List_Search::main_query( $q );
+		T::eq( '', $q->get( List_Search::VAR ), 'related/best-sellers/random/blog untouched: ' . wp_json_encode( $vars ) );
+	}
+
+	// بدون جستجو: هیچ
+	$GLOBALS['wp_query']->query = [ 'product_cat' => 'm' ];
+	T::eq( [ 'post_type' => 'product' ], List_Search::jet_listing_args( [ 'post_type' => 'product' ] ) );
+	unset( $GLOBALS['wp_query'] );
+} );

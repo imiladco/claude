@@ -34,6 +34,38 @@ final class List_Search {
 		add_filter( 'posts_search_orderby', [ self::class, 'orderby' ], 20, 2 );
 		add_filter( 'posts_orderby', [ self::class, 'relevance' ], 20, 2 );
 		add_filter( 'wp_robots', [ self::class, 'robots' ] );
+		// Listing Grid جت‌انجین که کوئری خودش را می‌سازد (Use as Archive خاموش، یا ساخت دوباره)
+		add_filter( 'jet-engine/listing/grid/posts-query-args', [ self::class, 'jet_listing_args' ], 20, 3 );
+	}
+
+	/** این درخواست صفحهٔ فروشگاهی با جستجوست؟ (فیلتر request آن را علامت زده) */
+	public static function active(): string {
+		global $wp_query;
+		$q = is_object( $wp_query ) && isset( $wp_query->query ) && is_array( $wp_query->query ) ? $wp_query->query : [];
+
+		return isset( $q[ self::VAR ] ) && is_string( $q[ self::VAR ] ) ? $q[ self::VAR ] : '';
+	}
+
+	/**
+	 * کوئری Listing Grid جت‌انجین در صفحهٔ فروشگاهِ در حال جستجو: همان شرط.
+	 * فقط فهرست‌های محصول (فهرست مقاله یا برگه دست نمی‌خورد).
+	 *
+	 * @param array $args     آرگومان‌های WP_Query فهرست
+	 * @param mixed $render   رندرکنندهٔ جت‌انجین
+	 * @param array $settings تنظیمات ویجت Listing Grid
+	 */
+	public static function jet_listing_args( $args, $render = null, $settings = [] ) {
+		$term = self::active();
+		if ( '' === $term || ! is_array( $args ) || is_admin() ) {
+			return $args;
+		}
+		$type = $args['post_type'] ?? 'post';
+		if ( 'product' === $type || ( is_array( $type ) && in_array( 'product', $type, true ) ) ) {
+			$args[ self::VAR ]         = $term;
+			$args['suppress_filters'] = false; // شرط از posts_search اعمال می‌شود
+		}
+
+		return $args;
 	}
 
 	/** عبارت درخواست (پاک‌شده، حداکثر MAX نویسه) */
@@ -95,12 +127,43 @@ final class List_Search {
 
 	/** کوئری اصلی فهرست محصولات (هر صفحهٔ آرشیو ووکامرس) — پشتیبان */
 	public static function main_query( $query ): void {
-		if ( ! is_object( $query ) || ! method_exists( $query, 'is_main_query' ) || ! $query->is_main_query() || is_admin() ) {
+		if ( ! is_object( $query ) || ! method_exists( $query, 'is_main_query' ) || is_admin() ) {
+			return;
+		}
+		if ( ! $query->is_main_query() ) {
+			self::replica( $query );
 			return;
 		}
 		$term = self::requested();
 		if ( '' !== $term && self::is_product_list( $query ) ) {
 			self::apply( $query, $term );
+		}
+	}
+
+	/**
+	 * پشتیبان برای سازنده‌های فهرستِ ناشناخته: در صفحهٔ فروشگاهِ در حال
+	 * جستجو، کوئری محصولی که «همان اندازهٔ صفحه»ی فهرست اصلی را دارد نسخهٔ
+	 * دیگری از همان فهرست است و شرط را می‌گیرد. ویجت‌های کوچک (محصولات مرتبط،
+	 * پرفروش‌ها) اندازهٔ دیگری دارند و دست نمی‌خورند؛ کوئری با post__in یا یک
+	 * محصول خاص هم.
+	 */
+	public static function replica( $query ): void {
+		global $wp_query;
+		$term = self::active();
+		if ( '' === $term || '' !== (string) $query->get( self::VAR ) || ! is_object( $wp_query ) ) {
+			return;
+		}
+		$type = $query->get( 'post_type' );
+		if ( ! ( 'product' === $type || ( is_array( $type ) && in_array( 'product', $type, true ) ) ) ) {
+			return;
+		}
+		if ( $query->get( 'post__in' ) || $query->get( 'p' ) || $query->get( 'name' ) || 'rand' === $query->get( 'orderby' ) ) {
+			return;
+		}
+		$per  = (int) $query->get( 'posts_per_page' );
+		$main = (int) $wp_query->get( 'posts_per_page' );
+		if ( $per > 1 && $per === $main ) {
+			$query->set( self::VAR, $term );
 		}
 	}
 
