@@ -86,9 +86,12 @@ final class Renderer {
 		foreach ( $ctx['hidden'] as $key => $v ) {
 			$html .= '<input type="hidden" name="' . esc_attr( $key ) . '" value="' . esc_attr( $v ) . '">';
 		}
-		$html .= '<span class="tk-ps__status" role="status" aria-live="polite">' . esc_html( self::status( $value, $total ) ) . '</span>';
+		$html .= '</form>';
 
-		return $html . '</form>';
+		// بیرون از کادر (در جریان صفحه)؛ loop.js متن و کلاسش را از پاسخ تازه می‌گیرد
+		$html .= '<div class="tk-ps__status tk-ps__status--' . esc_attr( $c->status ) . ( 0 === $total && '' !== $value ? ' is-empty' : '' ) . '" role="status" aria-live="polite">' . esc_html( self::status( $value, $total ) ) . '</div>';
+
+		return $html;
 	}
 
 	/** «۱۲ نتیجه برای «مولتی‌متر»» — برای صفحه‌خوان (و بعداً ویجت تعداد) */

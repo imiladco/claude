@@ -99,6 +99,18 @@ class Product_Search extends Widget_Base {
 			'description' => esc_html__( 'درخواست فقط وقتی تایپ متوقف شد؛ درخواست قبلی لغو می‌شود.', 'tekto-core' ),
 			'condition'   => [ 'scope' => 'list', 'live' => 'yes' ],
 		] );
+		$this->add_control( 'status', [
+			'label'       => esc_html__( 'پیام زیر جستجو', 'tekto-core' ),
+			'type'        => Controls_Manager::SELECT,
+			'default'     => 'empty',
+			'options'     => [
+				'empty' => esc_html__( 'فقط «نتیجه‌ای پیدا نشد»', 'tekto-core' ),
+				'all'   => esc_html__( 'تعداد نتیجه‌ها هم («۱۲ نتیجه برای …»)', 'tekto-core' ),
+				'none'  => esc_html__( 'هیچ (فقط برای صفحه‌خوان)', 'tekto-core' ),
+			],
+			'separator'   => 'before',
+		] );
+
 		$this->add_control( 'label', [
 			'label'   => esc_html__( 'برچسب (برای صفحه‌خوان)', 'tekto-core' ),
 			'type'    => Controls_Manager::TEXT,
@@ -151,6 +163,14 @@ class Product_Search extends Widget_Base {
 		] );
 		$this->kit_color( 'st_clear_color', esc_html__( 'رنگ دکمهٔ پاک کردن', 'tekto-core' ), $f . ' .tk-ps__clear', 'color', [ 'separator' => 'before' ] );
 		$this->kit_slider( 'st_gap', esc_html__( 'فاصلهٔ اجزا', 'tekto-core' ), $f, 'gap', 0, 32 );
+		$this->end_controls_section();
+
+		$m = '{{WRAPPER}} .tk-ps__status';
+		$this->kit_section( 'st_status', esc_html__( 'پیام زیر جستجو', 'tekto-core' ), [ 'status!' => 'none' ] );
+		$this->kit_typo( 'st_status_typo', $m );
+		$this->kit_color( 'st_status_color', esc_html__( 'رنگ', 'tekto-core' ), $m );
+		$this->kit_color( 'st_status_empty', esc_html__( 'رنگ «پیدا نشد»', 'tekto-core' ), $m . '.is-empty' );
+		$this->kit_slider( 'st_status_space', esc_html__( 'فاصله از کادر', 'tekto-core' ), $m, 'margin-top', 0, 40 );
 		$this->end_controls_section();
 	}
 

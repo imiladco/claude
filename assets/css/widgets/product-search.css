@@ -24,8 +24,7 @@
 	box-shadow: 0 0 0 3px rgba(255, 73, 26, .08);
 }
 
-.tk-ps .tk-ps__label,
-.tk-ps .tk-ps__status {
+.tk-ps .tk-ps__label {
 	position: absolute !important;
 	width: 1px;
 	height: 1px;
@@ -113,9 +112,60 @@
 	outline-offset: 2px;
 }
 
-/* در حال جستجو: آیکون کمی کم‌رنگ */
+/* در حال جستجو: چرخندهٔ کوچک به جای آیکون */
+.tk-ps.is-busy .tk-ps__icon {
+	visibility: hidden;
+}
+
 .tk-ps.is-busy .tk-ps__submit {
-	opacity: .45;
+	position: relative;
+}
+
+.tk-ps.is-busy .tk-ps__submit::after {
+	position: absolute;
+	inset: 0;
+	width: 18px;
+	height: 18px;
+	margin: auto;
+	border: 2px solid currentColor;
+	border-inline-end-color: transparent;
+	border-radius: 50%;
+	animation: tk-ps-spin .6s linear infinite;
+	content: "";
+}
+
+@keyframes tk-ps-spin {
+	to { transform: rotate(360deg); }
+}
+
+/* پیام زیر کادر: «پیدا نشد» (پیش‌فرض) یا تعداد هم */
+.tk-ps__status {
+	margin-top: 8px;
+	color: #79697b;
+	font-size: 13px;
+	line-height: 1.6;
+}
+
+.tk-ps__status:empty,
+.tk-ps__status--empty:not(.is-empty),
+.tk-ps__status--none {
+	position: absolute !important;
+	width: 1px;
+	height: 1px;
+	margin: 0;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+
+.tk-ps__status.is-empty {
+	color: #d63638;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.tk-ps.is-busy .tk-ps__submit::after {
+		animation-duration: 1.5s;
+	}
 }
 
 @media (max-width: 767px) {

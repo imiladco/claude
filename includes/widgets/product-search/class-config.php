@@ -25,6 +25,8 @@ final class Config {
 	public $placeholder_shop = '';
 	public $placeholder_term = '';
 	public $label = '';
+	/** @var string empty (فقط «پیدا نشد») | all (تعداد هم) | none (فقط صفحه‌خوان) */
+	public $status = 'empty';
 
 	public static function from_settings( array $s ): self {
 		$c    = new self();
@@ -52,6 +54,7 @@ final class Config {
 		$c->placeholder_shop = $text( 'placeholder_shop', __( 'جستجو در محصولات …', 'tekto-core' ) );
 		$c->placeholder_term = $text( 'placeholder_term', __( 'جستجو در این دسته …', 'tekto-core' ) );
 		$c->label            = $text( 'label', __( 'جستجوی محصول', 'tekto-core' ) );
+		$c->status           = in_array( $s['status'] ?? '', [ 'all', 'none' ], true ) ? $s['status'] : 'empty';
 
 		return $c;
 	}

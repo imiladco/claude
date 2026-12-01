@@ -168,3 +168,4 @@ function current_user_can( $cap, ...$a ) { return in_array( $cap, $GLOBALS['wp_c
 function is_shop() { return ! empty( $GLOBALS['wp_is']['shop'] ); }
 function is_product_taxonomy() { return ! empty( $GLOBALS['wp_is']['product_taxonomy'] ); }
 function is_admin() { return ! empty( $GLOBALS['wp_is']['admin'] ); }
+function get_page_uri( $id ) { $p = get_post( $id ); return $p ? (string) ( $p->post_name ?? '' ) : ''; }

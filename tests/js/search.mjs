@@ -135,6 +135,29 @@ const tests = {
 		assert.equal( t.q( '[data-id="s1"] .tk-ps__clear' ).hidden, true );
 	},
 
+	async 'unknown list widget below the search: found by what changed, not a widget above'() {
+		const odd = ( items ) => `<div class="elementor-element elementor-widget elementor-widget-my-cards" data-id="g7">${ items.map( ( t ) => `<a href="/p/${ t }">${ t }</a>` ).join( '' ) }</div>`;
+		const banner = ( k ) => `<div class="elementor-element elementor-widget elementor-widget-text" data-id="b1"><a href="/x">x</a><a href="/y?${ k }">y</a></div>`;
+		const page2 = ( url ) => {
+			const k = new URL( url ).searchParams.get( 'keyword' ) || '';
+			const found = ITEMS.filter( ( t ) => ! k || t.includes( k ) );
+			return `<html><body>${ banner( k ) }${ form( 's1', k ) }${ odd( found ) }</body></html>`;
+		};
+		const url = 'https://shop.test/shop/';
+		const dom = new JSDOM( page2( url ), { runScripts: 'outside-only', pretendToBeVisual: true, url, virtualConsole: new VirtualConsole() } );
+		const w = dom.window;
+		w.fetch = ( u ) => Promise.resolve( { ok: true, text: () => Promise.resolve( page2( u ) ) } );
+		w.scrollTo = () => {};
+		w.eval( loop );
+		w.eval( search );
+		w.tektoProductSearch.init();
+		const input = w.document.querySelector( '.tk-ps__input' );
+		input.value = 'کلمپ';
+		w.document.querySelector( 'form' ).dispatchEvent( new w.Event( 'submit', { cancelable: true } ) );
+		await flush();
+		assert.deepEqual( [ ...w.document.querySelectorAll( '[data-id="g7"] a' ) ].map( ( a ) => a.textContent ), [ 'کلمپ فلوک' ] );
+	},
+
 	async 'pagination after a search keeps the keyword (server links), no full reload'() {
 		const t = setup();
 		t.type( 'فلوک' );

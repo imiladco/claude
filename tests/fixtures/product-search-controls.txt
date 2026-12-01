@@ -5,6 +5,7 @@ placeholder_term
 live
 min_chars
 delay
+status
 label
 section_list
 source
@@ -37,3 +38,8 @@ st_icon_hover
 st_icon_side
 st_clear_color
 st_gap
+st_status
+st_status_typo
+st_status_color
+st_status_empty
+st_status_space

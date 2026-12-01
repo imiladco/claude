@@ -82,6 +82,11 @@
 				return; // ارسال عادی (مثلاً به فروشگاه)
 			}
 			e.preventDefault();
+			// موبایل: کیبورد بسته شود و فهرست دیده شود
+			if ( window.matchMedia && window.matchMedia( '(max-width: 767px)' ).matches ) {
+				self.input.blur();
+				self.reveal = true;
+			}
 			self.run( true );
 		} );
 
@@ -135,10 +140,19 @@
 
 		var self = this;
 		this.form.classList.add( 'is-busy' );
+		this.form.setAttribute( 'aria-busy', 'true' );
 		var done = function ( e ) {
 			if ( e.detail && e.detail.sync === 'loop-' + self.cfg.query ) {
 				self.form.classList.remove( 'is-busy' );
+				self.form.removeAttribute( 'aria-busy' );
 				document.removeEventListener( 'tekto:sync-loaded', done );
+				if ( self.reveal ) {
+					self.reveal = false;
+					var grid = window.tektoLoop.gridFor( self.form, self.cfg.target, 'after' );
+					if ( grid && grid.getBoundingClientRect().top > window.innerHeight * 0.6 ) {
+						grid.scrollIntoView( { behavior: 'smooth', block: 'start' } );
+					}
+				}
 			}
 		};
 		document.addEventListener( 'tekto:sync-loaded', done );

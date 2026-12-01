@@ -28,6 +28,7 @@ final class List_Search {
 	public const MAX   = 80;
 
 	public static function hook(): void {
+		add_filter( 'request', [ self::class, 'request' ] );
 		add_action( 'pre_get_posts', [ self::class, 'main_query' ], 20 );
 		add_filter( 'posts_search', [ self::class, 'where' ], 20, 2 );
 		add_filter( 'posts_search_orderby', [ self::class, 'orderby' ], 20, 2 );
@@ -43,7 +44,56 @@ final class List_Search {
 		return function_exists( 'mb_substr' ) ? mb_substr( $raw, 0, self::MAX ) : substr( $raw, 0, self::MAX );
 	}
 
-	/** کوئری اصلی فهرست محصولات (هر صفحهٔ آرشیو ووکامرس) */
+	/**
+	 * عبارت جزو «متغیرهای درخواست» صفحه‌های فروشگاه می‌شود — نه فقط
+	 * کوئری اصلی. Listing Grid جت‌انجین (Use as Archive Template) و
+	 * افزونه‌های دیگر کوئری را از روی همین متغیرها ($wp_query->query /
+	 * query_vars) دوباره می‌سازند؛ بدون این، فهرستشان جستجو را نمی‌دید
+	 * (صفحه‌بندی کار می‌کرد چون paged جزو همین متغیرهاست).
+	 *
+	 * فقط در صفحه‌های فروشگاه (نوع محصول، طبقه‌بندی‌های محصول، برگهٔ
+	 * فروشگاه)؛ صفحهٔ اصلی و برگه‌های دیگر دست نمی‌خورند.
+	 */
+	public static function request( $vars ) {
+		if ( ! is_array( $vars ) || is_admin() ) {
+			return $vars;
+		}
+		$term = self::requested();
+		if ( '' !== $term && self::is_product_request( $vars ) ) {
+			$vars[ self::VAR ] = $term;
+		}
+
+		return $vars;
+	}
+
+	public static function is_product_request( array $vars ): bool {
+		$type = $vars['post_type'] ?? '';
+		if ( 'product' === $type || ( is_array( $type ) && in_array( 'product', $type, true ) ) ) {
+			return true;
+		}
+		$taxonomies = function_exists( 'get_object_taxonomies' ) ? (array) get_object_taxonomies( 'product' ) : [];
+		foreach ( $taxonomies as $tax ) {
+			if ( isset( $vars[ $tax ] ) ) {
+				return true;
+			}
+		}
+		if ( isset( $vars['taxonomy'] ) && in_array( $vars['taxonomy'], $taxonomies, true ) ) {
+			return true;
+		}
+		$shop = function_exists( 'wc_get_page_id' ) ? (int) wc_get_page_id( 'shop' ) : 0;
+		if ( $shop > 0 ) {
+			if ( (int) ( $vars['page_id'] ?? 0 ) === $shop ) {
+				return true;
+			}
+			if ( isset( $vars['pagename'] ) && function_exists( 'get_page_uri' ) && trim( (string) $vars['pagename'], '/' ) === trim( (string) get_page_uri( $shop ), '/' ) ) {
+				return true;
+			}
+		}
+
+		return false;
+	}
+
+	/** کوئری اصلی فهرست محصولات (هر صفحهٔ آرشیو ووکامرس) — پشتیبان */
 	public static function main_query( $query ): void {
 		if ( ! is_object( $query ) || ! method_exists( $query, 'is_main_query' ) || ! $query->is_main_query() || is_admin() ) {
 			return;

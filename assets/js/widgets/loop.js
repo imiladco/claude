@@ -171,7 +171,7 @@
 	 * فهرست ناشناخته (کلاس ویجتش را نمی‌شناسیم): ویجت سطح اولی که در صفحهٔ
 	 * بعد محتوایش عوض شده — نزدیک‌ترینِ پیش از صفحه‌بندی، وگرنه پس از آن.
 	 */
-	function changedWidget( doc, origin ) {
+	function changedWidget( doc, origin, direction ) {
 		var mine = widgetOf( origin );
 		var list = topWidgets( document ).filter( function ( w ) {
 			return w !== mine && ! w.contains( origin ) && ! w.querySelector( '.tk-pg' ) && w.querySelectorAll( 'a[href]' ).length > 1;
@@ -185,7 +185,14 @@
 			return w.compareDocumentPosition( origin ) & Node.DOCUMENT_POSITION_FOLLOWING;
 		} );
 
-		return before[ before.length - 1 ] || changed[ 0 ] || null;
+		var after = changed.filter( function ( w ) {
+			return before.indexOf( w ) === -1;
+		} );
+		// صفحه‌بندی زیر فهرست است (پیش از خودش)؛ جستجو و فیلترها بالای/کنار آن (بعد از خودش)
+		if ( direction === 'after' ) {
+			return after[ 0 ] || before[ before.length - 1 ] || null;
+		}
+		return before[ before.length - 1 ] || after[ 0 ] || null;
 	}
 
 	/** برای عیب‌یابی: ویجت‌های نزدیک صفحه‌بندی و کلاسشان */
@@ -263,7 +270,7 @@
 				}
 				var doc = new DOMParser().parseFromString( html, 'text/html' );
 				if ( ! grid ) {
-					grid = changedWidget( doc, origin );
+					grid = changedWidget( doc, origin, o.direction );
 					if ( ! grid ) {
 						throw new Error( 'فهرست کنار صفحه‌بندی پیدا نشد. ویجت‌های صفحه: ' + describe( origin ) + ' — در Listing Grid یک CSS ID بدهید و در صفحه‌بندی «کدام فهرست» را #همان بگذارید.' );
 					}
@@ -370,6 +377,7 @@
 						var fresh = next.querySelectorAll( '[role="status"]' )[ i ];
 						if ( fresh ) {
 							status.textContent = fresh.textContent;
+							status.className = fresh.className;
 						}
 					} );
 					return;

@@ -155,3 +155,24 @@ test( 'product search: result status for screen readers', function () {
 	T::eq( 'jet-4', Config::from_settings( [ 'source' => 'jet', 'jet_query' => 4 ] )->key() );
 	T::eq( 'archive', Config::from_settings( [] )->key(), 'default: shop/category archive' );
 } );
+
+test( 'product search: in the request vars of shop pages (JetEngine re-queries from them)', function () {
+	$GLOBALS['wp_object_taxonomies']['product'] = [ 'product_cat', 'product_tag', 'pa_brand' ];
+	$GLOBALS['wp_options']['woocommerce_shop_page_id'] = 5;
+	$_GET['keyword'] = 'فلوک';
+
+	T::eq( 'فلوک', List_Search::request( [ 'product_cat' => 'multimeter' ] )[ List_Search::VAR ] ?? '', 'category' );
+	T::eq( 'فلوک', List_Search::request( [ 'post_type' => 'product' ] )[ List_Search::VAR ] ?? '', 'shop (plain permalinks)' );
+	T::eq( 'فلوک', List_Search::request( [ 'pa_brand' => 'fluke' ] )[ List_Search::VAR ] ?? '', 'attribute archive' );
+	T::eq( 'فلوک', List_Search::request( [ 'page_id' => 5 ] )[ List_Search::VAR ] ?? '', 'shop page by id' );
+	T::eq( [], List_Search::request( [] ), 'home page untouched (static front page keeps working)' );
+	T::eq( [ 'pagename' => 'about' ], List_Search::request( [ 'pagename' => 'about' ] ), 'other pages untouched' );
+	T::eq( [ 'p' => 3 ], List_Search::request( [ 'p' => 3 ] ) );
+
+	// کوئری‌ای که از متغیرهای درخواست دوباره ساخته می‌شود همان شرط را می‌گیرد
+	$rebuilt = psr_query( List_Search::request( [ 'product_cat' => 'multimeter' ] ), false );
+	T::contains( "LIKE '%فلوک%'", List_Search::where( '', $rebuilt ) );
+
+	unset( $_GET['keyword'] );
+	T::eq( [ 'product_cat' => 'm' ], List_Search::request( [ 'product_cat' => 'm' ] ), 'no keyword: nothing added' );
+} );
