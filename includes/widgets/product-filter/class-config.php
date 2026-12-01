@@ -24,8 +24,8 @@ final class Config {
 	public $apply = 'instant';
 	/** @var string none (طرح) | context (با فیلترهای فعال) | total (کل) — فقط نمایش عدد */
 	public $counts = 'none';
-	/** @var string disable | hide | show — گزینهٔ بی‌نتیجه */
-	public $zero = 'disable';
+	/** @var string hide | disable | show — گزینهٔ بی‌نتیجه */
+	public $zero = 'hide';
 	public $show_all = true;
 	public $chips = true;
 	public $remember = true;
@@ -56,7 +56,7 @@ final class Config {
 
 		$c->apply              = 'button' === ( $s['apply'] ?? '' ) ? 'button' : 'instant';
 		$c->counts             = in_array( $s['counts'] ?? '', [ 'total', 'context' ], true ) ? $s['counts'] : 'none';
-		$c->zero               = in_array( $s['zero'] ?? '', [ 'hide', 'show' ], true ) ? $s['zero'] : 'disable';
+		$c->zero               = in_array( $s['zero'] ?? '', [ 'disable', 'show' ], true ) ? $s['zero'] : 'hide';
 		$c->show_all           = $on( $s, 'show_all', true );
 		$c->chips              = $on( $s, 'chips', false );
 		$c->remember           = $on( $s, 'remember', true );

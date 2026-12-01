@@ -168,10 +168,11 @@ test( 'product filter widget: markup like the design, states, counts, chips', fu
 	$design = pf_render();
 	T::not_contains( 'tk-pf__count', $design, 'design: no counts by default' );
 	T::not_contains( 'tk-pf__chip', $design, 'design: no active-filter box by default' );
-	T::contains( 'value="12" disabled>', $design, 'still greys out options with no result' );
+	T::not_contains( 'value="12"', $design, 'option with no result not shown (default)' );
+	T::contains( 'value="11" checked', $design, 'selected option always shown, so it can be unticked' );
 	T::contains( '<span class="tk-pf__chevron" aria-hidden="true"><span class="tk-icon tk-pf__chevron-icon"', $design, 'chevron sized via .tk-icon' );
 
-	$html = pf_render( [ 'counts' => 'context', 'chips' => 'yes' ] );
+	$html = pf_render( [ 'counts' => 'context', 'chips' => 'yes', 'zero' => 'disable' ] );
 	T::contains( '<form class="tk-pf tk-pf--apply-instant" method="get" action="https://shop.test/product-category/measure/"', $html );
 	T::contains( 'data-tk-sync="archive" data-tk-sync-replace', $html );
 	T::not_contains( 'data-key="cat"', $html, 'main categories hidden inside a category' );

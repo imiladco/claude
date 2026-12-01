@@ -184,10 +184,10 @@ class Product_Filter extends Widget_Base {
 		$this->add_control( 'zero', [
 			'label'       => esc_html__( 'گزینه‌ای که نتیجه ندارد', 'tekto-core' ),
 			'type'        => Controls_Manager::SELECT,
-			'default'     => 'disable',
+			'default'     => 'hide',
 			'options'     => [
+				'hide'    => esc_html__( 'نمایش داده نشود', 'tekto-core' ),
 				'disable' => esc_html__( 'کم‌رنگ و غیرفعال', 'tekto-core' ),
-				'hide'    => esc_html__( 'پنهان', 'tekto-core' ),
 				'show'    => esc_html__( 'عادی', 'tekto-core' ),
 			],
 			'description' => esc_html__( 'بر اساس فیلترهای فعال حساب می‌شود، حتی وقتی تعداد نمایش داده نمی‌شود.', 'tekto-core' ),
