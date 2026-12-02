@@ -208,7 +208,7 @@ final class List_Search {
 
 	/** این درخواست جستجو یا فیلتر طبقه‌بندی دارد؟ */
 	public static function has_conditions(): bool {
-		return '' !== self::requested() || (bool) List_Terms::requested() || null !== List_Price::requested();
+		return '' !== self::requested() || (bool) List_Terms::requested() || null !== List_Price::requested() || '' !== List_Sort::requested();
 	}
 
 	/** فهرست اصلی این درخواست شرط گرفته؟ (فیلتر request علامت زده) */
@@ -235,6 +235,10 @@ final class List_Search {
 		foreach ( List_Terms::vars() as $k => $v ) {
 			$args[ $k ] = $v;
 		}
+		$sort = List_Sort::requested();
+		if ( '' !== $sort ) {
+			$args[ List_Sort::VAR ] = $sort;
+		}
 
 		return $args;
 	}
@@ -258,6 +262,10 @@ final class List_Search {
 		}
 		foreach ( List_Terms::vars() as $k => $v ) {
 			$query->set( $k, $v );
+		}
+		$sort = List_Sort::requested();
+		if ( '' !== $sort ) {
+			$query->set( List_Sort::VAR, $sort );
 		}
 		$query->set( self::MARK, 1 );
 	}

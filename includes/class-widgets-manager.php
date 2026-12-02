@@ -42,6 +42,7 @@ final class Widgets_Manager {
 		Widgets\Product_Filter\Product_Filter::class => [],
 		Widgets\Price_Filter\Price_Filter::class     => [],
 		Widgets\List_Toggles\List_Toggles::class     => [],
+		Widgets\List_Sort\List_Sort::class           => [],
 	];
 
 	public function hook(): void {
