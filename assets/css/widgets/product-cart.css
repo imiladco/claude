@@ -159,7 +159,7 @@
 	height: var(--tk-pc-icon);
 }
 
-.tk-pc .tk-pc__add-icon:not(:has(.tk-icon)) {
+.tk-pc .tk-pc__add-icon:not(:has(> .tk-icon)) {
 	display: none;
 }
 
@@ -184,6 +184,65 @@
 .tk-pc .tk-pc__add.is-loading .tk-pc__icon {
 	opacity: 0;
 	transform: scale(.5);
+}
+
+.tk-pc .tk-pc__done {
+	position: absolute;
+	inset: 0;
+	display: none;
+	align-items: center;
+	justify-content: center;
+}
+
+/* لحظهٔ «به سبد اضافه شد» */
+.tk-pc .tk-pc__add.is-added .tk-pc__add-icon {
+	display: inline-flex;
+}
+
+.tk-pc .tk-pc__add.is-added .tk-pc__add-icon > .tk-pc__icon {
+	opacity: 0;
+}
+
+.tk-pc .tk-pc__add.is-added .tk-pc__done {
+	display: flex;
+	animation: tk-pc-done .45s cubic-bezier(.34, 1.56, .64, 1);
+}
+
+.tk-pc .tk-pc__add.is-added .tk-pc__done .tk-pc__icon {
+	font-size: var(--tk-pc-icon);
+}
+
+@keyframes tk-pc-done {
+	from { opacity: 0; transform: scale(.3) rotate(-25deg); }
+}
+
+.tk-pc .tk-pc__add.is-added .tk-pc__add-text {
+	animation: tk-pc-in .3s ease-out;
+}
+
+/* «… عدد در سبد شماست» و سقف موجودی */
+.tk-pc .tk-pc__note {
+	margin: -12px 0 0;
+	color: #79697b;
+	font-size: 13px;
+	line-height: 1.7;
+	text-align: center;
+	animation: tk-pc-in .25s ease-out;
+}
+
+.tk-pc .tk-pc__note b {
+	color: #0c090c;
+	font-weight: 700;
+}
+
+.tk-pc .tk-pc__note-link {
+	color: var(--tk-pc-accent);
+	font-weight: 600;
+	text-decoration: none;
+}
+
+.tk-pc .tk-pc__note-link:hover {
+	text-decoration: underline;
 }
 
 .tk-pc .tk-pc__add.is-nudge {
@@ -351,14 +410,48 @@
 }
 
 .tk-pc .tk-pc__num-text {
+	box-sizing: border-box;
+	width: 100%;
+	height: 100%;
+	min-width: 0;
+	margin: 0;
+	padding: 0 4px;
+	border: 0;
+	border-radius: inherit;
+	outline: 0;
+	background: transparent;
+	box-shadow: none;
+	color: inherit;
+	font: inherit;
+	font-variant-numeric: tabular-nums;
+	line-height: 1;
+	text-align: center;
+	-moz-appearance: textfield;
 	transition: opacity .15s, transform .2s;
+}
+
+.tk-pc .tk-pc__num-text:focus {
+	border: 0;
+	outline: 0;
+	background: transparent;
+	box-shadow: none;
+}
+
+.tk-pc .tk-pc__num:focus-within {
+	border-color: var(--tk-pc-accent);
+	box-shadow: 0 0 0 3px rgba(0, 191, 124, .15);
+}
+
+.tk-pc .tk-pc__num-text[readonly] {
+	cursor: default;
+	pointer-events: none;
 }
 
 .tk-pc .tk-pc__qty.is-busy .tk-pc__num-text {
 	opacity: 0;
 }
 
-.tk-pc .tk-pc__num-text.is-bump {
+.tk-pc .tk-pc__num.is-bump .tk-pc__num-text {
 	animation: tk-pc-bump .25s ease-out;
 }
 
@@ -377,36 +470,53 @@
 .tk-pc-qty-always .tk-pc { --tk-pc-mode: always; }
 .tk-pc-qty-always .tk-pc .tk-pc__qty,
 .tk-pc-qty-always .tk-pc .tk-pc__add { display: flex; }
+.tk-pc-qty-always .tk-pc .tk-pc__form { display: block; }
 .tk-pc-qty-cart .tk-pc { --tk-pc-mode: cart; }
 .tk-pc-qty-cart .tk-pc .tk-pc__add { display: flex; }
+.tk-pc-qty-cart .tk-pc .tk-pc__form { display: block; }
 .tk-pc-qty-cart .tk-pc .tk-pc__qty { display: none; }
 .tk-pc-qty-cart .tk-pc.is-in-cart .tk-pc__qty { display: flex; }
-.tk-pc-qty-cart .tk-pc.is-in-cart .tk-pc__add { display: none; }
+.tk-pc-qty-cart .tk-pc.is-in-cart .tk-pc__add,
+.tk-pc-qty-cart .tk-pc.is-in-cart .tk-pc__form { display: none; }
 
 @media (max-width: 1024px) {
 	.tk-pc-qty-tablet-always .tk-pc { --tk-pc-mode: always; }
 	.tk-pc-qty-tablet-always .tk-pc .tk-pc__qty,
 	.tk-pc-qty-tablet-always .tk-pc .tk-pc__add { display: flex; }
+	.tk-pc-qty-tablet-always .tk-pc .tk-pc__form { display: block; }
 	.tk-pc-qty-tablet-cart .tk-pc { --tk-pc-mode: cart; }
 	.tk-pc-qty-tablet-cart .tk-pc .tk-pc__add { display: flex; }
+	.tk-pc-qty-tablet-cart .tk-pc .tk-pc__form { display: block; }
 	.tk-pc-qty-tablet-cart .tk-pc .tk-pc__qty { display: none; }
 	.tk-pc-qty-tablet-cart .tk-pc.is-in-cart .tk-pc__qty { display: flex; }
-	.tk-pc-qty-tablet-cart .tk-pc.is-in-cart .tk-pc__add { display: none; }
+	.tk-pc-qty-tablet-cart .tk-pc.is-in-cart .tk-pc__add,
+	.tk-pc-qty-tablet-cart .tk-pc.is-in-cart .tk-pc__form { display: none; }
 }
 
 @media (max-width: 767px) {
 	.tk-pc-qty-mobile-always .tk-pc { --tk-pc-mode: always; }
 	.tk-pc-qty-mobile-always .tk-pc .tk-pc__qty,
 	.tk-pc-qty-mobile-always .tk-pc .tk-pc__add { display: flex; }
+	.tk-pc-qty-mobile-always .tk-pc .tk-pc__form { display: block; }
 	.tk-pc-qty-mobile-cart .tk-pc { --tk-pc-mode: cart; }
 	.tk-pc-qty-mobile-cart .tk-pc .tk-pc__add { display: flex; }
+	.tk-pc-qty-mobile-cart .tk-pc .tk-pc__form { display: block; }
 	.tk-pc-qty-mobile-cart .tk-pc .tk-pc__qty { display: none; }
 	.tk-pc-qty-mobile-cart .tk-pc.is-in-cart .tk-pc__qty { display: flex; }
-	.tk-pc-qty-mobile-cart .tk-pc.is-in-cart .tk-pc__add { display: none; }
+	.tk-pc-qty-mobile-cart .tk-pc.is-in-cart .tk-pc__add,
+	.tk-pc-qty-mobile-cart .tk-pc.is-in-cart .tk-pc__form { display: none; }
+}
+
+/* موبایل (دیجی‌کالا): یادداشت لازم نیست */
+@media (max-width: 767px) {
+	.tk-pc-qty-mobile-cart .tk-pc .tk-pc__note {
+		display: none !important;
+	}
 }
 
 /* کالا در سبد و «پنهان»: دکمه در هیچ حالتی */
-.tk-pc-incart-hide .tk-pc.is-in-cart .tk-pc__add {
+.tk-pc-incart-hide .tk-pc.is-in-cart .tk-pc__add,
+.tk-pc-incart-hide .tk-pc.is-in-cart .tk-pc__form {
 	display: none !important;
 }
 

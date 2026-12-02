@@ -23,6 +23,8 @@ const render = ( php ) => execFileSync( 'php', [ '-r', `
 const variable = render( `pg_fixture(); \\Elementor\\Plugin::$instance->editor->edit = false; echo pv_render( [ 'product_source' => 'manual', 'product_id' => '900' ], true ); echo pc_render( [ 'product_source' => 'manual', 'product_id' => '900' ] );` );
 const simpleIn = render( `pc_simple(); $GLOBALS['wc_cart'] = [ 'abc' => [ 'product_id' => 960, 'variation_id' => 0, 'quantity' => 1, 'variation' => [] ] ]; echo pc_render( [ 'product_source' => 'manual', 'product_id' => '960' ] );` );
 const simple = render( `pc_simple(); echo pc_render( [ 'product_source' => 'manual', 'product_id' => '960', 'trash_mode' => 'trash' ] );` );
+const addMode = render( `pc_simple(); echo pc_render( [ 'product_source' => 'manual', 'product_id' => '960', 'in_cart' => 'add' ] );` ).replace( 'class="tk-pc"', 'class="tk-pc" style="--tk-pc-mode: always"' );
+const addKeep = render( `pc_simple(); echo pc_render( [ 'product_source' => 'manual', 'product_id' => '960', 'in_cart' => 'add', 'qty_after' => 'keep' ] );` ).replace( 'class="tk-pc"', 'class="tk-pc" style="--tk-pc-mode: always"' );
 const editor = render( `pc_simple(); echo pc_render( [ 'product_source' => 'manual', 'product_id' => '960' ], true );` );
 
 /** Store API ساختگی: سبد در حافظه */
@@ -98,7 +100,7 @@ const tests = {
 		assert.deepEqual( t.server.calls[ 0 ], { path: 'cart/add-item', body: { id: 902, quantity: 1, variation: [ { attribute: 'pa_color', value: 'blue' }, { attribute: 'size', value: '2.5' } ] }, nonce: 'nonce-wc_store_api' } );
 		assert.ok( t.q( '.tk-pc' ).classList.contains( 'is-in-cart' ) );
 		assert.ok( t.q( '.tk-pc' ).classList.contains( 'is-in-cart' ) );
-		assert.equal( t.q( '.tk-pc__num-text' ).textContent, '۱' );
+		assert.equal( t.q( '.tk-pc__num-text' ).value, '۱' );
 		assert.ok( t.q( '.tk-pc__step--minus' ).classList.contains( 'is-trash' ), 'at minimum: trash' );
 		assert.equal( t.refreshed(), 1 );
 		const toast = t.q( '.tk-pc__toast' );
@@ -119,7 +121,7 @@ const tests = {
 		t.q( '.tk-pc__step--plus' ).click();
 		t.q( '.tk-pc__step--plus' ).click();
 		t.q( '.tk-pc__step--plus' ).click();
-		assert.equal( t.q( '.tk-pc__num-text' ).textContent, '۴', 'optimistic' );
+		assert.equal( t.q( '.tk-pc__num-text' ).value, '۴', 'optimistic' );
 		assert.equal( t.server.calls.length, 0 );
 		await tick( 450 );
 		assert.deepEqual( t.server.calls.map( ( c ) => c.path + ':' + JSON.stringify( c.body ) ), [ 'cart/update-item:{"key":"abc","quantity":4}' ] );
@@ -141,7 +143,7 @@ const tests = {
 		await tick( 5 );
 		t.q( '.tk-pc__step--plus' ).click();
 		await tick( 450 );
-		assert.equal( t.q( '.tk-pc__num-text' ).textContent, '۲' );
+		assert.equal( t.q( '.tk-pc__num-text' ).value, '۲' );
 		assert.equal( t.q( '.tk-pc__step--plus' ).disabled, true );
 
 		const f = setup( simple, { fail: 'cart/add-item' } );
@@ -177,19 +179,22 @@ const tests = {
 
 	async 'desktop (always): choose quantity before adding; add sends it; then the button goes to the cart'() {
 		const t = setup( simple.replace( 'class="tk-pc"', 'class="tk-pc" style="--tk-pc-mode: always"' ) );
-		assert.equal( t.q( '.tk-pc__num-text' ).textContent, '۱' );
+		assert.equal( t.q( '.tk-pc__num-text' ).value, '۱' );
 		assert.equal( t.q( '.tk-pc__step--minus' ).disabled, true, 'not below 1, no trash before adding' );
 		assert.ok( ! t.q( '.tk-pc__step--minus' ).classList.contains( 'is-trash' ) );
 		t.q( '.tk-pc__step--plus' ).click();
 		t.q( '.tk-pc__step--plus' ).click();
-		assert.equal( t.q( '.tk-pc__num-text' ).textContent, '۳' );
+		assert.equal( t.q( '.tk-pc__num-text' ).value, '۳' );
 		assert.equal( t.server.calls.length, 0, 'choosing does not touch the cart' );
 		t.q( '.tk-pc__add' ).click();
 		await tick( 5 );
 		assert.deepEqual( t.server.calls[ 0 ].body, { id: 960, quantity: 3 } );
 		assert.ok( t.q( '.tk-pc' ).classList.contains( 'is-in-cart' ) );
+		assert.equal( t.q( '.tk-pc__add-text' ).textContent, 'به سبد اضافه شد', 'momentary success state' );
+		assert.ok( t.q( '.tk-pc__add' ).classList.contains( 'is-added' ) );
+		await tick( 1700 );
 		assert.equal( t.q( '.tk-pc__add-text' ).textContent, 'مشاهده سبد خرید' );
-		assert.equal( t.q( '.tk-pc__num-text' ).textContent, '۳' );
+		assert.equal( t.q( '.tk-pc__num-text' ).value, '۳' );
 		t.q( '.tk-pc__step--plus' ).click();
 		await tick( 450 );
 		assert.deepEqual( t.server.calls[ 1 ].body, { key: 'k1', quantity: 4 }, 'now it edits the cart' );
@@ -198,13 +203,80 @@ const tests = {
 		assert.equal( t.server.calls.length, 2, 'button in cart = go to cart, no new add' );
 	},
 
+	async 'desktop «add stays»: in cart the box picks the next amount; resets to 1 after adding; note shows cart count'() {
+		const t = setup( addMode );
+		t.q( '.tk-pc__step--plus' ).click();
+		t.q( '.tk-pc__add' ).click();
+		await tick( 5 );
+		assert.deepEqual( t.server.calls[ 0 ].body, { id: 960, quantity: 2 } );
+		assert.equal( t.q( '.tk-pc__num-text' ).value, '۱', 'reset after adding' );
+		assert.ok( t.q( '.tk-pc' ).classList.contains( 'is-adding' ) );
+		assert.equal( t.q( '.tk-pc__note' ).hidden, false );
+		assert.equal( t.q( '.tk-pc__note' ).textContent, '۲ عدد از این کالا در سبد خرید شماست' );
+		assert.equal( t.q( '.tk-pc__note a' ).getAttribute( 'href' ), 'https://shop.test/cart/' );
+		assert.equal( t.q( '.tk-pc__step--minus' ).classList.contains( 'is-trash' ), false, 'no remove in this mode' );
+		await tick( 1700 );
+		t.q( '.tk-pc__add' ).click();
+		await tick( 5 );
+		assert.deepEqual( t.server.calls[ 1 ].body, { id: 960, quantity: 1 }, 'adds again (does not go to the cart)' );
+		assert.equal( t.q( '.tk-pc__note b' ).textContent, '۳' );
+	},
+
+	async 'desktop «add stays» + keep: quantity stays after adding; stock cap counts what is already in the cart'() {
+		const t = setup( addKeep, { max: 5 } );
+		t.q( '.tk-pc__step--plus' ).click();
+		t.q( '.tk-pc__step--plus' ).click();
+		t.q( '.tk-pc__add' ).click();
+		await tick( 5 );
+		// ۳ نگه داشته می‌شد، ولی ۳ در سبد و سقف ۵ ← حداکثر ۲ تای دیگر
+		assert.equal( t.q( '.tk-pc__num-text' ).value, '۲', 'kept, clamped to the room left' );
+		await tick( 1700 );
+		assert.equal( t.q( '.tk-pc__step--plus' ).disabled, true );
+		t.q( '.tk-pc__add' ).click();
+		await tick( 5 );
+		assert.deepEqual( t.server.calls[ 1 ].body, { id: 960, quantity: 2 } );
+		await tick( 1700 );
+		assert.equal( t.q( '.tk-pc__add' ).disabled, true, 'cart full' );
+		assert.equal( t.q( '.tk-pc__add-text' ).textContent, 'حداکثر ۵ عدد قابل سفارش است' );
+	},
+
+	async 'typing the quantity: Persian/Latin digits, clamp, Enter commits; 0 in the cart box removes'() {
+		const t = setup( simple.replace( 'class="tk-pc"', 'class="tk-pc" style="--tk-pc-mode: always"' ), { max: 4 } );
+		const input = t.q( '.tk-pc__num-text' );
+		input.focus();
+		input.value = '7x';
+		input.dispatchEvent( new t.w.Event( 'input', { bubbles: true } ) );
+		assert.equal( input.value, '۷', 'only digits, shown in Persian' );
+		input.dispatchEvent( new t.w.KeyboardEvent( 'keydown', { key: 'Enter', bubbles: true } ) );
+		assert.equal( input.value, '۷', 'no stock cap known before the store data' );
+		t.q( '.tk-pc__add' ).click();
+		await tick( 5 );
+		assert.deepEqual( t.server.calls[ 0 ].body, { id: 960, quantity: 7 } );
+		await tick( 1700 );
+		input.focus();
+		input.value = '۰';
+		input.dispatchEvent( new t.w.Event( 'input', { bubbles: true } ) );
+		input.dispatchEvent( new t.w.Event( 'blur' ) );
+		await tick( 5 );
+		assert.equal( t.server.calls.at( -1 ).path, 'cart/remove-item' );
+	},
+
+	async 'offline: no request, clear message'() {
+		const t = setup( simple );
+		Object.defineProperty( t.w.navigator, 'onLine', { value: false, configurable: true } );
+		t.q( '.tk-pc__add' ).click();
+		await tick( 5 );
+		assert.equal( t.server.calls.length, 0 );
+		assert.equal( t.q( '.tk-pc__toast-text' ).textContent, 'اتصال اینترنت برقرار نیست؛ دوباره تلاش کنید.' );
+	},
+
 	async 'editor: works locally without requests'() {
 		const t = setup( editor );
 		await tick();
 		t.q( '.tk-pc__add' ).click();
 		assert.ok( t.q( '.tk-pc' ).classList.contains( 'is-in-cart' ) );
 		t.q( '.tk-pc__step--plus' ).click();
-		assert.equal( t.q( '.tk-pc__num-text' ).textContent, '۲' );
+		assert.equal( t.q( '.tk-pc__num-text' ).value, '۲' );
 		t.q( '.tk-pc__step--minus' ).click();
 		t.q( '.tk-pc__step--minus' ).click();
 		assert.ok( ! t.q( '.tk-pc' ).classList.contains( 'is-in-cart' ) );

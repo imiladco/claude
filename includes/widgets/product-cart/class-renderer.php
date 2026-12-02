@@ -59,7 +59,7 @@ final class Renderer {
 		$in_text = (string) ( $a['in_text'] ?? '' );
 		$text    = esc_html( $disabled && '' !== (string) ( $a['off_text'] ?? '' ) ? $a['off_text'] : ( $qty && '' !== $in_text ? $in_text : (string) $a['text'] ) );
 		$icon = (string) ( $icons['add'] ?? '' );
-		$add  = '<span class="tk-pc__add-icon">' . $icon . '<span class="tk-pc__spinner" aria-hidden="true"></span></span><span class="tk-pc__add-text">' . $text . '</span>';
+		$add  = '<span class="tk-pc__add-icon">' . $icon . '<span class="tk-pc__done">' . ( $icons['done'] ?? '' ) . '</span><span class="tk-pc__spinner" aria-hidden="true"></span></span><span class="tk-pc__add-text">' . $text . '</span>';
 
 		if ( ! empty( $a['href'] ) ) {
 			// محصول خارجی: فقط لینک
@@ -75,7 +75,7 @@ final class Renderer {
 		$at_min = $qty && $qty <= $min; // پیش از افزودن: منفی غیرفعال (نه حذف)
 		$qty_html = '<div class="tk-pc__qty" role="group" aria-label="' . esc_attr( (string) ( $labels['qty'] ?? '' ) ) . '">'
 			. '<button type="button" class="tk-pc__step tk-pc__step--plus" aria-label="' . esc_attr( (string) ( $labels['plus'] ?? '' ) ) . '">' . ( $icons['plus'] ?? '' ) . '</button>'
-			. '<span class="tk-pc__num" aria-live="polite"><span class="tk-pc__num-text">' . esc_html( self::digits( (string) max( $qty, $min ), ! empty( $a['cfg']['persian'] ) ) ) . '</span><span class="tk-pc__spinner" aria-hidden="true"></span></span>'
+			. '<span class="tk-pc__num"><input class="tk-pc__num-text" type="text" inputmode="numeric" autocomplete="off" enterkeyhint="done" aria-label="' . esc_attr( (string) ( $labels['qty'] ?? '' ) ) . '" value="' . esc_attr( self::digits( (string) max( $qty, $min ), ! empty( $a['cfg']['persian'] ) ) ) . '"' . ( isset( $a['input'] ) && ! $a['input'] ? ' readonly tabindex="-1"' : '' ) . '><span class="tk-pc__spinner" aria-hidden="true"></span></span>'
 			. '<button type="button" class="tk-pc__step tk-pc__step--minus' . ( $at_min ? ' is-trash' : '' ) . '"' . ( $qty ? '' : ' disabled' ) . ' aria-label="' . esc_attr( (string) ( $at_min ? ( $labels['trash'] ?? '' ) : ( $labels['minus'] ?? '' ) ) ) . '" data-label-minus="' . esc_attr( (string) ( $labels['minus'] ?? '' ) ) . '" data-label-trash="' . esc_attr( (string) ( $labels['trash'] ?? '' ) ) . '">'
 			. '<span class="tk-pc__ico tk-pc__ico--minus">' . ( $icons['minus'] ?? '' ) . '</span><span class="tk-pc__ico tk-pc__ico--trash">' . ( $icons['trash'] ?? '' ) . '</span>'
 			. '</button>'
@@ -90,7 +90,7 @@ final class Renderer {
 		return '<div class="' . esc_attr( implode( ' ', $classes ) ) . '" data-tk-pc="' . esc_attr( (string) wp_json_encode( (array) ( $a['cfg'] ?? [] ) ) ) . '">'
 			. '<div class="tk-pc__bar">'
 			. '<div class="tk-pc__price">' . ( $a['price'] ?? '' ) . '</div>'
-			. '<div class="tk-pc__action">' . $qty_html . $button . '</div>'
+			. '<div class="tk-pc__action">' . $qty_html . $button . '<p class="tk-pc__note" aria-live="polite" hidden></p></div>'
 			. '</div>'
 			. $toast
 			. '</div>';

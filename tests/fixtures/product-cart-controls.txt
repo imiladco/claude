@@ -13,6 +13,12 @@ qty_note
 qty_mode
 in_cart
 in_text
+qty_after
+note
+note_text
+qty_input
+added_text
+max_text
 trash_mode
 plus_icon_type
 plus_icon

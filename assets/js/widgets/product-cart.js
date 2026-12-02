@@ -50,6 +50,9 @@
 				this.api = cfg.api;
 				this.nonce = cfg.nonce || '';
 			}
+			if ( cfg.offline ) {
+				this.texts = { offline: cfg.offline, timeout: cfg.timeout };
+			}
 		},
 
 		/** سطرهای سرور (پیش از اولین پاسخ API) */
@@ -106,9 +109,18 @@
 			document.dispatchEvent( new CustomEvent( 'tekto:cart', { detail: { cart: cart } } ) );
 		},
 
+		texts: {},
+
 		request: function ( method, path, body, retried ) {
 			var self = this;
 			var headers = { Accept: 'application/json' };
+			if ( window.navigator && window.navigator.onLine === false ) {
+				return Promise.reject( new Error( this.texts.offline || '' ) );
+			}
+			var ctrl = window.AbortController ? new window.AbortController() : null;
+			var timer = ctrl ? setTimeout( function () {
+				ctrl.abort();
+			}, 20000 ) : 0;
 			if ( method !== 'GET' ) {
 				headers[ 'Content-Type' ] = 'application/json';
 				headers.Nonce = this.nonce;
@@ -118,7 +130,9 @@
 				credentials: 'same-origin',
 				headers: headers,
 				body: body ? JSON.stringify( body ) : undefined,
+				signal: ctrl ? ctrl.signal : undefined,
 			} ).then( function ( res ) {
+				clearTimeout( timer );
 				var n = res.headers && res.headers.get( 'Nonce' );
 				if ( n ) {
 					self.nonce = n;
@@ -141,6 +155,10 @@
 					err.data = data;
 					throw err;
 				} );
+			}, function ( e ) {
+				clearTimeout( timer );
+				// قطع شبکه یا پایان مهلت
+				throw new Error( e && e.name === 'AbortError' ? self.texts.timeout || '' : self.texts.offline || '' );
 			} );
 		},
 
@@ -208,6 +226,22 @@
 
 	/* ================= ویجت ================= */
 
+	function esc( s ) {
+		return String( s ).replace( /[&<>"']/g, function ( c ) {
+			return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ c ];
+		} );
+	}
+
+	/** «۱۲» / «١٢» / «12» ← 12 */
+	function toInt( s ) {
+		var n = parseInt( String( s || '' ).replace( /[۰-۹]/g, function ( d ) {
+			return FA.indexOf( d );
+		} ).replace( /[٠-٩]/g, function ( d ) {
+			return '٠١٢٣٤٥٦٧٨٩'.indexOf( d );
+		} ).replace( /[^0-9]/g, '' ), 10 );
+		return isNaN( n ) ? null : n;
+	}
+
 	function Widget( root ) {
 		this.root = root;
 		this.cfg = json( root.getAttribute( 'data-tk-pc' ), {} );
@@ -216,7 +250,8 @@
 		this.sending = false;
 		this.busy = false;
 		this.local = null; // ویرایشگر
-		this.chosen = 0; // تعداد انتخابی پیش از افزودن (حالت «همیشه»)
+		this.chosen = 0; // تعداد انتخابی برای افزودن (پیش از افزودن، یا حالت «افزودن می‌ماند»)
+		this.flashing = false;
 		this.wasIn = root.classList.contains( 'is-in-cart' );
 
 		this.bar = root.querySelector( '.tk-pc__bar' );
@@ -227,15 +262,14 @@
 		this.num = root.querySelector( '.tk-pc__num-text' );
 		this.plus = root.querySelector( '.tk-pc__step--plus' );
 		this.minus = root.querySelector( '.tk-pc__step--minus' );
+		this.note = root.querySelector( '.tk-pc__note' );
 		this.toastEl = root.querySelector( '.tk-pc__toast' );
 		this.serverOff = !! ( this.add && this.add.disabled );
 
 		if ( this.cfg.editor ) {
 			var self0 = this;
 			if ( root.classList.contains( 'is-in-cart' ) ) {
-				this.local = { key: 'editor', id: this.cfg.product, qty: parseInt( this.num.textContent.replace( /[۰-۹]/g, function ( d ) {
-					return FA.indexOf( d );
-				} ), 10 ) || 1, min: 0, max: 0, step: 1, attrs: {} };
+				this.local = { key: 'editor', id: this.cfg.product, qty: toInt( this.num.value ) || 1, min: 0, max: 0, step: 1, attrs: {} };
 			}
 			setTimeout( function () {
 				self0.paint();
@@ -286,11 +320,27 @@
 		return m === 'always' ? 'always' : 'cart';
 	};
 
-	/** تعداد انتخابی پیش از افزودن، در محدودهٔ کالای فعلی */
-	Widget.prototype.pick = function ( t ) {
+	/** کادر تعداد، تعدادِ همین کالا در سبد را عوض می‌کند؟ (وگرنه تعداد افزودن بعدی است) */
+	Widget.prototype.edits = function ( l ) {
+		return !! l && ( this.mode() === 'cart' || this.cfg.inCart !== 'add' );
+	};
+
+	/** بیشترین تعداد قابل انتخاب برای افزودن (۰ = بی‌سقف، -۱ = سقف پر) */
+	Widget.prototype.room = function ( t, l ) {
+		var max = ( l && l.max ) || t.max || 0;
+		if ( ! max ) {
+			return 0;
+		}
+		var left = max - ( l ? l.qty : 0 );
+		return left > 0 ? left : -1;
+	};
+
+	/** تعداد انتخابی در محدودهٔ مجاز */
+	Widget.prototype.pick = function ( t, l ) {
 		var min = t.min || 1;
+		var room = this.room( t, l || null );
 		var n = Math.max( min, this.chosen || min );
-		return t.max ? Math.min( n, Math.max( min, t.max ) ) : n;
+		return room > 0 ? Math.min( n, Math.max( 1, room ) ) : n;
 	};
 
 	Widget.prototype.variable = function () {
@@ -373,24 +423,40 @@
 	};
 
 	Widget.prototype.paint = function () {
+		var c = this.cfg;
 		var t = this.target();
 		var l = this.line( t );
 		var inCart = !! l;
+		var edit = this.edits( l );
+		var room = this.room( t, edit ? null : l );
 		var root = this.root;
+		var note = '';
 
 		root.classList.toggle( 'is-in-cart', inCart );
+		root.classList.toggle( 'is-adding', inCart && ! edit );
+
 		if ( this.add ) {
-			var off = ! inCart && t.ready && ! t.available;
-			this.add.disabled = off;
-			if ( off ) {
+			var off = ! edit && t.ready && ! t.available;
+			var full = ! off && ! edit && inCart && room === -1;
+			this.add.disabled = off || full;
+			if ( off || full ) {
 				this.add.setAttribute( 'aria-disabled', 'true' );
 			} else {
 				this.add.removeAttribute( 'aria-disabled' );
 			}
 			root.classList.toggle( 'is-unavailable', off );
-			if ( this.addText ) {
+			root.classList.toggle( 'is-full', full );
+			if ( this.addText && ! this.flashing ) {
 				var inText = this.add.getAttribute( 'data-text-in' );
-				this.addText.textContent = off && this.cfg.offText ? this.cfg.offText : ( inCart && inText ? inText : this.add.getAttribute( 'data-text' ) || this.addText.textContent );
+				var text = this.add.getAttribute( 'data-text' ) || this.addText.textContent;
+				if ( off && c.offText ) {
+					text = c.offText;
+				} else if ( full && c.maxText ) {
+					text = c.maxText.replace( '{n}', digits( ( l && l.max ) || t.max, c.persian ) );
+				} else if ( edit && inText && this.mode() === 'always' ) {
+					text = inText;
+				}
+				this.addText.textContent = text;
 			}
 		}
 		if ( inCart !== this.wasIn && this.mode() === 'cart' ) {
@@ -405,34 +471,57 @@
 		if ( ! this.qty ) {
 			return;
 		}
-		if ( ! inCart ) {
-			// پیش از افزودن: انتخاب تعداد خرید (منفی در کمترین تعداد غیرفعال)
-			var c = this.pick( t );
-			this.setNum( c );
-			this.plus.disabled = ( !! t.max && c + 1 > t.max ) || ( t.ready && ! t.available );
-			this.minus.disabled = c <= ( t.min || 1 );
+
+		if ( ! edit ) {
+			// انتخاب تعداد افزودن (منفی در کمترین تعداد غیرفعال، نه حذف)
+			var n = this.pick( t, l );
+			var min = t.min || 1;
+			this.setNum( n );
+			var cap = room > 0 && n >= room;
+			this.plus.disabled = cap || room === -1 || ( t.ready && ! t.available );
+			this.minus.disabled = n <= min;
 			this.minus.classList.remove( 'is-trash' );
 			this.minus.setAttribute( 'aria-label', this.minus.getAttribute( 'data-label-minus' ) || '' );
-			return;
+			if ( inCart && c.note ) {
+				note = esc( c.note ).replace( '{n}', '<b>' + digits( l.qty, c.persian ) + '</b>' ).replace( '{cart}', c.cart ? '<a class="tk-pc__note-link" href="' + esc( c.cart ) + '">' + esc( c.cartText || '' ) + '</a>' : esc( c.cartText || '' ) );
+			}
+			if ( cap && this.hitMax && c.maxText ) {
+				note = esc( c.maxText.replace( '{n}', digits( ( l && l.max ) || t.max, c.persian ) ) );
+			}
+		} else {
+			this.minus.disabled = false;
+			var q = this.pending !== null ? this.pending : l.qty;
+			var lmin = l.min || t.min || 1;
+			var lmax = l.max || t.max || 0;
+			var stepN = l.step || 1;
+			this.setNum( q );
+			this.plus.disabled = !! lmax && q + stepN > lmax;
+			var trash = q - stepN < lmin;
+			this.minus.classList.toggle( 'is-trash', trash && c.trash !== false );
+			this.minus.setAttribute( 'aria-label', this.minus.getAttribute( trash ? 'data-label-trash' : 'data-label-minus' ) || '' );
+			if ( this.plus.disabled && this.hitMax && c.maxText ) {
+				note = esc( c.maxText.replace( '{n}', digits( lmax, c.persian ) ) );
+			}
 		}
-		this.minus.disabled = false;
-		var n = this.pending !== null ? this.pending : l.qty;
-		var min = l.min || t.min || 1;
-		var max = l.max || t.max || 0;
-		this.setNum( n );
-		this.plus.disabled = !! max && n + ( l.step || 1 ) > max;
-		var trash = n - ( l.step || 1 ) < min;
-		this.minus.classList.toggle( 'is-trash', trash && this.cfg.trash !== false );
-		this.minus.setAttribute( 'aria-label', this.minus.getAttribute( trash ? 'data-label-trash' : 'data-label-minus' ) || '' );
+		if ( this.note ) {
+			if ( this.note.innerHTML !== note ) {
+				this.note.innerHTML = note;
+			}
+			this.note.hidden = ! note;
+		}
 	};
 
 	Widget.prototype.setNum = function ( n ) {
+		if ( this.typing ) {
+			return; // کاربر در حال تایپ است
+		}
 		var text = digits( n, this.cfg.persian );
-		if ( this.num.textContent !== text ) {
-			this.num.textContent = text;
-			this.num.classList.remove( 'is-bump' );
-			void this.num.offsetWidth; // eslint-disable-line no-void
-			this.num.classList.add( 'is-bump' );
+		if ( this.num.value !== text ) {
+			this.num.value = text;
+			var box = this.num.parentNode;
+			box.classList.remove( 'is-bump' );
+			void box.offsetWidth; // eslint-disable-line no-void
+			box.classList.add( 'is-bump' );
 		}
 	};
 
@@ -445,12 +534,49 @@
 			} );
 		}
 		if ( this.plus ) {
-			this.plus.addEventListener( 'click', function () {
-				self.step( 1 );
+			[ [ this.plus, 1 ], [ this.minus, -1 ] ].forEach( function ( pair ) {
+				var btn = pair[ 0 ];
+				var dir = pair[ 1 ];
+				btn.addEventListener( 'click', function () {
+					if ( self.repeated ) {
+						self.repeated = false;
+						return;
+					}
+					self.step( dir );
+				} );
+				// نگه داشتن: تکرار با شتاب (بدون رسیدن به حذف)
+				btn.addEventListener( 'pointerdown', function ( e ) {
+					if ( e.button > 0 ) {
+						return;
+					}
+					self.repeated = false;
+					clearTimeout( self.holdT );
+					clearInterval( self.holdI );
+					self.holdT = setTimeout( function () {
+						var every = 140;
+						var tick = function () {
+							if ( btn.disabled || ! self.step( dir, true ) ) {
+								clearInterval( self.holdI );
+								return;
+							}
+							self.repeated = true;
+							if ( every > 50 ) {
+								every -= 15;
+								clearInterval( self.holdI );
+								self.holdI = setInterval( tick, every );
+							}
+						};
+						self.holdI = setInterval( tick, every );
+					}, 450 );
+				} );
+				[ 'pointerup', 'pointerleave', 'pointercancel', 'blur' ].forEach( function ( ev ) {
+					btn.addEventListener( ev, function () {
+						clearTimeout( self.holdT );
+						clearInterval( self.holdI );
+					} );
+				} );
 			} );
-			this.minus.addEventListener( 'click', function () {
-				self.step( -1 );
-			} );
+			this.bindInput();
 		}
 		if ( this.toastEl ) {
 			this.toastEl.addEventListener( 'mouseenter', function () {
@@ -471,6 +597,85 @@
 		}
 	};
 
+	/** تایپ تعداد: فقط رقم (فارسی/انگلیسی)، ثبت با Enter یا خروج، پیکان‌ها = +/− */
+	Widget.prototype.bindInput = function () {
+		var self = this;
+		var input = this.num;
+		if ( ! input || input.readOnly ) {
+			return;
+		}
+		input.addEventListener( 'focus', function () {
+			setTimeout( function () {
+				if ( document.activeElement === input && input.select ) {
+					input.select();
+				}
+			} );
+		} );
+		input.addEventListener( 'input', function () {
+			self.typing = true;
+			var n = toInt( input.value );
+			var clean = n === null ? '' : digits( n, self.cfg.persian );
+			if ( input.value !== clean ) {
+				input.value = clean;
+			}
+		} );
+		input.addEventListener( 'keydown', function ( e ) {
+			if ( e.key === 'Enter' ) {
+				e.preventDefault();
+				self.commit();
+				input.blur();
+			} else if ( e.key === 'ArrowUp' || e.key === 'ArrowDown' ) {
+				e.preventDefault();
+				self.commit();
+				self.step( e.key === 'ArrowUp' ? 1 : -1 );
+			} else if ( e.key === 'Escape' ) {
+				self.typing = false;
+				self.paint();
+				input.blur();
+			}
+		} );
+		input.addEventListener( 'blur', function () {
+			self.commit();
+		} );
+	};
+
+	Widget.prototype.commit = function () {
+		if ( ! this.typing ) {
+			return;
+		}
+		this.typing = false;
+		var n = toInt( this.num.value );
+		var t = this.target();
+		var l = this.line( t );
+		if ( n === null ) {
+			this.paint();
+			return;
+		}
+		if ( this.edits( l ) ) {
+			var min = l.min || t.min || 1;
+			var max = l.max || t.max || 0;
+			if ( n === 0 ) {
+				this.removeLine( l );
+				return;
+			}
+			n = Math.max( min, max ? Math.min( n, max ) : n );
+			this.hitMax = !! max && n === max;
+			if ( this.cfg.editor ) {
+				l.qty = n;
+				this.paint();
+				return;
+			}
+			this.pending = n;
+			this.paint();
+			this.flush();
+			return;
+		}
+		var room = this.room( t, l );
+		this.hitMax = room > 0 && n >= room;
+		this.chosen = Math.max( t.min || 1, room > 0 ? Math.min( n, room ) : n );
+		this.paint();
+	};
+
 	Widget.prototype.loading = function ( on ) {
 		this.busy = on;
 		if ( this.add ) {
@@ -480,6 +685,7 @@
 		if ( this.qty ) {
 			this.qty.classList.toggle( 'is-busy', on );
 		}
+		this.root.classList.toggle( 'is-busy', on );
 	};
 
 	Widget.prototype.nudge = function () {
@@ -490,25 +696,52 @@
 		}
 	};
 
+	/** دکمه لحظه‌ای «به سبد اضافه شد» با تیک */
+	Widget.prototype.flash = function () {
+		var self = this;
+		if ( ! this.add || ! this.cfg.added || this.mode() !== 'always' ) {
+			return;
+		}
+		this.flashing = true;
+		this.add.classList.add( 'is-added' );
+		this.addText.textContent = this.cfg.added;
+		clearTimeout( this.flashT );
+		this.flashT = setTimeout( function () {
+			self.flashing = false;
+			self.add.classList.remove( 'is-added' );
+			self.paint();
+		}, 1600 );
+	};
+
 	Widget.prototype.onAdd = function () {
 		var self = this;
 		var c = this.cfg;
-		if ( this.busy ) {
+		if ( this.busy || this.flashing ) {
 			return;
 		}
+		this.commit();
 		var t = this.target();
+		var l = this.line( t );
 
-		// کالا در سبد است (حالت «همیشه»: دکمه = مشاهده سبد)
-		if ( this.line( t ) ) {
+		// در سبد و کادر = تعداد سبد: دکمه یعنی «مشاهده سبد خرید»
+		if ( l && this.edits( l ) ) {
 			if ( ! c.editor && c.cart ) {
 				window.location.href = c.cart;
 			}
 			return;
 		}
+		var qty = this.pick( t, l );
 		if ( c.editor ) {
-			this.local = { key: 'editor', id: c.product, qty: this.pick( t ), min: 0, max: 0, step: 1, attrs: {} };
-			this.chosen = 0;
+			if ( l ) {
+				l.qty += qty;
+			} else {
+				this.local = { key: 'editor', id: c.product, qty: qty, min: 0, max: 0, step: 1, attrs: {} };
+			}
+			if ( c.reset !== false || this.mode() === 'cart' ) {
+				this.chosen = 0;
+			}
 			this.paint();
+			this.flash();
 			this.toast( null );
 			return;
 		}
@@ -534,7 +767,7 @@
 			this.toast( String( c.select || '' ).replace( '{attrs}', names.join( c.persian ? '، ' : ', ' ) ), true );
 			return;
 		}
-		if ( ! t.ready || ! t.available ) {
+		if ( ! t.ready || ! t.available || this.room( t, l ) === -1 ) {
 			this.nudge();
 			return;
 		}
@@ -546,10 +779,12 @@
 			} );
 		}
 		this.loading( true );
-		Cart.add( t.id, this.pick( t ), variation ).then( function () {
+		Cart.add( t.id, qty, variation ).then( function () {
 			self.loading( false );
-			self.chosen = 0;
-			self.paint();
+			if ( c.reset !== false || self.mode() === 'cart' ) {
+				self.chosen = 0;
+			}
+			self.hitMax = false;
 			if ( c.after === 'cart' && c.cart ) {
 				window.location.href = c.cart;
 				return;
@@ -558,6 +793,8 @@
 				window.location.href = c.checkout;
 				return;
 			}
+			self.paint();
+			self.flash();
 			self.toast( null );
 			if ( self.mode() === 'cart' && self.plus && document.activeElement === self.add ) {
 				self.plus.focus();
@@ -569,39 +806,55 @@
 		} );
 	};
 
-	/** + / − (در کمترین تعداد: حذف) */
-	Widget.prototype.step = function ( dir ) {
+	/**
+	 * + / − ؛ $hold: از نگه داشتن دکمه (در کمترین تعداد حذف نمی‌کند).
+	 * برمی‌گرداند آیا تغییری انجام شد.
+	 */
+	Widget.prototype.step = function ( dir, hold ) {
 		var self = this;
 		var t = this.target();
 		var l = this.line( t );
 		if ( this.busy ) {
-			return;
+			return false;
 		}
-		if ( ! l ) {
-			var c = this.pick( t ) + dir;
-			if ( c >= ( t.min || 1 ) && ( ! t.max || c <= t.max ) ) {
-				this.chosen = c;
+		if ( ! this.edits( l ) ) {
+			var room = this.room( t, l );
+			var n = this.pick( t, l ) + dir;
+			if ( dir > 0 && room > 0 && n > room ) {
+				this.hitMax = true;
 				this.paint();
+				return false;
 			}
-			return;
+			if ( n < ( t.min || 1 ) || room === -1 ) {
+				return false;
+			}
+			this.hitMax = dir > 0 && room > 0 && n >= room;
+			this.chosen = n;
+			this.paint();
+			return true;
 		}
-		var step = l.step || 1;
+		var stepN = l.step || 1;
 		var cur = this.pending !== null ? this.pending : l.qty;
 		var min = l.min || t.min || 1;
 		var max = l.max || t.max || 0;
-		var next = cur + dir * step;
+		var next = cur + dir * stepN;
 
 		if ( dir < 0 && next < min ) {
-			this.removeLine( l );
-			return;
+			if ( ! hold ) {
+				this.removeLine( l );
+			}
+			return false;
 		}
 		if ( max && next > max ) {
-			return;
+			this.hitMax = true;
+			this.paint();
+			return false;
 		}
+		this.hitMax = dir > 0 && !! max && next >= max;
 		if ( this.cfg.editor ) {
 			l.qty = next;
 			this.paint();
-			return;
+			return true;
 		}
 		this.pending = next;
 		this.paint();
@@ -609,12 +862,14 @@
 		this.debounce = setTimeout( function () {
 			self.flush();
 		}, 400 );
+		return true;
 	};
 
 	/** تغییرهای پشت‌سرهم یک درخواست؛ آخرین مقدار برنده است */
 	Widget.prototype.flush = function () {
 		var self = this;
 		var l = this.line();
+		clearTimeout( this.debounce );
 		if ( this.sending || this.pending === null || ! l ) {
 			return;
 		}
@@ -649,6 +904,7 @@
 		var self = this;
 		clearTimeout( this.debounce );
 		this.pending = null;
+		this.hitMax = false;
 		if ( this.cfg.editor ) {
 			this.local = null;
 			this.paint();

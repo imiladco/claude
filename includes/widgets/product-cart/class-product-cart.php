@@ -106,14 +106,30 @@ class Product_Cart extends Widget_Base {
 			'description'    => esc_html__( '«همیشه»: پیش از افزودن تعداد خرید را انتخاب می‌کند و پس از افزودن تعداد کالا در سبد را.', 'tekto-core' ),
 		] );
 		$this->add_control( 'in_cart', [
-			'label'        => esc_html__( 'دکمه وقتی کالا در سبد است', 'tekto-core' ),
+			'label'        => esc_html__( 'وقتی کالا در سبد است (کادر «همیشه»)', 'tekto-core' ),
 			'type'         => Controls_Manager::SELECT,
 			'default'      => 'view',
-			'options'      => [ 'view' => esc_html__( 'رفتن به سبد خرید', 'tekto-core' ), 'hide' => esc_html__( 'پنهان', 'tekto-core' ) ],
+			'options'      => [
+				'view' => esc_html__( 'دکمه ← «مشاهده سبد خرید»؛ کادر تعداد = تعداد در سبد', 'tekto-core' ),
+				'add'  => esc_html__( 'دکمه افزودن می‌ماند؛ کادر تعداد = تعداد افزودن بعدی', 'tekto-core' ),
+				'hide' => esc_html__( 'دکمه پنهان؛ کادر تعداد = تعداد در سبد', 'tekto-core' ),
+			],
 			'prefix_class' => 'tk-pc-incart-',
-			'description'  => esc_html__( 'فقط وقتی کادر تعداد «همیشه» دیده می‌شود.', 'tekto-core' ),
+			'description'  => esc_html__( 'موبایل (کادر «پس از افزودن») همیشه سبک دیجی‌کالا است.', 'tekto-core' ),
 		] );
 		$this->add_control( 'in_text', [ 'label' => esc_html__( 'متن دکمهٔ رفتن به سبد', 'tekto-core' ), 'type' => Controls_Manager::TEXT, 'default' => esc_html__( 'مشاهده سبد خرید', 'tekto-core' ), 'condition' => [ 'in_cart' => 'view' ] ] );
+		$this->add_control( 'qty_after', [
+			'label'     => esc_html__( 'تعداد پس از هر افزودن', 'tekto-core' ),
+			'type'      => Controls_Manager::SELECT,
+			'default'   => 'reset',
+			'options'   => [ 'reset' => esc_html__( 'برگردد به ۱ (کمترین تعداد)', 'tekto-core' ), 'keep' => esc_html__( 'همان بماند (افزودن دوباره با همان تعداد)', 'tekto-core' ) ],
+			'condition' => [ 'in_cart' => 'add' ],
+		] );
+		$this->add_control( 'note', [ 'label' => esc_html__( 'نمایش «… عدد در سبد شماست»', 'tekto-core' ), 'type' => Controls_Manager::SWITCHER, 'default' => 'yes', 'condition' => [ 'in_cart' => 'add' ] ] );
+		$this->add_control( 'note_text', [ 'label' => esc_html__( 'متن آن', 'tekto-core' ), 'type' => Controls_Manager::TEXT, 'default' => esc_html__( '{n} عدد از این کالا در {cart} شماست', 'tekto-core' ), 'description' => esc_html__( '{n} = تعداد، {cart} = لینک سبد خرید', 'tekto-core' ), 'condition' => [ 'in_cart' => 'add', 'note' => 'yes' ] ] );
+		$this->add_control( 'qty_input', [ 'label' => esc_html__( 'تایپ تعداد در کادر', 'tekto-core' ), 'type' => Controls_Manager::SWITCHER, 'default' => 'yes', 'separator' => 'before' ] );
+		$this->add_control( 'added_text', [ 'label' => esc_html__( 'متن دکمه پس از افزودن (لحظه‌ای)', 'tekto-core' ), 'type' => Controls_Manager::TEXT, 'default' => esc_html__( 'به سبد اضافه شد', 'tekto-core' ) ] );
+		$this->add_control( 'max_text', [ 'label' => esc_html__( 'پیام سقف موجودی', 'tekto-core' ), 'type' => Controls_Manager::TEXT, 'default' => esc_html__( 'حداکثر {n} عدد قابل سفارش است', 'tekto-core' ) ] );
 		$this->add_control( 'trash_mode', [
 			'label'   => esc_html__( 'در کمترین تعداد', 'tekto-core' ),
 			'type'    => Controls_Manager::SELECT,
@@ -391,6 +407,14 @@ class Product_Cart extends Widget_Base {
 			'offText'  => (string) ( $s['off_text'] ?? '' ),
 			'error'    => __( 'افزودن به سبد انجام نشد؛ دوباره تلاش کنید.', 'tekto-core' ),
 			'editor'   => $edit,
+			'inCart'   => in_array( $s['in_cart'] ?? '', [ 'add', 'hide' ], true ) ? $s['in_cart'] : 'view',
+			'reset'    => 'keep' !== ( $s['qty_after'] ?? 'reset' ),
+			'note'     => 'add' === ( $s['in_cart'] ?? '' ) && 'yes' === ( $s['note'] ?? 'yes' ) ? ( (string) ( $s['note_text'] ?? '' ) ?: __( '{n} عدد از این کالا در {cart} شماست', 'tekto-core' ) ) : '',
+			'cartText' => (string) ( $s['toast_link'] ?? '' ) ?: __( 'سبد خرید', 'tekto-core' ),
+			'added'    => (string) ( $s['added_text'] ?? '' ),
+			'maxText'  => (string) ( $s['max_text'] ?? '' ),
+			'offline'  => __( 'اتصال اینترنت برقرار نیست؛ دوباره تلاش کنید.', 'tekto-core' ),
+			'timeout'  => __( 'پاسخی از سرور نرسید؛ دوباره تلاش کنید.', 'tekto-core' ),
 		] + $ends;
 
 		$icons = [
@@ -400,6 +424,7 @@ class Product_Cart extends Widget_Base {
 			'trash' => Icons::wrap( $this->icon( $s, 'trash_icon', 'trash' ), 'tk-pc__icon' ),
 			'toast' => Icons::wrap( $this->icon( $s, 'toast_icon', 'store' ), 'tk-pc__icon' ),
 			'error' => Icons::wrap( Icons::design( 'info' ), 'tk-pc__icon' ),
+			'done'  => Icons::wrap( Icons::design( 'check' ), 'tk-pc__icon' ),
 		];
 
 		$classes = [];
@@ -419,6 +444,7 @@ class Product_Cart extends Widget_Base {
 			'disabled' => ! $avail,
 			'off_text' => (string) ( $s['off_text'] ?? '' ),
 			'in_text'  => 'view' === ( $s['in_cart'] ?? 'view' ) ? (string) ( $s['in_text'] ?? '' ) : '',
+			'input'    => 'yes' === ( $s['qty_input'] ?? 'yes' ),
 			'qty'      => $qty,
 			'min'      => $min,
 			'icons'    => $icons,

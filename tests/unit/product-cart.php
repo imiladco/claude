@@ -44,7 +44,7 @@ test( 'product cart: simple product not in cart → design price + add button th
 	T::contains( '<span class="tk-pc__add-text">اضافه به سبد</span>', $html );
 	T::contains( '<div class="tk-pc__action"><div class="tk-pc__qty" role="group" aria-label="تعداد در سبد خرید">', $html );
 	T::contains( 'class="tk-pc__step tk-pc__step--minus" disabled aria-label="کاهش تعداد"', $html );
-	T::contains( '<span class="tk-pc__num-text">۱</span>', $html );
+	T::contains( 'value="۱"', $html );
 	T::contains( 'class="tk-pc__toast" role="status"', $html );
 	T::contains( 'کالا به &lt;a class=&quot;tk-pc__toast-link&quot; href=&quot;https://shop.test/cart/&quot;&gt;سبد خرید&lt;/a&gt; شما اضافه شد !', $html );
 	$cfg = pc_cfg( $html );
@@ -63,7 +63,7 @@ test( 'product cart: already in cart → quantity box shows the cart quantity (m
 	$GLOBALS['wc_cart'] = [];
 	T::contains( '<div class="tk-pc is-in-cart"', $html );
 	T::contains( '<span class="tk-pc__add-text">مشاهده سبد خرید</span>', $html );
-	T::contains( '<span class="tk-pc__num-text">۳</span>', $html );
+	T::contains( 'value="۳"', $html );
 	T::contains( 'class="tk-pc__step tk-pc__step--minus" aria-label="کاهش تعداد"', $html );
 	T::eq( [ [ 'key' => 'abc', 'id' => 960, 'qty' => 3, 'attrs' => [] ] ], pc_cfg( $html )['lines'] );
 } );
@@ -97,7 +97,7 @@ test( 'product cart: editor states, external link, no price, toast text', functi
 	pc_simple();
 	$html = pc_render( [ 'product_source' => 'manual', 'product_id' => '960', 'editor_state' => 'toast' ], true );
 	T::contains( 'tk-pc is-editor-toast is-editor is-in-cart', $html );
-	T::contains( '<span class="tk-pc__num-text">۳</span>', $html );
+	T::contains( 'value="۳"', $html );
 	T::contains( '"editor":true', html_entity_decode( $html ) );
 	$html = pc_render( [ 'product_source' => 'manual', 'product_id' => '960', 'editor_state' => 'off', 'show_price' => '' ], true );
 	T::contains( 'tk-pc is-editor is-unavailable tk-pc--no-price', $html );
