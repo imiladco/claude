@@ -41,6 +41,9 @@
 		if ( this.state.on_sale ) {
 			params.set( 'on_sale', '1' );
 		}
+		if ( this.cfg.context ) {
+			params.set( 'context', this.cfg.context ); // «دستهٔ محصول فعلی»
+		}
 
 		this.el.classList.add( 'is-loading' );
 		this.el.setAttribute( 'aria-busy', 'true' );

@@ -357,3 +357,36 @@ test( 'items: category + on sale + sync filter all combine (AND)', function () {
 	T::eq( [ 30 ], $args['tax_query'][2]['terms'], 'sync narrows inside them' );
 	T::eq( 4, count( $args['tax_query'] ), 'relation + visibility + widget + sync' );
 } );
+
+test( 'product slider «current product category»: deepest categories of the page product, product itself excluded', function () {
+	// ابزار اندازه گیری (10) › مولتی متر (11) › مولتی متر دیجیتال (13)
+	foreach ( [ 10 => 0, 11 => 10, 13 => 11, 20 => 0 ] as $id => $parent ) {
+		$GLOBALS['wp_term_data'][ $id ] = (object) [ 'term_id' => $id, 'name' => 't' . $id, 'parent' => $parent, 'taxonomy' => 'product_cat', 'count' => 1, 'slug' => 't' . $id ];
+	}
+	$GLOBALS['wp_post_terms'][501]['product_cat'] = [ 10, 13, 20 ];
+	$GLOBALS['wp_options']['default_product_cat'] = 20; // «دسته‌بندی نشده»
+	T::eq( [ 13 ], \Tekto_Core\Products\Query_Options::context_terms( 501 ), 'deepest: the parent ticked too is dropped; uncategorized ignored' );
+	T::eq( [ 11 ], \Tekto_Core\Products\Query_Options::context_terms( 501, 'parent' ) );
+	T::eq( [ 10, 13 ], \Tekto_Core\Products\Query_Options::context_terms( 501, 'all' ) );
+	T::eq( [], \Tekto_Core\Products\Query_Options::context_terms( 0 ) );
+
+	$c = Config::from_settings( [ 'cat_scope' => 'current', 'categories' => [ 99 ] ], PS_DEVICES );
+	$c->context = 501;
+	$args = Items::query_args( $c );
+	T::eq( [ 13 ], $args['tax_query'][1]['terms'], 'own category, not the widget categories' );
+	T::true( $args['tax_query'][1]['include_children'] );
+	T::eq( [ 501 ], $args['post__not_in'], 'the product itself is not suggested' );
+
+	$c->context = 0;
+	T::eq( [ 0 ], Items::query_args( $c )['tax_query'][1]['terms'], 'outside a product page: nothing (not all products)' );
+
+	// صفحهٔ محصول: محصول از کوئری صفحه
+	$GLOBALS['wp_queried'] = new WP_Post( 501, 'product', [ 'post_title' => 'p' ] );
+	new WC_Product( 501 );
+	$c = Config::from_settings( [ 'cat_scope' => 'current' ], PS_DEVICES );
+	$c->set_context();
+	T::eq( 501, $c->context );
+	$c2 = Config::from_settings( [], PS_DEVICES );
+	$c2->set_context();
+	T::eq( 0, $c2->context, 'custom categories: no context needed' );
+} );

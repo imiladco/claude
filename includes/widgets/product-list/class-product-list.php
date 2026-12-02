@@ -66,6 +66,7 @@ class Product_List extends Widget_Base {
 	private function render_list(): void {
 		$devices = Responsive::devices();
 		$config  = Config::from_settings( $this->get_settings_for_display(), $devices );
+		$config->set_context();
 
 		if ( ! $config->listing_id ) {
 			if ( ! $this->is_edit_mode() ) {
@@ -87,6 +88,7 @@ class Product_List extends Widget_Base {
 			'element' => $this->get_id(),
 			'post'    => $this->document_id(),
 			'rest'    => Rest::url(),
+			'context' => $config->context,
 		];
 
 		$more_icon = Icons::wrap( Icons::inner( $config->more_icon_type, $config->more_icon, 'chevron-left' ), 'tk-pl__more-icon' . ( Icons::DESIGN === $config->more_icon_type ? ' is-design' : '' ), $config->original_colors );

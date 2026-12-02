@@ -180,6 +180,7 @@ function apply_filters( $hook, $value, ...$args ) {
 foreach ( [ 'is_front_page', 'is_home', 'is_singular', 'is_category', 'is_tag', 'is_tax', 'is_post_type_archive', 'is_search', 'is_404', 'is_author', 'is_date', 'is_day' ] as $fn ) {
 	eval( 'function ' . $fn . '() { return ! empty( $GLOBALS["wp_is"]["' . $fn . '"] ); }' );
 }
+function get_post_status( $id ) { $p = get_post( $id ); return $p ? ( $p->post_status ?? "publish" ) : false; }
 function get_post_type( $id ) { $p = get_post( $id ); return $p ? $p->post_type : false; }
 function wp_get_post_terms( $id, $tax, $args = [] ) { return $GLOBALS['wp_post_terms'][ $id ][ $tax ] ?? []; }
 function get_queried_object_id() { $o = $GLOBALS['wp_queried']; return $o ? (int) ( $o->ID ?? 0 ) : 0; }

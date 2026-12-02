@@ -69,6 +69,7 @@ class Product_Slider extends Widget_Base {
 	private function render_slider(): void {
 		$devices = Responsive::devices();
 		$config  = Config::from_settings( $this->get_settings_for_display(), $devices );
+		$config->set_context();
 
 		if ( ! $config->listing_id ) {
 			if ( ! $this->is_edit_mode() ) {
@@ -87,6 +88,7 @@ class Product_Slider extends Widget_Base {
 			'element' => $this->get_id(),
 			'post'    => $this->document_id(),
 			'rest'    => Rest::url(),
+			'context' => $config->context,
 			'swiper'  => $config->swiper( $devices ),
 		];
 

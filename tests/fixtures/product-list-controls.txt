@@ -4,6 +4,8 @@ listing_help
 section_items
 orderby
 order
+cat_scope
+current_terms
 categories
 include_children
 on_sale

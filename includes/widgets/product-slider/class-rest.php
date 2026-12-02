@@ -38,6 +38,7 @@ final class Rest {
 				'categories' => [ 'default' => [] ],
 				'orderby'    => [ 'default' => null ],
 				'on_sale'    => [ 'default' => null ],
+				'context'    => [ 'default' => 0, 'sanitize_callback' => 'absint' ],
 			],
 		] );
 	}
@@ -59,6 +60,11 @@ final class Rest {
 
 		$is_list = self::LIST === $found['type'];
 		$config  = $is_list ? \Tekto_Core\Widgets\Product_List\Config::from_settings( $found['settings'] ) : Config::from_settings( $found['settings'] );
+		// «دستهٔ محصول فعلی»: محصولِ صفحه را خودِ صفحه می‌فرستد (فقط محصول منتشرشده)
+		$context = (int) $request->get_param( 'context' );
+		if ( $context > 0 && 'product' === get_post_type( $context ) && 'publish' === get_post_status( $context ) ) {
+			$config->context = $context;
+		}
 		$filters = Items::sanitize_filters( array_filter( [
 			'categories' => (array) $request->get_param( 'categories' ),
 			'orderby'    => $request->get_param( 'orderby' ),

@@ -5,6 +5,8 @@ section_items
 posts_per_page
 orderby
 order
+cat_scope
+current_terms
 categories
 include_children
 on_sale

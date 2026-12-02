@@ -64,8 +64,16 @@ final class Items {
 			],
 		];
 
-		// دسته‌های تنظیم‌شده در خودِ ویجت
-		if ( $c->categories ) {
+		// دستهٔ محصولِ صفحه: هم‌دسته‌ها، بدون خودِ محصول
+		if ( 'current' === $c->scope ) {
+			$terms = Query_Options::context_terms( $c->context, $c->current_terms );
+			$tax[] = [
+				'taxonomy'         => 'product_cat',
+				'field'            => 'term_id',
+				'terms'            => $terms ?: [ 0 ], // محصولِ بی‌دسته یا بیرون از صفحهٔ محصول: هیچ
+				'include_children' => $c->include_children,
+			];
+		} elseif ( $c->categories ) { // دسته‌های تنظیم‌شده در خودِ ویجت
 			$tax[] = [
 				'taxonomy'         => 'product_cat',
 				'field'            => 'term_id',
@@ -102,6 +110,9 @@ final class Items {
 
 		if ( $c->on_sale ) {
 			$args['post__in'] = self::on_sale_ids();
+		}
+		if ( 'current' === $c->scope && $c->context > 0 ) {
+			$args['post__not_in'] = [ $c->context ];
 		}
 
 		/**

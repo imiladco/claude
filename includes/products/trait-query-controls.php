@@ -81,13 +81,37 @@ if ( $with_count ) {
 			'condition' => [ 'orderby' => [ 'date', 'title', 'menu_order' ] ],
 		] );
 
+		$this->add_control( 'cat_scope', [
+			'label'       => esc_html__( 'محصولات از', 'tekto-core' ),
+			'type'        => Controls_Manager::SELECT,
+			'default'     => 'custom',
+			'options'     => [
+				'custom'  => esc_html__( 'دسته‌های انتخابی (یا همه)', 'tekto-core' ),
+				'current' => esc_html__( 'دستهٔ محصول فعلی (صفحهٔ محصول)', 'tekto-core' ),
+			],
+			'separator'   => 'before',
+			'description' => esc_html__( 'دستهٔ محصول فعلی: در صفحهٔ محصول، محصولات هم‌دسته با همان محصول (خودش نمایش داده نمی‌شود).', 'tekto-core' ),
+		] );
+
+		$this->add_control( 'current_terms', [
+			'label'     => esc_html__( 'کدام دسته', 'tekto-core' ),
+			'type'      => Controls_Manager::SELECT,
+			'default'   => 'deepest',
+			'options'   => [
+				'deepest' => esc_html__( 'دقیق‌ترین دستهٔ محصول (مرتبط‌ترین)', 'tekto-core' ),
+				'parent'  => esc_html__( 'یک دسته بالاتر (گسترده‌تر)', 'tekto-core' ),
+				'all'     => esc_html__( 'همهٔ دسته‌های محصول', 'tekto-core' ),
+			],
+			'condition' => [ 'cat_scope' => 'current' ],
+		] );
+
 		$this->add_control( 'categories', [
 			'label'       => esc_html__( 'دسته‌بندی‌ها', 'tekto-core' ),
 			'type'        => Controls_Manager::SELECT2,
 			'multiple'    => true,
 			'label_block' => true,
 			'options'     => Terms::hierarchical_options( 'product_cat' ),
-			'separator'   => 'before',
+			'condition'   => [ 'cat_scope' => 'custom' ],
 			'description' => esc_html__( 'برای جست‌وجو تایپ کنید (نام والد هم پیدا می‌شود). هر تعداد دسته، اصلی یا زیرشاخه. خالی = همهٔ دسته‌ها.', 'tekto-core' ),
 		] );
 
