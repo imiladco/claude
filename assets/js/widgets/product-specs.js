@@ -85,7 +85,8 @@
 
 	function init( root ) {
 		var scope = root && root.querySelectorAll ? root : document;
-		var nodes = scope.matches && scope.matches( '.tk-sp[data-tk-sp]' ) ? [ scope ] : scope.querySelectorAll( '.tk-sp[data-tk-sp]' );
+		var sel = '.tk-sp[data-tk-sp], .tk-sc[data-tk-sp]'; // جدول مشخصات و کارت‌های مشخصات
+		var nodes = scope.matches && scope.matches( sel ) ? [ scope ] : scope.querySelectorAll( sel );
 		Array.prototype.forEach.call( nodes, function ( el ) {
 			if ( ! el.tektoSpecs ) {
 				el.tektoSpecs = new Specs( el );
@@ -97,11 +98,13 @@
 
 	window.addEventListener( 'elementor/frontend/init', function () {
 		if ( window.elementorFrontend && window.elementorFrontend.hooks ) {
-			window.elementorFrontend.hooks.addAction( 'frontend/element_ready/tekto-product-specs.default', function ( $scope ) {
-				if ( window.tektoProduct ) {
-					window.tektoProduct.scan( $scope[ 0 ] );
-				}
-				init( $scope[ 0 ] );
+			[ 'tekto-product-specs', 'tekto-product-spec-cards' ].forEach( function ( name ) {
+				window.elementorFrontend.hooks.addAction( 'frontend/element_ready/' + name + '.default', function ( $scope ) {
+					if ( window.tektoProduct ) {
+						window.tektoProduct.scan( $scope[ 0 ] );
+					}
+					init( $scope[ 0 ] );
+				} );
 			} );
 		}
 	} );

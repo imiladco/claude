@@ -154,7 +154,7 @@ final class Config {
 			$value = esc_html( implode( $this->glue, $list ) );
 		}
 
-		$row = [ 'key' => 'attr', 'label' => (string) wc_attribute_label( $name, $product ), 'value' => $value, 'html' => true ];
+		$row = [ 'key' => 'attr', 'name' => sanitize_key( $name ), 'label' => (string) wc_attribute_label( $name, $product ), 'value' => $value, 'html' => true ];
 		if ( $variation ) {
 			// گونه‌ساز: با انتخاب گونه، فقط مقدار انتخاب‌شده (وضعیت مشترک محصول)
 			$row['attr']    = Product_State::field( $name );

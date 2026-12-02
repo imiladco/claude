@@ -1,0 +1,222 @@
+/**
+ * «مشخصات کلیدی» (.tk-sc) — پیش‌فرض‌ها از طرح: سرتیتر «• مشخصات فنی» و
+ * «مشاهده همه ‹» (موبایل: «همه ‹»)، سه کارت با حاشیهٔ روشن؛ برچسب خاکستری،
+ * مقدار پررنگ که اگر جا نشد با «…» کوتاه می‌شود.
+ */
+
+.tk-sc {
+	--tk-sc-cols: 3;
+	--tk-sc-dot: 6px;
+	--tk-sc-dot-c: #e7e4e7;
+	--tk-sc-arrow: 20px;
+	--tk-sc-lines: 1;
+	--tk-sc-flash: #ff491a;
+}
+
+.tk-sc .tk-sc__head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 16px;
+	margin-bottom: 32px;
+}
+
+.tk-sc .tk-sc__title {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	min-width: 0;
+	margin: 0;
+	padding: 0;
+	color: #0c090c;
+	font-family: inherit;
+	font-size: 22px;
+	font-weight: 700;
+	line-height: 1.4;
+}
+
+.tk-sc .tk-sc__dot {
+	display: none;
+	flex: 0 0 auto;
+	width: var(--tk-sc-dot);
+	height: var(--tk-sc-dot);
+	border-radius: 50%;
+	background: var(--tk-sc-dot-c);
+}
+
+.tk-sc-dot-yes .tk-sc .tk-sc__dot {
+	display: inline-block;
+}
+
+.tk-sc .tk-sc__more {
+	display: inline-flex;
+	flex: 0 0 auto;
+	align-items: center;
+	gap: 12px;
+	color: #0c090c;
+	font-size: 18px;
+	font-weight: 700;
+	line-height: 1.4;
+	text-decoration: none;
+	white-space: nowrap;
+	transition: color .2s;
+	-webkit-tap-highlight-color: transparent;
+}
+
+.tk-sc .tk-sc__more:hover,
+.tk-sc .tk-sc__more:focus {
+	color: #ff491a;
+	text-decoration: none;
+}
+
+.tk-sc .tk-sc__more:focus-visible {
+	outline: 2px solid #ff491a;
+	outline-offset: 4px;
+	border-radius: 4px;
+}
+
+.tk-sc .tk-sc__more-text--short {
+	display: none;
+}
+
+.tk-sc .tk-sc__arrow {
+	display: inline-flex;
+	font-size: var(--tk-sc-arrow);
+	transition: transform .25s cubic-bezier(.34, 1.56, .64, 1);
+}
+
+.tk-sc .tk-sc__arrow:empty {
+	display: none;
+}
+
+.tk-sc .tk-sc__more:hover .tk-sc__arrow {
+	transform: translateX(-4px);
+}
+
+[dir="ltr"] .tk-sc .tk-sc__more:hover .tk-sc__arrow {
+	transform: translateX(4px);
+}
+
+.tk-sc .tk-sc__svg,
+.tk-sc .tk-sc__svg svg,
+.tk-sc .tk-sc__svg i {
+	display: inline-flex;
+	width: 1em;
+	height: 1em;
+	font-size: inherit;
+}
+
+.tk-sc .tk-sc__grid {
+	display: grid;
+	grid-template-columns: repeat(var(--tk-sc-cols), minmax(0, 1fr));
+	gap: 20px;
+}
+
+.tk-sc .tk-sc__card {
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	gap: 22px;
+	box-sizing: border-box;
+	min-width: 0;
+	padding: 24px 28px;
+	border: 1px solid #e7e4e7;
+	border-radius: 12px;
+	background: #fff;
+	transition: border-color .2s, box-shadow .2s;
+}
+
+.tk-sc .tk-sc__label {
+	overflow: hidden;
+	color: #79697b;
+	font-size: 15px;
+	line-height: 1.5;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+
+.tk-sc .tk-sc__value {
+	display: -webkit-box;
+	overflow: hidden;
+	color: #0c090c;
+	font-size: 17px;
+	font-weight: 700;
+	line-height: 1.6;
+	word-break: break-word;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: var(--tk-sc-lines);
+	line-clamp: var(--tk-sc-lines);
+}
+
+.tk-sc .tk-sc__value a {
+	color: inherit;
+	text-decoration: none;
+}
+
+/* مقدار گونه‌ساز با انتخاب گونه عوض شد (product-specs.js) */
+.tk-sc .tk-sc__value.is-changed {
+	animation: tk-sc-flash .9s ease-out;
+}
+
+@keyframes tk-sc-flash {
+	15% { color: var(--tk-sc-flash); }
+}
+
+@media (max-width: 767px) {
+	.tk-sc .tk-sc__head {
+		margin-bottom: 16px;
+	}
+	.tk-sc .tk-sc__title {
+		gap: 8px;
+		font-size: 16px;
+	}
+	.tk-sc .tk-sc__more {
+		gap: 8px;
+		font-size: 14px;
+	}
+	.tk-sc {
+		--tk-sc-arrow: 16px;
+	}
+	.tk-sc .tk-sc__more-text--full {
+		display: none;
+	}
+	.tk-sc .tk-sc__more-text--short {
+		display: inline;
+	}
+	.tk-sc .tk-sc__grid {
+		gap: 10px;
+	}
+	.tk-sc .tk-sc__card {
+		gap: 14px;
+		padding: 16px 14px;
+		border-radius: 10px;
+	}
+	.tk-sc .tk-sc__label {
+		font-size: 12px;
+	}
+	.tk-sc .tk-sc__value {
+		font-size: 14px;
+	}
+	/* اسکرول افقی به‌جای سطر بعد */
+	.tk-sc-scroll-yes .tk-sc .tk-sc__grid {
+		grid-template-columns: none;
+		grid-auto-columns: calc((100% - (var(--tk-sc-cols) - 1) * 10px) / var(--tk-sc-cols));
+		grid-auto-flow: column;
+		overflow-x: auto;
+		scroll-snap-type: x mandatory;
+		scrollbar-width: none;
+		overscroll-behavior-x: contain;
+	}
+	.tk-sc-scroll-yes .tk-sc .tk-sc__grid::-webkit-scrollbar {
+		display: none;
+	}
+	.tk-sc-scroll-yes .tk-sc .tk-sc__card {
+		scroll-snap-align: start;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.tk-sc .tk-sc__value.is-changed {
+		animation: none;
+	}
+}

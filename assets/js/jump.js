@@ -1,9 +1,14 @@
 /**
- * «امتیاز و تعداد نظرات» (.tk-pr): کلیک روی «۱۲۴ نظر» نرم به بخش نظرات همین
- * صفحه می‌رود، زیر هدر چسبان و منوی بخش‌ها (اگر هست) پنهان نمی‌ماند.
+ * پرش نرم به یک بخش همین صفحه: a[data-tk-jump="#reviews, .elementor-widget-…"]
+ * (اولین موردی که در صفحه هست). زیر هدر چسبان و منوی بخش‌ها پنهان نمی‌ماند؛
+ * اگر بخش نبود، لینک رفتار عادی دارد. مشترک ویجت‌های امتیاز، کارت مشخصات و…
  */
 ( function () {
 	'use strict';
+
+	if ( window.tektoJump ) {
+		return;
+	}
 
 	function find( list ) {
 		try {
@@ -43,19 +48,9 @@
 		return bottom;
 	}
 
-	document.addEventListener( 'click', function ( e ) {
-		var a = e.target.closest && e.target.closest( '.tk-pr a.tk-pr__link[data-target]' );
-		if ( ! a || e.ctrlKey || e.metaKey || e.shiftKey ) {
-			return;
-		}
-		var el = find( a.getAttribute( 'data-target' ) );
-		if ( ! el ) {
-			return; // بخش نیست: رفتار عادی لینک
-		}
-		e.preventDefault();
+	function jump( el ) {
 		var y = el.getBoundingClientRect().top + window.pageYOffset - topSpace() - 12;
 		window.scrollTo( { top: Math.max( 0, y ), behavior: 'smooth' } );
-		// دسترس‌پذیری: تمرکز به بخش نظرات
 		if ( ! el.hasAttribute( 'tabindex' ) ) {
 			el.setAttribute( 'tabindex', '-1' );
 		}
@@ -64,5 +59,20 @@
 				el.focus( { preventScroll: true } );
 			}
 		}, 500 );
+	}
+
+	document.addEventListener( 'click', function ( e ) {
+		var a = e.target.closest && e.target.closest( 'a[data-tk-jump]' );
+		if ( ! a || e.ctrlKey || e.metaKey || e.shiftKey || e.button > 0 ) {
+			return;
+		}
+		var el = find( a.getAttribute( 'data-tk-jump' ) );
+		if ( ! el || a.contains( el ) ) {
+			return;
+		}
+		e.preventDefault();
+		jump( el );
 	} );
+
+	window.tektoJump = { to: jump, topSpace: topSpace };
 }() );

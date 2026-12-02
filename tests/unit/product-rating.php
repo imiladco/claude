@@ -22,7 +22,7 @@ test( 'product rating: design line — star, ۴.۳, «از ۳ نظر», «۳ ن�
 	$html = prt_render();
 	T::contains( '<div class="tk-pr" data-tk-pr="[]"><div class="tk-pr__rating" role="img" aria-label="امتیاز ۴.۳ از ۵ بر پایهٔ ۳ نظر">', $html );
 	T::contains( '<span class="tk-pr__avg" aria-hidden="true">۴.۳</span><span class="tk-pr__of" aria-hidden="true">از ۳ نظر</span>', $html );
-	T::contains( '<a class="tk-pr__link" href="#reviews" data-target="#reviews, .elementor-widget-tekto-reviews-summary', $html );
+	T::contains( '<a class="tk-pr__link" href="#reviews" data-tk-jump="#reviews, .elementor-widget-tekto-reviews-summary', $html );
 	T::contains( '<span class="tk-pr__count">۳ نظر</span>', $html );
 	T::contains( 'M15 6l-6 6l6 6', $html, 'chevron left' );
 	T::contains( 'M3 14l3-3h7', $html, 'messages icon' );
@@ -44,7 +44,7 @@ test( 'product rating: no reviews, custom link, no link, parts off, editor sampl
 	$GLOBALS['wc_products'][500]->review_count = 3;
 	T::contains( '<a class="tk-pr__link" href="https://x.test/r">', prt_render( [ 'link' => 'url', 'url' => [ 'url' => 'https://x.test/r' ] ] ) );
 	T::contains( '<span class="tk-pr__link">', prt_render( [ 'link' => 'none' ] ) );
-	T::contains( 'href="#reviews" data-target=".box"', prt_render( [ 'target' => '.box' ] ), 'selector target → #reviews fallback href' );
+	T::contains( 'href="#reviews" data-tk-jump=".box"', prt_render( [ 'target' => '.box' ] ), 'selector target → #reviews fallback href' );
 	T::eq( '', prt_render( [ 'show_rating' => '', 'show_link' => '' ] ) );
 
 	$GLOBALS['wp_the_id'] = 0;

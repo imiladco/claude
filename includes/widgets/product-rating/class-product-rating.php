@@ -43,7 +43,7 @@ class Product_Rating extends Widget_Base {
 	}
 
 	public function get_script_depends(): array {
-		return [ 'tekto-product-rating' ];
+		return [ 'tekto-jump' ];
 	}
 
 	private function icon_control( string $id, string $label, string $design_label ): void {

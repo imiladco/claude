@@ -47,7 +47,7 @@ final class Renderer {
 			$text  = $total > 0 ? str_replace( '{n}', $num( $total ), (string) ( $o['count_text'] ?? '' ) ) : (string) ( $o['first_text'] ?? '' );
 			$href  = (string) ( $o['href'] ?? '' );
 			$tag   = '' !== $href ? 'a' : 'span';
-			$html .= '<' . $tag . ' class="tk-pr__link' . ( $total ? '' : ' is-empty' ) . '"' . ( 'a' === $tag ? ' href="' . esc_url( $href ) . '"' . ( ! empty( $o['target'] ) ? ' data-target="' . esc_attr( (string) $o['target'] ) . '"' : '' ) : '' ) . '>'
+			$html .= '<' . $tag . ' class="tk-pr__link' . ( $total ? '' : ' is-empty' ) . '"' . ( 'a' === $tag ? ' href="' . esc_url( $href ) . '"' . ( ! empty( $o['target'] ) ? ' data-tk-jump="' . esc_attr( (string) $o['target'] ) . '"' : '' ) : '' ) . '>'
 				. '<span class="tk-pr__icon" aria-hidden="true">' . ( $icons['comments'] ?? '' ) . '</span>'
 				. '<span class="tk-pr__count">' . esc_html( $text ) . '</span>'
 				. '<span class="tk-pr__arrow" aria-hidden="true">' . ( $icons['arrow'] ?? '' ) . '</span>'
