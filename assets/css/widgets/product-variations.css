@@ -1,0 +1,356 @@
+/**
+ * «انتخاب گونه محصول» (.tk-pv) — پیش‌فرض‌ها از طرح:
+ * عنوان «• قطر : ۶ میلی متر»، دکمه‌های مربعی با حاشیهٔ روشن (انتخاب:
+ * حاشیه و متن نارنجی)، نمونه‌های رنگِ گرد‌گوشه با تیک سفید. زیاد بود: سطر بعد.
+ */
+
+.tk-pv {
+	--tk-pv-accent: #ff491a;
+	--tk-pv-btn: 62px;
+	--tk-pv-sw: 50px;
+	--tk-pv-sw-r: 10px;
+	--tk-pv-check: #fff;
+	--tk-pv-check-size: 22px;
+	--tk-pv-ring: #ff491a;
+	--tk-pv-edge: rgba(12, 9, 12, .12);
+	--tk-pv-dot: 8px;
+	--tk-pv-dot-c: #d6d0d6;
+	--tk-pv-dot-on: var(--tk-pv-dot-c);
+	--tk-pv-off: .35;
+	--tk-pv-strike: #b9b0ba;
+	--tk-pv-tip-bg: #0c090c;
+	display: flex;
+	flex-direction: column;
+	row-gap: 36px;
+}
+
+.tk-pv .tk-pv__head {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	margin-bottom: 22px;
+	line-height: 1.5;
+}
+
+.tk-pv .tk-pv__dot {
+	flex: 0 0 auto;
+	width: var(--tk-pv-dot);
+	height: var(--tk-pv-dot);
+	border-radius: 50%;
+	background: var(--tk-pv-dot-c);
+	transition: background-color .3s, transform .3s cubic-bezier(.34, 1.56, .64, 1);
+}
+
+.tk-pv .tk-pv__attr.is-chosen .tk-pv__dot {
+	background: var(--tk-pv-dot-on);
+	transform: scale(1.15);
+}
+
+.tk-pv .tk-pv__label {
+	color: #0c090c;
+	font-size: 18px;
+	font-weight: 700;
+}
+
+.tk-pv .tk-pv__value {
+	color: #79697b;
+	font-size: 18px;
+	font-weight: 400;
+	transition: color .2s;
+}
+
+.tk-pv .tk-pv__value.is-empty {
+	color: #b9b0ba;
+}
+
+.tk-pv .tk-pv__value.is-preview {
+	color: #0c090c;
+}
+
+.tk-pv .tk-pv__options {
+	display: flex;
+	flex-wrap: wrap; /* زیاد بود: سطر بعد */
+	align-items: center;
+	gap: 8px;
+}
+
+.tk-pv .tk-pv__attr--color .tk-pv__options {
+	gap: 10px;
+}
+
+/* ---------- دکمه‌ها ---------- */
+
+.tk-pv .tk-pv__opt {
+	position: relative;
+	margin: 0;
+	padding: 0;
+	font: inherit;
+	cursor: pointer;
+	-webkit-tap-highlight-color: transparent;
+}
+
+.tk-pv .tk-pv__opt--button {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	box-sizing: border-box;
+	min-width: var(--tk-pv-btn);
+	min-height: var(--tk-pv-btn);
+	padding: 0 14px;
+	border: 1px solid #e7e4e7;
+	border-radius: 12px;
+	background: #fff;
+	color: #79697b;
+	font-size: 18px;
+	line-height: 1.4;
+	transition: border-color .2s, color .2s, background-color .2s, box-shadow .2s, transform .15s;
+}
+
+.tk-pv .tk-pv__opt--button:hover,
+.tk-pv .tk-pv__opt--button:focus {
+	border-color: #c9c2c9;
+	background: #fff;
+	color: #3d343e;
+}
+
+.tk-pv .tk-pv__opt--button.is-selected {
+	border-color: var(--tk-pv-accent);
+	color: var(--tk-pv-accent);
+}
+
+.tk-pv .tk-pv__opt:active {
+	transform: scale(.95);
+}
+
+.tk-pv .tk-pv__opt:focus-visible {
+	outline: 2px solid rgba(255, 73, 26, .45);
+	outline-offset: 2px;
+}
+
+.tk-pv .tk-pv__opt:focus:not(:focus-visible) {
+	outline: none;
+}
+
+/* انتخاب: یک تپش کوتاه */
+.tk-pv .tk-pv__opt.is-pop {
+	animation: tk-pv-pop .35s cubic-bezier(.34, 1.56, .64, 1);
+}
+
+@keyframes tk-pv-pop {
+	40% { transform: scale(.9); }
+}
+
+/* ---------- نمونه‌های رنگ ---------- */
+
+.tk-pv .tk-pv__opt--swatch {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: var(--tk-pv-sw);
+	height: var(--tk-pv-sw);
+	border: 0;
+	border-radius: var(--tk-pv-sw-r);
+	background: transparent;
+	transition: transform .15s, box-shadow .25s;
+}
+
+.tk-pv .tk-pv__swatch {
+	position: absolute;
+	inset: 0;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	overflow: hidden;
+	border-radius: inherit;
+	background-color: var(--tk-pv-swatch, #efedf0);
+	background-position: center;
+	background-size: cover;
+	transition: transform .25s cubic-bezier(.34, 1.56, .64, 1);
+}
+
+.tk-pv .tk-pv__opt--swatch.is-light .tk-pv__swatch,
+.tk-pv .tk-pv__opt--swatch.is-blank .tk-pv__swatch {
+	box-shadow: inset 0 0 0 1px var(--tk-pv-edge);
+}
+
+.tk-pv .tk-pv__swatch-text {
+	padding: 0 4px;
+	overflow: hidden;
+	color: #3d343e;
+	font-size: 11px;
+	line-height: 1.2;
+	text-align: center;
+}
+
+.tk-pv .tk-pv__opt--swatch:hover .tk-pv__swatch {
+	transform: scale(1.06);
+}
+
+.tk-pv .tk-pv__check {
+	position: relative;
+	z-index: 1;
+	display: inline-flex;
+	color: var(--tk-pv-check);
+	font-size: var(--tk-pv-check-size);
+	opacity: 0;
+	transform: scale(.4) rotate(-20deg);
+	transition: opacity .2s, transform .35s cubic-bezier(.34, 1.56, .64, 1);
+}
+
+.tk-pv .tk-pv__opt--swatch.is-light .tk-pv__check,
+.tk-pv .tk-pv__opt--swatch.is-blank .tk-pv__check {
+	color: #0c090c;
+}
+
+.tk-pv .tk-pv__check svg {
+	width: 1em;
+	height: 1em;
+	stroke-width: 2.6;
+}
+
+.tk-pv .tk-pv__opt--swatch.is-selected .tk-pv__check {
+	opacity: 1;
+	transform: none;
+}
+
+/* حلقه (اختیاری) */
+.tk-pv-mark-ring .tk-pv .tk-pv__opt--swatch.is-selected,
+.tk-pv-mark-both .tk-pv .tk-pv__opt--swatch.is-selected {
+	box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--tk-pv-ring);
+}
+
+.tk-pv-mark-ring .tk-pv .tk-pv__check {
+	display: none;
+}
+
+/* راهنمای نام رنگ */
+.tk-pv .tk-pv__tip {
+	position: absolute;
+	z-index: 5;
+	bottom: calc(100% + 8px);
+	left: 50%;
+	padding: 4px 8px;
+	border-radius: 6px;
+	background: var(--tk-pv-tip-bg);
+	color: #fff;
+	font-size: 12px;
+	line-height: 1.4;
+	white-space: nowrap;
+	opacity: 0;
+	pointer-events: none;
+	transform: translate(-50%, 4px);
+	transition: opacity .18s, transform .18s;
+}
+
+.tk-pv-tip-yes .tk-pv .tk-pv__opt--swatch:hover .tk-pv__tip,
+.tk-pv-tip-yes .tk-pv .tk-pv__opt--swatch:focus-visible .tk-pv__tip {
+	opacity: 1;
+	transform: translate(-50%, 0);
+}
+
+/* ---------- ناممکن و ناموجود ---------- */
+
+.tk-pv .tk-pv__opt.is-off {
+	opacity: var(--tk-pv-off);
+	cursor: not-allowed;
+}
+
+.tk-pv .tk-pv__opt.is-off:active {
+	transform: none;
+}
+
+.tk-pv .tk-pv__opt.is-hidden {
+	display: none;
+}
+
+/* ناموجود: خط مورب */
+.tk-pv .tk-pv__opt.is-oos::after {
+	content: "";
+	position: absolute;
+	z-index: 2;
+	top: 50%;
+	left: 12%;
+	width: 76%;
+	height: 1.5px;
+	border-radius: 2px;
+	background: var(--tk-pv-strike);
+	transform: rotate(-35deg);
+	pointer-events: none;
+}
+
+.tk-pv .tk-pv__opt--swatch.is-oos::after {
+	background: rgba(255, 255, 255, .85);
+	box-shadow: 0 0 0 .5px rgba(12, 9, 12, .25);
+}
+
+.tk-pv .tk-pv__opt--button.is-oos {
+	color: #b9b0ba;
+}
+
+.tk-pv .tk-pv__opt.is-oos.is-disabled {
+	cursor: not-allowed;
+}
+
+/* ---------- پیام و پاک کردن ---------- */
+
+.tk-pv .tk-pv__foot {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px 16px;
+	margin-top: -16px;
+}
+
+.tk-pv .tk-pv__foot:empty,
+.tk-pv .tk-pv__foot:not(:has(:not([hidden]))) {
+	display: none;
+}
+
+.tk-pv .tk-pv__status {
+	margin: 0;
+	color: #e1251b;
+	font-size: 14px;
+}
+
+.tk-pv .tk-pv__status[hidden],
+.tk-pv .tk-pv__reset[hidden] {
+	display: none;
+}
+
+.tk-pv .tk-pv__reset {
+	margin: 0 0 0 auto;
+	padding: 0;
+	border: 0;
+	background: transparent;
+	color: #79697b;
+	font: inherit;
+	font-size: 14px;
+	text-decoration: underline;
+	text-underline-offset: 3px;
+	cursor: pointer;
+}
+
+.tk-pv .tk-pv__reset:hover,
+.tk-pv .tk-pv__reset:focus {
+	background: transparent;
+	color: var(--tk-pv-accent);
+}
+
+@media (max-width: 767px) {
+	.tk-pv {
+		--tk-pv-btn: 52px;
+		--tk-pv-sw: 44px;
+		row-gap: 28px;
+	}
+	.tk-pv .tk-pv__head {
+		margin-bottom: 16px;
+	}
+	.tk-pv .tk-pv__label,
+	.tk-pv .tk-pv__value {
+		font-size: 16px;
+	}
+	.tk-pv .tk-pv__opt--button {
+		font-size: 16px;
+	}
+}

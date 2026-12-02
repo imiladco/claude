@@ -29,6 +29,17 @@ final class Product_State {
 		foreach ( [ 'woocommerce_update_product', 'woocommerce_new_product', 'woocommerce_update_product_variation', 'woocommerce_new_product_variation', 'woocommerce_delete_product', 'woocommerce_trash_product', 'woocommerce_scheduled_sales', 'woocommerce_product_set_stock', 'woocommerce_variation_set_stock' ] as $hook ) {
 			add_action( $hook, [ self::class, 'flush' ] );
 		}
+		// رنگ/تصویر مقدارها، نام مقدارها و نوع ویژگی
+		foreach ( [ 'edited_term', 'woocommerce_attribute_updated', 'woocommerce_attribute_added', 'woocommerce_attribute_deleted' ] as $hook ) {
+			add_action( $hook, [ self::class, 'flush' ] );
+		}
+		foreach ( [ 'added_term_meta', 'updated_term_meta', 'deleted_term_meta' ] as $hook ) {
+			add_action( $hook, static function ( $mid, $term_id, $key ) {
+				if ( in_array( $key, [ 'color', 'image', 'tk_swatch_color', 'tk_swatch_image' ], true ) ) {
+					self::flush();
+				}
+			}, 10, 3 );
+		}
 	}
 
 	/**
@@ -176,9 +187,15 @@ final class Product_State {
 			$out[] = [ 'value' => $value, 'label' => $label ] + $swatch;
 		}
 
+		$visual = $tax && Visual_Attributes::is_visual( $name );
+		foreach ( $out as $o ) {
+			$visual = $visual || isset( $o['color'] ) || isset( $o['image'] );
+		}
+
 		return [
 			'name'     => self::field( $name ),
 			'taxonomy' => $tax ? $name : '',
+			'visual'   => $visual,
 			'label'    => (string) wc_attribute_label( $name, $product ),
 			'options'  => $out,
 		];
