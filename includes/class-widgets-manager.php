@@ -47,6 +47,7 @@ final class Widgets_Manager {
 		Widgets\Product_Gallery\Product_Gallery::class => [ 'woocommerce' ],
 		Widgets\Product_Variations\Product_Variations::class => [ 'woocommerce' ],
 		Widgets\Product_Cart\Product_Cart::class => [ 'woocommerce' ],
+		Widgets\Product_Faq\Product_Faq::class => [],
 		Widgets\Product_Timer\Product_Timer::class => [ 'woocommerce' ],
 		Widgets\Product_Specs\Product_Specs::class => [ 'woocommerce' ],
 		Widgets\Product_Brand\Product_Brand::class => [ 'woocommerce' ],
