@@ -10,8 +10,13 @@ if ( ! defined( 'ABSPATH' ) ) {
  *     div.tk-pc__bar                          در موبایل: نوار چسبیده به پایین
  *       div.tk-pc__price > .tk-price          همان ویجت قیمت (زنده با گونه)
  *       div.tk-pc__action
- *         form.tk-pc__form > button.tk-pc__add   «اضافه به سبد» (بی‌جاوااسکریپت هم کار می‌کند)
  *         div.tk-pc__qty[role=group]          + | عدد | − / حذف
+ *         form.tk-pc__form > button.tk-pc__add   «اضافه به سبد» (بی‌جاوااسکریپت هم کار می‌کند)
+ *
+ *   حالت تعداد (کلاس واکنش‌گرای tk-pc-qty-*):
+ *     always — کادر تعداد همیشه بالای دکمه (طرح دسکتاپ): پیش از افزودن تعداد
+ *              خرید را انتخاب می‌کند، پس از افزودن تعداد سبد را؛ دکمه: «مشاهده سبد»
+ *     cart   — دیجی‌کالا (طرح موبایل): دکمه، و پس از افزودن کادر تعداد به‌جایش
  *     div.tk-pc__toast[role=status]           «کالا به سبد خرید شما اضافه شد !»
  */
 final class Renderer {
@@ -51,7 +56,8 @@ final class Renderer {
 			$classes[] = 'tk-pc--no-price';
 		}
 
-		$text = esc_html( $disabled && '' !== (string) ( $a['off_text'] ?? '' ) ? $a['off_text'] : (string) $a['text'] );
+		$in_text = (string) ( $a['in_text'] ?? '' );
+		$text    = esc_html( $disabled && '' !== (string) ( $a['off_text'] ?? '' ) ? $a['off_text'] : ( $qty && '' !== $in_text ? $in_text : (string) $a['text'] ) );
 		$icon = (string) ( $icons['add'] ?? '' );
 		$add  = '<span class="tk-pc__add-icon">' . $icon . '<span class="tk-pc__spinner" aria-hidden="true"></span></span><span class="tk-pc__add-text">' . $text . '</span>';
 
@@ -62,15 +68,15 @@ final class Renderer {
 			$button = '<form class="tk-pc__form" method="post" action="' . esc_url( (string) ( $a['action'] ?? '' ) ) . '" enctype="multipart/form-data">'
 				. '<input type="hidden" name="add-to-cart" value="' . (int) ( $a['id'] ?? 0 ) . '">'
 				. '<input type="hidden" name="quantity" value="' . $min . '">'
-				. '<button type="submit" class="tk-pc__add"' . ( $qty ? ' hidden' : '' ) . ( $disabled ? ' disabled aria-disabled="true"' : '' ) . ' data-text="' . esc_attr( (string) $a['text'] ) . '">' . $add . '</button>'
+				. '<button type="submit" class="tk-pc__add"' . ( $disabled ? ' disabled aria-disabled="true"' : '' ) . ' data-text="' . esc_attr( (string) $a['text'] ) . '" data-text-in="' . esc_attr( $in_text ) . '">' . $add . '</button>'
 				. '</form>';
 		}
 
-		$at_min = $qty <= $min;
-		$qty_html = '<div class="tk-pc__qty" role="group" aria-label="' . esc_attr( (string) ( $labels['qty'] ?? '' ) ) . '"' . ( $qty ? '' : ' hidden' ) . '>'
+		$at_min = $qty && $qty <= $min; // پیش از افزودن: منفی غیرفعال (نه حذف)
+		$qty_html = '<div class="tk-pc__qty" role="group" aria-label="' . esc_attr( (string) ( $labels['qty'] ?? '' ) ) . '">'
 			. '<button type="button" class="tk-pc__step tk-pc__step--plus" aria-label="' . esc_attr( (string) ( $labels['plus'] ?? '' ) ) . '">' . ( $icons['plus'] ?? '' ) . '</button>'
 			. '<span class="tk-pc__num" aria-live="polite"><span class="tk-pc__num-text">' . esc_html( self::digits( (string) max( $qty, $min ), ! empty( $a['cfg']['persian'] ) ) ) . '</span><span class="tk-pc__spinner" aria-hidden="true"></span></span>'
-			. '<button type="button" class="tk-pc__step tk-pc__step--minus' . ( $at_min ? ' is-trash' : '' ) . '" aria-label="' . esc_attr( (string) ( $at_min ? ( $labels['trash'] ?? '' ) : ( $labels['minus'] ?? '' ) ) ) . '" data-label-minus="' . esc_attr( (string) ( $labels['minus'] ?? '' ) ) . '" data-label-trash="' . esc_attr( (string) ( $labels['trash'] ?? '' ) ) . '">'
+			. '<button type="button" class="tk-pc__step tk-pc__step--minus' . ( $at_min ? ' is-trash' : '' ) . '"' . ( $qty ? '' : ' disabled' ) . ' aria-label="' . esc_attr( (string) ( $at_min ? ( $labels['trash'] ?? '' ) : ( $labels['minus'] ?? '' ) ) ) . '" data-label-minus="' . esc_attr( (string) ( $labels['minus'] ?? '' ) ) . '" data-label-trash="' . esc_attr( (string) ( $labels['trash'] ?? '' ) ) . '">'
 			. '<span class="tk-pc__ico tk-pc__ico--minus">' . ( $icons['minus'] ?? '' ) . '</span><span class="tk-pc__ico tk-pc__ico--trash">' . ( $icons['trash'] ?? '' ) . '</span>'
 			. '</button>'
 			. '</div>';
@@ -84,7 +90,7 @@ final class Renderer {
 		return '<div class="' . esc_attr( implode( ' ', $classes ) ) . '" data-tk-pc="' . esc_attr( (string) wp_json_encode( (array) ( $a['cfg'] ?? [] ) ) ) . '">'
 			. '<div class="tk-pc__bar">'
 			. '<div class="tk-pc__price">' . ( $a['price'] ?? '' ) . '</div>'
-			. '<div class="tk-pc__action">' . $button . $qty_html . '</div>'
+			. '<div class="tk-pc__action">' . $qty_html . $button . '</div>'
 			. '</div>'
 			. $toast
 			. '</div>';

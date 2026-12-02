@@ -10,6 +10,9 @@ select_text
 after_add
 section_qty
 qty_note
+qty_mode
+in_cart
+in_text
 trash_mode
 plus_icon_type
 plus_icon
@@ -42,6 +45,7 @@ toast_icon
 toast_pos
 st_layout
 st_gap
+st_action_gap
 st_action_w
 st_box_bg
 st_box_border

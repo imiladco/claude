@@ -94,7 +94,26 @@ class Product_Cart extends Widget_Base {
 		$this->end_controls_section();
 
 		$this->start_controls_section( 'section_qty', [ 'label' => esc_html__( 'کادر تعداد (کالا در سبد)', 'tekto-core' ) ] );
-		$this->add_control( 'qty_note', [ 'type' => Controls_Manager::RAW_HTML, 'raw' => esc_html__( 'پس از افزودن، دکمه به کادر تعداد تبدیل می‌شود و هر تغییر مستقیم در سبد خرید ثبت می‌شود. پیش‌فرض: یک عدد (یا کمترین تعداد مجاز محصول).', 'tekto-core' ), 'content_classes' => 'elementor-descriptor' ] );
+		$this->add_control( 'qty_note', [ 'type' => Controls_Manager::RAW_HTML, 'raw' => esc_html__( 'وقتی کالا در سبد است، هر تغییر تعداد مستقیم در سبد خرید ثبت می‌شود. پیش‌فرض: یک عدد (یا کمترین تعداد مجاز محصول).', 'tekto-core' ), 'content_classes' => 'elementor-descriptor' ] );
+		$this->add_responsive_control( 'qty_mode', [
+			'label'          => esc_html__( 'کادر تعداد', 'tekto-core' ),
+			'type'           => Controls_Manager::SELECT,
+			'default'        => 'always',
+			'tablet_default' => 'always',
+			'mobile_default' => 'cart',
+			'options'        => [ 'always' => esc_html__( 'همیشه بالای دکمه (طرح دسکتاپ)', 'tekto-core' ), 'cart' => esc_html__( 'پس از افزودن، به‌جای دکمه (طرح موبایل)', 'tekto-core' ) ],
+			'prefix_class'   => 'tk-pc-qty%s-',
+			'description'    => esc_html__( '«همیشه»: پیش از افزودن تعداد خرید را انتخاب می‌کند و پس از افزودن تعداد کالا در سبد را.', 'tekto-core' ),
+		] );
+		$this->add_control( 'in_cart', [
+			'label'        => esc_html__( 'دکمه وقتی کالا در سبد است', 'tekto-core' ),
+			'type'         => Controls_Manager::SELECT,
+			'default'      => 'view',
+			'options'      => [ 'view' => esc_html__( 'رفتن به سبد خرید', 'tekto-core' ), 'hide' => esc_html__( 'پنهان', 'tekto-core' ) ],
+			'prefix_class' => 'tk-pc-incart-',
+			'description'  => esc_html__( 'فقط وقتی کادر تعداد «همیشه» دیده می‌شود.', 'tekto-core' ),
+		] );
+		$this->add_control( 'in_text', [ 'label' => esc_html__( 'متن دکمهٔ رفتن به سبد', 'tekto-core' ), 'type' => Controls_Manager::TEXT, 'default' => esc_html__( 'مشاهده سبد خرید', 'tekto-core' ), 'condition' => [ 'in_cart' => 'view' ] ] );
 		$this->add_control( 'trash_mode', [
 			'label'   => esc_html__( 'در کمترین تعداد', 'tekto-core' ),
 			'type'    => Controls_Manager::SELECT,
@@ -182,6 +201,7 @@ class Product_Cart extends Widget_Base {
 
 		$this->kit_section( 'st_layout', esc_html__( 'چیدمان', 'tekto-core' ) );
 		$this->kit_slider( 'st_gap', esc_html__( 'فاصلهٔ قیمت و دکمه', 'tekto-core' ), $bar, 'gap', 0, 80 );
+		$this->kit_slider( 'st_action_gap', esc_html__( 'فاصلهٔ کادر تعداد و دکمه', 'tekto-core' ), $w . ' .tk-pc__action', 'gap', 0, 80 );
 		$this->kit_slider( 'st_action_w', esc_html__( 'عرض دکمه / کادر تعداد (کنار هم)', 'tekto-core' ), $w, '--tk-pc-action-w: {{SIZE}}{{UNIT}};', 80, 600, [ '%', 'px' ] );
 		$this->kit_box( 'st_box', $bar );
 		$this->kit_heading( 'st_fixed_h', esc_html__( 'نوار چسبیده به پایین', 'tekto-core' ) );
@@ -398,6 +418,7 @@ class Product_Cart extends Widget_Base {
 			'text'     => $text,
 			'disabled' => ! $avail,
 			'off_text' => (string) ( $s['off_text'] ?? '' ),
+			'in_text'  => 'view' === ( $s['in_cart'] ?? 'view' ) ? (string) ( $s['in_text'] ?? '' ) : '',
 			'qty'      => $qty,
 			'min'      => $min,
 			'icons'    => $icons,

@@ -96,8 +96,8 @@ const tests = {
 		t.q( '.tk-pc__add' ).click();
 		await tick( 5 );
 		assert.deepEqual( t.server.calls[ 0 ], { path: 'cart/add-item', body: { id: 902, quantity: 1, variation: [ { attribute: 'pa_color', value: 'blue' }, { attribute: 'size', value: '2.5' } ] }, nonce: 'nonce-wc_store_api' } );
-		assert.equal( t.q( '.tk-pc__add' ).hidden, true );
-		assert.equal( t.q( '.tk-pc__qty' ).hidden, false );
+		assert.ok( t.q( '.tk-pc' ).classList.contains( 'is-in-cart' ) );
+		assert.ok( t.q( '.tk-pc' ).classList.contains( 'is-in-cart' ) );
 		assert.equal( t.q( '.tk-pc__num-text' ).textContent, '۱' );
 		assert.ok( t.q( '.tk-pc__step--minus' ).classList.contains( 'is-trash' ), 'at minimum: trash' );
 		assert.equal( t.refreshed(), 1 );
@@ -107,15 +107,15 @@ const tests = {
 		// گونهٔ دیگر در سبد نیست ← دوباره دکمه
 		t.q( '.tk-pv__opt[data-value="red"]' ).click();
 		t.q( '.tk-pv__opt[data-value="1.5"]' ).click();
-		assert.equal( t.q( '.tk-pc__add' ).hidden, false );
+		assert.ok( ! t.q( '.tk-pc' ).classList.contains( 'is-in-cart' ) );
 		t.q( '.tk-pv__opt[data-value="blue"]' ).click();
 		t.q( '.tk-pv__opt[data-value="2.5"]' ).click();
-		assert.equal( t.q( '.tk-pc__qty' ).hidden, false, 'back to the variation in the cart' );
+		assert.ok( t.q( '.tk-pc' ).classList.contains( 'is-in-cart' ), 'back to the variation in the cart' );
 	},
 
 	async 'quick + clicks collapse into one update with the last value; minus at min removes'() {
 		const t = setup( simpleIn, { items: [ { key: 'abc', id: 960, quantity: 1 } ] } );
-		assert.equal( t.q( '.tk-pc__qty' ).hidden, false, 'server said it is in the cart' );
+		assert.ok( t.q( '.tk-pc' ).classList.contains( 'is-in-cart' ), 'server said it is in the cart' );
 		t.q( '.tk-pc__step--plus' ).click();
 		t.q( '.tk-pc__step--plus' ).click();
 		t.q( '.tk-pc__step--plus' ).click();
@@ -131,8 +131,8 @@ const tests = {
 		t.q( '.tk-pc__step--minus' ).click();
 		await tick( 5 );
 		assert.deepEqual( t.server.calls[ 0 ], { path: 'cart/remove-item', body: { key: 'abc' }, nonce: 'nonce-wc_store_api' } );
-		assert.equal( t.q( '.tk-pc__add' ).hidden, false );
-		assert.equal( t.q( '.tk-pc__qty' ).hidden, true );
+		assert.ok( ! t.q( '.tk-pc' ).classList.contains( 'is-in-cart' ) );
+		assert.ok( ! t.q( '.tk-pc' ).classList.contains( 'is-in-cart' ) );
 	},
 
 	async 'maximum (stock) disables +; Store API error shows its message and keeps the real quantity'() {
@@ -147,7 +147,7 @@ const tests = {
 		const f = setup( simple, { fail: 'cart/add-item' } );
 		f.q( '.tk-pc__add' ).click();
 		await tick( 5 );
-		assert.equal( f.q( '.tk-pc__add' ).hidden, false );
+		assert.ok( ! f.q( '.tk-pc' ).classList.contains( 'is-in-cart' ) );
 		assert.ok( f.q( '.tk-pc__toast' ).classList.contains( 'is-error' ) );
 		assert.equal( f.q( '.tk-pc__toast-text' ).textContent, 'موجودی «کافی» نیست' );
 	},
@@ -158,7 +158,7 @@ const tests = {
 		await tick( 10 );
 		assert.deepEqual( t.server.calls.map( ( c ) => c.path ), [ 'cart/add-item', 'cart', 'cart/add-item' ] );
 		assert.equal( t.server.calls[ 2 ].nonce, 'fresh' );
-		assert.equal( t.q( '.tk-pc__qty' ).hidden, false );
+		assert.ok( t.q( '.tk-pc' ).classList.contains( 'is-in-cart' ) );
 	},
 
 	async 'two widgets of the same product stay in sync; cart changed elsewhere → refresh'() {
@@ -166,25 +166,48 @@ const tests = {
 		const [ a, b ] = t.w.document.querySelectorAll( '.tk-pc' );
 		a.querySelector( '.tk-pc__add' ).click();
 		await tick( 5 );
-		assert.equal( b.querySelector( '.tk-pc__qty' ).hidden, false );
+		assert.ok( b.classList.contains( 'is-in-cart' ) );
 		t.server.cart.items = [];
 		t.w.tektoCart.own = 0;
 		t.w.jQuery( t.w.document.body ).trigger( 'removed_from_cart' );
 		await tick( 5 );
 		assert.equal( t.server.calls.at( -1 ).path, 'cart' );
-		assert.equal( a.querySelector( '.tk-pc__add' ).hidden, false );
+		assert.ok( ! a.classList.contains( 'is-in-cart' ) );
+	},
+
+	async 'desktop (always): choose quantity before adding; add sends it; then the button goes to the cart'() {
+		const t = setup( simple.replace( 'class="tk-pc"', 'class="tk-pc" style="--tk-pc-mode: always"' ) );
+		assert.equal( t.q( '.tk-pc__num-text' ).textContent, '۱' );
+		assert.equal( t.q( '.tk-pc__step--minus' ).disabled, true, 'not below 1, no trash before adding' );
+		assert.ok( ! t.q( '.tk-pc__step--minus' ).classList.contains( 'is-trash' ) );
+		t.q( '.tk-pc__step--plus' ).click();
+		t.q( '.tk-pc__step--plus' ).click();
+		assert.equal( t.q( '.tk-pc__num-text' ).textContent, '۳' );
+		assert.equal( t.server.calls.length, 0, 'choosing does not touch the cart' );
+		t.q( '.tk-pc__add' ).click();
+		await tick( 5 );
+		assert.deepEqual( t.server.calls[ 0 ].body, { id: 960, quantity: 3 } );
+		assert.ok( t.q( '.tk-pc' ).classList.contains( 'is-in-cart' ) );
+		assert.equal( t.q( '.tk-pc__add-text' ).textContent, 'مشاهده سبد خرید' );
+		assert.equal( t.q( '.tk-pc__num-text' ).textContent, '۳' );
+		t.q( '.tk-pc__step--plus' ).click();
+		await tick( 450 );
+		assert.deepEqual( t.server.calls[ 1 ].body, { key: 'k1', quantity: 4 }, 'now it edits the cart' );
+		t.q( '.tk-pc__add' ).click();
+		await tick( 5 );
+		assert.equal( t.server.calls.length, 2, 'button in cart = go to cart, no new add' );
 	},
 
 	async 'editor: works locally without requests'() {
 		const t = setup( editor );
 		await tick();
 		t.q( '.tk-pc__add' ).click();
-		assert.equal( t.q( '.tk-pc__qty' ).hidden, false );
+		assert.ok( t.q( '.tk-pc' ).classList.contains( 'is-in-cart' ) );
 		t.q( '.tk-pc__step--plus' ).click();
 		assert.equal( t.q( '.tk-pc__num-text' ).textContent, '۲' );
 		t.q( '.tk-pc__step--minus' ).click();
 		t.q( '.tk-pc__step--minus' ).click();
-		assert.equal( t.q( '.tk-pc__add' ).hidden, false );
+		assert.ok( ! t.q( '.tk-pc' ).classList.contains( 'is-in-cart' ) );
 		assert.equal( t.server.calls.length, 0 );
 	},
 };

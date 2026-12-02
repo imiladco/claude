@@ -216,6 +216,7 @@
 		this.sending = false;
 		this.busy = false;
 		this.local = null; // ویرایشگر
+		this.chosen = 0; // تعداد انتخابی پیش از افزودن (حالت «همیشه»)
 		this.wasIn = root.classList.contains( 'is-in-cart' );
 
 		this.bar = root.querySelector( '.tk-pc__bar' );
@@ -277,6 +278,19 @@
 				}
 			} );
 		}
+	};
+
+	/** always: کادر تعداد همیشه (طرح دسکتاپ) | cart: دیجی‌کالا (طرح موبایل) */
+	Widget.prototype.mode = function () {
+		var m = window.getComputedStyle ? window.getComputedStyle( this.root ).getPropertyValue( '--tk-pc-mode' ).trim() : '';
+		return m === 'always' ? 'always' : 'cart';
+	};
+
+	/** تعداد انتخابی پیش از افزودن، در محدودهٔ کالای فعلی */
+	Widget.prototype.pick = function ( t ) {
+		var min = t.min || 1;
+		var n = Math.max( min, this.chosen || min );
+		return t.max ? Math.min( n, Math.max( min, t.max ) ) : n;
 	};
 
 	Widget.prototype.variable = function () {
@@ -367,7 +381,6 @@
 		root.classList.toggle( 'is-in-cart', inCart );
 		if ( this.add ) {
 			var off = ! inCart && t.ready && ! t.available;
-			this.add.hidden = inCart;
 			this.add.disabled = off;
 			if ( off ) {
 				this.add.setAttribute( 'aria-disabled', 'true' );
@@ -376,27 +389,44 @@
 			}
 			root.classList.toggle( 'is-unavailable', off );
 			if ( this.addText ) {
-				this.addText.textContent = off && this.cfg.offText ? this.cfg.offText : this.add.getAttribute( 'data-text' ) || this.addText.textContent;
+				var inText = this.add.getAttribute( 'data-text-in' );
+				this.addText.textContent = off && this.cfg.offText ? this.cfg.offText : ( inCart && inText ? inText : this.add.getAttribute( 'data-text' ) || this.addText.textContent );
 			}
 		}
-		if ( this.qty ) {
-			this.qty.hidden = ! inCart;
-		}
-		if ( inCart !== this.wasIn ) {
+		if ( inCart !== this.wasIn && this.mode() === 'cart' ) {
 			var el = inCart ? this.qty : this.add;
 			if ( el ) {
 				el.classList.remove( 'is-enter' );
 				void el.offsetWidth; // eslint-disable-line no-void
 				el.classList.add( 'is-enter' );
 			}
-			this.wasIn = inCart;
 		}
-		if ( ! inCart || ! this.qty ) {
+		this.wasIn = inCart;
+		if ( ! this.qty ) {
 			return;
 		}
+		if ( ! inCart ) {
+			// پیش از افزودن: انتخاب تعداد خرید (منفی در کمترین تعداد غیرفعال)
+			var c = this.pick( t );
+			this.setNum( c );
+			this.plus.disabled = ( !! t.max && c + 1 > t.max ) || ( t.ready && ! t.available );
+			this.minus.disabled = c <= ( t.min || 1 );
+			this.minus.classList.remove( 'is-trash' );
+			this.minus.setAttribute( 'aria-label', this.minus.getAttribute( 'data-label-minus' ) || '' );
+			return;
+		}
+		this.minus.disabled = false;
 		var n = this.pending !== null ? this.pending : l.qty;
 		var min = l.min || t.min || 1;
 		var max = l.max || t.max || 0;
+		this.setNum( n );
+		this.plus.disabled = !! max && n + ( l.step || 1 ) > max;
+		var trash = n - ( l.step || 1 ) < min;
+		this.minus.classList.toggle( 'is-trash', trash && this.cfg.trash !== false );
+		this.minus.setAttribute( 'aria-label', this.minus.getAttribute( trash ? 'data-label-trash' : 'data-label-minus' ) || '' );
+	};
+
+	Widget.prototype.setNum = function ( n ) {
 		var text = digits( n, this.cfg.persian );
 		if ( this.num.textContent !== text ) {
 			this.num.textContent = text;
@@ -404,10 +434,6 @@
 			void this.num.offsetWidth; // eslint-disable-line no-void
 			this.num.classList.add( 'is-bump' );
 		}
-		this.plus.disabled = !! max && n + ( l.step || 1 ) > max;
-		var trash = n - ( l.step || 1 ) < min;
-		this.minus.classList.toggle( 'is-trash', trash && this.cfg.trash !== false );
-		this.minus.setAttribute( 'aria-label', this.minus.getAttribute( trash ? 'data-label-trash' : 'data-label-minus' ) || '' );
 	};
 
 	Widget.prototype.bind = function () {
@@ -472,8 +498,16 @@
 		}
 		var t = this.target();
 
+		// کالا در سبد است (حالت «همیشه»: دکمه = مشاهده سبد)
+		if ( this.line( t ) ) {
+			if ( ! c.editor && c.cart ) {
+				window.location.href = c.cart;
+			}
+			return;
+		}
 		if ( c.editor ) {
-			this.local = { key: 'editor', id: c.product, qty: c.min || 1, min: 0, max: 0, step: 1, attrs: {} };
+			this.local = { key: 'editor', id: c.product, qty: this.pick( t ), min: 0, max: 0, step: 1, attrs: {} };
+			this.chosen = 0;
 			this.paint();
 			this.toast( null );
 			return;
@@ -512,8 +546,9 @@
 			} );
 		}
 		this.loading( true );
-		Cart.add( t.id, t.min || 1, variation ).then( function () {
+		Cart.add( t.id, this.pick( t ), variation ).then( function () {
 			self.loading( false );
+			self.chosen = 0;
 			self.paint();
 			if ( c.after === 'cart' && c.cart ) {
 				window.location.href = c.cart;
@@ -524,7 +559,7 @@
 				return;
 			}
 			self.toast( null );
-			if ( self.qty && ! self.qty.hidden && self.plus && document.activeElement === self.add ) {
+			if ( self.mode() === 'cart' && self.plus && document.activeElement === self.add ) {
 				self.plus.focus();
 			}
 		}, function ( err ) {
@@ -539,7 +574,15 @@
 		var self = this;
 		var t = this.target();
 		var l = this.line( t );
-		if ( ! l || this.busy ) {
+		if ( this.busy ) {
+			return;
+		}
+		if ( ! l ) {
+			var c = this.pick( t ) + dir;
+			if ( c >= ( t.min || 1 ) && ( ! t.max || c <= t.max ) ) {
+				this.chosen = c;
+				this.paint();
+			}
 			return;
 		}
 		var step = l.step || 1;
@@ -615,7 +658,7 @@
 		Cart.remove( l.key ).then( function () {
 			self.loading( false );
 			self.paint();
-			if ( self.add && ! self.add.hidden ) {
+			if ( self.add && self.mode() === 'cart' ) {
 				self.add.focus();
 			}
 		}, function ( err ) {

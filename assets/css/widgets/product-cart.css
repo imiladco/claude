@@ -33,7 +33,15 @@
 }
 
 .tk-pc .tk-pc__action {
+	display: flex;
+	flex-direction: column;
+	gap: 26px;
 	min-width: 0;
+}
+
+/* حالت تعداد: always (طرح دسکتاپ) | cart (دیجی‌کالا، طرح موبایل) — JS از --tk-pc-mode می‌خواند */
+.tk-pc {
+	--tk-pc-mode: cart;
 }
 
 .tk-pc .tk-pc__form {
@@ -260,10 +268,13 @@
 	transition: color .2s, background-color .2s, transform .15s, opacity .2s;
 }
 
-.tk-pc .tk-pc__step:hover,
 .tk-pc .tk-pc__step:focus {
-	background: rgba(12, 9, 12, .04);
+	background: transparent;
 	color: #0c090c;
+}
+
+.tk-pc .tk-pc__step:not(:disabled):hover {
+	background: rgba(12, 9, 12, .04);
 }
 
 .tk-pc .tk-pc__step:active {
@@ -357,6 +368,45 @@
 .tk-pc .tk-pc__qty .tk-pc__spinner {
 	font-size: 14px;
 	color: #79697b;
+}
+
+
+/* ---------- حالت تعداد ---------- */
+
+.tk-pc-qty-always .tk-pc { --tk-pc-mode: always; }
+.tk-pc-qty-always .tk-pc .tk-pc__qty,
+.tk-pc-qty-always .tk-pc .tk-pc__add { display: flex; }
+.tk-pc-qty-cart .tk-pc { --tk-pc-mode: cart; }
+.tk-pc-qty-cart .tk-pc .tk-pc__add { display: flex; }
+.tk-pc-qty-cart .tk-pc .tk-pc__qty { display: none; }
+.tk-pc-qty-cart .tk-pc.is-in-cart .tk-pc__qty { display: flex; }
+.tk-pc-qty-cart .tk-pc.is-in-cart .tk-pc__add { display: none; }
+
+@media (max-width: 1024px) {
+	.tk-pc-qty-tablet-always .tk-pc { --tk-pc-mode: always; }
+	.tk-pc-qty-tablet-always .tk-pc .tk-pc__qty,
+	.tk-pc-qty-tablet-always .tk-pc .tk-pc__add { display: flex; }
+	.tk-pc-qty-tablet-cart .tk-pc { --tk-pc-mode: cart; }
+	.tk-pc-qty-tablet-cart .tk-pc .tk-pc__add { display: flex; }
+	.tk-pc-qty-tablet-cart .tk-pc .tk-pc__qty { display: none; }
+	.tk-pc-qty-tablet-cart .tk-pc.is-in-cart .tk-pc__qty { display: flex; }
+	.tk-pc-qty-tablet-cart .tk-pc.is-in-cart .tk-pc__add { display: none; }
+}
+
+@media (max-width: 767px) {
+	.tk-pc-qty-mobile-always .tk-pc { --tk-pc-mode: always; }
+	.tk-pc-qty-mobile-always .tk-pc .tk-pc__qty,
+	.tk-pc-qty-mobile-always .tk-pc .tk-pc__add { display: flex; }
+	.tk-pc-qty-mobile-cart .tk-pc { --tk-pc-mode: cart; }
+	.tk-pc-qty-mobile-cart .tk-pc .tk-pc__add { display: flex; }
+	.tk-pc-qty-mobile-cart .tk-pc .tk-pc__qty { display: none; }
+	.tk-pc-qty-mobile-cart .tk-pc.is-in-cart .tk-pc__qty { display: flex; }
+	.tk-pc-qty-mobile-cart .tk-pc.is-in-cart .tk-pc__add { display: none; }
+}
+
+/* کالا در سبد و «پنهان»: دکمه در هیچ حالتی */
+.tk-pc-incart-hide .tk-pc.is-in-cart .tk-pc__add {
+	display: none !important;
 }
 
 /* ---------- پیام افزوده شد ---------- */
