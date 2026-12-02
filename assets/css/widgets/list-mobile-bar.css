@@ -423,7 +423,9 @@
 	padding: 20px 6px 8px;
 	overflow-x: hidden;
 	overflow-y: auto;
+	overscroll-behavior: contain; /* اسکرول پنل به صفحهٔ پشت نرسد */
 	-webkit-overflow-scrolling: touch;
+	touch-action: pan-y;
 }
 
 /* ردیف‌ها پشت‌سرهم ظاهر می‌شوند */
@@ -559,8 +561,18 @@
 	padding-top: 8px;
 }
 
+/*
+ * فهرست گزینه‌ها در دسکتاپ خودش جعبهٔ اسکرول است (با overscroll-behavior:
+ * contain تا اسکرولش به صفحه نرسد). در پنل، اسکرول با خودِ پنل است؛ اگر
+ * فهرست جعبهٔ اسکرول بماند، حتی بی‌اسکرول بودنش جلوی رسیدن کشیدن انگشت
+ * به پنل را می‌گیرد و فهرست بلند (مثلاً شاخه‌ها) اصلاً اسکرول نمی‌شود.
+ */
 .tk-mb .tk-mb__sheet .tk-pf__list {
 	max-height: none;
+	overflow: visible;
+	overscroll-behavior: auto;
+	-webkit-mask-image: none;
+	mask-image: none;
 }
 
 .tk-mb .tk-mb__sheet .tk-pr__panel {
