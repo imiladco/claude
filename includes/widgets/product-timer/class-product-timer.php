@@ -122,10 +122,10 @@ class Product_Timer extends Widget_Base {
 			'default'              => 'between',
 			'options'              => [ 'between' => esc_html__( 'دو سر (طرح)', 'tekto-core' ), 'start' => esc_html__( 'کنار هم', 'tekto-core' ), 'center' => esc_html__( 'وسط', 'tekto-core' ), 'stack' => esc_html__( 'زیر هم', 'tekto-core' ) ],
 			'selectors_dictionary' => [
-				'between' => 'flex-direction: row; justify-content: space-between; text-align: start;',
-				'start'   => 'flex-direction: row; justify-content: flex-start;',
-				'center'  => 'flex-direction: row; justify-content: center;',
-				'stack'   => 'flex-direction: column; justify-content: center; text-align: center;',
+				'between' => 'flex-direction: row; justify-content: space-between; text-align: start; --tk-pt-push: auto;',
+				'start'   => 'flex-direction: row; justify-content: flex-start; --tk-pt-push: 0;',
+				'center'  => 'flex-direction: row; justify-content: center; --tk-pt-push: 0;',
+				'stack'   => 'flex-direction: column; justify-content: center; text-align: center; --tk-pt-push: 0;',
 			],
 			'selectors'            => [ $w => '{{VALUE}}' ],
 		] );
