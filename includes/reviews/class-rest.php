@@ -90,6 +90,13 @@ final class Rest {
 		if ( $open ) {
 			add_filter( 'pre_option_comment_registration', '__return_zero' );
 		}
+		// تنظیم ویجت (همه / کاربران / خریداران — بالا بررسی شد) بر «فقط خریداران»
+		// ووکامرس مقدم است؛ وگرنه ووکامرس در pre_comment_on_post با پیام خودش
+		// («فقط مشتریانی که این محصول را خریداری کرده‌اند…») جلوی ثبت را می‌گیرد.
+		$own = 'site' !== $access;
+		if ( $own ) {
+			add_filter( 'pre_option_woocommerce_review_rating_verification_required', [ self::class, 'no' ] );
+		}
 		$comment = wp_handle_comment_submission( wp_unslash( [
 			'comment_post_ID' => $post->ID,
 			'comment_parent'  => $parent,
@@ -100,6 +107,7 @@ final class Rest {
 		] ) );
 		unset( $_POST['rating'] );
 		remove_filter( 'pre_option_comment_registration', '__return_zero' );
+		remove_filter( 'pre_option_woocommerce_review_rating_verification_required', [ self::class, 'no' ] );
 
 		if ( is_wp_error( $comment ) ) {
 			return new \WP_Error( $comment->get_error_code(), wp_strip_all_tags( $comment->get_error_message() ), [ 'status' => 400 ] );
@@ -113,6 +121,11 @@ final class Rest {
 			'id'      => (int) $comment->comment_ID,
 			'stats'   => Store::stats( $post ),
 		] );
+	}
+
+	/** @internal فیلتر گزینه: «خیر» */
+	public static function no(): string {
+		return 'no';
 	}
 
 	/**

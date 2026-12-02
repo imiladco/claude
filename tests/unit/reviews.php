@@ -361,3 +361,21 @@ test( 'reviews access: everyone / users / buyers / site — the widget setting w
 	T::eq( 'buyers', Store::can_review( $post, false, 'buyers' )['code'], 'widget buyers-only regardless' );
 	T::eq( 'everyone', Store::access( 'bogus' ) );
 } );
+
+test( 'reviews product: widget access beats WooCommerce «verified owners only» (no WooCommerce block on submit)', function () {
+	rv_fixture();
+	$GLOBALS['wp_options']['woocommerce_review_rating_verification_required'] = 'yes';
+	$GLOBALS['el_docs'][500] = [ [ 'id' => 'c1', 'elType' => 'container', 'elements' => [
+		[ 'id' => 'rs1', 'elType' => 'widget', 'widgetType' => 'tekto-reviews-summary', 'settings' => [ 'access' => 'everyone' ], 'elements' => [] ],
+		[ 'id' => 'rs2', 'elType' => 'widget', 'widgetType' => 'tekto-reviews-summary', 'settings' => [ 'access' => 'site' ], 'elements' => [] ],
+	] ] ];
+	$base = [ 'comment_post_ID' => 500, 'comment' => 'خوب بود', 'rating' => 5, 'author' => 'مهمان', 'email' => 'g@x.y' ];
+
+	$r = Rest::submit( new WP_REST_Request( $base + [ 'tk_el' => 'rs1', 'tk_doc' => 500 ] ) );
+	T::false( is_wp_error( $r ), 'everyone: accepted although WooCommerce requires verified owners' );
+	T::eq( [], $GLOBALS['wp_filters']['pre_option_woocommerce_review_rating_verification_required'], 'WooCommerce option restored after' );
+
+	$r = Rest::submit( new WP_REST_Request( $base + [ 'tk_el' => 'rs2', 'tk_doc' => 500 ] ) );
+	T::eq( 'buyers', $r->get_error_code(), 'site rules: our own clear message, before WooCommerce' );
+	unset( $GLOBALS['wp_options']['woocommerce_review_rating_verification_required'] );
+} );
