@@ -86,7 +86,11 @@ final class Rest {
 		}
 
 		// همان مسیر فرم دیدگاه وردپرس: ورود، فلود، تکراری، اسپم، تأیید مدیر
-		$_POST['rating'] = $parent ? '' : (string) $rating; // phpcs:ignore WordPress.Security.NonceVerification -- REST request; WooCommerce reads it.
+		// پاسخ امتیاز ندارد: فیلد rating اصلاً فرستاده نشود؛ ووکامرس «rating خالی»
+		// را نقدِ بی‌امتیاز می‌داند و با «لطفاً به این محصول امتیاز دهید» رد می‌کند
+		if ( ! $parent ) {
+			$_POST['rating'] = (string) $rating; // phpcs:ignore WordPress.Security.NonceVerification -- REST request; WooCommerce reads it.
+		}
 		// ووکامرس نوع «review» را از همین فیلد فرم می‌گذارد (update_comment_type)
 		$_POST['comment_post_ID'] = (string) $post->ID; // phpcs:ignore WordPress.Security.NonceVerification
 		if ( $open ) {

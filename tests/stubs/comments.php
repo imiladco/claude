@@ -114,6 +114,8 @@ function wp_handle_comment_submission( $data ) {
 	$verify = null;
 	foreach ( $GLOBALS['wp_filters']['pre_option_woocommerce_review_rating_verification_required'] ?? [] as $cb ) { $verify = call_user_func( $cb ); }
 	if ( 'yes' === ( $verify ?? get_option( 'woocommerce_review_rating_verification_required' ) ) && 'product' === ( get_post( (int) $data['comment_post_ID'] )->post_type ?? '' ) && empty( $GLOBALS['wc_bought'] ) ) { return new WP_Error( 'wc_verified', 'فقط مشتریانی که این محصول را خریداری کرده‌اند و وارد سیستم شده‌اند می‌توانند برای این محصول دیدگاه ارسال کنند.' ); }
+	// ووکامرس check_comment_rating: rating فرستاده شده ولی خالی، روی محصول
+	if ( isset( $_POST['comment_post_ID'], $_POST['rating'] ) && 'product' === get_post_type( (int) $_POST['comment_post_ID'] ) && empty( $_POST['rating'] ) && 'no' !== get_option( 'woocommerce_review_rating_required', 'yes' ) ) { return new WP_Error( 'wc_rating', 'لطفا به این محصول امتیاز دهید.' ); }
 	if ( ! $user->ID && get_option( 'require_name_email' ) && ( '' === $data['author'] || '' === $data['email'] ) ) { return new WP_Error( 'require_name_email', 'نام و ایمیل لازم است.' ); }
 	$id = max( array_merge( [ 900 ], array_keys( $GLOBALS['wp_comments'] ) ) ) + 1;
 	$c  = new WP_Comment( $id, (int) $data['comment_post_ID'], [

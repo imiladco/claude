@@ -393,3 +393,14 @@ test( 'reviews product: comments added by the admin (type comment) are listed an
 	T::eq( 'review', get_comment( $r->data['id'] )->comment_type, 'WooCommerce sees it as a review (counts, rating)' );
 	T::false( isset( $_POST['comment_post_ID'] ), 'form field cleaned up' );
 } );
+
+test( 'reviews product: a reply needs no rating (WooCommerce «please rate» is not triggered)', function () {
+	rv_fixture();
+	$r = Rest::submit( new WP_REST_Request( [ 'comment_post_ID' => 500, 'comment_parent' => 1, 'comment' => 'برای سیم‌کشی داخل دستگاه مناسب است.', 'author' => 'پشتیبانی', 'email' => 's@x.y', 'tk_el' => 'x' ] ) );
+	T::false( is_wp_error( $r ), is_wp_error( $r ) ? $r->get_error_message() : '' );
+	T::eq( 1, (int) get_comment( $r->data['id'] )->comment_parent );
+	T::eq( '', (string) get_comment_meta( $r->data['id'], 'rating', true ), 'no rating on replies' );
+	T::false( isset( $_POST['rating'] ) );
+	$r = Rest::submit( new WP_REST_Request( [ 'comment_post_ID' => 500, 'comment' => 'بی‌امتیاز', 'author' => 'a', 'email' => 'b@c.d', 'tk_el' => 'x' ] ) );
+	T::eq( 'rating', $r->get_error_code(), 'top-level review still needs a rating (our message)' );
+} );
