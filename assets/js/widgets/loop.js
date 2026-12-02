@@ -229,8 +229,36 @@
 		}
 	}
 
+	/**
+	 * باز/بسته بودن جعبه‌های فیلتر (و «بیشتر») را پیش از گذاشتن نسخهٔ تازه روی
+	 * صفحه منتقل می‌کند. سرور همه را با حالت پیش‌فرض می‌سازد؛ اگر بعد از
+	 * درج اصلاح شود، کاربر می‌بیند همه باز می‌شوند و بسته‌ها با انیمیشن بسته
+	 * می‌شوند. این‌جا گره هنوز در صفحه نیست، پس هیچ چیز تکان نمی‌خورد.
+	 */
+	function keepGroups( current, node ) {
+		var old = {};
+		Array.prototype.forEach.call( current.querySelectorAll( '.tk-pf__group[data-key]' ), function ( g ) {
+			old[ g.getAttribute( 'data-key' ) ] = g;
+		} );
+		Array.prototype.forEach.call( node.querySelectorAll( '.tk-pf__group[data-key]' ), function ( g ) {
+			var og = old[ g.getAttribute( 'data-key' ) ];
+			if ( ! og || g.classList.contains( 'is-static' ) ) {
+				return;
+			}
+			var open = og.classList.contains( 'is-open' );
+			g.classList.toggle( 'is-open', open );
+			g.classList.toggle( 'is-more', og.classList.contains( 'is-more' ) );
+			g.classList.remove( 'is-closed-mobile' );
+			var head = g.querySelector( '.tk-pf__head[aria-expanded]' );
+			if ( head ) {
+				head.setAttribute( 'aria-expanded', open ? 'true' : 'false' );
+			}
+		} );
+	}
+
 	function swap( current, fresh ) {
 		var node = document.importNode( fresh, true );
+		keepGroups( current, node );
 		current.replaceWith( node );
 		runScripts( node );
 		runElementor( node );

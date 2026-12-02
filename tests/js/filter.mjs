@@ -65,9 +65,20 @@ const tests = {
 		list.dispatchEvent( new t.w.Event( 'scroll' ) );
 		const input = t.q( '.tk-pf__input[value="11"]' );
 		input.focus();
+		// لحظهٔ درج نسخهٔ تازه: جعبهٔ بسته از همان اول بسته است (هیچ باز و بسته شدنی دیده نشود)
+		const atInsert = [];
+		const replaceWith = t.w.Element.prototype.replaceWith;
+		t.w.Element.prototype.replaceWith = function ( n ) {
+			const g = n && n.querySelector && n.querySelector( '[data-key="brand"]' );
+			if ( g ) {
+				atInsert.push( g.classList.contains( 'is-open' ) );
+			}
+			return replaceWith.apply( this, arguments );
+		};
 		t.check( '11' );
 		await wait( 350 );
 		await flush();
+		assert.deepEqual( atInsert, [ false ], 'already closed when inserted' );
 		assert.notEqual( t.q( '.tk-pf__input[value="11"]' ), input, 'replaced with server version' );
 		assert.ok( t.q( '.tk-pf__input[value="11"]' ).checked );
 		assert.equal( t.q( '[data-key="brand"]' ).classList.contains( 'is-open' ), false, 'closed group stays closed' );

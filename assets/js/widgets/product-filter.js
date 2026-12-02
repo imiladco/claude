@@ -156,6 +156,18 @@
 		if ( ! g || g.classList.contains( 'is-static' ) ) {
 			return;
 		}
+		if ( silent && g.classList.contains( 'is-open' ) !== open ) {
+			// بازگرداندن حالت ذخیره‌شده: بی‌انیمیشن (کاربر نبیند که باز و بسته می‌شود)
+			g.classList.add( 'is-instant' );
+			var raf = window.requestAnimationFrame || function ( f ) {
+				return setTimeout( f, 16 );
+			};
+			raf( function () {
+				raf( function () {
+					g.classList.remove( 'is-instant' );
+				} );
+			} );
+		}
 		g.classList.toggle( 'is-open', open );
 		var head = g.querySelector( '.tk-pf__head' );
 		if ( head && head.hasAttribute( 'aria-expanded' ) ) {

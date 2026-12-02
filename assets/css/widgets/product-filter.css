@@ -458,3 +458,9 @@
 		animation: none;
 	}
 }
+
+/* بازگرداندن حالت باز/بسته‌ای که کاربر گذاشته بود: بدون انیمیشن */
+.tk-pf .tk-pf__group.is-instant,
+.tk-pf .tk-pf__group.is-instant * {
+	transition: none !important;
+}
