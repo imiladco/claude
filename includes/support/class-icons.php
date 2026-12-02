@@ -47,8 +47,6 @@ final class Icons {
 		'script'       => '<path d="M17 20H6a3 3 0 0 1 0-6h11a3 3 0 0 0 0 6h1a3 3 0 0 0 3-3V6a2 2 0 0 0-2-2H9a2 2 0 0 0-2 2v8"/>',
 		'toc'          => '<path d="M4 6h.01"/><path d="M8 6h.01"/><path d="M4 12h.01"/><path d="M8 12h.01"/><path d="M4 18h.01"/><path d="M8 18h.01"/><path d="M12 6h8"/><path d="M12 12h8"/><path d="M12 18h8"/>',
 		'chevron-down' => '<path d="M6 9l6 6l6-6"/>',
-		'sort-lines'   => '<g class="tk-sort-lines"><path d="M11 6h10"/><path d="M14 12h7"/><path d="M17 18h4"/></g><g class="tk-sort-down"><path d="M6 4v16"/><path d="M3 17l3 3l3-3"/></g>',
-		'filters'      => '<path d="M14 6a2 2 0 1 0 4 0a2 2 0 1 0-4 0"/><path d="M4 6h10"/><path d="M18 6h2"/><path d="M6 12a2 2 0 1 0 4 0a2 2 0 1 0-4 0"/><path d="M4 12h2"/><path d="M10 12h10"/><path d="M15 18a2 2 0 1 0 4 0a2 2 0 1 0-4 0"/><path d="M4 18h11"/><path d="M19 18h1"/>',
 		'sort'         => '<g class="tk-sort-up"><path d="M8 20V4"/><path d="M4 8l4-4l4 4"/></g><g class="tk-sort-down"><path d="M16 4v16"/><path d="M12 16l4 4l4-4"/></g>',
 		'star'         => '<path d="M12 17.75l-6.172 3.245l1.179-6.873l-5-4.867l6.9-1l3.086-6.253l3.086 6.253l6.9 1l-5 4.867l1.179 6.873z"/>',
 		'reply'        => '<path d="M9 14l-4-4l4-4"/><path d="M5 10h11a4 4 0 1 1 0 8h-1"/>',
@@ -61,14 +59,24 @@ final class Icons {
 		'flame'        => '<path d="M12 12c2-2.96 0-7-1-8 0 3.038-1.773 4.741-3 6-1.226 1.26-2 3.24-2 5a6 6 0 1 0 12 0c0-1.532-1.056-3.94-2-5-1.786 3-2.791 3-4 2z"/>',
 	];
 
+	/** آیکون‌های طرح با قاب ۲۰×۲۰ و ضخامت خط خودشان (طرح فروشگاه موبایل) */
+	private const FULL = [
+		'filters'    => '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" focusable="false"><g class="tk-flt-row tk-flt-row--1"><path d="M8.33333 4.16699H2.5"/><path d="M17.4993 4.16699H11.666"/><path class="tk-flt-knob" d="M11.666 2.5V5.83333"/></g><g class="tk-flt-row tk-flt-row--2"><path d="M6.66667 10H2.5"/><path d="M17.5 10H10"/><path class="tk-flt-knob" d="M6.66602 8.33301V11.6663"/></g><g class="tk-flt-row tk-flt-row--3"><path d="M10 15.833H2.5"/><path d="M17.5007 15.833H13.334"/><path class="tk-flt-knob" d="M13.334 14.167V17.5003"/></g></svg>',
+		'sort-lines' => '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" focusable="false"><g class="tk-sort-up"><path d="M2.5 6.66634L5.83333 3.33301L9.16667 6.66634"/><path d="M5.83398 3.33301V16.6663"/></g><g class="tk-sort-lines"><path d="M9.16602 10H17.4993"/><path d="M9.16602 13.333H14.9993"/><path d="M9.16602 16.667H12.4993"/></g></svg>',
+	];
+
 	/** SVG خام یک آیکون طرح */
 	public static function design( string $name ): string {
+		if ( isset( self::FULL[ $name ] ) ) {
+			return self::FULL[ $name ];
+		}
+
 		return isset( self::PATHS[ $name ] ) ? self::SVG_OPEN . self::PATHS[ $name ] . '</svg>' : '';
 	}
 
 	/** نام همهٔ آیکون‌های طرح */
 	public static function names(): array {
-		return array_keys( self::PATHS );
+		return array_merge( array_keys( self::PATHS ), array_keys( self::FULL ) );
 	}
 
 	/** نام‌های معتبر برای کنترل انتخاب نوع آیکون */

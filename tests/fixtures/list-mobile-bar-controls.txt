@@ -142,6 +142,8 @@ st_foot_typo
 st_foot_h
 st_foot_radius
 st_foot_gap
+st_foot_top
+st_foot_bottom
 st_go_bg
 st_go_c
 st_go_shadow

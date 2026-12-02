@@ -558,7 +558,7 @@
 	box-sizing: border-box;
 	width: 20px;
 	height: 20px;
-	border: 1.5px solid #e2dee3;
+	border: 1.5px solid var(--tk-so-radio-edge, #e2dee3);
 	border-radius: 50%;
 	transition: border-color .25s;
 }
@@ -574,7 +574,7 @@
 }
 
 .tk-so .tk-so__option.is-active .tk-so__radio {
-	border-color: var(--tk-so-check);
+	border-color: var(--tk-so-check); /* حلقهٔ فعال هم‌رنگ دایرهٔ وسط */
 }
 
 .tk-so .tk-so__option.is-active .tk-so__radio::after {

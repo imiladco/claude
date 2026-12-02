@@ -321,6 +321,8 @@ class List_Mobile_Bar extends Widget_Base {
 		$this->kit_slider( 'st_foot_h', esc_html__( 'ارتفاع', 'tekto-core' ), $f, 'min-height', 32, 80 );
 		$this->kit_dims( 'st_foot_radius', esc_html__( 'گردی', 'tekto-core' ), $f, 'border-radius', [ 'px' ] );
 		$this->kit_slider( 'st_foot_gap', esc_html__( 'فاصلهٔ دو دکمه', 'tekto-core' ), $w . ' .tk-mb__foot', 'gap', 0, 32 );
+		$this->kit_slider( 'st_foot_top', esc_html__( 'فاصله از بالا (آخرین ردیف)', 'tekto-core' ), $w, '--tk-mb-foot-top: {{SIZE}}{{UNIT}};', 0, 64 );
+		$this->kit_slider( 'st_foot_bottom', esc_html__( 'فاصله از پایین صفحه', 'tekto-core' ), $w, '--tk-mb-foot-bottom: {{SIZE}}{{UNIT}};', 0, 64 );
 		$this->start_controls_tabs( 'st_foot_tabs' );
 		$this->start_controls_tab( 'st_go_tab', [ 'label' => esc_html__( 'نمایش / ثبت', 'tekto-core' ) ] );
 		$this->kit_color( 'st_go_bg', esc_html__( 'پس‌زمینه', 'tekto-core' ), $w, '--tk-mb-accent' );
@@ -342,11 +344,11 @@ class List_Mobile_Bar extends Widget_Base {
 		$this->start_controls_tabs( 'st_sort_tabs' );
 		$this->start_controls_tab( 'st_sort_tab_n', [ 'label' => esc_html__( 'عادی', 'tekto-core' ) ] );
 		$this->kit_color( 'st_sort_c', esc_html__( 'رنگ متن', 'tekto-core' ), $so, '--tk-so-sheet-c' );
-		$this->kit_color( 'st_radio_edge', esc_html__( 'حاشیهٔ دایره', 'tekto-core' ), $so . ' .tk-so__radio', 'border-color' );
+		$this->kit_color( 'st_radio_edge', esc_html__( 'حلقهٔ دایره', 'tekto-core' ), $so, '--tk-so-radio-edge' );
 		$this->end_controls_tab();
 		$this->start_controls_tab( 'st_sort_tab_a', [ 'label' => esc_html__( 'فعال', 'tekto-core' ) ] );
 		$this->kit_color( 'st_sort_c_on', esc_html__( 'رنگ متن', 'tekto-core' ), $so, '--tk-so-opt-active-c' );
-		$this->kit_color( 'st_radio_on', esc_html__( 'رنگ دایره', 'tekto-core' ), $so, '--tk-so-check' );
+		$this->kit_color( 'st_radio_on', esc_html__( 'رنگ دایره و حلقه', 'tekto-core' ), $so, '--tk-so-check' );
 		$this->end_controls_tab();
 		$this->end_controls_tabs();
 		$this->kit_slider( 'st_radio', esc_html__( 'اندازهٔ دایره', 'tekto-core' ), $so . ' .tk-so__radio', 'width: {{SIZE}}{{UNIT}}; height: {{SIZE}}{{UNIT}};', 12, 32 );
