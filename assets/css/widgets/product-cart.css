@@ -98,6 +98,19 @@
 
 /* ---------- دکمهٔ افزودن ---------- */
 
+.tk-pc .tk-pc__add,
+.tk-pc .tk-pc__step {
+	/* بی‌تأخیر لمسی و بی‌بزرگنمایی با دو ضربه؛ دوبار کلیک متن را انتخاب نکند */
+	touch-action: manipulation;
+	-webkit-user-select: none;
+	user-select: none;
+}
+
+.tk-pc.is-busy .tk-pc__add,
+.tk-pc .tk-pc__add.is-loading {
+	cursor: progress;
+}
+
 .tk-pc .tk-pc__add {
 	position: relative;
 	display: flex;

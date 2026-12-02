@@ -32,12 +32,30 @@ function api( w, opts = {} ) {
 	const cart = { items: ( opts.items || [] ).map( ( x ) => ( { ...x } ) ) };
 	const calls = [];
 	let n = 0;
+	let inflight = 0;
+	const stats = { maxInflight: 0, r429: !! opts.r429 };
 	const out = () => ( { items: cart.items.map( ( i ) => ( { key: i.key, id: i.id, quantity: i.quantity, quantity_limits: { minimum: 1, maximum: i.max || 9999, multiple_of: 1 }, variation: i.variation || [] } ) ) } );
 	w.fetch = async ( url, init ) => {
 		const path = url.replace( /^.*store\/v1\//, '' );
 		const body = init.body ? JSON.parse( init.body ) : null;
-		calls.push( { path, body, nonce: init.headers.Nonce } );
+		calls.push( { path, body, nonce: init.headers.Nonce, keepalive: !! init.keepalive } );
+		inflight++;
+		stats.maxInflight = Math.max( stats.maxInflight, inflight );
+		try {
+			if ( opts.delay ) {
+				await new Promise( ( r ) => setTimeout( r, opts.delay ) );
+			}
+			return await handle( path, body, init );
+		} finally {
+			inflight--;
+		}
+	};
+	const handle = async ( path, body, init ) => {
 		const res = ( status, data ) => ( { ok: status < 400, status, headers: { get: ( h ) => ( h === 'Nonce' ? 'fresh' : null ) }, json: async () => data } );
+		if ( stats.r429 && path !== 'cart' ) {
+			stats.r429 = false;
+			return { ok: false, status: 429, headers: { get: ( h ) => ( h === 'Retry-After' ? '0.01' : null ) }, json: async () => ( { code: 'rate_limit', message: 'slow down' } ) };
+		}
 		if ( opts.fail && path === opts.fail ) {
 			return res( 400, { code: 'woocommerce_rest_cart_invalid', message: 'موجودی &laquo;کافی&raquo; نیست', data: { status: 400 } } );
 		}
@@ -56,9 +74,13 @@ function api( w, opts = {} ) {
 		} else if ( path === 'cart/remove-item' ) {
 			cart.items = cart.items.filter( ( i ) => i.key !== body.key );
 		}
+		if ( opts.netfail && path === opts.netfail ) {
+			opts.netfail = null;
+			throw new TypeError( 'Failed to fetch' ); // سرور انجام داد، پاسخ گم شد
+		}
 		return res( 200, out() );
 	};
-	return { cart, calls };
+	return { cart, calls, stats };
 }
 
 function setup( markup, opts ) {
@@ -97,11 +119,12 @@ const tests = {
 		t.q( '.tk-pv__opt[data-value="2.5"]' ).click();
 		t.q( '.tk-pc__add' ).click();
 		await tick( 5 );
-		assert.deepEqual( t.server.calls[ 0 ], { path: 'cart/add-item', body: { id: 902, quantity: 1, variation: [ { attribute: 'pa_color', value: 'blue' }, { attribute: 'size', value: '2.5' } ] }, nonce: 'nonce-wc_store_api' } );
+		assert.deepEqual( t.server.calls[ 0 ], { path: 'cart/add-item', body: { id: 902, quantity: 1, variation: [ { attribute: 'pa_color', value: 'blue' }, { attribute: 'size', value: '2.5' } ] }, nonce: 'nonce-wc_store_api', keepalive: false } );
 		assert.ok( t.q( '.tk-pc' ).classList.contains( 'is-in-cart' ) );
 		assert.ok( t.q( '.tk-pc' ).classList.contains( 'is-in-cart' ) );
 		assert.equal( t.q( '.tk-pc__num-text' ).value, '۱' );
 		assert.ok( t.q( '.tk-pc__step--minus' ).classList.contains( 'is-trash' ), 'at minimum: trash' );
+		await tick( 300 );
 		assert.equal( t.refreshed(), 1 );
 		const toast = t.q( '.tk-pc__toast' );
 		assert.ok( toast.classList.contains( 'is-shown' ) && ! toast.classList.contains( 'is-error' ) );
@@ -132,7 +155,7 @@ const tests = {
 		const t = setup( simpleIn, { items: [ { key: 'abc', id: 960, quantity: 1 } ] } );
 		t.q( '.tk-pc__step--minus' ).click();
 		await tick( 5 );
-		assert.deepEqual( t.server.calls[ 0 ], { path: 'cart/remove-item', body: { key: 'abc' }, nonce: 'nonce-wc_store_api' } );
+		assert.deepEqual( t.server.calls[ 0 ], { path: 'cart/remove-item', body: { key: 'abc' }, nonce: 'nonce-wc_store_api', keepalive: false } );
 		assert.ok( ! t.q( '.tk-pc' ).classList.contains( 'is-in-cart' ) );
 		assert.ok( ! t.q( '.tk-pc' ).classList.contains( 'is-in-cart' ) );
 	},
@@ -268,6 +291,87 @@ const tests = {
 		await tick( 5 );
 		assert.equal( t.server.calls.length, 0 );
 		assert.equal( t.q( '.tk-pc__toast-text' ).textContent, 'اتصال اینترنت برقرار نیست؛ دوباره تلاش کنید.' );
+	},
+
+	async 'rapid clicks on add (double/triple click, Enter + click) → one request'() {
+		const t = setup( simple, { delay: 30 } );
+		t.q( '.tk-pc__add' ).click();
+		t.q( '.tk-pc__add' ).click();
+		t.q( '.tk-pc__form' ).dispatchEvent( new t.w.Event( 'submit', { cancelable: true } ) );
+		await tick( 60 );
+		t.q( '.tk-pc__add' ).click(); // در لحظهٔ «اضافه شد» هم
+		await tick( 40 );
+		assert.equal( t.server.calls.filter( ( c ) => c.path === 'cart/add-item' ).length, 1 );
+	},
+
+	async 'two widgets clicking at once: requests go one after another (no lost update in the WooCommerce session)'() {
+		const t = setup( simple + simple, { delay: 25 } );
+		const [ a, b ] = t.w.document.querySelectorAll( '.tk-pc' );
+		a.querySelector( '.tk-pc__add' ).click();
+		b.querySelector( '.tk-pc__add' ).click();
+		await tick( 120 );
+		assert.equal( t.server.stats.maxInflight, 1 );
+		assert.equal( t.server.cart.items[ 0 ].quantity, 2 );
+		assert.equal( a.querySelector( '.tk-pc__num-text' ).value, '۲', 'both show the final cart' );
+		assert.equal( b.querySelector( '.tk-pc__num-text' ).value, '۲' );
+	},
+
+	async 'many + clicks: optimistic number, one update, mini-cart refreshed once'() {
+		const t = setup( simpleIn, { items: [ { key: 'abc', id: 960, quantity: 1 } ], delay: 10 } );
+		for ( let i = 0; i < 6; i++ ) {
+			t.q( '.tk-pc__step--plus' ).click();
+		}
+		assert.equal( t.q( '.tk-pc__num-text' ).value, '۷' );
+		await tick( 800 );
+		assert.deepEqual( t.server.calls.map( ( c ) => c.path ), [ 'cart/update-item' ] );
+		assert.equal( t.refreshed(), 1 );
+	},
+
+	async 'clicks while a request is in flight are sent after it with the latest number'() {
+		const t = setup( simpleIn, { items: [ { key: 'abc', id: 960, quantity: 1 } ], delay: 300 } );
+		t.q( '.tk-pc__step--plus' ).click();
+		await tick( 450 ); // درخواست اول در راه
+		t.q( '.tk-pc__step--plus' ).click();
+		t.q( '.tk-pc__step--plus' ).click();
+		assert.equal( t.q( '.tk-pc__num-text' ).value, '۴', 'number never jumps back while waiting' );
+		await tick( 1200 );
+		assert.deepEqual( t.server.calls.map( ( c ) => c.body.quantity ), [ 2, 4 ] );
+		assert.equal( t.server.cart.items[ 0 ].quantity, 4 );
+		assert.equal( t.server.stats.maxInflight, 1 );
+	},
+
+	async 'a read that started before a change is stale and ignored'() {
+		const t = setup( simple, { delay: 40 } );
+		t.w.tektoCart.refresh(); // GET در راه
+		t.q( '.tk-pc__add' ).click(); // تغییر بعد از آن
+		await tick( 150 );
+		assert.ok( t.q( '.tk-pc' ).classList.contains( 'is-in-cart' ), 'the old empty cart did not overwrite' );
+	},
+
+	async 'lost response on add: no blind retry (no double add) — the real cart is read instead'() {
+		const t = setup( simple, { netfail: 'cart/add-item' } );
+		t.q( '.tk-pc__add' ).click();
+		await tick( 20 );
+		assert.deepEqual( t.server.calls.map( ( c ) => c.path ), [ 'cart/add-item', 'cart' ] );
+		assert.equal( t.server.cart.items[ 0 ].quantity, 1 );
+		assert.ok( t.q( '.tk-pc' ).classList.contains( 'is-in-cart' ), 'reconciled with the server' );
+		assert.ok( ! t.q( '.tk-pc__toast' ).classList.contains( 'is-error' ), 'it did go through: success, not an error' );
+	},
+
+	async 'rate limited (429): waits Retry-After and retries once'() {
+		const t = setup( simple, { r429: true } );
+		t.q( '.tk-pc__add' ).click();
+		await tick( 80 );
+		assert.deepEqual( t.server.calls.map( ( c ) => c.path ), [ 'cart/add-item', 'cart/add-item' ] );
+		assert.ok( t.q( '.tk-pc' ).classList.contains( 'is-in-cart' ) );
+	},
+
+	async 'leaving the page with an unsent quantity: sent with keepalive'() {
+		const t = setup( simpleIn, { items: [ { key: 'abc', id: 960, quantity: 1 } ] } );
+		t.q( '.tk-pc__step--plus' ).click();
+		t.w.dispatchEvent( new t.w.Event( 'pagehide' ) );
+		await tick( 5 );
+		assert.deepEqual( t.server.calls[ 0 ], { path: 'cart/update-item', body: { key: 'abc', quantity: 2 }, nonce: 'nonce-wc_store_api', keepalive: true } );
 	},
 
 	async 'editor: works locally without requests'() {

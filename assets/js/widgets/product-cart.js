@@ -36,7 +36,22 @@
 		return window.jQuery || null;
 	}
 
-	/* ================= مدل مشترک سبد ================= */
+	/*
+	 * ================= مدل مشترک سبد =================
+	 *
+	 * کلیک‌های پشت‌سرهم و چند ویجت هم‌زمان:
+	 * - همهٔ تغییرها در یک صف و یکی‌یکی فرستاده می‌شوند. سشن ووکامرس در پایان
+	 *   هر درخواست کل سبد را ذخیره می‌کند؛ دو درخواست هم‌زمان یعنی آخری
+	 *   تغییر اولی را پاک می‌کند (lost update). سبد بلوکی خود ووکامرس هم
+	 *   درخواست‌ها را پشت‌سرهم می‌فرستد.
+	 * - هر تغییر یک «نسخه» دارد؛ پاسخ خواندنی (GET) که پیش از تغییری دیگر
+	 *   شروع شده کهنه است و اعمال نمی‌شود.
+	 * - قطع شبکه/پایان مهلت روی تغییر: شاید سرور انجامش داده باشد؛ پس به‌جای
+	 *   تکرار کورکورانه (که می‌تواند دو بار اضافه کند) سبد واقعی خوانده می‌شود.
+	 * - ۴۲۹ (محدودیت نرخ Store API): یک بار پس از Retry-After دوباره.
+	 * - تازه کردن سبد کوچک قالب (fragments) با تأخیر و یک بار پس از خالی شدن صف.
+	 * - تب‌های دیگر همین سایت با BroadcastChannel باخبر می‌شوند.
+	 */
 
 	var Cart = {
 		api: '',
@@ -44,6 +59,11 @@
 		items: [],
 		listeners: [],
 		own: 0,
+		rev: 0, // شمارندهٔ تغییرها
+		queued: 0, // تغییرهای در صف/در راه
+		chain: Promise.resolve(),
+		synced: Date.now(),
+		texts: {},
 
 		setup: function ( cfg ) {
 			if ( ! this.api && cfg.api ) {
@@ -89,6 +109,7 @@
 			if ( ! cart || ! Array.isArray( cart.items ) ) {
 				return;
 			}
+			this.synced = Date.now();
 			this.items = cart.items.map( function ( it ) {
 				var lim = it.quantity_limits || {};
 				var attrs = {};
@@ -109,15 +130,21 @@
 			document.dispatchEvent( new CustomEvent( 'tekto:cart', { detail: { cart: cart } } ) );
 		},
 
-		texts: {},
-
-		request: function ( method, path, body, retried ) {
+		/**
+		 * یک درخواست به Store API.
+		 * opts: { retried, limited, keepalive }
+		 */
+		request: function ( method, path, body, opts ) {
 			var self = this;
+			opts = opts || {};
 			var headers = { Accept: 'application/json' };
 			if ( window.navigator && window.navigator.onLine === false ) {
-				return Promise.reject( new Error( this.texts.offline || '' ) );
+				var off = new Error( this.texts.offline || '' );
+				off.network = true;
+				off.offline = true;
+				return Promise.reject( off );
 			}
-			var ctrl = window.AbortController ? new window.AbortController() : null;
+			var ctrl = window.AbortController && ! opts.keepalive ? new window.AbortController() : null;
 			var timer = ctrl ? setTimeout( function () {
 				ctrl.abort();
 			}, 20000 ) : 0;
@@ -131,6 +158,7 @@
 				headers: headers,
 				body: body ? JSON.stringify( body ) : undefined,
 				signal: ctrl ? ctrl.signal : undefined,
+				keepalive: !! opts.keepalive,
 			} ).then( function ( res ) {
 				clearTimeout( timer );
 				var n = res.headers && res.headers.get( 'Nonce' );
@@ -145,40 +173,101 @@
 					}
 					var code = String( data.code || '' );
 					// nonce کهنه (صفحهٔ کش‌شده): یک بار nonce تازه و دوباره
-					if ( ! retried && method !== 'GET' && ( res.status === 401 || res.status === 403 ) && code.indexOf( 'nonce' ) > -1 ) {
+					if ( ! opts.retried && method !== 'GET' && ( res.status === 401 || res.status === 403 ) && code.indexOf( 'nonce' ) > -1 ) {
 						return self.request( 'GET', 'cart' ).then( function () {
-							return self.request( method, path, body, true );
+							return self.request( method, path, body, { retried: true, limited: opts.limited } );
+						} );
+					}
+					// محدودیت نرخ: یک بار پس از Retry-After (حداکثر ۵ ثانیه)
+					if ( res.status === 429 && ! opts.limited ) {
+						var wait = Math.min( 5, parseFloat( res.headers && res.headers.get( 'Retry-After' ) ) || 1 ) * 1000;
+						return new Promise( function ( r ) {
+							setTimeout( r, wait );
+						} ).then( function () {
+							return self.request( method, path, body, { retried: opts.retried, limited: true } );
 						} );
 					}
 					var err = new Error( plain( data.message ) || '' );
 					err.code = code;
+					err.status = res.status;
 					err.data = data;
 					throw err;
 				} );
 			}, function ( e ) {
 				clearTimeout( timer );
 				// قطع شبکه یا پایان مهلت
-				throw new Error( e && e.name === 'AbortError' ? self.texts.timeout || '' : self.texts.offline || '' );
+				var err = new Error( e && e.name === 'AbortError' ? self.texts.timeout || '' : self.texts.offline || '' );
+				err.network = true;
+				throw err;
 			} );
 		},
 
-		/** تغییر سبد + تازه کردن سبد کوچک قالب */
-		change: function ( path, body ) {
+		/** صف تغییرها: هر تغییر پس از پایان قبلی */
+		enqueue: function ( fn ) {
 			var self = this;
-			return this.request( 'POST', path, body ).then( function ( cart ) {
-				self.own = Date.now();
-				self.apply( cart );
+			this.queued++;
+			this.rev++;
+			var run = this.chain.then( fn );
+			this.chain = run.then( function () {}, function () {} ).then( function () {
+				self.queued--;
+				if ( ! self.queued ) {
+					self.settled();
+				}
+			} );
+			return run;
+		},
+
+		/** صف خالی شد: سبد کوچک قالب و تب‌های دیگر */
+		settled: function () {
+			var self = this;
+			if ( ! this.dirty ) {
+				return;
+			}
+			this.dirty = false;
+			clearTimeout( this.fragT );
+			this.fragT = setTimeout( function () {
+				if ( self.queued ) {
+					self.dirty = true;
+					return;
+				}
 				var $ = jq();
 				if ( $ ) {
 					$( document.body ).trigger( 'wc_fragment_refresh' );
 				}
-				return cart;
-			}, function ( err ) {
-				// سبد واقعی را دوباره بخوان تا نمایش از سرور جدا نماند
-				if ( err && err.data && err.data.data && err.data.data.cart ) {
-					self.apply( err.data.data.cart );
+				if ( self.channel ) {
+					try {
+						self.channel.postMessage( { type: 'cart-changed' } );
+					} catch ( e ) {}
 				}
-				throw err;
+			}, 250 );
+		},
+
+		/** تغییر سبد (در صف) */
+		change: function ( path, body ) {
+			var self = this;
+			return this.enqueue( function () {
+				return self.request( 'POST', path, body ).then( function ( cart ) {
+					self.own = Date.now();
+					self.dirty = true;
+					self.apply( cart );
+					return cart;
+				}, function ( err ) {
+					if ( err && err.data && err.data.data && err.data.data.cart ) {
+						// خطای ووکامرس همراه سبد واقعی (مثلاً سقف موجودی)
+						self.apply( err.data.data.cart );
+					} else if ( err && err.network && ! err.offline ) {
+						// شاید انجام شده باشد: سبد واقعی را بخوان، تکرار نکن
+						self.dirty = true;
+						return self.request( 'GET', 'cart' ).then( function ( cart ) {
+							self.apply( cart );
+							err.reconciled = true;
+							throw err;
+						}, function () {
+							throw err;
+						} );
+					}
+					throw err;
+				} );
 			} );
 		},
 
@@ -198,13 +287,24 @@
 			return this.change( 'cart/remove-item', { key: key } );
 		},
 
+		/** آخرین تعداد پیش از ترک صفحه (keepalive؛ بیرون از صف چون صفحه می‌رود) */
+		beacon: function ( key, qty ) {
+			if ( this.api && key ) {
+				this.request( 'POST', 'cart/update-item', { key: key, quantity: qty }, { keepalive: true } ).catch( function () {} );
+			}
+		},
+
+		/** خواندن سبد واقعی؛ اگر در این فاصله تغییری شروع شد، پاسخ کهنه است */
 		refresh: function () {
 			var self = this;
-			if ( ! this.api ) {
+			if ( ! this.api || this.queued ) {
 				return;
 			}
+			var rev = this.rev;
 			this.request( 'GET', 'cart' ).then( function ( cart ) {
-				self.apply( cart );
+				if ( rev === self.rev && ! self.queued ) {
+					self.apply( cart );
+				}
 			}, function () {} );
 		},
 	};
@@ -223,6 +323,22 @@
 			Cart.refresh();
 		}
 	} );
+	// برگشتن به تب پس از مدتی: سبد شاید در تب دیگری عوض شده باشد
+	document.addEventListener( 'visibilitychange', function () {
+		if ( document.visibilityState === 'visible' && Date.now() - Cart.synced > 30000 ) {
+			Cart.refresh();
+		}
+	} );
+	if ( window.BroadcastChannel ) {
+		try {
+			Cart.channel = new window.BroadcastChannel( 'tekto-cart' );
+			Cart.channel.onmessage = function ( e ) {
+				if ( e.data && e.data.type === 'cart-changed' ) {
+					Cart.refresh();
+				}
+			};
+		} catch ( e ) {}
+	}
 
 	/* ================= ویجت ================= */
 
@@ -282,6 +398,14 @@
 		this.bind();
 		this.connect();
 		this.fixed();
+		// ترک صفحه با تغییری که هنوز فرستاده نشده: آخرین عدد با keepalive
+		var selfU = this;
+		window.addEventListener( 'pagehide', function () {
+			var l = selfU.pending !== null && ! selfU.sending ? selfU.line() : null;
+			if ( l ) {
+				Cart.beacon( l.key, selfU.pending );
+			}
+		} );
 		var self = this;
 		Cart.on( function () {
 			self.paint();
@@ -779,7 +903,8 @@
 			} );
 		}
 		this.loading( true );
-		Cart.add( t.id, qty, variation ).then( function () {
+		var before = l ? l.qty : 0;
+		var done = function () {
 			self.loading( false );
 			if ( c.reset !== false || self.mode() === 'cart' ) {
 				self.chosen = 0;
@@ -799,7 +924,14 @@
 			if ( self.mode() === 'cart' && self.plus && document.activeElement === self.add ) {
 				self.plus.focus();
 			}
-		}, function ( err ) {
+		};
+		Cart.add( t.id, qty, variation ).then( done, function ( err ) {
+			// پاسخ گم شد ولی سبد واقعی نشان می‌دهد اضافه شده: موفق
+			var now = self.line( t );
+			if ( err && err.reconciled && now && now.qty >= before + qty ) {
+				done();
+				return;
+			}
 			self.loading( false );
 			self.paint();
 			self.toast( ( err && err.message ) || c.error, true );
@@ -856,12 +988,17 @@
 			this.paint();
 			return true;
 		}
+		// کلیک‌های پشت‌سرهم: یک درخواست با آخرین عدد، ۴۰۰ms پس از آخرین کلیک؛
+		// ولی در کلیک‌های طولانی هر ۱.۲ ثانیه یک بار (تا سبد عقب نماند)
+		if ( this.pending === null ) {
+			this.pendSince = Date.now();
+		}
 		this.pending = next;
 		this.paint();
 		clearTimeout( this.debounce );
 		this.debounce = setTimeout( function () {
 			self.flush();
-		}, 400 );
+		}, Date.now() - this.pendSince > 1200 ? 0 : 400 );
 		return true;
 	};
 
