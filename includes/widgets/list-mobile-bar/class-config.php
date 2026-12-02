@@ -29,6 +29,8 @@ final class Config {
 
 	/** @var string mobile | tablet | all */
 	public $show_on = 'mobile';
+	/** @var string inline | fixed (پایین صفحه) | smart (پایین؛ با اسکرول به پایین پنهان) */
+	public $position = 'inline';
 	public $filters_text = '';
 	public $sheet_title = '';
 	public $show_badge = false;
@@ -70,6 +72,7 @@ final class Config {
 		$c->target    = trim( wp_strip_all_tags( (string) $link['target'] ) );
 
 		$c->show_on      = in_array( $s['show_on'] ?? '', [ 'tablet', 'all' ], true ) ? $s['show_on'] : 'mobile';
+		$c->position     = in_array( $s['bar_position'] ?? '', [ 'fixed', 'smart' ], true ) ? $s['bar_position'] : 'inline';
 		$c->filters_text = $text( 'filters_text', __( 'فیلتر ها', 'tekto-core' ) );
 		$c->sheet_title  = $text( 'sheet_title', __( 'فیلتر ها', 'tekto-core' ) );
 		$c->show_badge   = $on( 'show_badge', false );

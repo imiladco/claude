@@ -59,6 +59,13 @@ class List_Mobile_Bar extends Widget_Base {
 			'options'      => [ 'mobile' => esc_html__( 'فقط موبایل', 'tekto-core' ), 'tablet' => esc_html__( 'موبایل و تبلت', 'tekto-core' ), 'all' => esc_html__( 'همه', 'tekto-core' ) ],
 			'description'  => esc_html__( 'ویجت‌های فیلتر، سوییچ و مرتب‌سازی دسکتاپ را با «پیشرفته › واکنش‌گرا» در موبایل پنهان کنید. در ویرایشگر همیشه دیده می‌شود.', 'tekto-core' ),
 		] );
+		$this->add_control( 'bar_position', [
+			'label'       => esc_html__( 'جای نوار', 'tekto-core' ),
+			'type'        => Controls_Manager::SELECT,
+			'default'     => 'inline',
+			'options'     => [ 'inline' => esc_html__( 'همین‌جا در صفحه', 'tekto-core' ), 'fixed' => esc_html__( 'ثابت پایین صفحه', 'tekto-core' ), 'smart' => esc_html__( 'ثابت پایین؛ با اسکرول به پایین کنار می‌رود', 'tekto-core' ) ],
+			'description' => esc_html__( 'ثابت پایین: دکمه‌ها همیشه زیر انگشت شست‌اند.', 'tekto-core' ),
+		] );
 		$this->add_control( 'filters_text', [ 'label' => esc_html__( 'متن دکمهٔ فیلتر', 'tekto-core' ), 'type' => Controls_Manager::TEXT, 'default' => esc_html__( 'فیلتر ها', 'tekto-core' ) ] );
 		$this->add_control( 'filters_icon_type', [ 'label' => esc_html__( 'آیکون فیلتر', 'tekto-core' ), 'type' => Controls_Manager::SELECT, 'default' => Icons::DESIGN, 'options' => [ Icons::DESIGN => esc_html__( 'طرح تکتو', 'tekto-core' ), Icons::CUSTOM => esc_html__( 'دلخواه', 'tekto-core' ), Icons::NONE => esc_html__( 'بدون آیکون', 'tekto-core' ) ] ] );
 		$this->add_control( 'filters_icon', [ 'label' => esc_html__( 'انتخاب آیکون', 'tekto-core' ), 'type' => Controls_Manager::ICONS, 'skin' => 'inline', 'label_block' => false, 'condition' => [ 'filters_icon_type' => Icons::CUSTOM ] ] );
@@ -148,51 +155,147 @@ class List_Mobile_Bar extends Widget_Base {
 	}
 
 	private function style_controls(): void {
-		$w = '{{WRAPPER}} .tk-mb';
-		$b = $w . ' .tk-mb__btn, ' . $w . ' .tk-so__trigger';
+		$w   = '{{WRAPPER}} .tk-mb';
+		$bar = $w . ' .tk-mb__bar';
+		$btn = $w . ' .tk-mb__btn, ' . $w . ' .tk-so__trigger';
+		$pf  = $w . ' .tk-pf';
+		$so  = $w . ' .tk-so';
 
-		$this->kit_section( 'st_bar', esc_html__( 'نوار و دکمه‌ها', 'tekto-core' ) );
-		$this->kit_slider( 'st_bar_gap', esc_html__( 'فاصلهٔ دو دکمه', 'tekto-core' ), $w . ' .tk-mb__bar', 'gap', 0, 40 );
+		/* ---------- ۱. نوار ---------- */
+		$this->kit_section( 'st_bar', esc_html__( 'نوار', 'tekto-core' ) );
 		$this->add_control( 'st_bar_layout', [
-			'label'                => esc_html__( 'چیدمان', 'tekto-core' ),
-			'type'                 => Controls_Manager::SELECT,
-			'default'              => 'between',
-			'options'              => [ 'between' => esc_html__( 'دو سر (طرح)', 'tekto-core' ), 'fill' => esc_html__( 'هر کدام نصف', 'tekto-core' ), 'start' => esc_html__( 'کنار هم', 'tekto-core' ) ],
-			'prefix_class'         => 'tk-mb-layout-',
+			'label'        => esc_html__( 'چیدمان دکمه‌ها', 'tekto-core' ),
+			'type'         => Controls_Manager::SELECT,
+			'default'      => 'between',
+			'options'      => [ 'between' => esc_html__( 'دو سر (طرح)', 'tekto-core' ), 'fill' => esc_html__( 'هر کدام نصف', 'tekto-core' ), 'start' => esc_html__( 'کنار هم', 'tekto-core' ) ],
+			'prefix_class' => 'tk-mb-layout-',
 		] );
-		$this->kit_slider( 'st_btn_h', esc_html__( 'ارتفاع دکمه', 'tekto-core' ), $b, 'min-height', 28, 80 );
-		$this->kit_typo( 'st_btn_typo', $w . ' .tk-mb__btn-text, ' . $w . ' .tk-so__value', esc_html__( 'متن', 'tekto-core' ) );
-		$this->kit_slider( 'st_btn_icon', esc_html__( 'اندازهٔ آیکون', 'tekto-core' ), $w . ' .tk-mb__icon, ' . $w . ' .tk-so__icon', 'font-size', 10, 40 );
-		$this->kit_dims( 'st_btn_pad', esc_html__( 'فاصلهٔ داخلی', 'tekto-core' ), $b, 'padding' );
-		$this->kit_dims( 'st_btn_radius', esc_html__( 'گردی', 'tekto-core' ), $b, 'border-radius', [ 'px' ] );
+		$this->kit_slider( 'st_bar_gap', esc_html__( 'فاصلهٔ دکمه‌ها', 'tekto-core' ), $bar, 'gap', 0, 40 );
+		$this->kit_box( 'st_bar', $bar );
+		$this->kit_color( 'st_fixed_bg', esc_html__( 'پس‌زمینهٔ نوار ثابت پایین', 'tekto-core' ), $w, '--tk-mb-fixed-bg', [ 'condition' => [ 'bar_position!' => 'inline' ] ] );
+		$this->end_controls_section();
+
+		/* ---------- ۲. دکمه‌های نوار ---------- */
+		$this->kit_section( 'st_btn', esc_html__( 'دکمه‌های فیلتر و ترتیب', 'tekto-core' ) );
+		$this->kit_typo( 'st_btn_typo', $w . ' .tk-mb__btn-text, ' . $w . ' .tk-so__trigger .tk-so__value', esc_html__( 'متن', 'tekto-core' ) );
+		$this->kit_slider( 'st_btn_h', esc_html__( 'ارتفاع', 'tekto-core' ), $btn, 'min-height', 28, 80 );
+		$this->kit_slider( 'st_btn_inner', esc_html__( 'فاصلهٔ آیکون و متن', 'tekto-core' ), $btn, 'gap', 0, 24 );
+		$this->kit_dims( 'st_btn_pad', esc_html__( 'فاصلهٔ داخلی', 'tekto-core' ), $btn, 'padding' );
+		$this->kit_dims( 'st_btn_radius', esc_html__( 'گردی', 'tekto-core' ), $btn, 'border-radius', [ 'px', '%' ] );
+		$this->kit_slider( 'st_btn_bw', esc_html__( 'ضخامت حاشیه', 'tekto-core' ), $btn, 'border-width', 0, 4 );
+		$this->kit_heading( 'st_btn_icon_h', esc_html__( 'آیکون', 'tekto-core' ) );
+		$this->kit_slider( 'st_btn_icon', esc_html__( 'اندازه', 'tekto-core' ), $w . ' .tk-mb__icon, ' . $w . ' .tk-so__trigger .tk-so__icon', 'font-size', 10, 40 );
 		$this->kit_states( 'st_btn', [
-			'normal' => [ esc_html__( 'عادی', 'tekto-core' ), $b ],
-			'active' => [ esc_html__( 'فشرده / باز', 'tekto-core' ), $w . ' .tk-mb__btn:active, ' . $w . ' .tk-mb__btn[aria-expanded="true"], ' . $w . ' .tk-so.is-open .tk-so__trigger' ],
-		], [ 'color', 'bg', 'border' ] );
-		$this->kit_color( 'st_btn_icon_c', esc_html__( 'رنگ آیکون', 'tekto-core' ), $w . ' .tk-mb__icon, ' . $w . ' .tk-so__icon' );
-		$this->kit_color( 'st_badge_bg', esc_html__( 'رنگ نشان تعداد', 'tekto-core' ), $w, '--tk-mb-accent' );
+			'normal' => [ esc_html__( 'عادی', 'tekto-core' ), $btn ],
+			'hover'  => [ esc_html__( 'هاور', 'tekto-core' ), $w . ' .tk-mb__btn:hover, ' . $w . ' .tk-so__trigger:hover' ],
+			'open'   => [ esc_html__( 'باز', 'tekto-core' ), $w . ' .tk-mb__btn[aria-expanded="true"], ' . $w . ' .tk-so.is-open .tk-so__trigger' ],
+		], [ 'color', 'bg', 'border', 'icon', 'shadow' ], '%s .tk-mb__icon, %s .tk-so__icon' );
+		$this->kit_heading( 'st_badge_h', esc_html__( 'نشان تعداد فیلترها روی دکمه', 'tekto-core' ) );
+		$this->kit_color( 'st_badge_bg', esc_html__( 'پس‌زمینه', 'tekto-core' ), $w . ' .tk-mb__badge', 'background-color', [ 'condition' => [ 'show_badge' => 'yes' ] ] );
+		$this->kit_color( 'st_badge_c', esc_html__( 'رنگ عدد', 'tekto-core' ), $w . ' .tk-mb__badge', 'color', [ 'condition' => [ 'show_badge' => 'yes' ] ] );
 		$this->end_controls_section();
 
-		$s = $w . ' .tk-mb__sheet';
-		$this->kit_section( 'st_sheet', esc_html__( 'پنل‌ها', 'tekto-core' ) );
+		/* ---------- ۳. پنل‌ها ---------- */
+		$this->kit_section( 'st_sheet', esc_html__( 'پنل‌ها (فیلتر، بخش‌ها، ترتیب)', 'tekto-core' ) );
 		$this->kit_color( 'st_sheet_bg', esc_html__( 'پس‌زمینه', 'tekto-core' ), $w, '--tk-mb-sheet-bg' );
-		$this->kit_color( 'st_backdrop', esc_html__( 'رنگ پشت پنل', 'tekto-core' ), $w, '--tk-mb-backdrop' );
 		$this->kit_slider( 'st_sheet_r', esc_html__( 'گردی بالا', 'tekto-core' ), $w, '--tk-mb-sheet-r: {{SIZE}}{{UNIT}};', 0, 40 );
-		$this->kit_slider( 'st_sheet_pad', esc_html__( 'فاصلهٔ داخلی کناره‌ها', 'tekto-core' ), $s, 'padding-inline', 0, 48 );
-		$this->kit_typo( 'st_title_typo', $s . ' .tk-mb__title, {{WRAPPER}} .tk-so.is-sheet .tk-so__title', esc_html__( 'عنوان', 'tekto-core' ) );
-		$this->kit_color( 'st_title_c', esc_html__( 'رنگ عنوان', 'tekto-core' ), $s . ' .tk-mb__title, {{WRAPPER}} .tk-so.is-sheet .tk-so__title' );
-		$this->kit_color( 'st_divider_c', esc_html__( 'رنگ خط‌چین زیر عنوان', 'tekto-core' ), $w, '--tk-mb-divider' );
-		$this->kit_heading( 'st_rows_h', esc_html__( 'ردیف‌ها', 'tekto-core' ) );
-		$this->kit_typo( 'st_row_typo', $s . ' .tk-mb__row-title' );
-		$this->kit_color( 'st_row_c', esc_html__( 'رنگ', 'tekto-core' ), $s . ' .tk-mb__row-title' );
-		$this->kit_slider( 'st_row_h', esc_html__( 'ارتفاع ردیف', 'tekto-core' ), $w, '--tk-mb-row-h: {{SIZE}}{{UNIT}};', 32, 90 );
-		$this->kit_color( 'st_chev_c', esc_html__( 'رنگ فلش', 'tekto-core' ), $s . ' .tk-mb__chev' );
+		$this->kit_slider( 'st_sheet_pad', esc_html__( 'فاصلهٔ کناره‌ها', 'tekto-core' ), $w, '--tk-mb-sheet-pad: {{SIZE}}{{UNIT}};', 0, 48 );
+		$this->kit_slider( 'st_sheet_max', esc_html__( 'بیشترین ارتفاع (٪ صفحه)', 'tekto-core' ), $w, '--tk-mb-sheet-max: {{SIZE}}dvh;', 40, 100, [ 'px' ] );
+		$this->kit_shadow( 'st_sheet_shadow', $w . ' .tk-mb__sheet, ' . $so . '.is-sheet .tk-so__panel', '', esc_html__( 'سایه', 'tekto-core' ) );
+		$this->kit_heading( 'st_backdrop_h', esc_html__( 'پشت پنل', 'tekto-core' ) );
+		$this->kit_color( 'st_backdrop', esc_html__( 'رنگ', 'tekto-core' ), $w, '--tk-mb-backdrop' );
+		$this->kit_slider( 'st_blur', esc_html__( 'تاری صفحهٔ پشت', 'tekto-core' ), $w, '--tk-mb-blur: {{SIZE}}{{UNIT}};', 0, 20 );
+		$this->kit_heading( 'st_motion_h', esc_html__( 'حرکت', 'tekto-core' ) );
+		$this->kit_slider( 'st_dur', esc_html__( 'سرعت باز و بسته شدن (ms)', 'tekto-core' ), $w, '--tk-mb-dur: {{SIZE}}ms;', 150, 900, [ 'px' ] );
+		$this->kit_color( 'st_handle', esc_html__( 'دستگیرهٔ کشیدن (شفاف = پنهان)', 'tekto-core' ), $w, '--tk-mb-handle' );
 		$this->end_controls_section();
 
+		/* ---------- ۴. سربرگ پنل ---------- */
+		$this->kit_section( 'st_head', esc_html__( 'سربرگ پنل', 'tekto-core' ) );
+		$this->kit_typo( 'st_title_typo', $w . ' .tk-mb__title, ' . $so . '.is-sheet .tk-so__title', esc_html__( 'عنوان', 'tekto-core' ) );
+		$this->kit_color( 'st_title_c', esc_html__( 'رنگ عنوان', 'tekto-core' ), $w . ' .tk-mb__title, ' . $so . '.is-sheet .tk-so__title' );
+		$this->kit_slider( 'st_head_top', esc_html__( 'فاصلهٔ بالا', 'tekto-core' ), $w, '--tk-mb-head-top: {{SIZE}}{{UNIT}};', 0, 48 );
+		$this->kit_slider( 'st_head_bottom', esc_html__( 'فاصلهٔ پایین', 'tekto-core' ), $w, '--tk-mb-head-bottom: {{SIZE}}{{UNIT}};', 0, 48 );
+		$this->kit_heading( 'st_close_h', esc_html__( 'دکمهٔ ✕', 'tekto-core' ) );
+		$this->kit_slider( 'st_close', esc_html__( 'اندازه', 'tekto-core' ), $w, '--tk-mb-close: {{SIZE}}{{UNIT}};', 24, 64 );
+		$this->kit_slider( 'st_close_icon', esc_html__( 'اندازهٔ آیکون', 'tekto-core' ), $w, '--tk-mb-close-icon: {{SIZE}}{{UNIT}};', 10, 32 );
+		$this->kit_slider( 'st_close_r', esc_html__( 'گردی', 'tekto-core' ), $w, '--tk-mb-close-r: {{SIZE}}{{UNIT}};', 0, 32 );
+		$this->kit_color( 'st_close_bg', esc_html__( 'پس‌زمینه', 'tekto-core' ), $w, '--tk-mb-close-bg' );
+		$this->kit_color( 'st_close_c', esc_html__( 'رنگ آیکون', 'tekto-core' ), $w, '--tk-mb-close-c' );
+		$this->kit_color( 'st_close_b', esc_html__( 'رنگ حاشیه', 'tekto-core' ), $w, '--tk-mb-close-border' );
+		$this->kit_heading( 'st_div_h', esc_html__( 'خط زیر سربرگ', 'tekto-core' ) );
+		$this->add_control( 'st_div_style', [
+			'label'     => esc_html__( 'نوع', 'tekto-core' ),
+			'type'      => Controls_Manager::SELECT,
+			'options'   => [ '' => esc_html__( 'خط‌چین (طرح)', 'tekto-core' ), 'solid' => esc_html__( 'ممتد', 'tekto-core' ), 'dotted' => esc_html__( 'نقطه‌چین', 'tekto-core' ), 'none' => esc_html__( 'بدون خط', 'tekto-core' ) ],
+			'selectors' => [ $w => '--tk-mb-divider-style: {{VALUE}};' ],
+		] );
+		$this->kit_color( 'st_div_c', esc_html__( 'رنگ', 'tekto-core' ), $w, '--tk-mb-divider' );
+		$this->kit_slider( 'st_div_w', esc_html__( 'ضخامت', 'tekto-core' ), $w, '--tk-mb-divider-w: {{SIZE}}{{UNIT}};', 0, 4 );
+		$this->end_controls_section();
+
+		/* ---------- ۵. ردیف‌ها و سوییچ‌ها ---------- */
+		$this->kit_section( 'st_rows', esc_html__( 'ردیف‌ها و سوییچ‌های پنل فیلتر', 'tekto-core' ) );
+		$this->kit_typo( 'st_row_typo', $w . ' .tk-mb__row-title' );
+		$this->kit_color( 'st_row_c', esc_html__( 'رنگ', 'tekto-core' ), $w . ' .tk-mb__row-title' );
+		$this->kit_slider( 'st_row_h', esc_html__( 'ارتفاع ردیف', 'tekto-core' ), $w, '--tk-mb-row-h: {{SIZE}}{{UNIT}};', 32, 90 );
+		$this->kit_color( 'st_row_sep', esc_html__( 'خط بین ردیف‌ها', 'tekto-core' ), $w, '--tk-mb-row-sep' );
+		$this->kit_slider( 'st_chev', esc_html__( 'اندازهٔ فلش', 'tekto-core' ), $w, '--tk-mb-chev: {{SIZE}}{{UNIT}};', 8, 32 );
+		$this->kit_color( 'st_chev_c', esc_html__( 'رنگ فلش', 'tekto-core' ), $w, '--tk-mb-chev-c' );
+		$this->kit_color( 'st_rbadge_bg', esc_html__( 'نشان تعداد انتخاب: زمینه', 'tekto-core' ), $w, '--tk-mb-badge-bg' );
+		$this->kit_color( 'st_rbadge_c', esc_html__( 'نشان تعداد انتخاب: عدد', 'tekto-core' ), $w, '--tk-mb-badge-c' );
+		$this->kit_heading( 'st_sw_h', esc_html__( 'کلید', 'tekto-core' ) );
+		$lt = $w . ' .tk-mb__toggles';
+		$this->kit_slider( 'st_sw_w', esc_html__( 'عرض', 'tekto-core' ), $lt, '--tk-lt-sw-w: {{SIZE}}{{UNIT}};', 24, 80 );
+		$this->kit_slider( 'st_sw_hh', esc_html__( 'ارتفاع', 'tekto-core' ), $lt, '--tk-lt-sw-h: {{SIZE}}{{UNIT}};', 12, 44 );
+		$this->kit_slider( 'st_knob', esc_html__( 'اندازهٔ دایره', 'tekto-core' ), $lt, '--tk-lt-knob: {{SIZE}}{{UNIT}};', 8, 40 );
+		$this->start_controls_tabs( 'st_sw_tabs' );
+		foreach ( [ 'off' => esc_html__( 'خاموش', 'tekto-core' ), 'on' => esc_html__( 'روشن', 'tekto-core' ) ] as $state => $label ) {
+			$this->start_controls_tab( 'st_sw_tab_' . $state, [ 'label' => $label ] );
+			$this->kit_color( 'st_sw_bg_' . $state, esc_html__( 'زمینه', 'tekto-core' ), $lt, '--tk-lt-' . $state . '-bg' );
+			$this->kit_color( 'st_sw_knob_' . $state, esc_html__( 'دایره', 'tekto-core' ), $lt, '--tk-lt-' . $state . '-knob' );
+			$this->end_controls_tab();
+		}
+		$this->end_controls_tabs();
+		$this->kit_slider( 'st_sw_dur', esc_html__( 'سرعت انیمیشن کلید (ms)', 'tekto-core' ), $lt, '--tk-lt-dur: {{SIZE}}ms;', 0, 800, [ 'px' ] );
+		$this->end_controls_section();
+
+		/* ---------- ۶. گزینه‌های بخش‌ها ---------- */
+		$this->kit_section( 'st_opts', esc_html__( 'گزینه‌های بخش‌ها (چک‌باکس)', 'tekto-core' ) );
+		$this->kit_typo( 'st_opt_typo', $pf . ' .tk-pf__name' );
+		$this->kit_slider( 'st_opt_gap', esc_html__( 'فاصلهٔ گزینه‌ها', 'tekto-core' ), $pf, '--tk-pf-row-gap: {{SIZE}}{{UNIT}};', 0, 40 );
+		$this->start_controls_tabs( 'st_opt_tabs' );
+		$this->start_controls_tab( 'st_opt_tab_normal', [ 'label' => esc_html__( 'عادی', 'tekto-core' ) ] );
+		$this->kit_color( 'st_opt_c', esc_html__( 'رنگ متن', 'tekto-core' ), $pf . ' .tk-pf__name' );
+		$this->kit_color( 'st_box_bg', esc_html__( 'زمینهٔ چک‌باکس', 'tekto-core' ), $pf, '--tk-pf-box-bg' );
+		$this->kit_color( 'st_box_edge', esc_html__( 'حاشیهٔ چک‌باکس', 'tekto-core' ), $pf, '--tk-pf-box-edge' );
+		$this->end_controls_tab();
+		$this->start_controls_tab( 'st_opt_tab_on', [ 'label' => esc_html__( 'انتخاب‌شده', 'tekto-core' ) ] );
+		$this->kit_color( 'st_opt_c_on', esc_html__( 'رنگ متن', 'tekto-core' ), $pf . ' .tk-pf__item.is-selected .tk-pf__name' );
+		$this->kit_color( 'st_box_on', esc_html__( 'زمینهٔ چک‌باکس', 'tekto-core' ), $pf, '--tk-pf-box-on: {{VALUE}}; --tk-pf-box-on-edge: {{VALUE}};' );
+		$this->kit_color( 'st_check', esc_html__( 'رنگ تیک', 'tekto-core' ), $pf, '--tk-pf-check' );
+		$this->end_controls_tab();
+		$this->end_controls_tabs();
+		$this->kit_slider( 'st_box', esc_html__( 'اندازهٔ چک‌باکس', 'tekto-core' ), $pf, '--tk-pf-box: {{SIZE}}{{UNIT}};', 12, 36 );
+		$this->kit_slider( 'st_box_r', esc_html__( 'گردی چک‌باکس', 'tekto-core' ), $pf, '--tk-pf-box-radius: {{SIZE}}{{UNIT}};', 0, 18 );
+		$this->end_controls_section();
+
+		/* ---------- ۷. محدودهٔ قیمت ---------- */
+		$pr = $w . ' .tk-pr';
+		$this->kit_section( 'st_price', esc_html__( 'محدوده قیمت', 'tekto-core' ), [ 'show_price' => 'yes' ] );
+		$this->kit_color( 'st_pr_track', esc_html__( 'رنگ نوار', 'tekto-core' ), $pr, '--tk-pr-track-c' );
+		$this->kit_color( 'st_pr_range', esc_html__( 'رنگ بازهٔ انتخابی', 'tekto-core' ), $pr, '--tk-pr-range-c' );
+		$this->kit_color( 'st_pr_thumb', esc_html__( 'رنگ حلقهٔ دستگیره', 'tekto-core' ), $pr, '--tk-pr-thumb-edge' );
+		$this->kit_slider( 'st_pr_thumb_s', esc_html__( 'اندازهٔ دستگیره', 'tekto-core' ), $pr, '--tk-pr-thumb: {{SIZE}}{{UNIT}};', 12, 40 );
+		$this->kit_typo( 'st_pr_labels', $pr . ' .tk-pr__labels', esc_html__( 'مبلغ زیر نوار', 'tekto-core' ) );
+		$this->kit_color( 'st_pr_labels_c', esc_html__( 'رنگ مبلغ', 'tekto-core' ), $pr . ' .tk-pr__labels' );
+		$this->kit_typo( 'st_pr_input', $pr . ' .tk-pr__input', esc_html__( 'عدد خانه‌ها', 'tekto-core' ) );
+		$this->kit_color( 'st_pr_box_b', esc_html__( 'حاشیهٔ خانه‌ها', 'tekto-core' ), $pr . ' .tk-pr__box', 'border-color' );
+		$this->end_controls_section();
+
+		/* ---------- ۸. دکمه‌های پایین پنل ---------- */
+		$f = $w . ' .tk-mb__foot button';
 		$this->kit_section( 'st_foot', esc_html__( 'دکمه‌های پایین پنل', 'tekto-core' ) );
-		$this->kit_typo( 'st_foot_typo', $w . ' .tk-mb__foot button' );
-		$this->kit_dims( 'st_foot_radius', esc_html__( 'گردی', 'tekto-core' ), $w . ' .tk-mb__foot button', 'border-radius', [ 'px' ] );
-		$this->kit_slider( 'st_foot_h', esc_html__( 'ارتفاع', 'tekto-core' ), $w . ' .tk-mb__foot button', 'min-height', 32, 80 );
 		$this->add_control( 'st_foot_layout', [
 			'label'        => esc_html__( 'چیدمان', 'tekto-core' ),
 			'type'         => Controls_Manager::SELECT,
@@ -200,13 +303,39 @@ class List_Mobile_Bar extends Widget_Base {
 			'options'      => [ 'end' => esc_html__( 'سمت چپ (طرح)', 'tekto-core' ), 'fill' => esc_html__( 'تمام‌عرض', 'tekto-core' ) ],
 			'prefix_class' => 'tk-mb-foot-',
 		] );
-		$this->kit_heading( 'st_go_h', esc_html__( 'نمایش / ثبت', 'tekto-core' ) );
+		$this->kit_typo( 'st_foot_typo', $f );
+		$this->kit_slider( 'st_foot_h', esc_html__( 'ارتفاع', 'tekto-core' ), $f, 'min-height', 32, 80 );
+		$this->kit_dims( 'st_foot_radius', esc_html__( 'گردی', 'tekto-core' ), $f, 'border-radius', [ 'px' ] );
+		$this->kit_slider( 'st_foot_gap', esc_html__( 'فاصلهٔ دو دکمه', 'tekto-core' ), $w . ' .tk-mb__foot', 'gap', 0, 32 );
+		$this->start_controls_tabs( 'st_foot_tabs' );
+		$this->start_controls_tab( 'st_go_tab', [ 'label' => esc_html__( 'نمایش / ثبت', 'tekto-core' ) ] );
 		$this->kit_color( 'st_go_bg', esc_html__( 'پس‌زمینه', 'tekto-core' ), $w, '--tk-mb-accent' );
-		$this->kit_color( 'st_go_c', esc_html__( 'رنگ متن', 'tekto-core' ), $w . ' .tk-mb__show, ' . $w . ' .tk-mb__commit' );
-		$this->kit_heading( 'st_clear_h', esc_html__( 'حذف فیلتر ها', 'tekto-core' ) );
+		$this->kit_color( 'st_go_c', esc_html__( 'رنگ متن', 'tekto-core' ), $w . ' .tk-mb__foot .tk-mb__show, ' . $w . ' .tk-mb__foot .tk-mb__commit' );
+		$this->kit_shadow( 'st_go_shadow', $w . ' .tk-mb__foot .tk-mb__show, ' . $w . ' .tk-mb__foot .tk-mb__commit' );
+		$this->end_controls_tab();
+		$this->start_controls_tab( 'st_clear_tab', [ 'label' => esc_html__( 'حذف فیلتر ها', 'tekto-core' ) ] );
 		$this->kit_color( 'st_clear_bg', esc_html__( 'پس‌زمینه', 'tekto-core' ), $w . ' .tk-mb__clear', 'background-color' );
 		$this->kit_color( 'st_clear_c', esc_html__( 'رنگ متن', 'tekto-core' ), $w . ' .tk-mb__clear' );
 		$this->kit_color( 'st_clear_b', esc_html__( 'رنگ حاشیه', 'tekto-core' ), $w . ' .tk-mb__clear', 'border-color' );
+		$this->end_controls_tab();
+		$this->end_controls_tabs();
+		$this->end_controls_section();
+
+		/* ---------- ۹. پنل ترتیب ---------- */
+		$this->kit_section( 'st_sort', esc_html__( 'گزینه‌های ترتیب', 'tekto-core' ), [ 'show_sort' => 'yes' ] );
+		$this->kit_typo( 'st_sort_typo', $so . ' .tk-so__option' );
+		$this->kit_dims( 'st_sort_pad', esc_html__( 'فاصلهٔ داخلی گزینه', 'tekto-core' ), $so . '.is-sheet .tk-so__option', 'padding', [ 'px' ] );
+		$this->start_controls_tabs( 'st_sort_tabs' );
+		$this->start_controls_tab( 'st_sort_tab_n', [ 'label' => esc_html__( 'عادی', 'tekto-core' ) ] );
+		$this->kit_color( 'st_sort_c', esc_html__( 'رنگ متن', 'tekto-core' ), $so, '--tk-so-sheet-c' );
+		$this->kit_color( 'st_radio_edge', esc_html__( 'حاشیهٔ دایره', 'tekto-core' ), $so . ' .tk-so__radio', 'border-color' );
+		$this->end_controls_tab();
+		$this->start_controls_tab( 'st_sort_tab_a', [ 'label' => esc_html__( 'فعال', 'tekto-core' ) ] );
+		$this->kit_color( 'st_sort_c_on', esc_html__( 'رنگ متن', 'tekto-core' ), $so, '--tk-so-opt-active-c' );
+		$this->kit_color( 'st_radio_on', esc_html__( 'رنگ دایره', 'tekto-core' ), $so, '--tk-so-check' );
+		$this->end_controls_tab();
+		$this->end_controls_tabs();
+		$this->kit_slider( 'st_radio', esc_html__( 'اندازهٔ دایره', 'tekto-core' ), $so . ' .tk-so__radio', 'width: {{SIZE}}{{UNIT}}; height: {{SIZE}}{{UNIT}};', 12, 32 );
 		$this->end_controls_section();
 	}
 

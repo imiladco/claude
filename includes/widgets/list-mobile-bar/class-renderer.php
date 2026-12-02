@@ -71,7 +71,7 @@ final class Renderer {
 		$body = ( '' !== $toggles ? '<div class="tk-lt tk-mb__toggles">' . $toggles . '</div>' : '' ) . $rows;
 
 		$data = [ 'query' => $c->key(), 'target' => $c->target, 'show' => $c->show_text, 'none' => $c->none_text, 'persian' => $c->persian, 'uid' => $uid ];
-		$html = '<div class="tk-mb tk-mb--on-' . esc_attr( $c->show_on ) . '" data-tk-mb="' . esc_attr( (string) wp_json_encode( $data ) ) . '" data-tk-sync="' . esc_attr( $c->key() ) . '" data-tk-sync-replace data-count="' . ( null === $count ? '' : (int) $count ) . '">';
+		$html = '<div class="tk-mb tk-mb--on-' . esc_attr( $c->show_on ) . ( 'inline' !== $c->position ? ' tk-mb--fixed tk-mb--' . esc_attr( $c->position ) : '' ) . '" data-tk-mb="' . esc_attr( (string) wp_json_encode( $data ) ) . '" data-tk-sync="' . esc_attr( $c->key() ) . '" data-tk-sync-replace data-count="' . ( null === $count ? '' : (int) $count ) . '">';
 
 		$html .= '<div class="tk-mb__bar">';
 		if ( '' !== $body ) {

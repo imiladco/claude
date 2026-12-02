@@ -81,7 +81,46 @@
 		if ( this.main ) {
 			this.bind();
 		}
+		if ( root.classList.contains( 'tk-mb--fixed' ) && ! editing() ) {
+			this.fixed();
+		}
 	}
+
+	/**
+	 * نوار ثابت پایین صفحه: انتهای صفحه به اندازهٔ نوار جا باز می‌شود تا
+	 * چیزی زیرش پنهان نماند؛ در حالت هوشمند با اسکرول به پایین کنار می‌رود
+	 * و با اسکرول به بالا (یا نزدیک انتهای صفحه) برمی‌گردد.
+	 */
+	Bar.prototype.fixed = function () {
+		var root = this.root;
+		var bar = root.querySelector( '.tk-mb__bar' );
+		var pad = function () {
+			var visible = window.getComputedStyle( root ).display !== 'none';
+			document.body.style.paddingBottom = visible && bar ? bar.offsetHeight + 'px' : '';
+		};
+		pad();
+		window.addEventListener( 'resize', pad );
+		if ( ! root.classList.contains( 'tk-mb--smart' ) ) {
+			return;
+		}
+		var last = window.pageYOffset;
+		var ticking = false;
+		window.addEventListener( 'scroll', function () {
+			if ( ticking ) {
+				return;
+			}
+			ticking = true;
+			window.requestAnimationFrame( function () {
+				var y = window.pageYOffset;
+				var end = y + window.innerHeight >= document.documentElement.scrollHeight - 40;
+				if ( Math.abs( y - last ) > 6 ) {
+					root.classList.toggle( 'is-hidden-bar', y > last && y > 120 && ! end && ! root.classList.contains( 'is-open' ) );
+					last = y;
+				}
+				ticking = false;
+			} );
+		}, { passive: true } );
+	};
 
 	Bar.prototype.bind = function () {
 		var self = this;

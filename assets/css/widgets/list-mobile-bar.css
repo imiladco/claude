@@ -17,6 +17,26 @@
 	--tk-mb-dur: 380ms;
 	--tk-mb-ease: cubic-bezier(.22, 1, .36, 1);
 	--tk-mb-spring: cubic-bezier(.34, 1.56, .64, 1);
+	/* پنل‌ها (اصلی، هر بخش و ترتیب؛ همه از همین متغیرها) */
+	--tk-mb-sheet-pad: 16px;
+	--tk-mb-sheet-max: 86dvh;
+	--tk-mb-blur: 2px;
+	--tk-mb-handle: #ece9ed;
+	--tk-mb-head-top: 20px;
+	--tk-mb-head-bottom: 18px;
+	--tk-mb-divider-style: dashed;
+	--tk-mb-divider-w: 1px;
+	--tk-mb-close: 40px;
+	--tk-mb-close-icon: 20px;
+	--tk-mb-close-r: 8px;
+	--tk-mb-close-bg: #fff;
+	--tk-mb-close-c: #0c090c;
+	--tk-mb-close-border: #e7e4e7;
+	--tk-mb-row-sep: transparent;
+	--tk-mb-chev: 18px;
+	--tk-mb-chev-c: #79697b;
+	--tk-mb-badge-bg: rgba(255, 73, 26, .1);
+	--tk-mb-badge-c: #ff491a;
 }
 
 /* فقط موبایل / تبلت (ویرایشگر همیشه) */
@@ -199,8 +219,8 @@
 	opacity: 0;
 	visibility: hidden;
 	transition: opacity var(--tk-mb-dur) var(--tk-mb-ease), visibility 0s linear var(--tk-mb-dur);
-	-webkit-backdrop-filter: blur(2px);
-	backdrop-filter: blur(2px);
+	-webkit-backdrop-filter: blur(var(--tk-mb-blur));
+	backdrop-filter: blur(var(--tk-mb-blur));
 }
 
 .tk-mb.is-open .tk-mb__backdrop {
@@ -219,8 +239,8 @@
 	flex-direction: column;
 	box-sizing: border-box;
 	max-height: 86vh;
-	max-height: 86dvh;
-	padding: 0 16px;
+	max-height: var(--tk-mb-sheet-max);
+	padding: 0 var(--tk-mb-sheet-pad);
 	border-radius: var(--tk-mb-sheet-r) var(--tk-mb-sheet-r) 0 0;
 	background: var(--tk-mb-sheet-bg);
 	box-shadow: 0 -12px 40px rgba(12, 9, 12, .16);
@@ -259,8 +279,8 @@
 	align-items: center;
 	justify-content: space-between;
 	gap: 12px;
-	padding: 20px 0 18px;
-	border-bottom: 1px dashed var(--tk-mb-divider);
+	padding: var(--tk-mb-head-top) 0 var(--tk-mb-head-bottom);
+	border-bottom: var(--tk-mb-divider-w) var(--tk-mb-divider-style) var(--tk-mb-divider);
 	touch-action: none;
 }
 
@@ -272,7 +292,7 @@
 	width: 36px;
 	height: 4px;
 	border-radius: 4px;
-	background: #ece9ed;
+	background: var(--tk-mb-handle);
 	transform: translateX(-50%);
 }
 
@@ -283,28 +303,29 @@
 	line-height: 1.5;
 }
 
-.tk-mb .tk-mb__close {
+.tk-mb .tk-mb__close,
+.tk-mb .tk-so.is-sheet .tk-so__close {
 	display: inline-flex;
 	flex: 0 0 auto;
 	align-items: center;
 	justify-content: center;
-	width: 40px;
-	height: 40px;
+	width: var(--tk-mb-close);
+	height: var(--tk-mb-close);
 	margin: 0;
 	padding: 0;
-	border: 1px solid var(--tk-mb-border);
-	border-radius: 8px;
-	background: #fff;
-	color: #0c090c;
-	font-size: 20px;
+	border: 1px solid var(--tk-mb-close-border);
+	border-radius: var(--tk-mb-close-r);
+	background: var(--tk-mb-close-bg);
+	color: var(--tk-mb-close-c);
+	font-size: var(--tk-mb-close-icon);
 	cursor: pointer;
 	transition: transform .15s, background-color .2s;
 }
 
 .tk-mb .tk-mb__close:hover,
 .tk-mb .tk-mb__close:focus {
-	background: #fff;
-	color: #0c090c;
+	background: var(--tk-mb-close-bg);
+	color: var(--tk-mb-close-c);
 }
 
 .tk-mb .tk-mb__close:active {
@@ -348,6 +369,7 @@
 }
 
 .tk-mb .tk-mb__row {
+	border-bottom: 1px solid var(--tk-mb-row-sep) !important;
 	display: flex;
 	align-items: center;
 	justify-content: space-between;
@@ -389,8 +411,8 @@
 	padding: 0 6px;
 	box-sizing: border-box;
 	border-radius: 11px;
-	background: rgba(255, 73, 26, .1);
-	color: var(--tk-mb-accent);
+	background: var(--tk-mb-badge-bg);
+	color: var(--tk-mb-badge-c);
 	font-size: 12px;
 	font-weight: 700;
 	animation: tk-mb-pop .4s var(--tk-mb-spring);
@@ -406,8 +428,8 @@
 
 .tk-mb .tk-mb__chev {
 	display: inline-flex;
-	color: #79697b;
-	font-size: 18px;
+	color: var(--tk-mb-chev-c);
+	font-size: var(--tk-mb-chev);
 	transition: transform .3s var(--tk-mb-spring);
 }
 
@@ -556,6 +578,51 @@
 
 .tk-mb .tk-mb__n[hidden] {
 	display: none;
+}
+
+/* ---------- پنل ترتیب داخل نوار: همان متغیرهای پنل‌ها ---------- */
+
+.tk-mb .tk-so.is-sheet .tk-so__panel {
+	max-height: var(--tk-mb-sheet-max);
+	padding-inline: var(--tk-mb-sheet-pad);
+	border-radius: var(--tk-mb-sheet-r) var(--tk-mb-sheet-r) 0 0;
+	background: var(--tk-mb-sheet-bg);
+	transition-duration: var(--tk-mb-dur);
+}
+
+.tk-mb .tk-so.is-sheet .tk-so__head {
+	padding: var(--tk-mb-head-top) 0 var(--tk-mb-head-bottom);
+	border-bottom: var(--tk-mb-divider-w) var(--tk-mb-divider-style) var(--tk-mb-divider);
+}
+
+.tk-mb .tk-so .tk-so__backdrop {
+	background: var(--tk-mb-backdrop);
+	-webkit-backdrop-filter: blur(var(--tk-mb-blur));
+	backdrop-filter: blur(var(--tk-mb-blur));
+}
+
+/* ---------- نوار ثابت پایین صفحه (اختیاری) ---------- */
+
+.tk-mb.tk-mb--fixed .tk-mb__bar {
+	position: fixed;
+	z-index: 9990;
+	right: 0;
+	bottom: 0;
+	left: 0;
+	padding: 12px var(--tk-mb-sheet-pad) calc(12px + env(safe-area-inset-bottom));
+	background: var(--tk-mb-fixed-bg, rgba(255, 255, 255, .92));
+	box-shadow: 0 -6px 24px rgba(12, 9, 12, .08);
+	-webkit-backdrop-filter: blur(12px);
+	backdrop-filter: blur(12px);
+	transition: transform .35s var(--tk-mb-ease);
+}
+
+.tk-mb.tk-mb--fixed.is-hidden-bar .tk-mb__bar {
+	transform: translateY(110%);
+}
+
+.elementor-editor-active .tk-mb.tk-mb--fixed .tk-mb__bar {
+	position: static;
 }
 
 @media (prefers-reduced-motion: reduce) {
