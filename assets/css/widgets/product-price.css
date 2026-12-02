@@ -38,6 +38,15 @@
 	gap: 12px;
 }
 
+/*
+ * بی‌تخفیف (یا قیمت پیشین خاموش) قیمت تنها می‌ماند؛ با «دو طرف» باید مثل
+ * طرح سمت چپ بنشیند نه راست. تراز «ابتدا/وسط/انتها» و چیدمان عمودی
+ * --tk-price-push را صفر می‌کنند.
+ */
+.tk-price > .tk-price__current {
+	margin-inline-start: var(--tk-price-push, auto);
+}
+
 .tk-price__badge {
 	display: inline-flex;
 	align-items: center;
@@ -116,6 +125,7 @@
  */
 @media (max-width: 767px) {
 	.tk-price {
+		--tk-price-push: 0;
 		flex-direction: column-reverse;
 		align-items: flex-start;
 		justify-content: flex-start;

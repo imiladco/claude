@@ -80,7 +80,15 @@ trait Style_Controls {
 				'column-reverse' => [ 'title' => esc_html__( 'عمودی معکوس', 'tekto-core' ), 'icon' => 'eicon-arrow-up' ],
 			],
 			'selectors' => [ $selector => 'flex-direction: {{VALUE}};' ],
-		] );
+		] + ( $with_justify ? [
+			// قیمت تنها (بی‌تخفیف) در چیدمان افقی سمت چپ بماند؛ در عمودی نه
+			'selectors_dictionary' => [
+				'row'            => 'row; --tk-price-push: auto',
+				'row-reverse'    => 'row-reverse; --tk-price-push: auto',
+				'column'         => 'column; --tk-price-push: 0',
+				'column-reverse' => 'column-reverse; --tk-price-push: 0',
+			],
+		] : [] ) );
 
 		if ( $with_justify ) {
 			$this->add_responsive_control( $prefix . '_justify', [
@@ -91,6 +99,13 @@ trait Style_Controls {
 					'center'        => [ 'title' => esc_html__( 'وسط', 'tekto-core' ), 'icon' => 'eicon-flex eicon-justify-center-h' ],
 					'flex-end'      => [ 'title' => esc_html__( 'انتها', 'tekto-core' ), 'icon' => 'eicon-flex eicon-justify-end-h' ],
 					'space-between' => [ 'title' => esc_html__( 'دو طرف', 'tekto-core' ), 'icon' => 'eicon-flex eicon-justify-space-between-h' ],
+				],
+				// «دو طرف»: قیمت حتی بی‌تخفیف هم سمت چپ؛ بقیه دقیقاً همان تراز
+				'selectors_dictionary' => [
+					'flex-start'    => 'flex-start; --tk-price-push: 0',
+					'center'        => 'center; --tk-price-push: 0',
+					'flex-end'      => 'flex-end; --tk-price-push: 0',
+					'space-between' => 'space-between; --tk-price-push: auto',
 				],
 				'selectors' => [ $selector => 'justify-content: {{VALUE}};' ],
 			] );
