@@ -23,6 +23,8 @@ schema
 st_list
 st_gap
 st_item
+st_item_pad
+st_qa_gap
 st_item_r
 st_item_bw
 st_item_bg_normal
@@ -35,7 +37,6 @@ st_item_bg_open
 st_item_border_open
 st_item_shadow_open
 st_q
-st_q_pad
 st_q_gap
 st_q_typo
 st_q_open_typo
@@ -52,5 +53,4 @@ st_a
 st_a_typo
 st_a_c
 st_a_link
-st_a_pad
 st_a_speed

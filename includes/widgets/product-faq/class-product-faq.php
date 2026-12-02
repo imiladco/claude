@@ -113,6 +113,13 @@ class Product_Faq extends Widget_Base {
 		$this->end_controls_section();
 
 		$this->kit_section( 'st_item', esc_html__( 'کادر سوال', 'tekto-core' ) );
+		$this->add_responsive_control( 'st_item_pad', [
+			'label'      => esc_html__( 'فاصلهٔ داخلی', 'tekto-core' ),
+			'type'       => Controls_Manager::DIMENSIONS,
+			'size_units' => [ 'px', 'em' ],
+			'selectors'  => [ $w => '--tk-faq-pt: {{TOP}}{{UNIT}}; --tk-faq-pr: {{RIGHT}}{{UNIT}}; --tk-faq-pb: {{BOTTOM}}{{UNIT}}; --tk-faq-pl: {{LEFT}}{{UNIT}};' ],
+		] );
+		$this->kit_slider( 'st_qa_gap', esc_html__( 'فاصلهٔ سوال و جواب', 'tekto-core' ), $w, '--tk-faq-gap: {{SIZE}}{{UNIT}};', 0, 60 );
 		$this->kit_dims( 'st_item_r', esc_html__( 'گردی گوشه‌ها', 'tekto-core' ), $it, 'border-radius', [ 'px', '%' ] );
 		$this->kit_slider( 'st_item_bw', esc_html__( 'ضخامت حاشیه', 'tekto-core' ), $it, 'border-width', 0, 6 );
 		$this->kit_states( 'st_item', [
@@ -123,7 +130,6 @@ class Product_Faq extends Widget_Base {
 		$this->end_controls_section();
 
 		$this->kit_section( 'st_q', esc_html__( 'سوال', 'tekto-core' ) );
-		$this->kit_dims( 'st_q_pad', esc_html__( 'فاصلهٔ داخلی', 'tekto-core' ), $q, 'padding' );
 		$this->kit_slider( 'st_q_gap', esc_html__( 'فاصلهٔ متن و آیکون', 'tekto-core' ), $q, 'gap', 0, 60 );
 		$this->kit_typo( 'st_q_typo', $q . ' .tk-faq__title', esc_html__( 'سوال بسته', 'tekto-core' ) );
 		$this->kit_typo( 'st_q_open_typo', $it . '[open] .tk-faq__title', esc_html__( 'سوال باز', 'tekto-core' ) );
@@ -147,7 +153,6 @@ class Product_Faq extends Widget_Base {
 		$this->kit_typo( 'st_a_typo', $a );
 		$this->kit_color( 'st_a_c', esc_html__( 'رنگ', 'tekto-core' ), $a );
 		$this->kit_color( 'st_a_link', esc_html__( 'رنگ لینک', 'tekto-core' ), $a . ' a' );
-		$this->kit_dims( 'st_a_pad', esc_html__( 'فاصلهٔ داخلی', 'tekto-core' ), $a, 'padding' );
 		$this->add_control( 'st_a_speed', [ 'label' => esc_html__( 'سرعت باز شدن (میلی‌ثانیه)', 'tekto-core' ), 'type' => Controls_Manager::NUMBER, 'min' => 0, 'max' => 1500, 'selectors' => [ $w => '--tk-faq-speed: {{VALUE}}ms;' ] ] );
 		$this->end_controls_section();
 	}

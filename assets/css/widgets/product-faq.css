@@ -9,6 +9,11 @@
 	--tk-faq-icon-c: #79697b;
 	--tk-faq-icon-open: var(--tk-faq-accent);
 	--tk-faq-speed: 320ms;
+	--tk-faq-pt: 22px;
+	--tk-faq-pr: 24px;
+	--tk-faq-pb: 22px;
+	--tk-faq-pl: 24px;
+	--tk-faq-gap: 14px;
 	display: flex;
 	flex-direction: column;
 	gap: 16px;
@@ -36,12 +41,22 @@
 	align-items: center;
 	justify-content: space-between;
 	gap: 24px;
-	padding: 22px 24px;
+	/* فاصلهٔ داخلی کادر روی خود سوال، تا کل کادر بسته قابل کلیک باشد */
+	padding: var(--tk-faq-pt) var(--tk-faq-pr) var(--tk-faq-pb) var(--tk-faq-pl);
 	color: #0c090c;
 	list-style: none;
 	cursor: pointer;
 	-webkit-tap-highlight-color: transparent;
 	user-select: none;
+}
+
+.tk-faq .tk-faq__q {
+	transition: padding-bottom var(--tk-faq-speed) cubic-bezier(.4, 0, .2, 1);
+}
+
+/* باز: پایین سوال = فاصلهٔ سوال و جواب (پایین کادر را جواب می‌دهد) */
+.tk-faq .tk-faq__item[open]:not(.is-closing) > .tk-faq__q {
+	padding-bottom: var(--tk-faq-gap);
 }
 
 .tk-faq .tk-faq__q::-webkit-details-marker,
@@ -136,7 +151,7 @@
 }
 
 .tk-faq .tk-faq__a-inner {
-	padding: 0 24px 24px;
+	padding: 0 var(--tk-faq-pr) var(--tk-faq-pb) var(--tk-faq-pl);
 	color: #79697b;
 	font-size: 15px;
 	line-height: 1.9;
@@ -158,15 +173,20 @@
 	.tk-faq {
 		gap: 12px;
 	}
+	.tk-faq {
+		--tk-faq-pt: 16px;
+		--tk-faq-pr: 16px;
+		--tk-faq-pb: 16px;
+		--tk-faq-pl: 16px;
+		--tk-faq-gap: 10px;
+	}
 	.tk-faq .tk-faq__q {
 		gap: 16px;
-		padding: 16px;
 	}
 	.tk-faq .tk-faq__title {
 		font-size: 14px;
 	}
 	.tk-faq .tk-faq__a-inner {
-		padding: 0 16px 16px;
 		font-size: 13px;
 		line-height: 1.9;
 	}
