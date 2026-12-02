@@ -134,6 +134,20 @@ final class Product_State {
 			}
 			$data['variations'][] = [ 'id' => (int) $v->get_id(), 'attributes' => (object) $attrs ] + self::offer( $v, $now );
 		}
+		// پایان تخفیف پیش از انتخاب گونه: زودترین و دیرترین پایانِ تخفیف گونه‌ها
+		$sales = array_values( array_filter( $data['variations'], static function ( $v ) {
+			return null !== $v['sale_end'];
+		} ) );
+		if ( $sales ) {
+			usort( $sales, static function ( $a, $b ) {
+				return $a['sale_end'] <=> $b['sale_end'];
+			} );
+			$data['base']['sale_end']       = $sales[0]['sale_end'];
+			$data['base']['sale_start']     = $sales[0]['sale_start'];
+			$data['base']['sale_end_max']   = $sales[ count( $sales ) - 1 ]['sale_end'];
+			$data['base']['sale_start_max'] = $sales[ count( $sales ) - 1 ]['sale_start'];
+		}
+
 		// قیمت پایه: بازهٔ گونه‌ها
 		$prices = array_values( array_filter( array_column( $data['variations'], 'price' ), 'is_numeric' ) );
 		if ( $prices ) {
@@ -209,9 +223,12 @@ final class Product_State {
 		$display = static function ( string $v ) use ( $p ) {
 			return '' === $v ? null : (float) wc_get_price_to_display( $p, [ 'price' => $v ] );
 		};
-		$end = null;
+		$end   = null;
+		$start = null;
 		if ( $p->is_on_sale() && ( $to = $p->get_date_on_sale_to() ) ) { // phpcs:ignore Generic.CodeAnalysis.AssignmentInCondition
 			$end = $to->getTimestamp() > $now ? $to->getTimestamp() : null;
+			$from  = method_exists( $p, 'get_date_on_sale_from' ) ? $p->get_date_on_sale_from() : null;
+			$start = $end && $from ? $from->getTimestamp() : null;
 		}
 		$image = null;
 		$img   = (int) $p->get_image_id();
@@ -232,6 +249,7 @@ final class Product_State {
 			'price'       => $display( $price ),
 			'regular'     => $display( '' !== $regular ? $regular : $price ),
 			'sale_end'    => $end,
+			'sale_start'  => $start,
 			'in_stock'    => (bool) $p->is_in_stock(),
 			'purchasable' => (bool) $p->is_purchasable(),
 			'stock'       => null === $p->get_stock_quantity() ? null : (int) $p->get_stock_quantity(),

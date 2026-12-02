@@ -42,6 +42,7 @@ final class Assets {
 		'tekto-list-sort'      => 'assets/css/widgets/list-sort.css',
 		'tekto-list-mobile-bar' => 'assets/css/widgets/list-mobile-bar.css',
 		'tekto-product-gallery' => 'assets/css/widgets/product-gallery.css',
+		'tekto-product-timer'  => 'assets/css/widgets/product-timer.css',
 	];
 
 	/** هندل => [مسیر نسبی, وابستگی‌ها] */
@@ -58,6 +59,7 @@ final class Assets {
 		'tekto-loop'           => [ 'assets/js/widgets/loop.js', [] ],
 		'tekto-product-state'  => [ 'assets/js/product-state.js', [] ],
 		'tekto-product-gallery' => [ 'assets/js/widgets/product-gallery.js', [ 'tekto-product-state' ] ],
+		'tekto-product-timer'  => [ 'assets/js/widgets/product-timer.js', [ 'tekto-product-state' ] ],
 		'tekto-content'        => [ 'assets/js/widgets/content.js', [] ],
 		'tekto-toc'            => [ 'assets/js/widgets/toc.js', [] ],
 		'tekto-reviews'        => [ 'assets/js/widgets/reviews.js', [] ],

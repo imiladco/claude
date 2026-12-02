@@ -51,6 +51,8 @@ class WC_Product {
 	public function get_parent_id() { return $this->parent; }
 	public function get_status() { return $this->status; }
 	public function is_visible() { return $this->is_visible; }
+	public $sale_from = null;
+	public function get_date_on_sale_from( $context = 'view' ) { return null === $this->sale_from ? null : ( new DateTime() )->setTimestamp( $this->sale_from ); }
 	public function get_date_on_sale_to( $context = 'view' ) { return null === $this->sale_to ? null : ( new DateTime() )->setTimestamp( $this->sale_to ); }
 	public $average_rating = 0;
 	public $review_count = 0;

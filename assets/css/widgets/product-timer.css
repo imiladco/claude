@@ -1,0 +1,262 @@
+/**
+ * «تایمر تخفیف محصول» (.tk-pt) — پیش‌فرض‌ها از طرح: کادر گرد با حاشیهٔ
+ * روشن، «٪ تخفیف های ویژه» قرمز راست، رقم‌های چپ‌به‌راست و ⏱ قرمز چپ،
+ * و خط قرمزی روی حاشیه (چرخش دور کادر یا پیشرفت زمان).
+ */
+
+.tk-pt {
+	--tk-pt-accent: #f42c3b;
+	--tk-pt-line: #f42c3b;
+	--tk-pt-line-w: 3px;
+	--tk-pt-cap: round;
+	position: relative;
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	column-gap: 24px;
+	row-gap: 8px;
+	box-sizing: border-box;
+	min-height: 72px;
+	padding: 16px 24px;
+	border: 1px solid #e7e4e7;
+	border-radius: 16px;
+	background: #fff;
+	transition: opacity .35s, transform .35s;
+}
+
+.tk-pt.is-off {
+	display: none;
+}
+
+/* پنهان شدن پایان تخفیف / گونهٔ بی‌تخفیف: جمع شدن نرم */
+.tk-pt.is-leaving {
+	opacity: 0;
+	transform: scale(.97);
+}
+
+.tk-pt.is-entering {
+	animation: tk-pt-in .45s cubic-bezier(.22, 1, .36, 1);
+}
+
+@keyframes tk-pt-in {
+	from {
+		opacity: 0;
+		transform: translateY(6px) scale(.98);
+	}
+}
+
+.tk-pt .tk-pt__head {
+	display: inline-flex;
+	align-items: center;
+	gap: 12px;
+	min-width: 0;
+}
+
+.tk-pt .tk-pt__title {
+	color: var(--tk-pt-accent);
+	font-size: 20px;
+	font-weight: 700;
+	line-height: 1.5;
+}
+
+.tk-pt .tk-pt__badge,
+.tk-pt .tk-pt__clock {
+	display: inline-flex;
+	flex: 0 0 auto;
+	color: var(--tk-pt-accent);
+	line-height: 1;
+}
+
+.tk-pt .tk-pt__badge {
+	font-size: 36px;
+}
+
+.tk-pt .tk-pt__clock {
+	font-size: 28px;
+	margin-inline-start: 12px;
+}
+
+.tk-pt .tk-pt__badge svg,
+.tk-pt .tk-pt__clock svg {
+	width: 1em;
+	height: 1em;
+}
+
+/* عقربهٔ ⏱ هر ثانیه یک قدم */
+.tk-pt-tick-yes .tk-pt .tk-pt__clock.is-design path:nth-child(2) {
+	transform-box: view-box;
+	transform-origin: 12px 13px;
+	animation: tk-pt-hand 60s steps(60) infinite;
+}
+
+@keyframes tk-pt-hand {
+	to { transform: rotate(360deg); }
+}
+
+/* نشان ٪ عنوان: تپش ملایم */
+.tk-pt .tk-pt__badge.is-design svg {
+	animation: tk-pt-badge 3s ease-in-out infinite;
+}
+
+@keyframes tk-pt-badge {
+	0%, 80%, 100% { transform: rotate(0) scale(1); }
+	86% { transform: rotate(-12deg) scale(1.08); }
+	93% { transform: rotate(8deg) scale(1.04); }
+}
+
+/* ---------- رقم‌ها (چپ‌به‌راست) ---------- */
+
+.tk-pt .tk-pt__timer {
+	display: inline-flex;
+	align-items: center;
+	gap: 18px;
+	margin-inline-start: auto;
+	direction: ltr;
+	font-variant-numeric: tabular-nums;
+}
+
+.tk-pt .tk-pt__unit {
+	position: relative;
+	display: inline-flex;
+	justify-content: center;
+	box-sizing: border-box;
+	overflow: hidden;
+}
+
+.tk-pt .tk-pt__unit[hidden],
+.tk-pt .tk-pt__sep[hidden] {
+	display: none;
+}
+
+.tk-pt .tk-pt__num {
+	display: inline-block;
+	color: #0c090c;
+	font-size: 22px;
+	font-weight: 600;
+	line-height: 1.5;
+}
+
+/* غلتیدن: رقم تازه از بالا می‌آید، قبلی پایین می‌رود */
+.tk-pt .tk-pt__num.is-old {
+	position: absolute;
+	inset: 0;
+	text-align: center;
+	animation: tk-pt-out .4s cubic-bezier(.4, 0, .2, 1) forwards;
+}
+
+.tk-pt .tk-pt__num.is-new {
+	animation: tk-pt-new .4s cubic-bezier(.22, 1, .36, 1);
+}
+
+@keyframes tk-pt-out {
+	to { opacity: 0; transform: translateY(70%); }
+}
+
+@keyframes tk-pt-new {
+	from { opacity: 0; transform: translateY(-70%); }
+}
+
+.tk-pt .tk-pt__sep {
+	color: #3d343e;
+	font-size: 20px;
+	font-weight: 600;
+	line-height: 1;
+}
+
+.tk-pt .tk-pt__message {
+	flex: 1 1 100%;
+	margin: 0;
+	color: #79697b;
+	font-size: 15px;
+	text-align: center;
+}
+
+.tk-pt .tk-pt__message[hidden] {
+	display: none;
+}
+
+.tk-pt.is-ended .tk-pt__timer,
+.tk-pt.is-ended .tk-pt__clock {
+	display: none;
+}
+
+.tk-pt.is-ended.tk-pt--zero .tk-pt__timer,
+.tk-pt.is-ended.tk-pt--zero .tk-pt__clock {
+	display: inline-flex;
+}
+
+/* ---------- خط قرمز (SVG روی حاشیه؛ مسیر را جاوااسکریپت می‌سازد) ---------- */
+
+.tk-pt .tk-pt__line {
+	position: absolute;
+	z-index: 1;
+	overflow: visible;
+	pointer-events: none;
+}
+
+.tk-pt .tk-pt__path {
+	fill: none;
+	stroke: var(--tk-pt-line);
+	stroke-width: var(--tk-pt-line-w);
+	stroke-linecap: var(--tk-pt-cap);
+	transition: stroke-dasharray .8s cubic-bezier(.22, 1, .36, 1);
+}
+
+.tk-pt--line-orbit .tk-pt__path {
+	animation: tk-pt-orbit var(--tk-pt-lap, 6s) linear var(--tk-pt-laps, infinite);
+}
+
+@keyframes tk-pt-orbit {
+	from { stroke-dashoffset: 0; }
+	to { stroke-dashoffset: calc(-1 * var(--tk-pt-perim, 1000px)); }
+}
+
+.tk-pt-glow-yes .tk-pt .tk-pt__path {
+	filter: drop-shadow(0 0 4px var(--tk-pt-line));
+}
+
+@media (max-width: 767px) {
+	/* طرح موبایل: همه در یک سطر */
+	.tk-pt {
+		flex-wrap: nowrap;
+		column-gap: 8px;
+		min-height: 56px;
+		padding: 10px 14px;
+		border-radius: 14px;
+	}
+	.tk-pt .tk-pt__head {
+		gap: 6px;
+		flex: 0 1 auto;
+	}
+	.tk-pt .tk-pt__title {
+		overflow: hidden;
+		font-size: 14px;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+	.tk-pt .tk-pt__badge {
+		font-size: 24px;
+	}
+	.tk-pt .tk-pt__num {
+		font-size: 16px;
+	}
+	.tk-pt .tk-pt__sep {
+		font-size: 14px;
+	}
+	.tk-pt .tk-pt__timer {
+		flex: 0 0 auto;
+		gap: 6px;
+	}
+	.tk-pt .tk-pt__clock {
+		font-size: 20px;
+		margin-inline-start: 6px;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.tk-pt .tk-pt__badge.is-design svg,
+	.tk-pt .tk-pt__num {
+		animation: none !important;
+	}
+}
