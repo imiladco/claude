@@ -40,7 +40,7 @@ final class Renderer {
 				$html .= '<label class="tk-lt__toggle' . ( $t['on'] ? ' is-on' : '' ) . '" data-key="' . esc_attr( $t['id'] ) . '">'
 					. '<span class="tk-lt__label">' . esc_html( $t['label'] ) . '</span>'
 					. '<input type="checkbox" class="tk-lt__input" role="switch" name="' . esc_attr( $t['param'] ) . '" value="' . esc_attr( $t['value'] ) . '" data-param="' . esc_attr( $t['param'] ) . '"' . ( $t['on'] ? ' checked' : '' ) . '>'
-					. '<span class="tk-lt__switch" aria-hidden="true"><span class="tk-lt__knob"></span></span>'
+					. '<span class="tk-lt__switch" aria-hidden="true"><span class="tk-lt__knob"><svg class="tk-lt__tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 12.5l4 4l8-9"/></svg></span></span>'
 					. '</label>';
 			}
 			$html .= '</div>';

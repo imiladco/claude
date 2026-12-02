@@ -41,7 +41,16 @@
 			if ( ! input ) {
 				return;
 			}
-			input.closest( '.tk-lt__toggle' ).classList.toggle( 'is-on', input.checked );
+			var toggle = input.closest( '.tk-lt__toggle' );
+			toggle.classList.toggle( 'is-on', input.checked );
+			// انیمیشن کشسان/موج: هر بار از نو
+			toggle.classList.remove( 'is-anim' );
+			void toggle.offsetWidth;
+			toggle.classList.add( 'is-anim' );
+			clearTimeout( toggle.tektoAnim );
+			toggle.tektoAnim = setTimeout( function () {
+				toggle.classList.remove( 'is-anim' );
+			}, 700 );
 			if ( ! editing() ) {
 				self.apply( input );
 			}
@@ -158,6 +167,60 @@
 				} catch ( err ) {}
 			}
 		}
+	} );
+
+	/** وضعیت سوییچ‌ها: کلید و روشن/خاموش */
+	function signature( form ) {
+		return Array.prototype.map.call( form.querySelectorAll( '.tk-lt__toggle' ), function ( t ) {
+			var i = t.querySelector( '.tk-lt__input' );
+			return t.getAttribute( 'data-key' ) + ':' + ( i && i.checked ? 1 : 0 );
+		} ).join( '|' );
+	}
+
+	/**
+	 * پاسخ سرور همان وضعیت سوییچ‌ها را دارد: به‌جای جایگزینی کل ویجت فقط
+	 * تعداد و پارامترهای پنهان عوض می‌شود — سوییچی که همین الان زده شده
+	 * (حتی با پاسخ پیش‌بارگذاری‌شدهٔ آنی) انیمیشنش را تا آخر اجرا می‌کند.
+	 */
+	document.addEventListener( 'tekto:beforeswap', function ( e ) {
+		var from = e.detail && e.detail.from;
+		var to = e.detail && e.detail.to;
+		var form = from && from.querySelector && from.querySelector( 'form.tk-lt' );
+		var fresh = to && to.querySelector && to.querySelector( 'form.tk-lt' );
+		if ( ! form || ! fresh || signature( form ) !== signature( fresh ) ) {
+			return;
+		}
+		e.preventDefault();
+		[ '.tk-lt__divider', '.tk-lt__count' ].forEach( function ( sel ) {
+			var a = form.querySelector( sel );
+			var b = fresh.querySelector( sel );
+			if ( a && b ) {
+				if ( a.innerHTML !== b.innerHTML ) {
+					a.innerHTML = b.innerHTML;
+					a.classList.remove( 'is-updated' );
+					void a.offsetWidth;
+					a.classList.add( 'is-updated' );
+				}
+			} else if ( a ) {
+				a.parentNode.removeChild( a );
+			} else if ( b ) {
+				form.insertBefore( document.importNode( b, true ), form.querySelector( 'input[type="hidden"], .tk-lt__apply' ) );
+			}
+		} );
+		Array.prototype.forEach.call( form.querySelectorAll( 'input[type="hidden"]' ), function ( h ) {
+			h.parentNode.removeChild( h );
+		} );
+		var apply = form.querySelector( '.tk-lt__apply' );
+		Array.prototype.forEach.call( fresh.querySelectorAll( 'input[type="hidden"]' ), function ( h ) {
+			form.insertBefore( document.importNode( h, true ), apply );
+		} );
+		form.setAttribute( 'data-tk-lt', fresh.getAttribute( 'data-tk-lt' ) || '' );
+		form.classList.remove( 'is-busy' );
+		Object.keys( nextUrl ).forEach( function ( k ) {
+			if ( nextUrl[ k ] === window.location.href ) {
+				delete nextUrl[ k ];
+			}
+		} );
 	} );
 
 	window.tektoListToggles = { init: init };

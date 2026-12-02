@@ -414,6 +414,11 @@
 					} );
 					return;
 				}
+				// ویجت می‌تواند خودش به‌روز شود و جایگزین نشود (مثلاً سوییچی که
+				// انیمیشنش هنوز در جریان است و فقط تعدادش باید عوض شود)
+				if ( ! document.dispatchEvent( new CustomEvent( 'tekto:beforeswap', { cancelable: true, detail: { from: w, to: next } } ) ) ) {
+					return;
+				}
 				swap( w, next );
 			} );
 

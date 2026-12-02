@@ -102,7 +102,7 @@ test( 'list toggles markup: like the design, real switches, synced, count of the
 	$html = lt_render();
 	T::contains( '<form class="tk-lt tk-lt--count-end tk-lt--switch-after" method="get" action="https://shop.test/shop/"', $html );
 	T::contains( 'data-tk-sync="archive" data-tk-sync-replace', $html );
-	T::contains( '<label class="tk-lt__toggle" data-key="free"><span class="tk-lt__label">ارسال رایگان</span><input type="checkbox" class="tk-lt__input" role="switch" name="pf_ship" value="50" data-param="pf_ship"><span class="tk-lt__switch" aria-hidden="true"><span class="tk-lt__knob"></span></span></label>', $html );
+	T::contains( '<label class="tk-lt__toggle" data-key="free"><span class="tk-lt__label">ارسال رایگان</span><input type="checkbox" class="tk-lt__input" role="switch" name="pf_ship" value="50" data-param="pf_ship"><span class="tk-lt__switch" aria-hidden="true"><span class="tk-lt__knob"><svg class="tk-lt__tick"', $html );
 	T::contains( '<label class="tk-lt__toggle is-on" data-key="stock"><span class="tk-lt__label">کالاهای موجود</span><input type="checkbox" class="tk-lt__input" role="switch" name="pf_stock" value="1" data-param="pf_stock" checked>', $html );
 	T::contains( '<span class="tk-lt__divider" aria-hidden="true"></span><p class="tk-lt__count" role="status" aria-live="polite"><strong class="tk-lt__num">۱۲۰</strong> <span class="tk-lt__text">کالا یافت شد</span></p>', $html );
 	T::contains( '<input type="hidden" name="orderby" value="price">', $html );

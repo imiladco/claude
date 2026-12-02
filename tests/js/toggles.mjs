@@ -63,6 +63,18 @@ const tests = {
 		assert.ok( t.q( 'form.tk-lt' ).tektoToggles, 'new widget is live' );
 	},
 
+	async 'the clicked switch is not replaced (its animation runs to the end); only the count updates'() {
+		const t = setup( 'https://shop.test/shop/' );
+		const label = t.q( '.tk-lt__toggle[data-key="stock"]' );
+		label.querySelector( '.tk-lt__input' ).click();
+		assert.ok( label.classList.contains( 'is-anim' ), 'animation class' );
+		await flush();
+		assert.equal( t.q( '.tk-lt__toggle[data-key="stock"]' ), label, 'same element: nothing cut off mid-animation' );
+		assert.equal( t.q( '.tk-lt__num' ).textContent, '۸۰', 'count from the server' );
+		assert.ok( t.q( '.tk-lt__count' ).classList.contains( 'is-updated' ) );
+		assert.ok( t.q( 'form.tk-lt input[type="hidden"][name="pf_stock"]' ) === null );
+	},
+
 	async 'switching off removes the param'() {
 		const t = setup( 'https://shop.test/shop/?pf_stock=1' );
 		assert.ok( t.q( '.tk-lt__toggle[data-key="stock"] .tk-lt__input' ).checked );
@@ -102,8 +114,17 @@ const tests = {
 		input.focus();
 		input.click();
 		await flush();
-		assert.notEqual( t.q( '.tk-lt__toggle[data-key="stock"] .tk-lt__input' ), input, 'replaced with server version' );
 		assert.equal( t.w.document.activeElement, t.q( '.tk-lt__toggle[data-key="stock"] .tk-lt__input' ) );
+		// پاسخ با وضعیت متفاوت (مثلاً سوییچ دیگری در سرور خاموش شد): کل ویجت عوض می‌شود و فوکوس می‌ماند
+		const t2 = setup( 'https://shop.test/shop/' );
+		const i2 = t2.q( '.tk-lt__toggle[data-key="stock"] .tk-lt__input' );
+		t2.w.fetch = ( u ) => Promise.resolve( { ok: true, text: () => Promise.resolve( page( render( { pf_stock: '1', pf_ship: '50' }, 80 ), '<div class="jet-listing-grid__item">c</div>' ) ) } );
+		i2.focus();
+		i2.click();
+		await flush();
+		assert.notEqual( t2.q( '.tk-lt__toggle[data-key="stock"] .tk-lt__input' ), i2, 'replaced when the states differ' );
+		assert.ok( t2.q( '.tk-lt__toggle[data-key="free"] .tk-lt__input' ).checked );
+		assert.equal( t2.w.document.activeElement, t2.q( '.tk-lt__toggle[data-key="stock"] .tk-lt__input' ) );
 	},
 };
 

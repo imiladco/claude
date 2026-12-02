@@ -14,6 +14,8 @@
 	--tk-lt-sw-r: 999px;
 	--tk-lt-sw-bw: 0px;
 	--tk-lt-dur: 260ms;
+	--tk-lt-spring: cubic-bezier(.34, 1.56, .64, 1);
+	--tk-lt-ease: cubic-bezier(.4, 0, .2, 1);
 	--tk-lt-off-bg: #f2f0f3;
 	--tk-lt-off-knob: #fff;
 	--tk-lt-off-border: transparent;
@@ -78,10 +80,31 @@
 	box-sizing: border-box;
 	width: var(--tk-lt-sw-w);
 	height: var(--tk-lt-sw-h);
+	overflow: hidden;
 	border: var(--tk-lt-sw-bw) solid var(--tk-lt-off-border);
 	border-radius: var(--tk-lt-sw-r);
 	background: var(--tk-lt-off-bg);
-	transition: background-color var(--tk-lt-dur), border-color var(--tk-lt-dur), box-shadow .18s;
+	isolation: isolate;
+	transition: border-color var(--tk-lt-dur), box-shadow .18s, transform .2s var(--tk-lt-spring);
+}
+
+/*
+ * پر شدن «مایع»: لایهٔ نارنجی از جای دایره باز می‌شود و همراهش می‌رود؛
+ * خاموش که شود به همان نقطه جمع می‌شود.
+ */
+.tk-lt .tk-lt__switch::before {
+	content: "";
+	position: absolute;
+	z-index: -1;
+	inset: 0;
+	border-radius: inherit;
+	background: var(--tk-lt-on-bg);
+	clip-path: circle(0% at calc(var(--tk-lt-knob-gap) + var(--tk-lt-knob) / 2) 50%);
+	transition: clip-path calc(var(--tk-lt-dur) * 1.25) cubic-bezier(.65, 0, .35, 1);
+}
+
+.tk-lt .tk-lt__input:checked + .tk-lt__switch::before {
+	clip-path: circle(140% at calc(100% - var(--tk-lt-knob-gap) - var(--tk-lt-knob) / 2) 50%);
 }
 
 /* دایره: «خاموش» سمت چپ، «روشن» سمت راست (طرح؛ مستقل از جهت صفحه) */
@@ -89,18 +112,22 @@
 	position: absolute;
 	top: 50%;
 	left: var(--tk-lt-knob-gap);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	box-sizing: border-box;
 	width: var(--tk-lt-knob);
 	height: var(--tk-lt-knob);
-	border-radius: 50%;
+	border-radius: 999px;
 	background: var(--tk-lt-off-knob);
-	box-shadow: 0 1px 3px rgba(12, 9, 12, .12);
+	box-shadow: 0 2px 5px rgba(12, 9, 12, .16), 0 0 0 .5px rgba(12, 9, 12, .04);
+	color: var(--tk-lt-on-bg);
 	transform: translate(0, -50%);
-	transition: transform var(--tk-lt-dur) cubic-bezier(.4, 0, .2, 1), background-color var(--tk-lt-dur), width .16s;
+	transition: transform calc(var(--tk-lt-dur) * 1.4) var(--tk-lt-spring), background-color var(--tk-lt-dur), width .18s var(--tk-lt-ease), margin .18s var(--tk-lt-ease);
 }
 
 .tk-lt .tk-lt__input:checked + .tk-lt__switch {
 	border-color: var(--tk-lt-on-border);
-	background: var(--tk-lt-on-bg);
 }
 
 .tk-lt .tk-lt__input:checked + .tk-lt__switch .tk-lt__knob {
@@ -108,9 +135,73 @@
 	transform: translate(calc(var(--tk-lt-sw-w) - var(--tk-lt-knob) - 2 * var(--tk-lt-knob-gap) - 2 * var(--tk-lt-sw-bw)), -50%);
 }
 
-/* فشردن: دایره کمی کش می‌آید (حس لمسی) */
+/* تیک کوچک داخل دایره کشیده می‌شود */
+.tk-lt .tk-lt__tick {
+	width: 58%;
+	height: 58%;
+	stroke-dasharray: 20;
+	stroke-dashoffset: 20;
+	opacity: 0;
+	transition: stroke-dashoffset .3s var(--tk-lt-ease), opacity .15s;
+}
+
+.tk-lt .tk-lt__input:checked + .tk-lt__switch .tk-lt__tick {
+	stroke-dashoffset: 0;
+	opacity: 1;
+	transition: stroke-dashoffset .4s var(--tk-lt-ease) calc(var(--tk-lt-dur) * .55), opacity .15s calc(var(--tk-lt-dur) * .5);
+}
+
+/* فشردن: دایره کش می‌آید (حس لمسی)؛ در حالت روشن به سمت چپ */
 .tk-lt .tk-lt__toggle:active .tk-lt__knob {
-	width: calc(var(--tk-lt-knob) * 1.18);
+	width: calc(var(--tk-lt-knob) * 1.28);
+}
+
+.tk-lt .tk-lt__toggle:active .tk-lt__input:checked + .tk-lt__switch .tk-lt__knob {
+	margin-left: calc(var(--tk-lt-knob) * -.28);
+}
+
+/* لحظهٔ تغییر: کشیده شدن در مسیر، فرود فنری، و موجی که از دایره بیرون می‌زند */
+.tk-lt .tk-lt__toggle.is-anim .tk-lt__knob {
+	animation: tk-lt-squash calc(var(--tk-lt-dur) * 1.6) var(--tk-lt-ease);
+}
+
+.tk-lt .tk-lt__toggle.is-anim .tk-lt__switch {
+	animation: tk-lt-bump calc(var(--tk-lt-dur) * 1.6) var(--tk-lt-ease);
+}
+
+.tk-lt .tk-lt__toggle.is-anim.is-on .tk-lt__switch::after {
+	content: "";
+	position: absolute;
+	top: 50%;
+	right: calc(var(--tk-lt-knob-gap) + var(--tk-lt-knob) / 2);
+	width: var(--tk-lt-knob);
+	height: var(--tk-lt-knob);
+	border-radius: 50%;
+	background: rgba(255, 255, 255, .55);
+	pointer-events: none;
+	transform: translate(50%, -50%) scale(.6);
+	animation: tk-lt-ripple calc(var(--tk-lt-dur) * 2.2) var(--tk-lt-ease) calc(var(--tk-lt-dur) * .5) both;
+}
+
+@keyframes tk-lt-squash {
+	0% { border-radius: 999px; }
+	35% { width: calc(var(--tk-lt-knob) * 1.42); height: calc(var(--tk-lt-knob) * .86); }
+	65% { width: calc(var(--tk-lt-knob) * .92); height: calc(var(--tk-lt-knob) * 1.06); }
+	100% { width: var(--tk-lt-knob); height: var(--tk-lt-knob); }
+}
+
+@keyframes tk-lt-bump {
+	40% { transform: scale(.96); }
+	70% { transform: scale(1.03); }
+}
+
+@keyframes tk-lt-ripple {
+	0% { opacity: 1; transform: translate(50%, -50%) scale(.6); }
+	100% { opacity: 0; transform: translate(50%, -50%) scale(3.2); }
+}
+
+.tk-lt .tk-lt__toggle:hover .tk-lt__knob {
+	box-shadow: 0 3px 8px rgba(12, 9, 12, .2), 0 0 0 .5px rgba(12, 9, 12, .04);
 }
 
 .tk-lt .tk-lt__input:focus-visible + .tk-lt__switch {
@@ -216,6 +307,17 @@
 	}
 }
 
+/* عدد تازه: کمی بالا می‌پرد */
+.tk-lt .tk-lt__count.is-updated .tk-lt__num {
+	display: inline-block;
+	animation: tk-lt-num .5s var(--tk-lt-spring);
+}
+
+@keyframes tk-lt-num {
+	0% { opacity: .2; transform: translateY(40%); }
+	100% { opacity: 1; transform: none; }
+}
+
 /* در حال بارگذاری فهرست */
 .tk-lt.is-busy .tk-lt__count {
 	opacity: .55;
@@ -238,8 +340,14 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-	.tk-lt .tk-lt__switch,
+	/* کم‌تحرک: فقط جابه‌جایی کوتاه دایره و رنگ؛ بدون کشسانی و موج */
+	.tk-lt .tk-lt__toggle.is-anim .tk-lt__knob,
+	.tk-lt .tk-lt__toggle.is-anim .tk-lt__switch,
+	.tk-lt .tk-lt__toggle.is-anim.is-on .tk-lt__switch::after {
+		animation: none;
+	}
 	.tk-lt .tk-lt__knob {
-		transition: none;
+		transition-duration: 150ms;
+		transition-timing-function: ease;
 	}
 }
