@@ -319,7 +319,10 @@
 .tk-mb .tk-mb__body {
 	flex: 1 1 auto;
 	min-height: 0;
-	padding: 8px 0;
+	/* کمی جای کناری تا جهش سوییچ/موج لبه را رد نکند؛ و هرگز اسکرول افقی */
+	margin-inline: -6px;
+	padding: 8px 6px;
+	overflow-x: hidden;
 	overflow-y: auto;
 	-webkit-overflow-scrolling: touch;
 }
@@ -560,7 +563,11 @@
 	.tk-mb .tk-mb__backdrop {
 		transition-duration: 1ms;
 	}
-	.tk-mb * {
+	/* حرکت‌های بزرگ (ورود ردیف‌ها، غلتیدن عدد)؛ انیمیشن درجای کلیدها می‌ماند */
+	.tk-mb .tk-mb__body > *,
+	.tk-mb .tk-mb__toggles > *,
+	.tk-mb .tk-mb__count,
+	.tk-mb .tk-mb__row-badge {
 		animation: none !important;
 	}
 }

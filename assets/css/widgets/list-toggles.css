@@ -339,15 +339,7 @@
 	display: none;
 }
 
-@media (prefers-reduced-motion: reduce) {
-	/* کم‌تحرک: فقط جابه‌جایی کوتاه دایره و رنگ؛ بدون کشسانی و موج */
-	.tk-lt .tk-lt__toggle.is-anim .tk-lt__knob,
-	.tk-lt .tk-lt__toggle.is-anim .tk-lt__switch,
-	.tk-lt .tk-lt__toggle.is-anim.is-on .tk-lt__switch::after {
-		animation: none;
-	}
-	.tk-lt .tk-lt__knob {
-		transition-duration: 150ms;
-		transition-timing-function: ease;
-	}
-}
+/*
+ * «کاهش انیمیشن» سیستم‌عامل (مثلاً خاموش بودن Animation effects ویندوز)
+ * برای حرکت‌های بزرگ است؛ انیمیشن کوتاه و درجای این کلید عمداً می‌ماند.
+ */
