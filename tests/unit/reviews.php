@@ -379,3 +379,17 @@ test( 'reviews product: widget access beats WooCommerce «verified owners only»
 	T::eq( 'buyers', $r->get_error_code(), 'site rules: our own clear message, before WooCommerce' );
 	unset( $GLOBALS['wp_options']['woocommerce_review_rating_verification_required'] );
 } );
+
+test( 'reviews product: comments added by the admin (type comment) are listed and counted; our submissions become WooCommerce reviews', function () {
+	$post = rv_fixture();
+	new WP_Comment( 30, 500, [ 'comment_author' => 'admin', 'user_id' => 7, 'comment_type' => 'comment', 'comment_content' => 'از پیشخوان', 'comment_date_gmt' => '2026-11-01 08:00:00' ] );
+	new WP_Comment( 31, 500, [ 'comment_author' => 'قدیمی', 'comment_type' => '', 'comment_content' => 'نوع خالی', 'comment_date_gmt' => '2026-11-02 08:00:00' ] );
+	new WP_Comment( 32, 500, [ 'comment_type' => 'pingback', 'comment_content' => 'پینگ' ] );
+	$q = Store::query( $post, 1, 10, 'newest' );
+	T::eq( [ 31, 30, 2, 3, 1 ], array_map( function ( $c ) { return (int) $c->comment_ID; }, $q['comments'] ) );
+	T::eq( 5, $q['total'] );
+
+	$r = Rest::submit( new WP_REST_Request( [ 'comment_post_ID' => 500, 'comment' => 'عالی', 'rating' => 5, 'author' => 'رضا', 'email' => 'r@x.y', 'tk_el' => 'x' ] ) );
+	T::eq( 'review', get_comment( $r->data['id'] )->comment_type, 'WooCommerce sees it as a review (counts, rating)' );
+	T::false( isset( $_POST['comment_post_ID'] ), 'form field cleaned up' );
+} );

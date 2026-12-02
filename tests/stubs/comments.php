@@ -65,6 +65,7 @@ function get_comments( $args ) {
 		if ( isset( $args['parent'] ) && (int) $c->comment_parent !== (int) $args['parent'] ) { return false; }
 		if ( isset( $args['parent__not_in'] ) && in_array( (int) $c->comment_parent, $args['parent__not_in'], true ) ) { return false; }
 		if ( isset( $args['type'] ) && $c->comment_type !== $args['type'] ) { return false; }
+		if ( isset( $args['type__in'] ) && ! in_array( '' === (string) $c->comment_type ? 'comment' : $c->comment_type, (array) $args['type__in'], true ) ) { return false; }
 		if ( isset( $args['meta_key'] ) && '' === get_comment_meta( (int) $c->comment_ID, $args['meta_key'], true ) ) { return false; }
 		return true;
 	} ) );
@@ -121,7 +122,8 @@ function wp_handle_comment_submission( $data ) {
 		'comment_author'   => $user->ID ? $user->display_name : $data['author'],
 		'comment_approved' => get_option( 'comment_moderation' ) ? '0' : '1',
 		'user_id'          => $user->ID,
-		'comment_type'     => 'product' === get_post_type( (int) $data['comment_post_ID'] ) ? 'review' : 'comment',
+		// ووکامرس (update_comment_type): فقط وقتی comment_post_ID فرم، محصول است
+		'comment_type'     => isset( $_POST['comment_post_ID'] ) && 'product' === get_post_type( (int) $_POST['comment_post_ID'] ) ? 'review' : 'comment',
 	] );
 	if ( ! empty( $_POST['rating'] ) ) { $GLOBALS['wp_comment_meta'][ $id ]['rating'] = (string) $_POST['rating']; }
 	return $c;

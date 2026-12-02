@@ -87,6 +87,8 @@ final class Rest {
 
 		// همان مسیر فرم دیدگاه وردپرس: ورود، فلود، تکراری، اسپم، تأیید مدیر
 		$_POST['rating'] = $parent ? '' : (string) $rating; // phpcs:ignore WordPress.Security.NonceVerification -- REST request; WooCommerce reads it.
+		// ووکامرس نوع «review» را از همین فیلد فرم می‌گذارد (update_comment_type)
+		$_POST['comment_post_ID'] = (string) $post->ID; // phpcs:ignore WordPress.Security.NonceVerification
 		if ( $open ) {
 			add_filter( 'pre_option_comment_registration', '__return_zero' );
 		}
@@ -105,7 +107,7 @@ final class Rest {
 			'url'             => '',
 			'comment'         => (string) $request->get_param( 'comment' ),
 		] ) );
-		unset( $_POST['rating'] );
+		unset( $_POST['rating'], $_POST['comment_post_ID'] );
 		remove_filter( 'pre_option_comment_registration', '__return_zero' );
 		remove_filter( 'pre_option_woocommerce_review_rating_verification_required', [ self::class, 'no' ] );
 

@@ -113,12 +113,19 @@ final class Store {
 	 *
 	 * @return array{comments:\WP_Comment[],total:int}
 	 */
+	/** نوع دیدگاه‌هایی که «نظر» حساب می‌شوند (بدون پینگ‌بک، یادداشت سفارش و…) */
+	public static function types( \WP_Post $post ): array {
+		return self::is_product( $post ) ? [ 'review', 'comment' ] : [ 'comment' ];
+	}
+
 	public static function query( \WP_Post $post, int $page, int $per_page, string $sort ): array {
 		$args = [
 			'post_id' => $post->ID,
 			'status'  => 'approve',
 			'parent'  => 0,
-			'type'    => self::is_product( $post ) ? 'review' : 'comment',
+			// محصول: مثل شمارش خود ووکامرس (review، comment و خالی)؛ دیدگاهی که مدیر
+			// از پیشخوان یا فرم معمولی ثبت کرده نوع comment دارد و نباید گم شود
+			'type__in' => self::types( $post ),
 			'number'  => $per_page,
 			'offset'  => max( 0, $page - 1 ) * $per_page,
 			'orderby' => 'comment_date_gmt',
@@ -134,7 +141,7 @@ final class Store {
 		}
 
 		$comments = get_comments( $args );
-		$total    = (int) get_comments( [ 'post_id' => $post->ID, 'status' => 'approve', 'parent' => 0, 'type' => $args['type'], 'count' => true ] );
+		$total    = (int) get_comments( [ 'post_id' => $post->ID, 'status' => 'approve', 'parent' => 0, 'type__in' => $args['type__in'], 'count' => true ] );
 
 		return [ 'comments' => is_array( $comments ) ? $comments : [], 'total' => $total ];
 	}
