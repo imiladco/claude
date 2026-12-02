@@ -114,17 +114,76 @@
 		} ).get();
 	}
 
+	/** ویجت‌های قیمتِ یک محصول (بر اساس شناسه) */
+	function widgetsForId( id ) {
+		return widgetsFor( $( '<form data-product_id="' + Number( id ) + '">' )[ 0 ] );
+	}
+
+	/** وضعیت مشترک محصول دارد؟ (آن‌وقت فقط از همان پیروی می‌شود) */
+	function hasState( id ) {
+		return !! ( window.tektoProduct && window.tektoProduct.get( id ) );
+	}
+
+	// وضعیت مشترک: هر تغییر گونه (از ویجت ویژگی‌ها، فرم ووکامرس یا نشانی)
+	document.addEventListener( 'tekto:product', function ( e ) {
+		var d = e.detail || {};
+		if ( ! d.state || d.changed.indexOf( 'variation' ) === -1 ) {
+			return;
+		}
+		var v = d.state.variation;
+		widgetsForId( d.state.id ).forEach( function ( widget ) {
+			if ( v && v.price !== null ) {
+				widget.show( { display_price: v.price, display_regular_price: v.regular, is_in_stock: v.in_stock } );
+			} else {
+				widget.reset();
+			}
+		} );
+	} );
+
+	// گونهٔ انتخاب‌شده از نشانی/پیش‌فرض، پیش از هر تعامل
+	document.addEventListener( 'tekto:product-ready', function ( e ) {
+		var store = e.detail && e.detail.store;
+		var v = store && store.variation;
+		if ( v && v.price !== null ) {
+			widgetsForId( store.data.id ).forEach( function ( widget ) {
+				widget.show( { display_price: v.price, display_regular_price: v.regular, is_in_stock: v.in_stock } );
+			} );
+		}
+	} );
+
+	// بدون وضعیت مشترک (قالب‌های قدیمی): مستقیم از فرم ووکامرس
 	$( document )
 		.on( 'found_variation', 'form.variations_form', function ( event, variation ) {
+			if ( hasState( $( this ).data( 'product_id' ) ) ) {
+				return;
+			}
 			widgetsFor( this ).forEach( function ( widget ) {
 				widget.show( variation );
 			} );
 		} )
 		.on( 'reset_data hide_variation', 'form.variations_form', function () {
+			if ( hasState( $( this ).data( 'product_id' ) ) ) {
+				return;
+			}
 			widgetsFor( this ).forEach( function ( widget ) {
 				widget.reset();
 			} );
 		} );
+
+	// وضعیت‌هایی که پیش از این اسکریپت آماده شده‌اند (ترتیب بارگذاری)
+	function initial() {
+		$( '.tk-price[data-tk-price]' ).each( function () {
+			var id = Number( $( this ).data( 'tkPrice' ).productId );
+			var store = window.tektoProduct && window.tektoProduct.get( id );
+			var v = store && store.variation;
+			if ( v && v.price !== null ) {
+				widgetsForId( id ).forEach( function ( widget ) {
+					widget.show( { display_price: v.price, display_regular_price: v.regular, is_in_stock: v.in_stock } );
+				} );
+			}
+		} );
+	}
+	$( initial );
 
 	// برای تست
 	window.tektoProductPrice = { formatNumber: formatNumber, digits: digits };

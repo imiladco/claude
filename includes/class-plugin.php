@@ -52,6 +52,7 @@ final class Plugin {
 
 		if ( Requirements::has( 'woocommerce' ) ) {
 			Products\Sale_Deadline::hook();
+			Products\Product_State::hook();
 			Suggest\Finder::hook();
 			Suggest\Box::hook();
 			Suggest\Meta_Box::hook();

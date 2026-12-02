@@ -44,6 +44,7 @@ final class Widgets_Manager {
 		Widgets\List_Toggles\List_Toggles::class     => [],
 		Widgets\List_Sort\List_Sort::class           => [],
 		Widgets\List_Mobile_Bar\List_Mobile_Bar::class => [],
+		Widgets\Product_Gallery\Product_Gallery::class => [ 'woocommerce' ],
 	];
 
 	public function hook(): void {

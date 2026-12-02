@@ -1,0 +1,388 @@
+/**
+ * «گالری محصول» (.tk-gl) — پیش‌فرض‌ها از طرح:
+ * دسکتاپ: تصویر بی‌کادر و سه بندانگشتی با کادر گرد، فلش‌ها دو طرفشان.
+ * موبایل: کارت با کادر گرد، فلش‌ها روی تصویر و نقطه‌های پویا زیرش.
+ */
+
+.tk-gl {
+	--tk-gl-ratio: 1;
+	--tk-gl-fit: contain;
+	--tk-gl-speed: 450ms;
+	--tk-gl-ease: cubic-bezier(.22, 1, .36, 1);
+	--tk-gl-arrow: 40px;
+	--tk-gl-arrow-icon: 24px;
+	--tk-gl-arrow-edge: 16px;
+	--tk-gl-arrow-off: #d6d0d7;
+	--tk-gl-thumb: 120px;
+	--tk-gl-tgap: 20px;
+	--tk-gl-tcount: 3;
+	--tk-gl-tspace: 24px;
+	--tk-gl-dot: 10px;
+	--tk-gl-dot-active-w: 10px;
+	--tk-gl-dot-c: #efedf0;
+	--tk-gl-dot-on: #ff491a;
+	--tk-gl-dots-bottom: 16px;
+	position: relative;
+	-webkit-user-select: none;
+	user-select: none;
+}
+
+/* ---------- تصویر اصلی ---------- */
+
+.tk-gl .tk-gl__stage {
+	position: relative;
+	box-sizing: border-box;
+	width: 100%;
+	margin-inline: auto;
+	overflow: hidden;
+	outline: none;
+	touch-action: pan-y;
+}
+
+.tk-gl .tk-gl__stage:focus-visible {
+	box-shadow: 0 0 0 3px rgba(255, 73, 26, .25);
+}
+
+.tk-gl .tk-gl__track {
+	display: flex;
+	transition: transform var(--tk-gl-speed) var(--tk-gl-ease);
+	will-change: transform;
+}
+
+.tk-gl.is-dragging .tk-gl__track,
+.tk-gl.is-instant .tk-gl__track {
+	transition: none;
+}
+
+.tk-gl .tk-gl__slide {
+	position: relative;
+	flex: 0 0 100%;
+	box-sizing: border-box;
+	aspect-ratio: var(--tk-gl-ratio);
+	margin: 0;
+	overflow: hidden;
+}
+
+.tk-gl .tk-gl__img {
+	display: block;
+	width: 100%;
+	height: 100%;
+	max-width: none;
+	object-fit: var(--tk-gl-fit);
+	pointer-events: none;
+	transition: opacity .35s;
+}
+
+/* تصویر گونه که جای تصویر اصلی می‌نشیند: محو و ظاهر */
+.tk-gl .tk-gl__img.is-swapping {
+	opacity: 0;
+}
+
+/* محو: همهٔ تصویرها روی هم */
+.tk-gl--fade .tk-gl__track {
+	display: grid;
+	transform: none !important;
+}
+
+.tk-gl--fade .tk-gl__slide {
+	grid-area: 1 / 1;
+	opacity: 0;
+	transition: opacity var(--tk-gl-speed) ease, visibility 0s linear var(--tk-gl-speed);
+	visibility: hidden;
+}
+
+.tk-gl--fade .tk-gl__slide.is-active {
+	opacity: 1;
+	transition: opacity var(--tk-gl-speed) ease, visibility 0s;
+	visibility: visible;
+}
+
+/* ---------- فلش‌ها ---------- */
+
+.tk-gl .tk-gl__arrow,
+.tk-gl .tk-gl__tarrow {
+	display: inline-flex;
+	flex: 0 0 auto;
+	align-items: center;
+	justify-content: center;
+	box-sizing: border-box;
+	width: var(--tk-gl-arrow);
+	height: var(--tk-gl-arrow);
+	margin: 0;
+	padding: 0;
+	border: 0 solid transparent;
+	border-radius: 50%;
+	background: transparent;
+	color: #0c090c;
+	font-size: var(--tk-gl-arrow-icon);
+	line-height: 1;
+	cursor: pointer;
+	transition: color .2s, background-color .2s, opacity .2s, transform .2s;
+	-webkit-tap-highlight-color: transparent;
+}
+
+.tk-gl .tk-gl__arrow:hover,
+.tk-gl .tk-gl__arrow:focus,
+.tk-gl .tk-gl__tarrow:hover,
+.tk-gl .tk-gl__tarrow:focus {
+	background: transparent;
+	color: #0c090c;
+}
+
+.tk-gl .tk-gl__arrow:active,
+.tk-gl .tk-gl__tarrow:active {
+	transform: scale(.88);
+}
+
+.tk-gl .tk-gl__arrow:focus-visible,
+.tk-gl .tk-gl__tarrow:focus-visible {
+	outline: 2px solid rgba(255, 73, 26, .5);
+	outline-offset: 2px;
+}
+
+.tk-gl .tk-gl__arrow[disabled],
+.tk-gl .tk-gl__tarrow[disabled] {
+	color: var(--tk-gl-arrow-off);
+	cursor: default;
+	transform: none;
+}
+
+.tk-gl .tk-gl__icon,
+.tk-gl .tk-gl__icon svg {
+	width: 1em;
+	height: 1em;
+}
+
+/* چپ‌به‌راست: جهت فلش‌ها برعکس */
+.tk-gl:dir(ltr) .tk-gl__icon {
+	transform: scaleX(-1);
+}
+
+.tk-gl .tk-gl__arrow {
+	position: absolute;
+	z-index: 2;
+	top: 50%;
+	display: none;
+	transform: translateY(-50%);
+}
+
+.tk-gl .tk-gl__arrow:active {
+	transform: translateY(-50%) scale(.88);
+}
+
+.tk-gl .tk-gl__arrow--prev {
+	inset-inline-start: var(--tk-gl-arrow-edge);
+}
+
+.tk-gl .tk-gl__arrow--next {
+	inset-inline-end: var(--tk-gl-arrow-edge);
+}
+
+/* ---------- نقطه‌ها (پویا: دورترها کوچک‌تر) ---------- */
+
+.tk-gl .tk-gl__dots {
+	position: absolute;
+	z-index: 2;
+	right: 0;
+	bottom: var(--tk-gl-dots-bottom);
+	left: 0;
+	display: none;
+	align-items: center;
+	justify-content: center;
+	gap: 4px;
+	pointer-events: none;
+}
+
+.tk-gl .tk-gl__dot {
+	flex: 0 0 auto;
+	box-sizing: border-box;
+	width: var(--tk-gl-dot);
+	height: var(--tk-gl-dot);
+	margin: 0;
+	padding: 0;
+	border: 0;
+	border-radius: 999px;
+	background: var(--tk-gl-dot-c);
+	cursor: pointer;
+	pointer-events: auto;
+	transition: transform .35s var(--tk-gl-ease), background-color .3s, width .35s var(--tk-gl-ease), opacity .3s, margin .35s var(--tk-gl-ease);
+}
+
+.tk-gl .tk-gl__dot.is-active {
+	width: var(--tk-gl-dot-active-w);
+	background: var(--tk-gl-dot-on);
+}
+
+.tk-gl.is-dynamic .tk-gl__dot[data-d="1"] { transform: scale(.85); }
+.tk-gl.is-dynamic .tk-gl__dot[data-d="2"] { transform: scale(.7); }
+.tk-gl.is-dynamic .tk-gl__dot[data-d="3"] { transform: scale(.55); }
+.tk-gl.is-dynamic .tk-gl__dot[data-d="4"] { transform: scale(.4); }
+.tk-gl.is-dynamic .tk-gl__dot[data-d="5"] {
+	width: 0;
+	margin-inline: -2px;
+	opacity: 0;
+	transform: scale(0);
+	pointer-events: none;
+}
+
+/* ---------- بندانگشتی‌ها ---------- */
+
+.tk-gl .tk-gl__thumbs {
+	display: none;
+	align-items: center;
+	justify-content: center;
+	gap: 24px;
+	margin-top: var(--tk-gl-tspace);
+}
+
+.tk-gl .tk-gl__tview {
+	flex: 0 1 auto;
+	width: calc(var(--tk-gl-tcount) * var(--tk-gl-thumb) + (var(--tk-gl-tcount) - 1) * var(--tk-gl-tgap));
+	max-width: 100%;
+	padding: 4px 0;
+	overflow: hidden;
+}
+
+.tk-gl .tk-gl__ttrack {
+	display: flex;
+	gap: var(--tk-gl-tgap);
+	transition: transform var(--tk-gl-speed) var(--tk-gl-ease);
+}
+
+.tk-gl .tk-gl__thumb {
+	flex: 0 0 var(--tk-gl-thumb);
+	box-sizing: border-box;
+	width: var(--tk-gl-thumb);
+	aspect-ratio: 1;
+	margin: 0;
+	padding: 8px;
+	overflow: hidden;
+	border: 1px solid #e7e4e7;
+	border-radius: 12px;
+	background: #fff;
+	cursor: pointer;
+	transition: border-color .25s, box-shadow .25s, transform .2s, background-color .25s;
+	-webkit-tap-highlight-color: transparent;
+}
+
+.tk-gl .tk-gl__thumb:hover,
+.tk-gl .tk-gl__thumb:focus {
+	border-color: #c9c2c9;
+	background: #fff;
+}
+
+.tk-gl .tk-gl__thumb.is-active {
+	border-color: #ff491a;
+}
+
+.tk-gl .tk-gl__thumb:active {
+	transform: scale(.96);
+}
+
+.tk-gl .tk-gl__thumb:focus-visible {
+	outline: 2px solid rgba(255, 73, 26, .5);
+	outline-offset: 2px;
+}
+
+.tk-gl .tk-gl__timg {
+	display: block;
+	width: 100%;
+	height: 100%;
+	object-fit: contain;
+	pointer-events: none;
+	transition: opacity .25s;
+}
+
+.tk-gl.is-single .tk-gl__thumbs,
+.tk-gl.is-single .tk-gl__dots,
+.tk-gl.is-single .tk-gl__arrow {
+	display: none !important;
+}
+
+/* ---------- کدام ناوبری در کدام دستگاه (کلاس‌های واکنش‌گرای المنتور) ---------- */
+
+.tk-gl-nav-thumbs .tk-gl .tk-gl__thumbs,
+.tk-gl-nav-both .tk-gl .tk-gl__thumbs { display: flex; }
+.tk-gl-nav-dots .tk-gl .tk-gl__dots,
+.tk-gl-nav-both .tk-gl .tk-gl__dots { display: flex; }
+.tk-gl-arrows-stage .tk-gl .tk-gl__arrow,
+.tk-gl-arrows-both .tk-gl .tk-gl__arrow { display: inline-flex; }
+.tk-gl-arrows-stage .tk-gl .tk-gl__tarrow,
+.tk-gl-arrows-none .tk-gl .tk-gl__tarrow { display: none; }
+
+@media (max-width: 1024px) {
+	.tk-gl-nav-tablet-thumbs .tk-gl .tk-gl__thumbs,
+	.tk-gl-nav-tablet-both .tk-gl .tk-gl__thumbs { display: flex; }
+	.tk-gl-nav-tablet-dots .tk-gl .tk-gl__thumbs,
+	.tk-gl-nav-tablet-none .tk-gl .tk-gl__thumbs { display: none; }
+	.tk-gl-nav-tablet-dots .tk-gl .tk-gl__dots,
+	.tk-gl-nav-tablet-both .tk-gl .tk-gl__dots { display: flex; }
+	.tk-gl-nav-tablet-thumbs .tk-gl .tk-gl__dots,
+	.tk-gl-nav-tablet-none .tk-gl .tk-gl__dots { display: none; }
+	.tk-gl-arrows-tablet-stage .tk-gl .tk-gl__arrow,
+	.tk-gl-arrows-tablet-both .tk-gl .tk-gl__arrow { display: inline-flex; }
+	.tk-gl-arrows-tablet-thumbs .tk-gl .tk-gl__arrow,
+	.tk-gl-arrows-tablet-none .tk-gl .tk-gl__arrow { display: none; }
+	.tk-gl-arrows-tablet-thumbs .tk-gl .tk-gl__tarrow,
+	.tk-gl-arrows-tablet-both .tk-gl .tk-gl__tarrow { display: inline-flex; }
+	.tk-gl-arrows-tablet-stage .tk-gl .tk-gl__tarrow,
+	.tk-gl-arrows-tablet-none .tk-gl .tk-gl__tarrow { display: none; }
+}
+
+@media (max-width: 767px) {
+	.tk-gl-nav-mobile-thumbs .tk-gl .tk-gl__thumbs,
+	.tk-gl-nav-mobile-both .tk-gl .tk-gl__thumbs { display: flex; }
+	.tk-gl-nav-mobile-dots .tk-gl .tk-gl__thumbs,
+	.tk-gl-nav-mobile-none .tk-gl .tk-gl__thumbs { display: none; }
+	.tk-gl-nav-mobile-dots .tk-gl .tk-gl__dots,
+	.tk-gl-nav-mobile-both .tk-gl .tk-gl__dots { display: flex; }
+	.tk-gl-nav-mobile-thumbs .tk-gl .tk-gl__dots,
+	.tk-gl-nav-mobile-none .tk-gl .tk-gl__dots { display: none; }
+	.tk-gl-arrows-mobile-stage .tk-gl .tk-gl__arrow,
+	.tk-gl-arrows-mobile-both .tk-gl .tk-gl__arrow { display: inline-flex; }
+	.tk-gl-arrows-mobile-thumbs .tk-gl .tk-gl__arrow,
+	.tk-gl-arrows-mobile-none .tk-gl .tk-gl__arrow { display: none; }
+	.tk-gl-arrows-mobile-thumbs .tk-gl .tk-gl__tarrow,
+	.tk-gl-arrows-mobile-both .tk-gl .tk-gl__tarrow { display: inline-flex; }
+	.tk-gl-arrows-mobile-stage .tk-gl .tk-gl__tarrow,
+	.tk-gl-arrows-mobile-none .tk-gl .tk-gl__tarrow { display: none; }
+
+	/* طرح موبایل: کارت با کادر گرد؛ نقطه‌ها داخل کارت پایین */
+	.tk-gl .tk-gl__stage {
+		border: 1px solid #e7e4e7;
+		border-radius: 16px;
+		background: #fff;
+	}
+	.tk-gl {
+		--tk-gl-arrow-edge: 8px;
+		--tk-gl-thumb: 72px;
+		--tk-gl-tgap: 10px;
+	}
+}
+
+/* فلش روی تصویر فقط با هاور (دستگاه‌های دارای موس) */
+@media (hover: hover) {
+	.tk-gl-hover-yes .tk-gl .tk-gl__arrow {
+		opacity: 0;
+	}
+	.tk-gl-hover-yes .tk-gl .tk-gl__stage:hover .tk-gl__arrow,
+	.tk-gl-hover-yes .tk-gl .tk-gl__stage:focus-within .tk-gl__arrow {
+		opacity: 1;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.tk-gl .tk-gl__track,
+	.tk-gl .tk-gl__ttrack {
+		transition-duration: 1ms;
+	}
+}
+
+/* حلقهٔ فوکوس قالب با لمس/کلیک نه؛ فقط کیبورد (:focus-visible بالاتر) */
+.tk-gl .tk-gl__arrow:focus:not(:focus-visible),
+.tk-gl .tk-gl__tarrow:focus:not(:focus-visible),
+.tk-gl .tk-gl__thumb:focus:not(:focus-visible),
+.tk-gl .tk-gl__dot:focus:not(:focus-visible) {
+	outline: none;
+	box-shadow: none;
+}

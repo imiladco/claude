@@ -39,11 +39,11 @@ class Product_Price extends Widget_Base {
 	}
 
 	public function get_style_depends(): array {
-		return [ 'tekto-product-price' ];
+		return [ 'tekto-product-state', 'tekto-product-price' ];
 	}
 
 	public function get_script_depends(): array {
-		return [ 'tekto-product-price' ];
+		return [ 'tekto-product-state', 'tekto-product-price' ];
 	}
 
 	protected function register_controls(): void {
@@ -87,5 +87,10 @@ class Product_Price extends Widget_Base {
 		}
 
 		echo ( new Renderer( $config ) )->render( $price, $product_id ); // phpcs:ignore WordPress.Security.EscapeOutput -- Renderer escapes every value.
+
+		// وضعیت مشترک محصول (هماهنگی با ویژگی‌ها، سبد، تایمر و تصویر)؛ فقط صفحهٔ همان محصول
+		if ( $product && $config->live_variation && \Tekto_Core\Products\Product_State::is_page_product( $product_id, $this->is_edit_mode() ) ) {
+			echo \Tekto_Core\Products\Product_State::script( $product ); // phpcs:ignore WordPress.Security.EscapeOutput -- JSON with hex-escaped tags.
+		}
 	}
 }

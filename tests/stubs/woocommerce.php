@@ -14,6 +14,15 @@ class WC_Product {
 	public $visible   = true;
 	public $purchasable = true;
 	public $children  = [];
+	/** محصول متغیر: [ 'pa_color' => [ 'red', 'blue' ] ]؛ گونه: [ 'pa_color' => 'red' ] */
+	public $attrs     = [];
+	public $defaults  = [];
+	public $name      = '';
+	public $stock_qty = null;
+	public $max_qty   = -1;
+	public $image_id  = 0;
+	public $backorders = false;
+	public $gallery   = [];
 
 	public function __construct( int $id, array $props = [] ) {
 		$this->id = $id;
@@ -53,6 +62,16 @@ class WC_Product {
 	public function add_to_cart_url() { return 'simple' === $this->type ? '?add-to-cart=' . $this->id : $this->get_permalink(); }
 	public function add_to_cart_text() { return 'simple' === $this->type ? 'افزودن به سبد' : 'انتخاب گزینه‌ها'; }
 	public function add_to_cart_description() { return 'افزودن «محصول ' . $this->id . '» به سبد'; }
+	public function get_variation_attributes() { return $this->attrs; }
+	public function get_attributes() { return $this->attrs; }
+	public function get_default_attributes() { return $this->defaults; }
+	public function get_name() { return '' !== $this->name ? $this->name : 'محصول ' . $this->id; }
+	public function get_stock_quantity() { return $this->stock_qty; }
+	public function get_max_purchase_quantity() { return $this->max_qty; }
+	public function get_min_purchase_quantity() { return 1; }
+	public function get_image_id() { return $this->image_id; }
+	public function get_gallery_image_ids() { return $this->gallery; }
+	public function backorders_allowed() { return $this->backorders; }
 	public function supports( $feature ) { return 'ajax_add_to_cart' === $feature && 'simple' === $this->type; }
 
 	/** همان رفتار ووکامرس: کمینه/بیشینه روی گزینه‌های قابل‌نمایش، با مالیات */
@@ -113,3 +132,9 @@ function jet_engine() {
 	}
 	return $engine;
 }
+
+function wc_attribute_label( $name, $product = null ) { return $GLOBALS['wc_attr_labels'][ $name ] ?? $name; }
+function taxonomy_is_product_attribute( $tax ) { return 0 === strpos( (string) $tax, 'pa_' ); }
+function wp_get_attachment_image_src( $id, $size = 'thumbnail' ) { return $id ? [ 'https://shop.test/img-' . $id . '-' . $size . '.jpg', 800, 800 ] : false; }
+function wp_get_attachment_image_srcset( $id, $size = 'medium' ) { return $id ? 'https://shop.test/img-' . $id . '-medium.jpg 300w' : false; }
+function wc_placeholder_img_src( $size = 'woocommerce_thumbnail' ) { return 'https://shop.test/placeholder.png'; }
