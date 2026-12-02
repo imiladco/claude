@@ -1,0 +1,133 @@
+/**
+ * «برند محصول» (.tk-pb) — پیش‌فرض‌ها از طرح: لوگو در کادر گرد با حاشیهٔ
+ * روشن، «برند اشنایدر الکتریک ‹ سیم افشان» خاکستری. موبایل: بی‌لوگو.
+ */
+
+.tk-pb {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: flex-start;
+	column-gap: 18px;
+	row-gap: 8px;
+}
+
+.tk-pb .tk-pb__logo {
+	display: inline-flex;
+	flex: 0 0 auto;
+	align-items: center;
+	justify-content: center;
+	box-sizing: border-box;
+	width: 90px;
+	height: 42px;
+	padding: 6px 12px;
+	overflow: hidden;
+	border: 1px solid #e7e4e7;
+	border-radius: 10px;
+	background: #fff;
+	transition: border-color .25s, box-shadow .25s, transform .2s;
+}
+
+a.tk-pb__logo:hover {
+	border-color: #c9c2c9;
+	box-shadow: 0 6px 16px -10px rgba(12, 9, 12, .25);
+}
+
+a.tk-pb__logo:active {
+	transform: scale(.97);
+}
+
+.tk-pb .tk-pb__img {
+	display: block;
+	width: 100%;
+	height: 100%;
+	max-width: none;
+	object-fit: contain;
+	transition: filter .3s, opacity .3s;
+}
+
+.tk-pb-gray-yes .tk-pb .tk-pb__img {
+	filter: grayscale(1);
+	opacity: .75;
+}
+
+.tk-pb-gray-yes .tk-pb .tk-pb__logo:hover .tk-pb__img {
+	filter: none;
+	opacity: 1;
+}
+
+.tk-pb .tk-pb__sample {
+	color: #b9b0ba;
+	font-size: 12px;
+}
+
+.tk-pb .tk-pb__trail {
+	display: inline-flex;
+	flex-wrap: wrap;
+	align-items: center;
+	column-gap: 14px;
+	row-gap: 4px;
+	min-width: 0;
+	color: #79697b;
+	font-size: 17px;
+	line-height: 1.6;
+}
+
+.tk-pb .tk-pb__brand,
+.tk-pb .tk-pb__cat {
+	position: relative;
+	color: #79697b;
+	text-decoration: none;
+	transition: color .2s;
+}
+
+.tk-pb a.tk-pb__brand:hover,
+.tk-pb a.tk-pb__cat:hover {
+	color: #0c090c;
+}
+
+/* خط زیر لینک: از راست کشیده می‌شود */
+.tk-pb-underline-yes .tk-pb a.tk-pb__brand::after,
+.tk-pb-underline-yes .tk-pb a.tk-pb__cat::after {
+	content: "";
+	position: absolute;
+	right: 0;
+	bottom: -1px;
+	left: 0;
+	height: 1px;
+	background: currentColor;
+	transform: scaleX(0);
+	transform-origin: right;
+	transition: transform .3s cubic-bezier(.22, 1, .36, 1);
+}
+
+.tk-pb-underline-yes .tk-pb a.tk-pb__brand:hover::after,
+.tk-pb-underline-yes .tk-pb a.tk-pb__cat:hover::after {
+	transform: scaleX(1);
+}
+
+.tk-pb .tk-pb__sep {
+	display: inline-flex;
+	color: #79697b;
+	font-size: 18px;
+	line-height: 1;
+}
+
+.tk-pb .tk-pb__sep svg {
+	width: 1em;
+	height: 1em;
+}
+
+.tk-pb:dir(ltr) .tk-pb__sep svg {
+	transform: scaleX(-1);
+}
+
+@media (max-width: 767px) {
+	.tk-pb .tk-pb__logo {
+		display: none;
+	}
+	.tk-pb .tk-pb__trail {
+		font-size: 15px;
+		column-gap: 10px;
+	}
+}

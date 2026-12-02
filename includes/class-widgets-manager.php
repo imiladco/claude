@@ -47,6 +47,7 @@ final class Widgets_Manager {
 		Widgets\Product_Gallery\Product_Gallery::class => [ 'woocommerce' ],
 		Widgets\Product_Timer\Product_Timer::class => [ 'woocommerce' ],
 		Widgets\Product_Specs\Product_Specs::class => [ 'woocommerce' ],
+		Widgets\Product_Brand\Product_Brand::class => [ 'woocommerce' ],
 	];
 
 	public function hook(): void {

@@ -44,6 +44,7 @@ final class Assets {
 		'tekto-product-gallery' => 'assets/css/widgets/product-gallery.css',
 		'tekto-product-timer'  => 'assets/css/widgets/product-timer.css',
 		'tekto-product-specs'  => 'assets/css/widgets/product-specs.css',
+		'tekto-product-brand'  => 'assets/css/widgets/product-brand.css',
 	];
 
 	/** هندل => [مسیر نسبی, وابستگی‌ها] */

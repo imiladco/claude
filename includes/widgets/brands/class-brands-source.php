@@ -102,7 +102,7 @@ final class Brands_Source {
 		return $items;
 	}
 
-	private static function image_id( string $taxonomy, int $term_id ): int {
+	public static function image_id( string $taxonomy, int $term_id ): int {
 		foreach ( self::TAXONOMIES[ $taxonomy ] ?? [ 'thumbnail_id' ] as $key ) {
 			$id = absint( get_term_meta( $term_id, $key, true ) );
 			if ( $id ) {
