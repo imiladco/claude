@@ -73,6 +73,7 @@
 
 .tk-pc .tk-price__current {
 	flex-wrap: nowrap;
+	margin-inline-start: auto; /* بی‌تخفیف هم قیمت سمت چپ بماند (طرح) */
 	gap: 6px;
 	white-space: nowrap;
 }
