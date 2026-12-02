@@ -133,7 +133,7 @@ final class Renderer {
 		$open  = 'closed' !== $c->state || $v['filtered'];
 		$group = 'tk-pf__group' . ( $open ? ' is-open' : '' ) . ( 'closed_mobile' === $c->state && ! $v['filtered'] ? ' is-closed-mobile' : '' ) . ( $c->collapsible ? '' : ' is-static' );
 
-		$html  = '<form class="tk-pf tk-pr tk-pf--apply-' . esc_attr( $c->apply ) . '" method="get" action="' . esc_url( strtok( (string) get_pagenum_link( 1, false ), '?' ) ) . '" data-tk-pr="' . esc_attr( (string) wp_json_encode( $data ) ) . '" data-tk-sync="' . esc_attr( $c->key() ) . '">';
+		$html  = '<form class="tk-pf tk-pr tk-pf--apply-' . esc_attr( $c->apply ) . '" method="get" action="' . esc_url( strtok( (string) get_pagenum_link( 1, false ), '?' ) ) . '" data-tk-pr="' . esc_attr( (string) wp_json_encode( $data ) ) . '"' . ( $c->embedded ? ' data-tk-embedded' : ' data-tk-sync="' . esc_attr( $c->key() ) . '"' ) . '>';
 		$html .= '<section class="' . esc_attr( $group ) . '" data-key="price">';
 		if ( $c->show_title ) {
 			$title = '<span class="tk-pf__title" id="' . esc_attr( $id ) . '-title">' . esc_html( $c->title ) . '</span>';

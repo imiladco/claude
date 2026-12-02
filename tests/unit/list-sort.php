@@ -64,7 +64,7 @@ test( 'list sort markup: like the design, accessible listbox, links work without
 	$GLOBALS['wp_pagenum_base'] = 'https://shop.test/shop/';
 	$_GET = [ 'orderby' => 'price', 'pf_stock' => '1' ];
 	$html = so_render();
-	T::contains( '<div class="tk-so tk-so--dropdown has-check" data-tk-so=', $html );
+	T::contains( '<div class="tk-so tk-so--dropdown tk-so--m-sheet tk-so--marker-auto has-check" data-tk-so=', $html );
 	T::contains( 'data-tk-sync="archive" data-tk-sync-replace', $html );
 	T::contains( '<button type="button" class="tk-so__trigger" aria-haspopup="listbox" aria-expanded="false" aria-controls="tk-so-w123-panel"><span class="tk-icon tk-so__icon is-design" aria-hidden="true">', $html );
 	T::contains( 'class="tk-sort-up"', $html );

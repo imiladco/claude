@@ -71,7 +71,13 @@ class List_Sort extends Widget_Base {
 			'options' => [ Icons::DESIGN => esc_html__( 'طرح تکتو (↑↓ متحرک)', 'tekto-core' ), Icons::CUSTOM => esc_html__( 'دلخواه', 'tekto-core' ), Icons::NONE => esc_html__( 'بدون آیکون', 'tekto-core' ) ],
 		] );
 		$this->add_control( 'icon', [ 'label' => esc_html__( 'انتخاب آیکون', 'tekto-core' ), 'type' => Controls_Manager::ICONS, 'skin' => 'inline', 'label_block' => false, 'condition' => [ 'icon_type' => Icons::CUSTOM ] ] );
-		$this->add_control( 'show_check', [ 'label' => esc_html__( 'تیک کنار گزینهٔ فعال', 'tekto-core' ), 'type' => Controls_Manager::SWITCHER, 'default' => 'yes' ] );
+		$this->add_control( 'marker', [
+			'label'   => esc_html__( 'نشانهٔ گزینهٔ فعال', 'tekto-core' ),
+			'type'    => Controls_Manager::SELECT,
+			'default' => 'auto',
+			'options' => [ 'auto' => esc_html__( 'خودکار: کشویی تیک، پنل موبایل دایره (طرح)', 'tekto-core' ), 'check' => esc_html__( 'تیک', 'tekto-core' ), 'radio' => esc_html__( 'دایره (رادیو)', 'tekto-core' ) ],
+		] );
+		$this->add_control( 'show_check', [ 'label' => esc_html__( 'نمایش نشانه', 'tekto-core' ), 'type' => Controls_Manager::SWITCHER, 'default' => 'yes' ] );
 
 		$r = new Repeater();
 		$r->add_control( 'sort', [ 'label' => esc_html__( 'ترتیب', 'tekto-core' ), 'type' => Controls_Manager::SELECT, 'default' => 'date', 'options' => array_diff_key( Config::names(), [ 'relevance' => 1 ] ) ] );

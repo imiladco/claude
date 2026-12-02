@@ -474,6 +474,131 @@
 	font-size: 16px;
 }
 
+/*
+ * پنل پایین صفحه حتی بسته هم fixed و زیر صفحه است؛ وگرنه پنلِ پنهانِ کنار
+ * دکمه (مثلاً دکمهٔ لبهٔ چپ صفحه) از صفحه بیرون می‌زد و صفحهٔ موبایل
+ * عریض و کوچک‌نمایی می‌شد.
+ */
+.tk-so--m-always .tk-so__panel {
+	position: fixed;
+	top: auto;
+	right: 0;
+	bottom: 0;
+	left: 0;
+	width: auto;
+	transform: translateY(105%);
+}
+
+@media (max-width: 767px) {
+	.tk-so--m-sheet .tk-so__panel {
+		position: fixed;
+		top: auto;
+		right: 0;
+		bottom: 0;
+		left: 0;
+		width: auto;
+		transform: translateY(105%);
+	}
+}
+
+/* ---------- پنل پایین صفحه مطابق طرح: دکمهٔ ✕ مربعی، خط‌چین زیر عنوان ---------- */
+
+.tk-so.is-sheet .tk-so__grab {
+	display: none;
+}
+
+.tk-so.is-sheet .tk-so__head {
+	margin: 0 0 8px;
+	padding: 20px 0 18px;
+	border-bottom: 1px dashed #e7e4e7;
+}
+
+.tk-so.is-sheet .tk-so__close {
+	width: 40px;
+	height: 40px;
+	border: 1px solid #e7e4e7;
+	border-radius: 8px;
+	background: #fff;
+	color: #0c090c;
+	font-size: 20px;
+	transition: background-color .2s, transform .15s;
+}
+
+.tk-so.is-sheet .tk-so__close:active {
+	transform: scale(.92);
+}
+
+.tk-so.is-sheet .tk-so__option {
+	justify-content: flex-start;
+	padding: 12px 0;
+	color: var(--tk-so-sheet-c, #a79aa9);
+	font-size: 16px;
+}
+
+.tk-so.is-sheet .tk-so__option.is-active {
+	background: transparent;
+	color: var(--tk-so-opt-active-c);
+	font-weight: 600;
+}
+
+.tk-so.is-sheet .tk-so__glide {
+	display: none; /* طرح: پنل موبایل بدون هایلایت؛ دایره و رنگ نشانه‌اند */
+}
+
+.tk-so.is-sheet .tk-so__option.is-hover:not(.is-active) {
+	color: #3d343e;
+}
+
+/* نشانه: دایره (رادیو) یا تیک */
+.tk-so .tk-so__radio {
+	position: relative;
+	display: none;
+	flex: 0 0 auto;
+	order: -1;
+	box-sizing: border-box;
+	width: 20px;
+	height: 20px;
+	border: 1.5px solid #e2dee3;
+	border-radius: 50%;
+	transition: border-color .25s;
+}
+
+.tk-so .tk-so__radio::after {
+	content: "";
+	position: absolute;
+	inset: 3px;
+	border-radius: 50%;
+	background: var(--tk-so-check);
+	transform: scale(0);
+	transition: transform .35s var(--tk-so-spring);
+}
+
+.tk-so .tk-so__option.is-active .tk-so__radio {
+	border-color: var(--tk-so-check);
+}
+
+.tk-so .tk-so__option.is-active .tk-so__radio::after {
+	transform: scale(1);
+}
+
+.tk-so--marker-radio .tk-so__radio,
+.tk-so--marker-auto.is-sheet .tk-so__radio {
+	display: block;
+}
+
+.tk-so--marker-radio .tk-so__check,
+.tk-so--marker-auto.is-sheet .tk-so__check {
+	display: none;
+}
+
+.tk-so--marker-radio .tk-so__option {
+	justify-content: flex-start;
+}
+
+.tk-so:not(.has-check) .tk-so__radio {
+	display: none;
+}
+
 /* بدون جاوااسکریپت: پنل با فوکوس داخل باز می‌شود و لینک‌ها کار می‌کنند */
 .tk-so:not(.is-js) .tk-so__anchor:focus-within .tk-so__panel {
 	opacity: 1;

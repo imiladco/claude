@@ -40,6 +40,7 @@ final class Assets {
 		'tekto-price-filter'   => 'assets/css/widgets/price-filter.css',
 		'tekto-list-toggles'   => 'assets/css/widgets/list-toggles.css',
 		'tekto-list-sort'      => 'assets/css/widgets/list-sort.css',
+		'tekto-list-mobile-bar' => 'assets/css/widgets/list-mobile-bar.css',
 	];
 
 	/** هندل => [مسیر نسبی, وابستگی‌ها] */
@@ -62,6 +63,7 @@ final class Assets {
 		'tekto-price-filter'   => [ 'assets/js/widgets/price-filter.js', [ 'tekto-loop' ] ],
 		'tekto-list-toggles'   => [ 'assets/js/widgets/list-toggles.js', [ 'tekto-loop' ] ],
 		'tekto-list-sort'      => [ 'assets/js/widgets/list-sort.js', [ 'tekto-loop' ] ],
+		'tekto-list-mobile-bar' => [ 'assets/js/widgets/list-mobile-bar.js', [ 'tekto-loop', 'tekto-product-filter', 'tekto-price-filter', 'tekto-list-sort' ] ],
 	];
 
 	public function hook(): void {

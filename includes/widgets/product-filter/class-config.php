@@ -36,6 +36,9 @@ final class Config {
 	public $less_text = '';
 	public $search_placeholder = '';
 
+	/** داخل ویجت دیگر (نوار موبایل): همگام‌سازی و ارسال با ویجت میزبان */
+	public $embedded = false;
+
 	/** @var array<int,array> گروه‌های فعال */
 	public $groups = [];
 

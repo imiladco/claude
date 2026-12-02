@@ -18,7 +18,9 @@ final class List_Sort {
 
 	public const PARAM = 'orderby';
 	public const VAR   = 'tk_sort';
-	public const SORTS = [ 'menu_order', 'popularity', 'rating', 'date', 'price', 'price-desc', 'title' ];
+	public const SORTS = [ 'menu_order', 'popularity', 'rating', 'date', 'price', 'price-desc', 'title', 'sale', 'views' ];
+	/** ترتیب‌هایی که خودِ ووکامرس روی کوئری اصلی اعمال می‌کند */
+	public const NATIVE = [ 'menu_order', 'popularity', 'rating', 'date', 'price', 'price-desc', 'title' ];
 
 	public static function hook(): void {
 		add_filter( 'posts_clauses', [ self::class, 'clauses' ], 30, 2 );
@@ -59,7 +61,7 @@ final class List_Sort {
 		if ( '' === $sort || ! in_array( $sort, self::SORTS, true ) || ! isset( $wpdb ) ) {
 			return $clauses;
 		}
-		if ( method_exists( $query, 'is_main_query' ) && $query->is_main_query() && 'product_query' === $query->get( 'wc_query' ) ) {
+		if ( in_array( $sort, self::NATIVE, true ) && method_exists( $query, 'is_main_query' ) && $query->is_main_query() && 'product_query' === $query->get( 'wc_query' ) ) {
 			return $clauses; // ووکامرس خودش
 		}
 		$p      = $wpdb->posts;
@@ -88,6 +90,18 @@ final class List_Sort {
 				break;
 			case 'date':
 				$clauses['orderby'] = "{$p}.post_date DESC, {$p}.ID DESC";
+				break;
+			case 'sale':
+				// تخفیف‌دارها اول (فهرست کش‌شدهٔ ووکامرس)، بعد جدیدترین
+				$ids                = array_values( array_filter( array_map( 'intval', List_Flags::on_sale() ) ) );
+				$clauses['orderby'] = ( $ids ? "{$p}.ID IN (" . implode( ',', $ids ) . ') DESC, ' : '' ) . "{$p}.post_date DESC, {$p}.ID DESC";
+				break;
+			case 'views':
+				// بازدید از متای افزونهٔ آمار (WP-PostViews و بسیاری از قالب‌ها: views)؛ هم‌امتیازها با پرفروش‌ترین
+				$key                = (string) apply_filters( 'tekto/list_sort/views_meta_key', 'views' );
+				$clauses            = $lookup( $clauses );
+				$clauses['join']   .= $wpdb->prepare( " LEFT JOIN {$wpdb->postmeta} tk_views ON {$p}.ID = tk_views.post_id AND tk_views.meta_key = %s ", $key );
+				$clauses['orderby'] = "CAST(tk_views.meta_value AS UNSIGNED) DESC, tk_sort_lookup.total_sales DESC, {$p}.ID DESC";
 				break;
 			case 'title':
 				$clauses['orderby'] = "{$p}.post_title ASC, {$p}.ID ASC";

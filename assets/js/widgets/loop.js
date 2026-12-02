@@ -539,5 +539,5 @@
 		return u.toString();
 	}
 
-	window.tektoLoop = { load: load, gridFor: gridFor, url: listUrl };
+	window.tektoLoop = { load: load, gridFor: gridFor, url: listUrl, fetch: fetchPage };
 }() );

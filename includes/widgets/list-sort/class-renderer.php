@@ -22,12 +22,13 @@ final class Renderer {
 	public static function render( Config $c, string $uid, string $icon, string $check, string $close ): string {
 		$id   = 'tk-so-' . $uid;
 		$data = [ 'query' => $c->key(), 'target' => $c->target, 'mobile' => $c->mobile, 'uid' => $uid ];
-		$html = '<div class="tk-so tk-so--' . esc_attr( $c->mode ) . ( $c->show_check ? ' has-check' : '' ) . '" data-tk-so="' . esc_attr( (string) wp_json_encode( $data ) ) . '" data-tk-sync="' . esc_attr( $c->key() ) . '" data-tk-sync-replace>';
+		$html = '<div class="tk-so tk-so--' . esc_attr( $c->mode ) . ' tk-so--m-' . esc_attr( $c->mobile ) . ' tk-so--marker-' . esc_attr( $c->marker ) . ( $c->show_check ? ' has-check' : '' ) . '" data-tk-so="' . esc_attr( (string) wp_json_encode( $data ) ) . '"' . ( $c->embedded ? ' data-tk-embedded' : ' data-tk-sync="' . esc_attr( $c->key() ) . '" data-tk-sync-replace' ) . '>';
 
 		$list = '<ul class="tk-so__list" id="' . esc_attr( $id ) . '-list" role="listbox" aria-label="' . esc_attr( $c->sheet_title ) . '" tabindex="-1">';
 		foreach ( $c->options as $i => $o ) {
 			$list .= '<li class="tk-so__option' . ( $o['active'] ? ' is-active' : '' ) . '" id="' . esc_attr( $id . '-' . $o['sort'] ) . '" role="option" aria-selected="' . ( $o['active'] ? 'true' : 'false' ) . '" data-sort="' . esc_attr( $o['sort'] ) . '" style="--i:' . (int) $i . '">'
 				. '<a class="tk-so__link" href="' . esc_url( Config::url( $o['sort'] ) ) . '" tabindex="-1" rel="nofollow">' . esc_html( $o['label'] ) . '</a>'
+				. '<span class="tk-so__radio" aria-hidden="true"></span>'
 				. ( $c->show_check ? '<span class="tk-so__check" aria-hidden="true">' . $check . '</span>' : '' )
 				. '</li>';
 		}

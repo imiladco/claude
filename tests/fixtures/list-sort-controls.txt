@@ -5,6 +5,7 @@ label
 sheet_title
 icon_type
 icon
+marker
 show_check
 sorts
 relevance_label

@@ -1,0 +1,566 @@
+/**
+ * «نوار فیلتر و ترتیب موبایل» (.tk-mb) — پیش‌فرض‌ها از طرح:
+ * دو دکمهٔ سفید با حاشیه (فیلتر ها راست، ترتیب چپ)، پنل‌های پایین صفحه با
+ * ✕ مربعی، خط‌چین زیر عنوان، ردیف‌ها و دکمه‌های «حذف / نمایش N کالا».
+ *
+ * پنل هر بخش روی پنل اصلی می‌آید و پنل اصلی کمی عقب می‌رود (پشته).
+ */
+
+.tk-mb {
+	--tk-mb-accent: #ff491a;
+	--tk-mb-border: #e7e4e7;
+	--tk-mb-sheet-bg: #fff;
+	--tk-mb-backdrop: rgba(12, 9, 12, .42);
+	--tk-mb-sheet-r: 20px;
+	--tk-mb-divider: #e7e4e7;
+	--tk-mb-row-h: 52px;
+	--tk-mb-dur: 380ms;
+	--tk-mb-ease: cubic-bezier(.22, 1, .36, 1);
+	--tk-mb-spring: cubic-bezier(.34, 1.56, .64, 1);
+}
+
+/* فقط موبایل / تبلت (ویرایشگر همیشه) */
+@media (min-width: 768px) {
+	.tk-mb.tk-mb--on-mobile {
+		display: none;
+	}
+}
+
+@media (min-width: 1025px) {
+	.tk-mb.tk-mb--on-tablet {
+		display: none;
+	}
+}
+
+.elementor-editor-active .tk-mb.tk-mb--on-mobile,
+.elementor-editor-active .tk-mb.tk-mb--on-tablet {
+	display: block;
+}
+
+/* ---------- نوار ---------- */
+
+.tk-mb .tk-mb__bar {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+}
+
+.tk-mb-layout-fill .tk-mb .tk-mb__bar > * {
+	flex: 1 1 0;
+}
+
+.tk-mb-layout-fill .tk-mb .tk-so__anchor,
+.tk-mb-layout-fill .tk-mb .tk-so__trigger {
+	width: 100%;
+	justify-content: center;
+}
+
+.tk-mb-layout-start .tk-mb .tk-mb__bar {
+	justify-content: flex-start;
+}
+
+.tk-mb .tk-mb__btn,
+.tk-mb .tk-so__trigger {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 8px;
+	box-sizing: border-box;
+	min-height: 44px;
+	margin: 0;
+	padding: 0 16px;
+	border: 1px solid var(--tk-mb-border);
+	border-radius: 11px;
+	background: #fff;
+	color: #0c090c;
+	font: inherit;
+	font-size: 16px;
+	font-weight: 400;
+	line-height: 1.4;
+	white-space: nowrap;
+	cursor: pointer;
+	transition: transform .15s, border-color .2s, background-color .2s, box-shadow .2s;
+	-webkit-tap-highlight-color: transparent;
+}
+
+.tk-mb .tk-mb__btn:hover,
+.tk-mb .tk-mb__btn:focus {
+	background: #fff;
+	color: #0c090c;
+}
+
+.tk-mb .tk-mb__btn:active,
+.tk-mb .tk-so__trigger:active {
+	transform: scale(.97);
+}
+
+.tk-mb .tk-mb__btn:focus-visible,
+.tk-mb .tk-so__trigger:focus-visible {
+	outline: none;
+	box-shadow: 0 0 0 3px rgba(255, 73, 26, .2);
+}
+
+.tk-mb .tk-so.is-open .tk-so__trigger {
+	box-shadow: none;
+}
+
+.tk-mb .tk-mb__icon,
+.tk-mb .tk-so__icon {
+	display: inline-flex;
+	color: #79697b;
+	font-size: 20px;
+}
+
+.tk-mb .tk-mb__icon svg {
+	width: 1em;
+	height: 1em;
+}
+
+.tk-mb .tk-so__value {
+	margin: 0;
+	color: inherit;
+	font-size: inherit;
+	font-weight: inherit;
+}
+
+/* آیکون فیلتر: دستگیره‌ها هنگام باز شدن جابه‌جا می‌شوند */
+.tk-mb .tk-mb__icon.is-design circle,
+.tk-mb .tk-mb__icon.is-design path {
+	transition: transform .45s var(--tk-mb-spring);
+}
+
+.tk-mb.is-open .tk-mb__icon.is-design path:nth-child(1),
+.tk-mb .tk-mb__btn--filters:active .tk-mb__icon.is-design path:nth-child(1) {
+	transform: translateX(-4px);
+}
+
+.tk-mb.is-open .tk-mb__icon.is-design path:nth-child(4),
+.tk-mb .tk-mb__btn--filters:active .tk-mb__icon.is-design path:nth-child(4) {
+	transform: translateX(5px);
+}
+
+.tk-mb.is-open .tk-mb__icon.is-design path:nth-child(7),
+.tk-mb .tk-mb__btn--filters:active .tk-mb__icon.is-design path:nth-child(7) {
+	transform: translateX(-3px);
+}
+
+/* آیکون ترتیب ↓≡: فلش هنگام باز شدن پایین می‌رود و خط‌ها کوتاه/بلند می‌شوند */
+.tk-mb .tk-so__icon.is-design .tk-sort-lines path {
+	transform-origin: right center;
+	transform-box: fill-box;
+	transition: transform .4s var(--tk-mb-spring);
+}
+
+.tk-mb .tk-so.is-open .tk-so__icon.is-design .tk-sort-down {
+	transform: translateY(2px);
+}
+
+.tk-mb .tk-so.is-open .tk-so__icon.is-design .tk-sort-lines path:nth-child(1) {
+	transform: scaleX(.4);
+}
+
+.tk-mb .tk-so.is-open .tk-so__icon.is-design .tk-sort-lines path:nth-child(3) {
+	transform: scaleX(2.5);
+}
+
+.tk-mb .tk-so.is-sorting .tk-so__icon.is-design .tk-sort-down {
+	animation: tk-mb-drop .6s var(--tk-mb-ease);
+}
+
+@keyframes tk-mb-drop {
+	40% { transform: translateY(5px); opacity: 0; }
+	41% { transform: translateY(-6px); opacity: 0; }
+	100% { transform: none; opacity: 1; }
+}
+
+.tk-mb .tk-mb__badge {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-width: 20px;
+	height: 20px;
+	padding: 0 6px;
+	box-sizing: border-box;
+	border-radius: 10px;
+	background: var(--tk-mb-accent);
+	color: #fff;
+	font-size: 12px;
+	font-weight: 700;
+}
+
+/* ---------- پنل‌ها ---------- */
+
+.tk-mb .tk-mb__backdrop {
+	position: fixed;
+	z-index: 99998;
+	inset: 0;
+	background: var(--tk-mb-backdrop);
+	opacity: 0;
+	visibility: hidden;
+	transition: opacity var(--tk-mb-dur) var(--tk-mb-ease), visibility 0s linear var(--tk-mb-dur);
+	-webkit-backdrop-filter: blur(2px);
+	backdrop-filter: blur(2px);
+}
+
+.tk-mb.is-open .tk-mb__backdrop {
+	opacity: 1;
+	visibility: visible;
+	transition: opacity var(--tk-mb-dur) var(--tk-mb-ease), visibility 0s;
+}
+
+.tk-mb .tk-mb__sheet {
+	position: fixed;
+	z-index: 99999;
+	right: 0;
+	bottom: 0;
+	left: 0;
+	display: flex;
+	flex-direction: column;
+	box-sizing: border-box;
+	max-height: 86vh;
+	max-height: 86dvh;
+	padding: 0 16px;
+	border-radius: var(--tk-mb-sheet-r) var(--tk-mb-sheet-r) 0 0;
+	background: var(--tk-mb-sheet-bg);
+	box-shadow: 0 -12px 40px rgba(12, 9, 12, .16);
+	visibility: hidden;
+	transform: translateY(105%);
+	transform-origin: center top;
+	transition: transform var(--tk-mb-dur) var(--tk-mb-ease), filter var(--tk-mb-dur), visibility 0s linear var(--tk-mb-dur);
+	outline: none;
+	overscroll-behavior: contain;
+}
+
+.tk-mb .tk-mb__sheet--sub {
+	z-index: 100000;
+}
+
+.tk-mb .tk-mb__sheet.is-open {
+	visibility: visible;
+	transform: translateY(var(--tk-mb-drag, 0px));
+	transition: transform var(--tk-mb-dur) var(--tk-mb-ease), filter var(--tk-mb-dur), visibility 0s;
+}
+
+/* پشته: پنل اصلی زیر پنل بخش کمی عقب می‌رود */
+.tk-mb .tk-mb__sheet--main.is-under {
+	filter: brightness(.94);
+	transform: translateY(-10px) scale(.94);
+}
+
+.tk-mb .tk-mb__sheet.is-dragging {
+	transition: none;
+}
+
+.tk-mb .tk-mb__head {
+	position: relative;
+	display: flex;
+	flex: 0 0 auto;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	padding: 20px 0 18px;
+	border-bottom: 1px dashed var(--tk-mb-divider);
+	touch-action: none;
+}
+
+.tk-mb .tk-mb__head::before {
+	content: "";
+	position: absolute;
+	top: 7px;
+	left: 50%;
+	width: 36px;
+	height: 4px;
+	border-radius: 4px;
+	background: #ece9ed;
+	transform: translateX(-50%);
+}
+
+.tk-mb .tk-mb__title {
+	color: #0c090c;
+	font-size: 17px;
+	font-weight: 700;
+	line-height: 1.5;
+}
+
+.tk-mb .tk-mb__close {
+	display: inline-flex;
+	flex: 0 0 auto;
+	align-items: center;
+	justify-content: center;
+	width: 40px;
+	height: 40px;
+	margin: 0;
+	padding: 0;
+	border: 1px solid var(--tk-mb-border);
+	border-radius: 8px;
+	background: #fff;
+	color: #0c090c;
+	font-size: 20px;
+	cursor: pointer;
+	transition: transform .15s, background-color .2s;
+}
+
+.tk-mb .tk-mb__close:hover,
+.tk-mb .tk-mb__close:focus {
+	background: #fff;
+	color: #0c090c;
+}
+
+.tk-mb .tk-mb__close:active {
+	transform: scale(.9) rotate(-90deg);
+}
+
+.tk-mb .tk-mb__close svg {
+	width: 1em;
+	height: 1em;
+}
+
+.tk-mb .tk-mb__body {
+	flex: 1 1 auto;
+	min-height: 0;
+	padding: 8px 0;
+	overflow-y: auto;
+	-webkit-overflow-scrolling: touch;
+}
+
+/* ردیف‌ها پشت‌سرهم ظاهر می‌شوند */
+.tk-mb .tk-mb__sheet.is-open .tk-mb__body > *,
+.tk-mb .tk-mb__sheet.is-open .tk-mb__toggles > * {
+	animation: tk-mb-in .45s var(--tk-mb-ease) both;
+}
+
+.tk-mb .tk-mb__sheet.is-open .tk-mb__body > :nth-child(2),
+.tk-mb .tk-mb__sheet.is-open .tk-mb__toggles > :nth-child(2) { animation-delay: 40ms; }
+.tk-mb .tk-mb__sheet.is-open .tk-mb__body > :nth-child(3) { animation-delay: 80ms; }
+.tk-mb .tk-mb__sheet.is-open .tk-mb__body > :nth-child(4) { animation-delay: 120ms; }
+.tk-mb .tk-mb__sheet.is-open .tk-mb__body > :nth-child(5) { animation-delay: 160ms; }
+.tk-mb .tk-mb__sheet.is-open .tk-mb__body > :nth-child(n+6) { animation-delay: 200ms; }
+
+@keyframes tk-mb-in {
+	from {
+		opacity: 0;
+		transform: translateY(12px);
+	}
+}
+
+.tk-mb .tk-mb__row {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	box-sizing: border-box;
+	width: 100%;
+	min-height: var(--tk-mb-row-h);
+	margin: 0;
+	padding: 0;
+	border: 0;
+	background: transparent;
+	color: #0c090c;
+	font: inherit;
+	text-align: start;
+	cursor: pointer;
+	-webkit-tap-highlight-color: transparent;
+}
+
+.tk-mb .tk-mb__row:hover,
+.tk-mb .tk-mb__row:focus {
+	background: transparent;
+	color: #0c090c;
+}
+
+.tk-mb .tk-mb__row-title {
+	flex: 1;
+	color: #0c090c;
+	font-size: 16px;
+	font-weight: 400;
+	line-height: 1.5;
+}
+
+.tk-mb .tk-mb__row-badge {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-width: 22px;
+	height: 22px;
+	padding: 0 6px;
+	box-sizing: border-box;
+	border-radius: 11px;
+	background: rgba(255, 73, 26, .1);
+	color: var(--tk-mb-accent);
+	font-size: 12px;
+	font-weight: 700;
+	animation: tk-mb-pop .4s var(--tk-mb-spring);
+}
+
+.tk-mb .tk-mb__row-badge[hidden] {
+	display: none;
+}
+
+@keyframes tk-mb-pop {
+	from { transform: scale(.4); opacity: 0; }
+}
+
+.tk-mb .tk-mb__chev {
+	display: inline-flex;
+	color: #79697b;
+	font-size: 18px;
+	transition: transform .3s var(--tk-mb-spring);
+}
+
+.tk-mb .tk-mb__chev svg {
+	width: 1em;
+	height: 1em;
+}
+
+.tk-mb .tk-mb__row--group:active .tk-mb__chev {
+	transform: translateY(3px);
+}
+
+/* سوییچ‌های پنل: کوچک‌تر و برچسب معمولی (طرح) */
+.tk-mb .tk-mb__toggles {
+	display: block;
+	--tk-lt-sw-w: 40px;
+	--tk-lt-sw-h: 22px;
+	--tk-lt-knob: 16px;
+}
+
+.tk-mb .tk-mb__toggles .tk-lt__toggle {
+	display: flex;
+}
+
+.tk-mb .tk-mb__toggles .tk-lt__label {
+	font-size: 16px;
+	font-weight: 400;
+	white-space: normal;
+}
+
+/* فرم بخش/قیمت داخل پنل: بدون کادر و سربرگ خودش (عنوان در سربرگ پنل) */
+.tk-mb .tk-mb__sheet .tk-pf__group {
+	margin: 0;
+	padding: 0;
+	border: 0;
+	background: transparent;
+	box-shadow: none;
+}
+
+.tk-mb .tk-mb__sheet .tk-pf__head,
+.tk-mb .tk-mb__sheet .tk-pf__apply,
+.tk-mb .tk-mb__sheet .tk-pf__chips {
+	display: none;
+}
+
+.tk-mb .tk-mb__sheet .tk-pf__fieldset {
+	padding-top: 8px;
+}
+
+.tk-mb .tk-mb__sheet .tk-pf__list {
+	max-height: none;
+}
+
+.tk-mb .tk-mb__sheet .tk-pr__panel {
+	padding: 24px 4px 8px;
+}
+
+/* ---------- دکمه‌های پایین ---------- */
+
+.tk-mb .tk-mb__foot {
+	display: flex;
+	flex: 0 0 auto;
+	align-items: center;
+	justify-content: flex-end;
+	gap: 12px;
+	padding: 16px 0 calc(20px + env(safe-area-inset-bottom));
+}
+
+.tk-mb-foot-fill .tk-mb .tk-mb__foot > * {
+	flex: 1 1 0;
+}
+
+.tk-mb .tk-mb__foot button {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 4px;
+	box-sizing: border-box;
+	min-height: 40px;
+	margin: 0;
+	padding: 0 16px;
+	border: 1px solid var(--tk-mb-border);
+	border-radius: 8px;
+	background: #fff;
+	color: #0c090c;
+	font: inherit;
+	font-size: 15px;
+	line-height: 1.4;
+	white-space: nowrap;
+	cursor: pointer;
+	transition: transform .15s, background-color .2s, opacity .2s;
+}
+
+.tk-mb .tk-mb__foot button:active {
+	transform: scale(.96);
+}
+
+.tk-mb .tk-mb__foot .tk-mb__show,
+.tk-mb .tk-mb__foot .tk-mb__commit {
+	position: relative;
+	overflow: hidden;
+	border-color: var(--tk-mb-accent);
+	background: var(--tk-mb-accent);
+	color: #fff;
+}
+
+.tk-mb .tk-mb__foot .tk-mb__show:hover,
+.tk-mb .tk-mb__foot .tk-mb__commit:hover,
+.tk-mb .tk-mb__foot .tk-mb__show:focus,
+.tk-mb .tk-mb__foot .tk-mb__commit:focus {
+	background: var(--tk-mb-accent);
+	color: #fff;
+}
+
+.tk-mb .tk-mb__count {
+	display: inline-block;
+	font-weight: 800;
+}
+
+/* عدد تازه می‌غلتد */
+.tk-mb .tk-mb__show.is-updated .tk-mb__count {
+	animation: tk-mb-roll .45s var(--tk-mb-spring);
+}
+
+@keyframes tk-mb-roll {
+	from { opacity: 0; transform: translateY(70%); }
+}
+
+/* در حال شمارش: نوار نوری روی دکمه */
+.tk-mb .tk-mb__show.is-loading::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	background: linear-gradient(100deg, transparent 20%, rgba(255, 255, 255, .35) 50%, transparent 80%);
+	animation: tk-mb-shine 1s linear infinite;
+}
+
+@keyframes tk-mb-shine {
+	from { transform: translateX(-100%); }
+	to { transform: translateX(100%); }
+}
+
+.tk-mb .tk-mb__show.is-empty {
+	opacity: .55;
+}
+
+.tk-mb .tk-mb__n[hidden] {
+	display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.tk-mb .tk-mb__sheet,
+	.tk-mb .tk-mb__backdrop {
+		transition-duration: 1ms;
+	}
+	.tk-mb * {
+		animation: none !important;
+	}
+}

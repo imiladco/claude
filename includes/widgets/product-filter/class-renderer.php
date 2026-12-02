@@ -50,7 +50,7 @@ final class Renderer {
 		$action = strtok( $base, '?' );
 		$data   = [ 'query' => $c->key(), 'target' => $c->target, 'apply' => $c->apply, 'remember' => $c->remember, 'uid' => $uid ];
 
-		$html  = '<form class="tk-pf tk-pf--apply-' . esc_attr( $c->apply ) . '" method="get" action="' . esc_url( $action ) . '" data-tk-pf="' . esc_attr( (string) wp_json_encode( $data ) ) . '" data-tk-sync="' . esc_attr( $c->key() ) . '" data-tk-sync-replace>';
+		$html  = '<form class="tk-pf tk-pf--apply-' . esc_attr( $c->apply ) . '" method="get" action="' . esc_url( $action ) . '" data-tk-pf="' . esc_attr( (string) wp_json_encode( $data ) ) . '"' . ( $c->embedded ? ' data-tk-embedded' : ' data-tk-sync="' . esc_attr( $c->key() ) . '" data-tk-sync-replace' ) . '>';
 		$html .= $c->chips ? self::chips( $c ) : '';
 		$html .= $groups;
 		foreach ( self::kept( $_GET ) as $key => $v ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only.

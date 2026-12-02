@@ -143,6 +143,7 @@ function wp_is_post_autosave( $id ) { return false; }
 /** فقط کوئری فهرست عنوان محصولات */
 class TK_Test_WPDB {
 	public $posts = 'wp_posts';
+	public $postmeta = 'wp_postmeta';
 	public $prefix = 'wp_';
 	public $term_relationships = 'wp_term_relationships';
 	public $term_taxonomy = 'wp_term_taxonomy';

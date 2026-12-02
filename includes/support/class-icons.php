@@ -47,6 +47,8 @@ final class Icons {
 		'script'       => '<path d="M17 20H6a3 3 0 0 1 0-6h11a3 3 0 0 0 0 6h1a3 3 0 0 0 3-3V6a2 2 0 0 0-2-2H9a2 2 0 0 0-2 2v8"/>',
 		'toc'          => '<path d="M4 6h.01"/><path d="M8 6h.01"/><path d="M4 12h.01"/><path d="M8 12h.01"/><path d="M4 18h.01"/><path d="M8 18h.01"/><path d="M12 6h8"/><path d="M12 12h8"/><path d="M12 18h8"/>',
 		'chevron-down' => '<path d="M6 9l6 6l6-6"/>',
+		'sort-lines'   => '<g class="tk-sort-lines"><path d="M11 6h10"/><path d="M14 12h7"/><path d="M17 18h4"/></g><g class="tk-sort-down"><path d="M6 4v16"/><path d="M3 17l3 3l3-3"/></g>',
+		'filters'      => '<path d="M14 6a2 2 0 1 0 4 0a2 2 0 1 0-4 0"/><path d="M4 6h10"/><path d="M18 6h2"/><path d="M6 12a2 2 0 1 0 4 0a2 2 0 1 0-4 0"/><path d="M4 12h2"/><path d="M10 12h10"/><path d="M15 18a2 2 0 1 0 4 0a2 2 0 1 0-4 0"/><path d="M4 18h11"/><path d="M19 18h1"/>',
 		'sort'         => '<g class="tk-sort-up"><path d="M8 20V4"/><path d="M4 8l4-4l4 4"/></g><g class="tk-sort-down"><path d="M16 4v16"/><path d="M12 16l4 4l4-4"/></g>',
 		'star'         => '<path d="M12 17.75l-6.172 3.245l1.179-6.873l-5-4.867l6.9-1l3.086-6.253l3.086 6.253l6.9 1l-5 4.867l1.179 6.873z"/>',
 		'reply'        => '<path d="M9 14l-4-4l4-4"/><path d="M5 10h11a4 4 0 1 1 0 8h-1"/>',

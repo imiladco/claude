@@ -26,6 +26,10 @@ final class Config {
 	public $label = '';
 	public $sheet_title = '';
 	public $show_check = true;
+	/** داخل ویجت دیگر (نوار موبایل) */
+	public $embedded = false;
+	/** @var string auto (کشویی: تیک، پنل پایین: دایره) | check | radio */
+	public $marker = 'auto';
 
 	/** @var array<int,array{sort:string,label:string,active:bool}> */
 	public $options = [];
@@ -46,7 +50,8 @@ final class Config {
 		$c->target    = trim( wp_strip_all_tags( (string) ( $s['target'] ?? '' ) ) );
 
 		$c->mode        = 'inline' === ( $s['mode'] ?? '' ) ? 'inline' : 'dropdown';
-		$c->mobile      = 'dropdown' === ( $s['mobile_mode'] ?? '' ) ? 'dropdown' : 'sheet';
+		$c->mobile      = in_array( $s['mobile_mode'] ?? '', [ 'dropdown', 'always' ], true ) ? $s['mobile_mode'] : 'sheet';
+		$c->marker      = in_array( $s['marker'] ?? '', [ 'check', 'radio' ], true ) ? $s['marker'] : 'auto';
 		$c->label       = isset( $s['label'] ) && is_scalar( $s['label'] ) ? trim( (string) $s['label'] ) : __( 'مرتب سازی :', 'tekto-core' );
 		$c->sheet_title = $text( 'sheet_title', __( 'مرتب‌سازی بر اساس', 'tekto-core' ) );
 		$c->show_check  = ! array_key_exists( 'show_check', $s ) || 'yes' === $s['show_check'];
@@ -98,6 +103,8 @@ final class Config {
 			'price-desc' => __( 'گران ترین', 'tekto-core' ),
 			'menu_order' => __( 'پیش‌فرض فروشگاه (ترتیب دستی)', 'tekto-core' ),
 			'title'      => __( 'الفبایی', 'tekto-core' ),
+			'sale'       => __( 'تخفیف دار (اول تخفیف‌دارها)', 'tekto-core' ),
+			'views'      => __( 'پربازدید ترین (افزونهٔ آمار بازدید)', 'tekto-core' ),
 			'relevance'  => __( 'مرتبط‌ترین', 'tekto-core' ),
 		];
 	}

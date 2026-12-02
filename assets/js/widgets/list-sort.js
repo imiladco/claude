@@ -130,7 +130,7 @@
 		}
 		var root = this.root;
 		clearTimeout( this.timer );
-		var sheet = this.cfg.mobile === 'sheet' && window.matchMedia && window.matchMedia( '(max-width: 767px)' ).matches;
+		var sheet = this.cfg.mobile === 'always' || ( this.cfg.mobile === 'sheet' && window.matchMedia && window.matchMedia( '(max-width: 767px)' ).matches );
 		root.classList.toggle( 'is-sheet', sheet );
 		root.classList.remove( 'is-up' );
 		if ( ! sheet && this.panel ) {
@@ -280,7 +280,12 @@
 			this.highlight( -1 );
 		}
 		if ( changed && ! editing() ) {
-			this.go( o.querySelector( '.tk-so__link' ).href );
+			// پنل پایین صفحه: اول بسته شود (پاسخِ کش‌شده آنی است و انیمیشن را قطع می‌کرد)
+			var href = o.querySelector( '.tk-so__link' ).href;
+			var wait = this.root.classList.contains( 'is-sheet' ) ? 420 : 0;
+			setTimeout( function () {
+				self.go( href );
+			}, wait );
 		}
 	};
 

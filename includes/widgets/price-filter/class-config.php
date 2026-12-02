@@ -53,6 +53,8 @@ final class Config {
 	public $apply_text = '';
 	public $persian = true;
 	public $remember = true;
+	/** داخل ویجت دیگر (نوار موبایل) */
+	public $embedded = false;
 
 	public static function from_settings( array $s ): self {
 		$c    = new self();
