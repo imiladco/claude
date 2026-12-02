@@ -80,6 +80,13 @@ final class Rest {
 			return new \WP_Error( $allowed['code'], $allowed['message'], [ 'status' => 403 ] );
 		}
 
+		if ( $parent ) {
+			$to = get_comment( $parent );
+			if ( ! $to || (int) $to->comment_post_ID !== (int) $post->ID || '1' !== (string) $to->comment_approved ) {
+				return new \WP_Error( 'bad_parent', __( 'پاسخ به این نظر ممکن نیست؛ صفحه را تازه کنید.', 'tekto-core' ), [ 'status' => 400 ] );
+			}
+		}
+
 		$rating = max( 0, min( 5, (int) $request->get_param( 'rating' ) ) );
 		if ( ! $parent && Store::rating_required( $post ) && ! $rating ) {
 			return new \WP_Error( 'rating', __( 'لطفاً امتیاز را انتخاب کنید.', 'tekto-core' ), [ 'status' => 400 ] );
@@ -88,7 +95,7 @@ final class Rest {
 		// همان مسیر فرم دیدگاه وردپرس: ورود، فلود، تکراری، اسپم، تأیید مدیر
 		// پاسخ امتیاز ندارد: فیلد rating اصلاً فرستاده نشود؛ ووکامرس «rating خالی»
 		// را نقدِ بی‌امتیاز می‌داند و با «لطفاً به این محصول امتیاز دهید» رد می‌کند
-		if ( ! $parent ) {
+		if ( ! $parent && $rating && Store::ratings_enabled( $post ) ) {
 			$_POST['rating'] = (string) $rating; // phpcs:ignore WordPress.Security.NonceVerification -- REST request; WooCommerce reads it.
 		}
 		// ووکامرس نوع «review» را از همین فیلد فرم می‌گذارد (update_comment_type)
@@ -96,27 +103,36 @@ final class Rest {
 		if ( $open ) {
 			add_filter( 'pre_option_comment_registration', '__return_zero' );
 		}
-		// تنظیم ویجت (همه / کاربران / خریداران — بالا بررسی شد) بر «فقط خریداران»
-		// ووکامرس مقدم است؛ وگرنه ووکامرس در pre_comment_on_post با پیام خودش
-		// («فقط مشتریانی که این محصول را خریداری کرده‌اند…») جلوی ثبت را می‌گیرد.
-		$own = 'site' !== $access;
-		if ( $own ) {
-			add_filter( 'pre_option_woocommerce_review_rating_verification_required', [ self::class, 'no' ] );
+		// «فقط خریداران» را Store::can_review بالا سنجید (طبق ویجت یا تنظیمات سایت،
+		// با پیام روشن و استثنای پاسخ و مدیر)؛ ووکامرس نباید دوباره در
+		// pre_comment_on_post با پیام خودش (حتی برای پاسخ مدیر) رد کند.
+		add_filter( 'pre_option_woocommerce_review_rating_verification_required', [ self::class, 'no' ] );
+		// هر wp_die افزونه‌ای وسط ثبت (ووکامرس، ضداسپم…) ← خطای JSON با همان پیام
+		foreach ( [ 'wp_die_handler', 'wp_die_json_handler', 'wp_die_ajax_handler' ] as $hook ) {
+			add_filter( $hook, [ self::class, 'die_handler_name' ], 99 );
 		}
-		$comment = wp_handle_comment_submission( wp_unslash( [
-			'comment_post_ID' => $post->ID,
-			'comment_parent'  => $parent,
-			'author'          => (string) $request->get_param( 'author' ),
-			'email'           => (string) $request->get_param( 'email' ),
-			'url'             => '',
-			'comment'         => (string) $request->get_param( 'comment' ),
-		] ) );
+		try {
+			$comment = wp_handle_comment_submission( wp_unslash( [
+				'comment_post_ID' => $post->ID,
+				'comment_parent'  => $parent,
+				'author'          => (string) $request->get_param( 'author' ),
+				'email'           => (string) $request->get_param( 'email' ),
+				'url'             => '',
+				'comment'         => (string) $request->get_param( 'comment' ),
+			] ) );
+		} catch ( Died $e ) {
+			$comment = new \WP_Error( 'rejected', $e->getMessage() );
+		} finally {
+			foreach ( [ 'wp_die_handler', 'wp_die_json_handler', 'wp_die_ajax_handler' ] as $hook ) {
+				remove_filter( $hook, [ self::class, 'die_handler_name' ], 99 );
+			}
+		}
 		unset( $_POST['rating'], $_POST['comment_post_ID'] );
 		remove_filter( 'pre_option_comment_registration', '__return_zero' );
 		remove_filter( 'pre_option_woocommerce_review_rating_verification_required', [ self::class, 'no' ] );
 
 		if ( is_wp_error( $comment ) ) {
-			return new \WP_Error( $comment->get_error_code(), wp_strip_all_tags( $comment->get_error_message() ), [ 'status' => 400 ] );
+			return new \WP_Error( $comment->get_error_code(), self::message( $comment->get_error_message() ), [ 'status' => 400 ] );
 		}
 
 		$approved = '1' === (string) $comment->comment_approved;
@@ -127,6 +143,27 @@ final class Rest {
 			'id'      => (int) $comment->comment_ID,
 			'stats'   => Store::stats( $post ),
 		] );
+	}
+
+	/** @internal wp_die در حین ثبت ← استثنا (به‌جای خروج با صفحهٔ HTML) */
+	public static function die_handler_name(): callable {
+		return [ self::class, 'die_handler' ];
+	}
+
+	/** @internal */
+	public static function die_handler( $message ): void {
+		if ( is_wp_error( $message ) ) {
+			$message = $message->get_error_message();
+		}
+		throw new Died( self::message( (string) $message ) );
+	}
+
+	/** پیام خطای وردپرس/افزونه برای نمایش: بی‌HTML، بی‌موجودیت (&#8217;)، بی‌پیشوند «خطا:» */
+	public static function message( string $m ): string {
+		$m = html_entity_decode( wp_strip_all_tags( $m ), ENT_QUOTES | ENT_HTML5, 'UTF-8' );
+		$m = (string) preg_replace( '/^\s*(error|خطا)\s*[:：]\s*/iu', '', $m );
+
+		return '' !== trim( $m ) ? trim( $m ) : __( 'ثبت نظر انجام نشد.', 'tekto-core' );
 	}
 
 	/** @internal فیلتر گزینه: «خیر» */

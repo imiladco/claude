@@ -88,15 +88,25 @@ final class Store {
 			return $no( 'no_threads', __( 'پاسخ به نظرات فعال نیست.', 'tekto-core' ) );
 		}
 		$buyers = 'buyers' === $access || ( 'site' === $access && 'yes' === get_option( 'woocommerce_review_rating_verification_required' ) );
-		if ( ! $reply && $buyers && self::is_product( $post ) && ! self::bought( $post ) ) {
+		if ( ! $reply && $buyers && self::is_product( $post ) && ! self::staff() && ! self::bought( $post ) ) {
 			return $no( 'buyers', __( 'فقط خریداران این محصول می‌توانند نظر ثبت کنند.', 'tekto-core' ) );
 		}
 
 		return [ 'ok' => true, 'code' => '', 'message' => '' ];
 	}
 
+	/** امتیاز ستاره‌ای فعال است؟ (محصول: «فعال‌سازی امتیازدهی» ووکامرس) */
+	public static function ratings_enabled( \WP_Post $post ): bool {
+		return ! self::is_product( $post ) || 'no' !== get_option( 'woocommerce_enable_review_rating', 'yes' );
+	}
+
 	public static function rating_required( \WP_Post $post ): bool {
-		return self::is_product( $post ) ? 'no' !== get_option( 'woocommerce_review_rating_required', 'yes' ) : false;
+		return self::is_product( $post ) && self::ratings_enabled( $post ) && 'no' !== get_option( 'woocommerce_review_rating_required', 'yes' );
+	}
+
+	/** مدیر/پشتیبانی: محدودیت «فقط خریداران» شاملش نمی‌شود */
+	public static function staff(): bool {
+		return is_user_logged_in() && ( current_user_can( 'moderate_comments' ) || current_user_can( 'manage_woocommerce' ) );
 	}
 
 	private static function bought( \WP_Post $post ): bool {

@@ -100,7 +100,7 @@ final class Renderer {
 	private static function form( Config $c, \WP_Post $post, string $id, array $ctx = [] ): string {
 		$guest    = ! is_user_logged_in();
 		$required = (bool) get_option( 'require_name_email' );
-		$rating   = Store::is_product( $post ) || $c->post_rating;
+		$rating   = Store::is_product( $post ) ? Store::ratings_enabled( $post ) : $c->post_rating;
 		$need     = Store::rating_required( $post );
 
 		$html = '<form class="tk-rvm__form" method="post" action="' . esc_url( site_url( '/wp-comments-post.php' ) ) . '" novalidate>';

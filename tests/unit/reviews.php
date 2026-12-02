@@ -214,7 +214,7 @@ test( 'reviews rest: submit through the WordPress comment path, rating rules', f
 	T::eq( 'pending', $r->data['status'] );
 
 	$r = Rest::submit( new WP_REST_Request( [ 'comment_post_ID' => 500, 'comment' => '  ', 'rating' => 4 ] ) );
-	T::eq( 'خطا: لطفاً متن دیدگاه را بنویسید.', $r->get_error_message(), 'WordPress errors without HTML' );
+	T::eq( 'لطفاً متن دیدگاه را بنویسید.', $r->get_error_message(), 'WordPress errors without HTML' );
 	$GLOBALS['wp_options']['comment_moderation'] = 0;
 
 	$GLOBALS['wp_options']['comment_registration'] = 1;
@@ -403,4 +403,36 @@ test( 'reviews product: a reply needs no rating (WooCommerce «please rate» is 
 	T::false( isset( $_POST['rating'] ) );
 	$r = Rest::submit( new WP_REST_Request( [ 'comment_post_ID' => 500, 'comment' => 'بی‌امتیاز', 'author' => 'a', 'email' => 'b@c.d', 'tk_el' => 'x' ] ) );
 	T::eq( 'rating', $r->get_error_code(), 'top-level review still needs a rating (our message)' );
+} );
+
+test( 'reviews product: ratings disabled in WooCommerce → no stars, not required; staff bypass «buyers only»', function () {
+	$post = rv_fixture();
+	$GLOBALS['wp_options']['woocommerce_enable_review_rating'] = 'no';
+	T::false( Store::rating_required( $post ) );
+	T::not_contains( 'tk-rvm__rating', rv_render( Reviews_Summary::class ) );
+	unset( $GLOBALS['wp_options']['woocommerce_enable_review_rating'] );
+	T::contains( 'tk-rvm__rating', rv_render( Reviews_Summary::class ) );
+
+	$GLOBALS['wp_current_user'] = new WP_User( 8 );
+	T::eq( 'buyers', Store::can_review( $post, false, 'buyers' )['code'], 'logged-in non-buyer' );
+	$GLOBALS['wp_current_caps'] = [ 'moderate_comments' ];
+	T::true( Store::can_review( $post, false, 'buyers' )['ok'], 'admin is not blocked by buyers-only' );
+	$GLOBALS['wp_current_caps'] = [];
+	$GLOBALS['wp_current_user'] = new WP_User();
+} );
+
+test( 'reviews rest: plugin wp_die during submit becomes a JSON error; reply to another post is refused clearly', function () {
+	rv_fixture();
+	new WP_Post( 501, 'post' );
+	new WP_Comment( 60, 501, [ 'comment_type' => 'comment', 'comment_content' => 'دیگری' ] );
+	$r = Rest::submit( new WP_REST_Request( [ 'comment_post_ID' => 500, 'comment_parent' => 60, 'comment' => 'x', 'author' => 'a', 'email' => 'b@c.d', 'tk_el' => 'x' ] ) );
+	T::eq( 'bad_parent', $r->get_error_code() );
+	T::eq( 'Duplicate comment detected; it looks as though you’ve already said that!', Rest::message( '<strong>Error:</strong> Duplicate comment detected; it looks as though you&#8217;ve already said that!' ) );
+	T::eq( 'ثبت نظر انجام نشد.', Rest::message( '<b></b>' ) );
+	try {
+		Rest::die_handler( 'افزونه: رد شد' );
+		T::true( false, 'should throw' );
+	} catch ( \Tekto_Core\Reviews\Died $e ) {
+		T::eq( 'افزونه: رد شد', $e->getMessage() );
+	}
 } );
