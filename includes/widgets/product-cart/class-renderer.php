@@ -1,0 +1,104 @@
+<?php
+namespace Tekto_Core\Widgets\Product_Cart;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/**
+ *   div.tk-pc[data-tk-pc]                     (is-in-cart وقتی گونهٔ فعلی در سبد است)
+ *     div.tk-pc__bar                          در موبایل: نوار چسبیده به پایین
+ *       div.tk-pc__price > .tk-price          همان ویجت قیمت (زنده با گونه)
+ *       div.tk-pc__action
+ *         form.tk-pc__form > button.tk-pc__add   «اضافه به سبد» (بی‌جاوااسکریپت هم کار می‌کند)
+ *         div.tk-pc__qty[role=group]          + | عدد | − / حذف
+ *     div.tk-pc__toast[role=status]           «کالا به سبد خرید شما اضافه شد !»
+ */
+final class Renderer {
+
+	/**
+	 * @param array $a [
+	 *   'cfg'      => array  تنظیمات اسکریپت,
+	 *   'price'    => string HTML قیمت ('' = بدون قیمت),
+	 *   'action'   => string نشانی فرم (صفحهٔ محصول),
+	 *   'id'       => int    شناسهٔ محصول (۰ = نمونه),
+	 *   'text'     => string متن دکمه,
+	 *   'disabled' => bool   ناموجود/غیرقابل خرید,
+	 *   'off_text' => string متن دکمهٔ ناموجود,
+	 *   'qty'      => int    تعداد در سبد (۰ = نیست),
+	 *   'min'      => int,
+	 *   'icons'    => [ 'add' => …, 'plus' => …, 'minus' => …, 'trash' => …, 'toast' => …, 'error' => … ],
+	 *   'labels'   => [ 'plus', 'minus', 'trash', 'qty' ],
+	 *   'toast'    => string HTML پیام (با لینک سبد),
+	 *   'href'     => string برای محصول خارجی: لینک به‌جای فرم,
+	 *   'classes'  => string[],
+	 * ]
+	 */
+	public static function render( array $a ): string {
+		$qty      = max( 0, (int) ( $a['qty'] ?? 0 ) );
+		$min      = max( 1, (int) ( $a['min'] ?? 1 ) );
+		$icons    = (array) ( $a['icons'] ?? [] );
+		$labels   = (array) ( $a['labels'] ?? [] );
+		$disabled = ! empty( $a['disabled'] );
+		$classes  = array_merge( [ 'tk-pc' ], (array) ( $a['classes'] ?? [] ) );
+		if ( $qty ) {
+			$classes[] = 'is-in-cart';
+		}
+		if ( $disabled ) {
+			$classes[] = 'is-unavailable';
+		}
+		if ( '' === (string) ( $a['price'] ?? '' ) ) {
+			$classes[] = 'tk-pc--no-price';
+		}
+
+		$text = esc_html( $disabled && '' !== (string) ( $a['off_text'] ?? '' ) ? $a['off_text'] : (string) $a['text'] );
+		$icon = (string) ( $icons['add'] ?? '' );
+		$add  = '<span class="tk-pc__add-icon">' . $icon . '<span class="tk-pc__spinner" aria-hidden="true"></span></span><span class="tk-pc__add-text">' . $text . '</span>';
+
+		if ( ! empty( $a['href'] ) ) {
+			// محصول خارجی: فقط لینک
+			$button = '<a class="tk-pc__add" href="' . esc_url( (string) $a['href'] ) . '" rel="nofollow noopener" target="_blank">' . $add . '</a>';
+		} else {
+			$button = '<form class="tk-pc__form" method="post" action="' . esc_url( (string) ( $a['action'] ?? '' ) ) . '" enctype="multipart/form-data">'
+				. '<input type="hidden" name="add-to-cart" value="' . (int) ( $a['id'] ?? 0 ) . '">'
+				. '<input type="hidden" name="quantity" value="' . $min . '">'
+				. '<button type="submit" class="tk-pc__add"' . ( $qty ? ' hidden' : '' ) . ( $disabled ? ' disabled aria-disabled="true"' : '' ) . ' data-text="' . esc_attr( (string) $a['text'] ) . '">' . $add . '</button>'
+				. '</form>';
+		}
+
+		$at_min = $qty <= $min;
+		$qty_html = '<div class="tk-pc__qty" role="group" aria-label="' . esc_attr( (string) ( $labels['qty'] ?? '' ) ) . '"' . ( $qty ? '' : ' hidden' ) . '>'
+			. '<button type="button" class="tk-pc__step tk-pc__step--plus" aria-label="' . esc_attr( (string) ( $labels['plus'] ?? '' ) ) . '">' . ( $icons['plus'] ?? '' ) . '</button>'
+			. '<span class="tk-pc__num" aria-live="polite"><span class="tk-pc__num-text">' . esc_html( self::digits( (string) max( $qty, $min ), ! empty( $a['cfg']['persian'] ) ) ) . '</span><span class="tk-pc__spinner" aria-hidden="true"></span></span>'
+			. '<button type="button" class="tk-pc__step tk-pc__step--minus' . ( $at_min ? ' is-trash' : '' ) . '" aria-label="' . esc_attr( (string) ( $at_min ? ( $labels['trash'] ?? '' ) : ( $labels['minus'] ?? '' ) ) ) . '" data-label-minus="' . esc_attr( (string) ( $labels['minus'] ?? '' ) ) . '" data-label-trash="' . esc_attr( (string) ( $labels['trash'] ?? '' ) ) . '">'
+			. '<span class="tk-pc__ico tk-pc__ico--minus">' . ( $icons['minus'] ?? '' ) . '</span><span class="tk-pc__ico tk-pc__ico--trash">' . ( $icons['trash'] ?? '' ) . '</span>'
+			. '</button>'
+			. '</div>';
+
+		$toast = '<div class="tk-pc__toast" role="status" aria-live="polite" hidden>'
+			. '<span class="tk-pc__toast-icon"><span class="tk-pc__toast-ok">' . ( $icons['toast'] ?? '' ) . '</span><span class="tk-pc__toast-err">' . ( $icons['error'] ?? '' ) . '</span></span>'
+			. '<span class="tk-pc__toast-text" data-added="' . esc_attr( (string) ( $a['toast'] ?? '' ) ) . '">' . wp_kses( (string) ( $a['toast'] ?? '' ), [ 'a' => [ 'href' => true, 'class' => true ] ] ) . '</span>'
+			. '<span class="tk-pc__toast-bar" aria-hidden="true"></span>'
+			. '</div>';
+
+		return '<div class="' . esc_attr( implode( ' ', $classes ) ) . '" data-tk-pc="' . esc_attr( (string) wp_json_encode( (array) ( $a['cfg'] ?? [] ) ) ) . '">'
+			. '<div class="tk-pc__bar">'
+			. '<div class="tk-pc__price">' . ( $a['price'] ?? '' ) . '</div>'
+			. '<div class="tk-pc__action">' . $button . $qty_html . '</div>'
+			. '</div>'
+			. $toast
+			. '</div>';
+	}
+
+	/** «کالا به {cart} شما اضافه شد !» ← HTML با لینک سبد */
+	public static function toast( string $text, string $link_text, string $url ): string {
+		$link = '' !== $link_text ? ( '' !== $url ? '<a class="tk-pc__toast-link" href="' . esc_url( $url ) . '">' . esc_html( $link_text ) . '</a>' : esc_html( $link_text ) ) : '';
+		$parts = explode( '{cart}', $text, 2 );
+
+		return esc_html( $parts[0] ) . ( isset( $parts[1] ) ? $link . esc_html( $parts[1] ) : '' );
+	}
+
+	public static function digits( string $s, bool $persian ): string {
+		return $persian ? strtr( $s, [ '0' => '۰', '1' => '۱', '2' => '۲', '3' => '۳', '4' => '۴', '5' => '۵', '6' => '۶', '7' => '۷', '8' => '۸', '9' => '۹' ] ) : $s;
+	}
+}

@@ -304,3 +304,4 @@ function wp_reset_test_state(): void {
 	$GLOBALS['wp_term_data'] = [];
 	$GLOBALS['wp_term_meta'] = [];
 }
+function esc_url_raw( $u ) { return (string) $u; }

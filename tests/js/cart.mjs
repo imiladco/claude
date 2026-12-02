@@ -1,0 +1,203 @@
+/** تست رفتاری «افزودن به سبد خرید» با Store API شبیه‌سازی‌شده:  node tests/js/cart.mjs */
+import { execFileSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import assert from 'node:assert/strict';
+
+const require = createRequire( import.meta.url );
+const { JSDOM, VirtualConsole } = require( 'jsdom' );
+const root = new URL( '../../', import.meta.url ).pathname;
+const jquery = readFileSync( require.resolve( 'jquery' ), 'utf8' );
+const state = readFileSync( root + 'assets/js/product-state.js', 'utf8' );
+const variations = readFileSync( root + 'assets/js/widgets/product-variations.js', 'utf8' );
+const cartJs = readFileSync( root + 'assets/js/widgets/product-cart.js', 'utf8' );
+
+const render = ( php ) => execFileSync( 'php', [ '-r', `
+	require '${ root }tests/bootstrap.php';
+	foreach ( glob( '${ root }tests/unit/*.php' ) as $f ) { require_once $f; }
+	wp_reset_test_state(); $_GET = []; $GLOBALS['wp_query_vars'] = [];
+	${ php }
+` ], { encoding: 'utf8' } );
+
+// صفحهٔ محصول متغیر: ویجت گونه + سبد (روی سایت؛ دادهٔ وضعیت را ویجت گونه چاپ می‌کند)
+const variable = render( `pg_fixture(); \\Elementor\\Plugin::$instance->editor->edit = false; echo pv_render( [ 'product_source' => 'manual', 'product_id' => '900' ], true ); echo pc_render( [ 'product_source' => 'manual', 'product_id' => '900' ] );` );
+const simpleIn = render( `pc_simple(); $GLOBALS['wc_cart'] = [ 'abc' => [ 'product_id' => 960, 'variation_id' => 0, 'quantity' => 1, 'variation' => [] ] ]; echo pc_render( [ 'product_source' => 'manual', 'product_id' => '960' ] );` );
+const simple = render( `pc_simple(); echo pc_render( [ 'product_source' => 'manual', 'product_id' => '960', 'trash_mode' => 'trash' ] );` );
+const editor = render( `pc_simple(); echo pc_render( [ 'product_source' => 'manual', 'product_id' => '960' ], true );` );
+
+/** Store API ساختگی: سبد در حافظه */
+function api( w, opts = {} ) {
+	const cart = { items: ( opts.items || [] ).map( ( x ) => ( { ...x } ) ) };
+	const calls = [];
+	let n = 0;
+	const out = () => ( { items: cart.items.map( ( i ) => ( { key: i.key, id: i.id, quantity: i.quantity, quantity_limits: { minimum: 1, maximum: i.max || 9999, multiple_of: 1 }, variation: i.variation || [] } ) ) } );
+	w.fetch = async ( url, init ) => {
+		const path = url.replace( /^.*store\/v1\//, '' );
+		const body = init.body ? JSON.parse( init.body ) : null;
+		calls.push( { path, body, nonce: init.headers.Nonce } );
+		const res = ( status, data ) => ( { ok: status < 400, status, headers: { get: ( h ) => ( h === 'Nonce' ? 'fresh' : null ) }, json: async () => data } );
+		if ( opts.fail && path === opts.fail ) {
+			return res( 400, { code: 'woocommerce_rest_cart_invalid', message: 'موجودی &laquo;کافی&raquo; نیست', data: { status: 400 } } );
+		}
+		if ( opts.staleNonce && init.headers.Nonce === 'nonce-wc_store_api' && path !== 'cart' ) {
+			return res( 403, { code: 'woocommerce_rest_invalid_nonce', message: 'nonce', data: { status: 403 } } );
+		}
+		if ( path === 'cart/add-item' ) {
+			const hit = cart.items.find( ( i ) => i.id === body.id );
+			if ( hit ) {
+				hit.quantity += body.quantity;
+			} else {
+				cart.items.push( { key: 'k' + ( ++n ), id: body.id, quantity: body.quantity, max: opts.max, variation: ( body.variation || [] ).map( ( v ) => ( { raw_attribute: 'attribute_' + v.attribute, attribute: v.attribute, value: v.value } ) ) } );
+			}
+		} else if ( path === 'cart/update-item' ) {
+			cart.items.find( ( i ) => i.key === body.key ).quantity = body.quantity;
+		} else if ( path === 'cart/remove-item' ) {
+			cart.items = cart.items.filter( ( i ) => i.key !== body.key );
+		}
+		return res( 200, out() );
+	};
+	return { cart, calls };
+}
+
+function setup( markup, opts ) {
+	const dom = new JSDOM( `<html dir="rtl"><body>${ markup }</body></html>`, { runScripts: 'outside-only', pretendToBeVisual: true, url: 'https://shop.test/product/900/', virtualConsole: new VirtualConsole() } );
+	const w = dom.window;
+	w.eval( jquery );
+	const server = api( w, opts );
+	let refreshed = 0;
+	w.jQuery( w.document.body ).on( 'wc_fragment_refresh', () => refreshed++ );
+	w.eval( state );
+	w.eval( variations );
+	w.eval( cartJs );
+	w.tektoProductVariations.init();
+	w.tektoProductCart.init();
+	const q = ( s ) => w.document.querySelector( s );
+	return { w, q, server, refreshed: () => refreshed, store: w.tektoProduct.get( 900 ) };
+}
+
+const tick = ( ms = 0 ) => new Promise( ( r ) => setTimeout( r, ms ) );
+
+const tests = {
+	async 'variable: add without choosing size → attention on the variations widget + message, no request'() {
+		const t = setup( variable );
+		t.q( '.tk-pc__add' ).click();
+		await tick();
+		assert.equal( t.server.calls.length, 0 );
+		assert.ok( t.q( '[data-attr="attribute_size"]' ).classList.contains( 'is-missing' ) );
+		assert.ok( ! t.q( '[data-attr="attribute_pa_color"]' ).classList.contains( 'is-missing' ), 'colour has a default' );
+		const toast = t.q( '.tk-pc__toast' );
+		assert.ok( toast.classList.contains( 'is-shown' ) && toast.classList.contains( 'is-error' ) );
+		assert.ok( toast.textContent.includes( 'لطفاً Size را انتخاب کنید' ) );
+	},
+
+	async 'variable: choose → add sends the variation; button becomes quantity box; fragments refreshed; toast with cart link'() {
+		const t = setup( variable );
+		t.q( '.tk-pv__opt[data-value="2.5"]' ).click();
+		t.q( '.tk-pc__add' ).click();
+		await tick( 5 );
+		assert.deepEqual( t.server.calls[ 0 ], { path: 'cart/add-item', body: { id: 902, quantity: 1, variation: [ { attribute: 'pa_color', value: 'blue' }, { attribute: 'size', value: '2.5' } ] }, nonce: 'nonce-wc_store_api' } );
+		assert.equal( t.q( '.tk-pc__add' ).hidden, true );
+		assert.equal( t.q( '.tk-pc__qty' ).hidden, false );
+		assert.equal( t.q( '.tk-pc__num-text' ).textContent, '۱' );
+		assert.ok( t.q( '.tk-pc__step--minus' ).classList.contains( 'is-trash' ), 'at minimum: trash' );
+		assert.equal( t.refreshed(), 1 );
+		const toast = t.q( '.tk-pc__toast' );
+		assert.ok( toast.classList.contains( 'is-shown' ) && ! toast.classList.contains( 'is-error' ) );
+		assert.equal( toast.querySelector( 'a' ).getAttribute( 'href' ), 'https://shop.test/cart/' );
+		// گونهٔ دیگر در سبد نیست ← دوباره دکمه
+		t.q( '.tk-pv__opt[data-value="red"]' ).click();
+		t.q( '.tk-pv__opt[data-value="1.5"]' ).click();
+		assert.equal( t.q( '.tk-pc__add' ).hidden, false );
+		t.q( '.tk-pv__opt[data-value="blue"]' ).click();
+		t.q( '.tk-pv__opt[data-value="2.5"]' ).click();
+		assert.equal( t.q( '.tk-pc__qty' ).hidden, false, 'back to the variation in the cart' );
+	},
+
+	async 'quick + clicks collapse into one update with the last value; minus at min removes'() {
+		const t = setup( simpleIn, { items: [ { key: 'abc', id: 960, quantity: 1 } ] } );
+		assert.equal( t.q( '.tk-pc__qty' ).hidden, false, 'server said it is in the cart' );
+		t.q( '.tk-pc__step--plus' ).click();
+		t.q( '.tk-pc__step--plus' ).click();
+		t.q( '.tk-pc__step--plus' ).click();
+		assert.equal( t.q( '.tk-pc__num-text' ).textContent, '۴', 'optimistic' );
+		assert.equal( t.server.calls.length, 0 );
+		await tick( 450 );
+		assert.deepEqual( t.server.calls.map( ( c ) => c.path + ':' + JSON.stringify( c.body ) ), [ 'cart/update-item:{"key":"abc","quantity":4}' ] );
+		assert.ok( ! t.q( '.tk-pc__step--minus' ).classList.contains( 'is-trash' ) );
+	},
+
+	async 'trash at quantity 1 removes the line and brings the button back'() {
+		const t = setup( simpleIn, { items: [ { key: 'abc', id: 960, quantity: 1 } ] } );
+		t.q( '.tk-pc__step--minus' ).click();
+		await tick( 5 );
+		assert.deepEqual( t.server.calls[ 0 ], { path: 'cart/remove-item', body: { key: 'abc' }, nonce: 'nonce-wc_store_api' } );
+		assert.equal( t.q( '.tk-pc__add' ).hidden, false );
+		assert.equal( t.q( '.tk-pc__qty' ).hidden, true );
+	},
+
+	async 'maximum (stock) disables +; Store API error shows its message and keeps the real quantity'() {
+		const t = setup( simple, { max: 2 } );
+		t.q( '.tk-pc__add' ).click();
+		await tick( 5 );
+		t.q( '.tk-pc__step--plus' ).click();
+		await tick( 450 );
+		assert.equal( t.q( '.tk-pc__num-text' ).textContent, '۲' );
+		assert.equal( t.q( '.tk-pc__step--plus' ).disabled, true );
+
+		const f = setup( simple, { fail: 'cart/add-item' } );
+		f.q( '.tk-pc__add' ).click();
+		await tick( 5 );
+		assert.equal( f.q( '.tk-pc__add' ).hidden, false );
+		assert.ok( f.q( '.tk-pc__toast' ).classList.contains( 'is-error' ) );
+		assert.equal( f.q( '.tk-pc__toast-text' ).textContent, 'موجودی «کافی» نیست' );
+	},
+
+	async 'stale nonce (cached page): fetch a fresh one and retry once'() {
+		const t = setup( simple, { staleNonce: true } );
+		t.q( '.tk-pc__add' ).click();
+		await tick( 10 );
+		assert.deepEqual( t.server.calls.map( ( c ) => c.path ), [ 'cart/add-item', 'cart', 'cart/add-item' ] );
+		assert.equal( t.server.calls[ 2 ].nonce, 'fresh' );
+		assert.equal( t.q( '.tk-pc__qty' ).hidden, false );
+	},
+
+	async 'two widgets of the same product stay in sync; cart changed elsewhere → refresh'() {
+		const t = setup( simple + simple );
+		const [ a, b ] = t.w.document.querySelectorAll( '.tk-pc' );
+		a.querySelector( '.tk-pc__add' ).click();
+		await tick( 5 );
+		assert.equal( b.querySelector( '.tk-pc__qty' ).hidden, false );
+		t.server.cart.items = [];
+		t.w.tektoCart.own = 0;
+		t.w.jQuery( t.w.document.body ).trigger( 'removed_from_cart' );
+		await tick( 5 );
+		assert.equal( t.server.calls.at( -1 ).path, 'cart' );
+		assert.equal( a.querySelector( '.tk-pc__add' ).hidden, false );
+	},
+
+	async 'editor: works locally without requests'() {
+		const t = setup( editor );
+		await tick();
+		t.q( '.tk-pc__add' ).click();
+		assert.equal( t.q( '.tk-pc__qty' ).hidden, false );
+		t.q( '.tk-pc__step--plus' ).click();
+		assert.equal( t.q( '.tk-pc__num-text' ).textContent, '۲' );
+		t.q( '.tk-pc__step--minus' ).click();
+		t.q( '.tk-pc__step--minus' ).click();
+		assert.equal( t.q( '.tk-pc__add' ).hidden, false );
+		assert.equal( t.server.calls.length, 0 );
+	},
+};
+
+let failed = 0;
+for ( const [ name, fn ] of Object.entries( tests ) ) {
+	try {
+		await fn();
+		console.log( 'ok  ', name );
+	} catch ( e ) {
+		failed++;
+		console.log( 'FAIL', name, '\n', e.message );
+	}
+}
+console.log( failed ? `${ failed } failed` : 'all passed' );
+process.exit( failed ? 1 : 0 );

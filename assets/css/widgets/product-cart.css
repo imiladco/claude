@@ -1,0 +1,774 @@
+/**
+ * «افزودن به سبد خرید» (.tk-pc) — پیش‌فرض‌ها از طرح:
+ * دسکتاپ: قیمت بالا (بج، قیمت خط‌خورده، قیمت + تومان)، زیرش دکمهٔ سبز یا
+ * کادر تعداد (+ | عدد | حذف). موبایل: نوار چسبیده به پایین، دکمه راست و
+ * قیمت دوخطی چپ؛ پیام «اضافه شد» بالای نوار با نوار زمان.
+ */
+
+.tk-pc {
+	--tk-pc-accent: #00bf7c;
+	--tk-pc-h: 58px;
+	--tk-pc-icon: 22px;
+	--tk-pc-step-icon: 22px;
+	--tk-pc-step-w: 52px;
+	--tk-pc-ok: #00bf7c;
+	--tk-pc-err: #e1251b;
+	--tk-pc-ticon-box: 46px;
+	--tk-pc-ticon: 22px;
+	--tk-pc-tbar: 2px;
+	--tk-pc-toast-gap: 12px;
+	--tk-pc-toast-w: 420px;
+	position: relative;
+}
+
+.tk-pc [hidden] {
+	display: none !important;
+}
+
+.tk-pc .tk-pc__bar {
+	display: flex;
+	flex-direction: column;
+	gap: 22px;
+	box-sizing: border-box;
+}
+
+.tk-pc .tk-pc__action {
+	min-width: 0;
+}
+
+.tk-pc .tk-pc__form {
+	margin: 0;
+}
+
+/* ---------- قیمت (همان ویجت قیمت؛ اندازه‌های این طرح) ---------- */
+
+.tk-pc .tk-price {
+	flex-wrap: nowrap;
+	gap: 12px 24px;
+}
+
+.tk-pc .tk-price__old-group {
+	gap: 12px;
+}
+
+.tk-pc .tk-price__badge {
+	height: 22px;
+	padding: 0 8px;
+	border-radius: 5px;
+	font-size: 13px;
+	font-weight: 600;
+}
+
+.tk-pc .tk-price__old {
+	font-size: 14px;
+}
+
+.tk-pc .tk-price__current {
+	flex-wrap: nowrap;
+	gap: 6px;
+	white-space: nowrap;
+}
+
+.tk-pc .tk-price__currency {
+	white-space: nowrap;
+}
+
+.tk-pc .tk-price__current .tk-price__amount {
+	font-size: 24px;
+	font-weight: 800;
+}
+
+.tk-pc .tk-price__current .tk-price__currency {
+	font-size: 15px;
+	font-weight: 400;
+}
+
+.tk-pc .tk-price__message {
+	font-size: 14px;
+}
+
+/* ---------- دکمهٔ افزودن ---------- */
+
+.tk-pc .tk-pc__add {
+	position: relative;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 12px;
+	box-sizing: border-box;
+	width: 100%;
+	min-height: var(--tk-pc-h);
+	margin: 0;
+	padding: 0 20px;
+	border: 0 solid transparent;
+	border-radius: 8px;
+	background-color: var(--tk-pc-accent);
+	color: #fff;
+	font-family: inherit;
+	font-size: 17px;
+	font-weight: 700;
+	line-height: 1.3;
+	text-align: center;
+	text-decoration: none;
+	cursor: pointer;
+	-webkit-tap-highlight-color: transparent;
+	transition: background-color .2s, color .2s, box-shadow .2s, transform .15s, filter .2s;
+}
+
+.tk-pc .tk-pc__add:hover,
+.tk-pc .tk-pc__add:focus {
+	background-color: var(--tk-pc-accent);
+	color: #fff;
+	filter: brightness(.95);
+}
+
+.tk-pc .tk-pc__add:active {
+	transform: scale(.98);
+}
+
+.tk-pc .tk-pc__add:focus-visible {
+	outline: 2px solid var(--tk-pc-accent);
+	outline-offset: 3px;
+}
+
+.tk-pc .tk-pc__add:disabled,
+.tk-pc .tk-pc__add[aria-disabled="true"] {
+	background-color: #efedf0;
+	color: #9a8f9b;
+	filter: none;
+	cursor: not-allowed;
+	transform: none;
+}
+
+.tk-pc .tk-pc__add-icon {
+	position: relative;
+	display: inline-flex;
+	flex: 0 0 auto;
+	align-items: center;
+	justify-content: center;
+	width: var(--tk-pc-icon);
+	height: var(--tk-pc-icon);
+}
+
+.tk-pc .tk-pc__add-icon:not(:has(.tk-icon)) {
+	display: none;
+}
+
+.tk-pc .tk-pc__add.is-loading .tk-pc__add-icon {
+	display: inline-flex;
+}
+
+.tk-pc .tk-pc__icon,
+.tk-pc .tk-pc__icon svg,
+.tk-pc .tk-pc__icon i {
+	display: inline-flex;
+	width: 1em;
+	height: 1em;
+	font-size: inherit;
+}
+
+.tk-pc .tk-pc__add .tk-pc__icon {
+	font-size: var(--tk-pc-icon);
+	transition: opacity .2s, transform .2s;
+}
+
+.tk-pc .tk-pc__add.is-loading .tk-pc__icon {
+	opacity: 0;
+	transform: scale(.5);
+}
+
+.tk-pc .tk-pc__add.is-nudge {
+	animation: tk-pc-nudge .45s cubic-bezier(.36, .07, .19, .97);
+}
+
+@keyframes tk-pc-nudge {
+	20%, 60% { transform: translateX(-5px); }
+	40%, 80% { transform: translateX(5px); }
+}
+
+/* ---------- چرخنده ---------- */
+
+.tk-pc .tk-pc__spinner {
+	position: absolute;
+	inset: 0;
+	margin: auto;
+	width: 1.1em;
+	height: 1.1em;
+	box-sizing: border-box;
+	border: 2px solid currentColor;
+	border-inline-end-color: transparent;
+	border-radius: 50%;
+	opacity: 0;
+	pointer-events: none;
+	transition: opacity .15s;
+}
+
+.tk-pc .is-loading > .tk-pc__add-icon > .tk-pc__spinner,
+.tk-pc .tk-pc__qty.is-busy .tk-pc__spinner {
+	opacity: 1;
+	animation: tk-pc-spin .7s linear infinite;
+}
+
+@keyframes tk-pc-spin {
+	to { transform: rotate(360deg); }
+}
+
+/* ---------- کادر تعداد ---------- */
+
+.tk-pc .tk-pc__qty {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+	box-sizing: border-box;
+	min-height: var(--tk-pc-h);
+	padding: 0 6px;
+	border: 1px solid #e7e4e7;
+	border-radius: 8px;
+	background: #fff;
+}
+
+.tk-pc .tk-pc__qty.is-enter {
+	animation: tk-pc-in .35s cubic-bezier(.34, 1.56, .64, 1);
+}
+
+.tk-pc .tk-pc__add.is-enter {
+	animation: tk-pc-in .3s ease-out;
+}
+
+@keyframes tk-pc-in {
+	from { opacity: 0; transform: scale(.94); }
+}
+
+.tk-pc .tk-pc__step {
+	position: relative;
+	display: inline-flex;
+	flex: 0 0 auto;
+	align-items: center;
+	justify-content: center;
+	width: var(--tk-pc-step-w);
+	height: calc(var(--tk-pc-h) - 12px);
+	margin: 0;
+	padding: 0;
+	border: 0;
+	border-radius: 6px;
+	background: transparent;
+	color: #0c090c;
+	font-size: var(--tk-pc-step-icon);
+	cursor: pointer;
+	-webkit-tap-highlight-color: transparent;
+	transition: color .2s, background-color .2s, transform .15s, opacity .2s;
+}
+
+.tk-pc .tk-pc__step:hover,
+.tk-pc .tk-pc__step:focus {
+	background: rgba(12, 9, 12, .04);
+	color: #0c090c;
+}
+
+.tk-pc .tk-pc__step:active {
+	transform: scale(.88);
+}
+
+.tk-pc .tk-pc__step:disabled {
+	opacity: .3;
+	cursor: not-allowed;
+	transform: none;
+}
+
+.tk-pc .tk-pc__step:focus-visible {
+	outline: 2px solid var(--tk-pc-accent);
+	outline-offset: 1px;
+}
+
+.tk-pc .tk-pc__step:focus:not(:focus-visible) {
+	outline: none;
+}
+
+.tk-pc .tk-pc__step--minus {
+	color: #0c090c;
+}
+
+.tk-pc .tk-pc__step--minus.is-trash,
+.tk-pc .tk-pc__step--minus.is-trash:hover,
+.tk-pc .tk-pc__step--minus.is-trash:focus {
+	color: #79697b;
+}
+
+.tk-pc .tk-pc__step--minus.is-trash:hover {
+	color: #e1251b;
+}
+
+.tk-pc .tk-pc__ico {
+	position: absolute;
+	inset: 0;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	transition: opacity .2s, transform .25s cubic-bezier(.34, 1.56, .64, 1);
+}
+
+.tk-pc .tk-pc__step--minus .tk-pc__ico--trash,
+.tk-pc .tk-pc__step--minus.is-trash .tk-pc__ico--minus {
+	opacity: 0;
+	transform: scale(.5) rotate(-30deg);
+}
+
+.tk-pc .tk-pc__step--minus.is-trash .tk-pc__ico--trash {
+	opacity: 1;
+	transform: none;
+}
+
+.tk-pc .tk-pc__num {
+	position: relative;
+	display: flex;
+	flex: 0 1 auto;
+	align-items: center;
+	justify-content: center;
+	box-sizing: border-box;
+	width: 54%;
+	height: 34px;
+	border: 1px solid #e7e4e7;
+	border-radius: 5px;
+	background: #f9f9f9;
+	color: #0c090c;
+	font-size: 18px;
+	font-weight: 800;
+	line-height: 1;
+	font-variant-numeric: tabular-nums;
+}
+
+.tk-pc .tk-pc__num-text {
+	transition: opacity .15s, transform .2s;
+}
+
+.tk-pc .tk-pc__qty.is-busy .tk-pc__num-text {
+	opacity: 0;
+}
+
+.tk-pc .tk-pc__num-text.is-bump {
+	animation: tk-pc-bump .25s ease-out;
+}
+
+@keyframes tk-pc-bump {
+	50% { transform: scale(1.25); }
+}
+
+.tk-pc .tk-pc__qty .tk-pc__spinner {
+	font-size: 14px;
+	color: #79697b;
+}
+
+/* ---------- پیام افزوده شد ---------- */
+
+.tk-pc .tk-pc__toast {
+	position: fixed;
+	z-index: calc(var(--tk-pc-z, 990) + 1);
+	right: 24px;
+	bottom: calc(24px + var(--tk-pc-bar-h, 0px));
+	left: auto;
+	display: flex;
+	align-items: center;
+	gap: 16px;
+	box-sizing: border-box;
+	width: calc(100% - 32px);
+	max-width: var(--tk-pc-toast-w);
+	padding: 12px;
+	overflow: hidden;
+	border: 1px solid #e7e4e7;
+	border-radius: 8px;
+	background: #fff;
+	box-shadow: 0 10px 30px rgba(12, 9, 12, .1);
+	color: #0c090c;
+	opacity: 0;
+	transform: translateY(12px);
+	transition: opacity .25s, transform .35s cubic-bezier(.34, 1.4, .64, 1);
+	pointer-events: none;
+}
+
+[dir="ltr"] .tk-pc .tk-pc__toast {
+	right: auto;
+	left: 24px;
+}
+
+.tk-pc .tk-pc__toast.is-shown {
+	opacity: 1;
+	transform: none;
+	pointer-events: auto;
+}
+
+.tk-pc .tk-pc__toast-icon {
+	display: inline-flex;
+	flex: 0 0 auto;
+	align-items: center;
+	justify-content: center;
+	box-sizing: border-box;
+	width: var(--tk-pc-ticon-box);
+	height: var(--tk-pc-ticon-box);
+	border: 1px solid var(--tk-pc-ok);
+	border-radius: 8px;
+	color: var(--tk-pc-ok);
+	font-size: var(--tk-pc-ticon);
+}
+
+.tk-pc .tk-pc__toast-icon:not(:has(.tk-icon)) {
+	display: none;
+}
+
+.tk-pc .tk-pc__toast-err,
+.tk-pc .tk-pc__toast.is-error .tk-pc__toast-ok {
+	display: none;
+}
+
+.tk-pc .tk-pc__toast.is-error .tk-pc__toast-err {
+	display: inline-flex;
+}
+
+.tk-pc .tk-pc__toast.is-error .tk-pc__toast-icon {
+	border-color: var(--tk-pc-err);
+	color: var(--tk-pc-err);
+}
+
+.tk-pc .tk-pc__toast-text {
+	flex: 1 1 auto;
+	min-width: 0;
+	font-size: 15px;
+	line-height: 1.6;
+}
+
+.tk-pc .tk-pc__toast-link {
+	color: var(--tk-pc-ok);
+	font-weight: 600;
+	text-decoration: none;
+}
+
+.tk-pc .tk-pc__toast-link:hover {
+	text-decoration: underline;
+}
+
+.tk-pc .tk-pc__toast-bar {
+	position: absolute;
+	bottom: 0;
+	inset-inline-start: 0;
+	width: 100%;
+	height: var(--tk-pc-tbar);
+	background: var(--tk-pc-ok);
+}
+
+.tk-pc .tk-pc__toast.is-error .tk-pc__toast-bar {
+	background: var(--tk-pc-err);
+}
+
+.tk-pc .tk-pc__toast.is-running .tk-pc__toast-bar {
+	animation: tk-pc-time var(--tk-pc-time, 4s) linear forwards;
+}
+
+.tk-pc .tk-pc__toast.is-running:hover .tk-pc__toast-bar {
+	animation-play-state: paused;
+}
+
+@keyframes tk-pc-time {
+	to { width: 0; }
+}
+
+/* جای پیام: بالای ویجت/نوار | گوشه | بالای صفحه */
+.tk-pc-toast-above .tk-pc .tk-pc__toast {
+	position: absolute;
+	right: 0;
+	bottom: calc(100% + var(--tk-pc-toast-gap));
+	left: 0;
+	width: auto;
+	max-width: none;
+}
+
+.tk-pc-toast-top .tk-pc .tk-pc__toast {
+	top: var(--tk-pc-toast-gap);
+	bottom: auto;
+	right: 0;
+	left: 0;
+	margin: 0 auto;
+	transform: translateY(-12px);
+}
+
+.tk-pc-toast-top .tk-pc .tk-pc__toast.is-shown {
+	transform: none;
+}
+
+/* ---------- ویرایشگر ---------- */
+
+.tk-pc.is-editor-toast .tk-pc__toast {
+	position: relative !important;
+	inset: auto !important;
+	width: 100% !important;
+	max-width: none !important;
+	margin: 0 0 16px !important;
+	opacity: 1;
+	transform: none;
+}
+
+.tk-pc.is-editor-toast {
+	display: flex;
+	flex-direction: column-reverse;
+}
+
+.tk-pc-layout-row .tk-pc .tk-pc__bar { flex-direction: row; align-items: center; }
+.tk-pc-layout-row .tk-pc .tk-pc__action { order: -1; flex: 0 0 var(--tk-pc-action-w, 60%); max-width: var(--tk-pc-action-w, 60%); }
+.tk-pc-layout-row .tk-pc .tk-pc__price { flex: 1 1 auto; min-width: 0; }
+.tk-pc-layout-row .tk-pc .tk-price { flex-direction: column; align-items: flex-end; justify-content: center; gap: var(--tk-pc-price-gap, 6px); }
+.tk-pc-layout-stack .tk-pc .tk-pc__bar { flex-direction: column; align-items: stretch; }
+.tk-pc-layout-stack .tk-pc .tk-pc__action { order: 0; flex: 0 0 auto; max-width: none; }
+.tk-pc-layout-stack .tk-pc .tk-price { flex-direction: row; align-items: center; justify-content: space-between; gap: 12px 24px; }
+.tk-pc-bar-fixed .tk-pc .tk-pc__bar {
+	position: fixed;
+	z-index: var(--tk-pc-z, 990);
+	right: 0;
+	bottom: 0;
+	left: 0;
+	margin: 0;
+}
+.tk-pc-bar-fixed :where(.tk-pc .tk-pc__bar) {
+	padding: var(--tk-pc-fixed-pad, 12px 16px);
+	border: 0;
+	border-top: 1px solid var(--tk-pc-fixed-line, #e7e4e7);
+	border-bottom: env(safe-area-inset-bottom, 0px) solid var(--tk-pc-fixed-bg, #fff);
+	border-radius: 0;
+	background: var(--tk-pc-fixed-bg, #fff);
+	box-shadow: var(--tk-pc-fixed-shadow, 0 -6px 24px rgba(12, 9, 12, .06));
+}
+.tk-pc-bar-inline .tk-pc .tk-pc__bar {
+	position: relative;
+	z-index: auto;
+	right: auto;
+	bottom: auto;
+	left: auto;
+}
+.tk-pc-bar-inline :where(.tk-pc .tk-pc__bar) {
+	padding: 0;
+	border: 0;
+	border-radius: 0;
+	background: none;
+	box-shadow: none;
+}
+.tk-pc-bar-fixed.tk-pc-toast-above .tk-pc .tk-pc__toast,
+.tk-pc-bar-fixed.tk-pc-toast-above .tk-pc .tk-pc__toast {
+	position: fixed;
+	right: 16px;
+	bottom: calc(var(--tk-pc-bar-h, 76px) + var(--tk-pc-toast-gap));
+	left: 16px;
+	width: auto;
+	max-width: none;
+}
+
+@media (max-width: 1024px) {
+	.tk-pc-layout-tablet-row .tk-pc .tk-pc__bar { flex-direction: row; align-items: center; }
+	.tk-pc-layout-tablet-row .tk-pc .tk-pc__action { order: -1; flex: 0 0 var(--tk-pc-action-w, 60%); max-width: var(--tk-pc-action-w, 60%); }
+	.tk-pc-layout-tablet-row .tk-pc .tk-pc__price { flex: 1 1 auto; min-width: 0; }
+	.tk-pc-layout-tablet-row .tk-pc .tk-price { flex-direction: column; align-items: flex-end; justify-content: center; gap: var(--tk-pc-price-gap, 6px); }
+	.tk-pc-layout-tablet-stack .tk-pc .tk-pc__bar { flex-direction: column; align-items: stretch; }
+	.tk-pc-layout-tablet-stack .tk-pc .tk-pc__action { order: 0; flex: 0 0 auto; max-width: none; }
+	.tk-pc-layout-tablet-stack .tk-pc .tk-price { flex-direction: row; align-items: center; justify-content: space-between; gap: 12px 24px; }
+	.tk-pc-bar-tablet-fixed .tk-pc .tk-pc__bar {
+		position: fixed;
+		z-index: var(--tk-pc-z, 990);
+		right: 0;
+		bottom: 0;
+		left: 0;
+		margin: 0;
+	}
+	.tk-pc-bar-tablet-fixed :where(.tk-pc .tk-pc__bar) {
+		padding: var(--tk-pc-fixed-pad, 12px 16px);
+		border: 0;
+		border-top: 1px solid var(--tk-pc-fixed-line, #e7e4e7);
+		border-bottom: env(safe-area-inset-bottom, 0px) solid var(--tk-pc-fixed-bg, #fff);
+		border-radius: 0;
+		background: var(--tk-pc-fixed-bg, #fff);
+		box-shadow: var(--tk-pc-fixed-shadow, 0 -6px 24px rgba(12, 9, 12, .06));
+	}
+	.tk-pc-bar-tablet-inline .tk-pc .tk-pc__bar {
+		position: relative;
+		z-index: auto;
+		right: auto;
+		bottom: auto;
+		left: auto;
+	}
+	.tk-pc-bar-tablet-inline :where(.tk-pc .tk-pc__bar) {
+		padding: 0;
+		border: 0;
+		border-radius: 0;
+		background: none;
+		box-shadow: none;
+	}
+	.tk-pc-bar-tablet-fixed.tk-pc-toast-tablet-above .tk-pc .tk-pc__toast,
+	.tk-pc-bar-tablet-fixed.tk-pc-toast-above .tk-pc .tk-pc__toast {
+		position: fixed;
+		right: 16px;
+		bottom: calc(var(--tk-pc-bar-h, 76px) + var(--tk-pc-toast-gap));
+		left: 16px;
+		width: auto;
+		max-width: none;
+	}
+	.tk-pc-toast-tablet-above .tk-pc .tk-pc__toast {
+		position: absolute;
+		top: auto;
+		right: 0;
+		bottom: calc(100% + var(--tk-pc-toast-gap));
+		left: 0;
+		width: auto;
+		max-width: none;
+		margin: 0;
+	}
+	.tk-pc-toast-tablet-corner .tk-pc .tk-pc__toast {
+		position: fixed;
+		top: auto;
+		right: 16px;
+		bottom: calc(16px + var(--tk-pc-bar-h, 0px));
+		left: auto;
+		width: calc(100% - 32px);
+		max-width: var(--tk-pc-toast-w);
+		margin: 0;
+	}
+	.tk-pc-toast-tablet-top .tk-pc .tk-pc__toast {
+		position: fixed;
+		top: var(--tk-pc-toast-gap);
+		right: 0;
+		bottom: auto;
+		left: 0;
+		width: calc(100% - 32px);
+		max-width: var(--tk-pc-toast-w);
+		margin: 0 auto;
+	}
+}
+
+@media (max-width: 767px) {
+	.tk-pc-layout-mobile-row .tk-pc .tk-pc__bar { flex-direction: row; align-items: center; }
+	.tk-pc-layout-mobile-row .tk-pc .tk-pc__action { order: -1; flex: 0 0 var(--tk-pc-action-w, 60%); max-width: var(--tk-pc-action-w, 60%); }
+	.tk-pc-layout-mobile-row .tk-pc .tk-pc__price { flex: 1 1 auto; min-width: 0; }
+	.tk-pc-layout-mobile-row .tk-pc .tk-price { flex-direction: column; align-items: flex-end; justify-content: center; gap: var(--tk-pc-price-gap, 6px); }
+	.tk-pc-layout-mobile-stack .tk-pc .tk-pc__bar { flex-direction: column; align-items: stretch; }
+	.tk-pc-layout-mobile-stack .tk-pc .tk-pc__action { order: 0; flex: 0 0 auto; max-width: none; }
+	.tk-pc-layout-mobile-stack .tk-pc .tk-price { flex-direction: row; align-items: center; justify-content: space-between; gap: 12px 24px; }
+	.tk-pc-bar-mobile-fixed .tk-pc .tk-pc__bar {
+		position: fixed;
+		z-index: var(--tk-pc-z, 990);
+		right: 0;
+		bottom: 0;
+		left: 0;
+		margin: 0;
+	}
+	.tk-pc-bar-mobile-fixed :where(.tk-pc .tk-pc__bar) {
+		padding: var(--tk-pc-fixed-pad, 12px 16px);
+		border: 0;
+		border-top: 1px solid var(--tk-pc-fixed-line, #e7e4e7);
+		border-bottom: env(safe-area-inset-bottom, 0px) solid var(--tk-pc-fixed-bg, #fff);
+		border-radius: 0;
+		background: var(--tk-pc-fixed-bg, #fff);
+		box-shadow: var(--tk-pc-fixed-shadow, 0 -6px 24px rgba(12, 9, 12, .06));
+	}
+	.tk-pc-bar-mobile-inline .tk-pc .tk-pc__bar {
+		position: relative;
+		z-index: auto;
+		right: auto;
+		bottom: auto;
+		left: auto;
+	}
+	.tk-pc-bar-mobile-inline :where(.tk-pc .tk-pc__bar) {
+		padding: 0;
+		border: 0;
+		border-radius: 0;
+		background: none;
+		box-shadow: none;
+	}
+	.tk-pc-bar-mobile-fixed.tk-pc-toast-mobile-above .tk-pc .tk-pc__toast,
+	.tk-pc-bar-mobile-fixed.tk-pc-toast-above .tk-pc .tk-pc__toast {
+		position: fixed;
+		right: 16px;
+		bottom: calc(var(--tk-pc-bar-h, 76px) + var(--tk-pc-toast-gap));
+		left: 16px;
+		width: auto;
+		max-width: none;
+	}
+	.tk-pc-toast-mobile-above .tk-pc .tk-pc__toast {
+		position: absolute;
+		top: auto;
+		right: 0;
+		bottom: calc(100% + var(--tk-pc-toast-gap));
+		left: 0;
+		width: auto;
+		max-width: none;
+		margin: 0;
+	}
+	.tk-pc-toast-mobile-corner .tk-pc .tk-pc__toast {
+		position: fixed;
+		top: auto;
+		right: 16px;
+		bottom: calc(16px + var(--tk-pc-bar-h, 0px));
+		left: auto;
+		width: calc(100% - 32px);
+		max-width: var(--tk-pc-toast-w);
+		margin: 0;
+	}
+	.tk-pc-toast-mobile-top .tk-pc .tk-pc__toast {
+		position: fixed;
+		top: var(--tk-pc-toast-gap);
+		right: 0;
+		bottom: auto;
+		left: 0;
+		width: calc(100% - 32px);
+		max-width: var(--tk-pc-toast-w);
+		margin: 0 auto;
+	}
+}
+
+/* اندازه‌های طرح موبایل */
+@media (max-width: 767px) {
+	.tk-pc {
+		--tk-pc-h: 50px;
+		--tk-pc-icon: 20px;
+		--tk-pc-step-icon: 20px;
+		--tk-pc-step-w: 44px;
+		--tk-pc-ticon-box: 44px;
+	}
+	.tk-pc .tk-pc__bar {
+		gap: 16px;
+	}
+	.tk-pc .tk-pc__add {
+		padding: 0 12px;
+		font-size: 16px;
+	}
+	.tk-pc .tk-price__badge {
+		height: 18px;
+		padding: 0 6px;
+		font-size: 11px;
+	}
+	.tk-pc .tk-price__old {
+		font-size: 12px;
+	}
+	.tk-pc .tk-price__current .tk-price__amount {
+		font-size: 18px;
+	}
+	.tk-pc .tk-price__current .tk-price__currency {
+		font-size: 13px;
+	}
+	.tk-pc .tk-pc__num {
+		height: 30px;
+		font-size: 16px;
+	}
+	.tk-pc .tk-pc__toast-text {
+		font-size: 14px;
+	}
+}
+
+/* ویرایشگر: نوار ثابت سر جای خودش تا دیده و انتخاب شود */
+.elementor-editor-active .tk-pc .tk-pc__bar {
+	position: relative !important;
+	z-index: auto !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.tk-pc *,
+	.tk-pc *::before,
+	.tk-pc *::after {
+		animation-duration: .01ms !important;
+		transition-duration: .01ms !important;
+	}
+}

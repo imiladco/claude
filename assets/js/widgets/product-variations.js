@@ -45,6 +45,27 @@
 		this.connect();
 	}
 
+	/** «اول گونه را انتخاب کنید» (از ویجت سبد): ویژگی‌های انتخاب‌نشده چشمک بزنند */
+	Variations.prototype.attention = function ( missing ) {
+		var first = null;
+		this.groups.forEach( function ( g ) {
+			var on = missing.indexOf( g.name ) > -1;
+			g.el.classList.remove( 'is-missing' );
+			if ( on ) {
+				void g.el.offsetWidth; // eslint-disable-line no-void
+				g.el.classList.add( 'is-missing' );
+				first = first || g.el;
+			}
+		} );
+		if ( first && first.getBoundingClientRect ) {
+			var r = first.getBoundingClientRect();
+			if ( ( r.top < 0 || r.bottom > window.innerHeight ) && first.scrollIntoView ) {
+				first.scrollIntoView( { behavior: 'smooth', block: 'center' } );
+			}
+		}
+		return !! first;
+	};
+
 	Variations.prototype.connect = function () {
 		var self = this;
 		var id = parseInt( this.cfg.product, 10 );
@@ -64,6 +85,11 @@
 			attach( this.local() ); // نمونهٔ ویرایشگر: بی‌محصول هم کلیک‌پذیر
 			return;
 		}
+		document.addEventListener( 'tekto:product-attention', function ( e ) {
+			if ( e.detail && e.detail.id === id && self.root.isConnected !== false && self.attention( e.detail.missing || [] ) ) {
+				e.detail.handled = true;
+			}
+		} );
 		attach( window.tektoProduct && window.tektoProduct.get( id ) );
 		document.addEventListener( 'tekto:product-ready', function ( e ) {
 			if ( e.detail && e.detail.id === id ) {
@@ -300,6 +326,9 @@
 			var focusable = null;
 			any = any || !! cur;
 			g.el.classList.toggle( 'is-chosen', !! cur );
+			if ( cur ) {
+				g.el.classList.remove( 'is-missing' );
+			}
 			g.opts.forEach( function ( o ) {
 				var v = o.getAttribute( 'data-value' );
 				var on = v === cur;

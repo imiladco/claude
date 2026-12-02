@@ -32,7 +32,10 @@ class WC_Product {
 		$GLOBALS['wc_products'][ $id ] = $this;
 	}
 
+	public $url       = '';
 	public function get_id() { return $this->id; }
+	public function get_product_url() { return $this->url; }
+	public function single_add_to_cart_text() { return 'external' === $this->type ? 'خرید از فروشگاه' : 'افزودن به سبد خرید'; }
 	public function is_type( $type ) { return $this->type === $type; }
 	public function get_price() { return $this->price; }
 	public function get_regular_price() { return $this->regular; }
@@ -154,3 +157,20 @@ function wc_get_product_terms( $id, $tax, $args = [] ) { $t = get_the_terms( (in
 function wc_format_weight( $w ) { return $w . ' kg'; }
 function wc_format_dimensions( $d ) { return implode( ' × ', array_filter( (array) $d ) ) . ' cm'; }
 function wc_get_attribute_taxonomies() { return []; }
+
+function WC() {
+	static $wc = null;
+	if ( null === $wc ) {
+		$wc = new class() {
+			public $cart;
+			public function __construct() {
+				$this->cart = new class() {
+					public function get_cart() { return $GLOBALS['wc_cart'] ?? []; }
+				};
+			}
+		};
+	}
+	return $wc;
+}
+function wc_get_cart_url() { return 'https://shop.test/cart/'; }
+function wc_get_checkout_url() { return 'https://shop.test/checkout/'; }

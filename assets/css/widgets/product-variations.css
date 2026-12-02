@@ -78,6 +78,25 @@
 	gap: 10px;
 }
 
+/* «اول گونه را انتخاب کنید» (از ویجت سبد) */
+.tk-pv .tk-pv__attr.is-missing .tk-pv__label,
+.tk-pv .tk-pv__attr.is-missing .tk-pv__value {
+	color: #e1251b;
+}
+
+.tk-pv .tk-pv__attr.is-missing .tk-pv__dot {
+	background: #e1251b;
+}
+
+.tk-pv .tk-pv__attr.is-missing .tk-pv__options {
+	animation: tk-pv-shake .5s cubic-bezier(.36, .07, .19, .97);
+}
+
+@keyframes tk-pv-shake {
+	20%, 60% { transform: translateX(-6px); }
+	40%, 80% { transform: translateX(6px); }
+}
+
 /* ---------- دکمه‌ها ---------- */
 
 .tk-pv .tk-pv__opt {
