@@ -1,0 +1,131 @@
+/**
+ * «مشخصات فنی محصول» (.tk-sp) — پیش‌فرض‌ها از طرح: ردیف‌های «برچسب
+ * خاکستری — مقدار تیره» بدون کادر، برچسب در ستون ثابت سمت راست.
+ */
+
+.tk-sp {
+	--tk-sp-label-w: 100px;
+	--tk-sp-flash: #ff491a;
+	--tk-sp-more-align: flex-start;
+	display: flex;
+	flex-direction: column;
+}
+
+.tk-sp .tk-sp__list {
+	display: grid;
+	row-gap: 22px;
+	margin: 0;
+	padding: 0;
+}
+
+.tk-sp .tk-sp__row {
+	display: grid;
+	grid-template-columns: var(--tk-sp-label-w) minmax(0, 1fr);
+	align-items: baseline;
+	column-gap: 24px;
+	margin: 0;
+	border: 0 solid transparent;
+	transition: background-color .2s;
+}
+
+.tk-sp .tk-sp__row.is-extra {
+	display: none;
+}
+
+.tk-sp.is-open .tk-sp__row.is-extra {
+	display: grid;
+	animation: tk-sp-in .35s cubic-bezier(.22, 1, .36, 1) both;
+}
+
+@keyframes tk-sp-in {
+	from {
+		opacity: 0;
+		transform: translateY(-4px);
+	}
+}
+
+.tk-sp .tk-sp__label {
+	margin: 0;
+	color: #79697b;
+	font-size: 15px;
+	font-weight: 400;
+	line-height: 1.6;
+}
+
+.tk-sp .tk-sp__value {
+	margin: 0;
+	color: #0c090c;
+	font-size: 16px;
+	font-weight: 500;
+	line-height: 1.6;
+	text-align: var(--tk-sp-end, start);
+	overflow-wrap: anywhere;
+}
+
+.tk-sp .tk-sp__link {
+	color: inherit;
+	text-decoration: none;
+	transition: color .2s;
+}
+
+.tk-sp .tk-sp__link:hover {
+	color: #ff491a;
+}
+
+/* مقدار با انتخاب گونه عوض شد: لحظه‌ای رنگ تأکید */
+.tk-sp .tk-sp__value.is-changed {
+	animation: tk-sp-flash 1s ease;
+}
+
+@keyframes tk-sp-flash {
+	0%, 30% { color: var(--tk-sp-flash); }
+}
+
+/* ---------- همه مشخصات ---------- */
+
+.tk-sp .tk-sp__more {
+	display: inline-flex;
+	align-items: center;
+	align-self: var(--tk-sp-more-align);
+	gap: 6px;
+	margin: 18px 0 0;
+	padding: 0;
+	border: 0 solid transparent;
+	background: transparent;
+	color: #ff491a;
+	font: inherit;
+	font-size: 14px;
+	font-weight: 500;
+	cursor: pointer;
+}
+
+.tk-sp .tk-sp__more:hover,
+.tk-sp .tk-sp__more:focus {
+	background: transparent;
+	color: #ff491a;
+}
+
+.tk-sp .tk-sp__more-icon {
+	width: 7px;
+	height: 7px;
+	border-right: 1.5px solid currentColor;
+	border-bottom: 1.5px solid currentColor;
+	transform: translateY(-2px) rotate(45deg);
+	transition: transform .3s cubic-bezier(.34, 1.56, .64, 1);
+}
+
+.tk-sp.is-open .tk-sp__more-icon {
+	transform: translateY(2px) rotate(-135deg);
+}
+
+@media (max-width: 767px) {
+	.tk-sp .tk-sp__list {
+		row-gap: 16px;
+	}
+	.tk-sp .tk-sp__label {
+		font-size: 14px;
+	}
+	.tk-sp .tk-sp__value {
+		font-size: 15px;
+	}
+}

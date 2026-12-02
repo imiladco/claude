@@ -2,7 +2,7 @@
   "name": "tekto-core",
   "private": true,
   "scripts": {
-    "test": "php tests/run.php && node tests/js/run.mjs && node tests/js/timer.mjs && node tests/js/slider.mjs && node tests/js/header.mjs && node tests/js/brands.mjs && node tests/js/list.mjs && node tests/js/showcase.mjs && node tests/js/toc.mjs && node tests/js/reviews.mjs && node tests/js/loop.mjs && node tests/js/search.mjs && node tests/js/filter.mjs && node tests/js/price.mjs && node tests/js/toggles.mjs && node tests/js/sort.mjs && node tests/js/mobile-bar.mjs && node tests/js/gallery.mjs && node tests/js/timer-product.mjs"
+    "test": "php tests/run.php && node tests/js/run.mjs && node tests/js/timer.mjs && node tests/js/slider.mjs && node tests/js/header.mjs && node tests/js/brands.mjs && node tests/js/list.mjs && node tests/js/showcase.mjs && node tests/js/toc.mjs && node tests/js/reviews.mjs && node tests/js/loop.mjs && node tests/js/search.mjs && node tests/js/filter.mjs && node tests/js/price.mjs && node tests/js/toggles.mjs && node tests/js/sort.mjs && node tests/js/mobile-bar.mjs && node tests/js/gallery.mjs && node tests/js/timer-product.mjs && node tests/js/specs.mjs"
   },
   "devDependencies": {
     "jquery": "3.7.1",

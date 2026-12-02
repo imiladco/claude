@@ -140,3 +140,17 @@ function taxonomy_is_product_attribute( $tax ) { return 0 === strpos( (string) $
 function wp_get_attachment_image_src( $id, $size = 'thumbnail' ) { return $id ? [ 'https://shop.test/img-' . $id . '-' . $size . '.jpg', 800, 800 ] : false; }
 function wp_get_attachment_image_srcset( $id, $size = 'medium' ) { return $id ? 'https://shop.test/img-' . $id . '-medium.jpg 300w' : false; }
 function wc_placeholder_img_src( $size = 'woocommerce_thumbnail' ) { return 'https://shop.test/placeholder.png'; }
+
+class WC_Product_Attribute {
+	public $name; public $options = []; public $visible = true; public $variation = false; public $taxonomy = false;
+	public function __construct( array $p = [] ) { foreach ( $p as $k => $v ) { $this->$k = $v; } }
+	public function get_name() { return $this->name; }
+	public function get_options() { return $this->options; }
+	public function get_visible() { return $this->visible; }
+	public function get_variation() { return $this->variation; }
+	public function is_taxonomy() { return $this->taxonomy; }
+}
+function wc_get_product_terms( $id, $tax, $args = [] ) { $t = get_the_terms( (int) $id, $tax ); return $t ?: []; }
+function wc_format_weight( $w ) { return $w . ' kg'; }
+function wc_format_dimensions( $d ) { return implode( ' × ', array_filter( (array) $d ) ) . ' cm'; }
+function wc_get_attribute_taxonomies() { return []; }

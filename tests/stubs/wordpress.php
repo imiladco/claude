@@ -237,7 +237,7 @@ function get_permalink( $post ) { $p = is_object( $post ) ? $post : get_post( $p
 function get_post_ancestors( $post ) { $p = is_object( $post ) ? $post : get_post( $post ); $out = []; while ( $p && ! empty( $p->post_parent ) ) { $out[] = (int) $p->post_parent; $p = get_post( $p->post_parent ); } return $out; }
 function get_post_type_object( $type ) { return $GLOBALS['wp_post_types'][ $type ] ?? null; }
 function get_post_type_archive_link( $type ) { return 'https://shop.test/' . $type . '/'; }
-function get_the_terms( $post, $tax ) { $ids = $GLOBALS['wp_post_terms'][ $post->ID ][ $tax ] ?? []; $out = []; foreach ( $ids as $id ) { $t = get_term( $id, $tax ); $t->taxonomy = $tax; $out[] = $t; } return $out ?: false; }
+function get_the_terms( $post, $tax ) { $ids = $GLOBALS['wp_post_terms'][ is_object( $post ) ? $post->ID : (int) $post ][ $tax ] ?? []; $out = []; foreach ( $ids as $id ) { $t = get_term( $id, $tax ); $t->taxonomy = $tax; $out[] = $t; } return $out ?: false; }
 function get_ancestors( $id, $tax, $type = '' ) { $out = []; $t = $GLOBALS['wp_term_data'][ $id ] ?? null; while ( $t && $t->parent ) { $out[] = (int) $t->parent; $t = $GLOBALS['wp_term_data'][ $t->parent ] ?? null; } return $out; }
 function get_taxonomy( $tax ) { return (object) [ 'object_type' => 0 === strpos( $tax, 'product' ) ? [ 'product' ] : [ 'post' ] ]; }
 function get_object_taxonomies( $type, $output = 'names' ) { return $GLOBALS['wp_object_taxonomies'][ $type ] ?? []; }
