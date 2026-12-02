@@ -59,6 +59,18 @@ class List_Mobile_Bar extends Widget_Base {
 			'options'      => [ 'mobile' => esc_html__( 'فقط موبایل', 'tekto-core' ), 'tablet' => esc_html__( 'موبایل و تبلت', 'tekto-core' ), 'all' => esc_html__( 'همه', 'tekto-core' ) ],
 			'description'  => esc_html__( 'ویجت‌های فیلتر، سوییچ و مرتب‌سازی دسکتاپ را با «پیشرفته › واکنش‌گرا» در موبایل پنهان کنید. در ویرایشگر همیشه دیده می‌شود.', 'tekto-core' ),
 		] );
+		$this->add_control( 'editor_preview', [
+			'label'       => esc_html__( 'پیش‌نمایش در ویرایشگر', 'tekto-core' ),
+			'type'        => Controls_Manager::SELECT,
+			'default'     => 'main',
+			'options'     => [
+				'none' => esc_html__( 'فقط نوار', 'tekto-core' ),
+				'main' => esc_html__( 'پنل فیلتر ها باز', 'tekto-core' ),
+				'sub'  => esc_html__( 'پنل یک بخش باز (اولین بخش)', 'tekto-core' ),
+				'sort' => esc_html__( 'پنل ترتیب باز', 'tekto-core' ),
+			],
+			'description' => esc_html__( 'فقط در ویرایشگر: پنل انتخابی باز زیر نوار می‌ماند تا تغییرات تب استایل را همان لحظه ببینید. روی سایت اثری ندارد.', 'tekto-core' ),
+		] );
 		$this->add_control( 'bar_position', [
 			'label'       => esc_html__( 'جای نوار', 'tekto-core' ),
 			'type'        => Controls_Manager::SELECT,
@@ -346,7 +358,11 @@ class List_Mobile_Bar extends Widget_Base {
 			$pages = List_Source::pages( $c->source, $c->query_id, $c->jet_query );
 			$count = null !== $pages ? (int) $pages['items'] : ( $this->is_edit_mode() ? 120 : null );
 
-			echo Renderer::render( $c, $count, $this->get_id(), Renderer::icons( $s ) ); // phpcs:ignore WordPress.Security.EscapeOutput -- Renderer escapes.
+			$html = Renderer::render( $c, $count, $this->get_id(), Renderer::icons( $s ) );
+			if ( $this->is_edit_mode() ) {
+				$html = Renderer::editor_preview( $html, (string) ( $s['editor_preview'] ?? 'main' ) );
+			}
+			echo $html; // phpcs:ignore WordPress.Security.EscapeOutput -- Renderer escapes.
 			if ( $this->is_edit_mode() && 'all' !== $c->show_on ) {
 				$this->editor_notice( 'tablet' === $c->show_on ? __( 'این نوار روی سایت فقط در موبایل و تبلت دیده می‌شود.', 'tekto-core' ) : __( 'این نوار روی سایت فقط در موبایل دیده می‌شود.', 'tekto-core' ) );
 			}

@@ -116,6 +116,25 @@ final class Renderer {
 			. '</div>';
 	}
 
+	/**
+	 * ویرایشگر: پنل انتخابی باز و درجا (زیر نوار، نه روی صفحه) تا استایل‌ها
+	 * همان لحظه دیده شوند. فقط کلاس اضافه می‌شود؛ مارکاپ همان است.
+	 */
+	public static function editor_preview( string $html, string $which ): string {
+		if ( ! in_array( $which, [ 'main', 'sub', 'sort' ], true ) ) {
+			return $html;
+		}
+		$html = preg_replace( '/^<div class="tk-mb /', '<div class="tk-mb tk-mb--preview tk-mb--preview-' . $which . ' ', $html, 1 );
+		if ( 'main' === $which ) {
+			return preg_replace( '/class="tk-mb__sheet tk-mb__sheet--main"/', 'class="tk-mb__sheet tk-mb__sheet--main is-preview"', $html, 1 );
+		}
+		if ( 'sub' === $which ) {
+			return preg_replace( '/class="tk-mb__sheet tk-mb__sheet--sub"/', 'class="tk-mb__sheet tk-mb__sheet--sub is-preview"', $html, 1 );
+		}
+
+		return preg_replace( '/<div class="tk-so /', '<div class="tk-so is-sheet is-preview ', $html, 1 );
+	}
+
 	/** «نمایش ۱۲۰ کالا» (عدد پررنگ) */
 	public static function show_text( Config $c, ?int $count ): string {
 		if ( 0 === $count ) {

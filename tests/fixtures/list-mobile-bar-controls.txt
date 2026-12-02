@@ -1,5 +1,6 @@
 section_bar
 show_on
+editor_preview
 bar_position
 filters_text
 filters_icon_type

@@ -98,3 +98,13 @@ test( 'new sorts: «on sale first» and «most viewed» (also on the main shop q
 	T::contains( 'CAST(tk_views.meta_value AS UNSIGNED) DESC, tk_sort_lookup.total_sales DESC', $v['orderby'] );
 	T::eq( 'sale', Sort::requested( [ 'orderby' => 'sale' ] ) );
 } );
+
+test( 'mobile bar editor preview: the chosen sheet stays open in place (editor only)', function () {
+	mb_fixture();
+	$_GET = [ 'pf_cat' => '10' ];
+	T::contains( 'tk-mb__sheet tk-mb__sheet--main is-preview', mb_render( [], true ), 'default: filters sheet open' );
+	T::contains( 'tk-mb__sheet tk-mb__sheet--sub is-preview', mb_render( [ 'editor_preview' => 'sub' ], true ) );
+	T::contains( '<div class="tk-so is-sheet is-preview ', mb_render( [ 'editor_preview' => 'sort' ], true ) );
+	T::not_contains( 'is-preview', mb_render( [ 'editor_preview' => 'none' ], true ) );
+	T::not_contains( 'is-preview', mb_render(), 'never on the site' );
+} );

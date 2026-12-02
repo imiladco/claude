@@ -601,6 +601,71 @@
 	backdrop-filter: blur(var(--tk-mb-blur));
 }
 
+/* ---------- پیش‌نمایش ویرایشگر: پنل باز و درجا زیر نوار ---------- */
+
+.tk-mb.tk-mb--preview {
+	padding-bottom: 8px;
+}
+
+.tk-mb .tk-mb__sheet.is-preview,
+.tk-mb .tk-so.is-preview .tk-so__panel {
+	position: relative;
+	z-index: 1;
+	right: auto;
+	bottom: auto;
+	left: auto;
+	max-width: 430px;
+	max-height: none;
+	margin: 20px auto 0;
+	visibility: visible;
+	opacity: 1;
+	pointer-events: auto;
+	transform: none;
+	transition: none;
+}
+
+.tk-mb .tk-so.is-preview .tk-so__panel {
+	margin-top: 20px;
+}
+
+.tk-mb.tk-mb--preview-sort .tk-mb__bar {
+	flex-wrap: wrap;
+}
+
+.tk-mb .tk-so.is-preview {
+	flex: 1 1 100%;
+	order: 2;
+}
+
+/* دکمهٔ ترتیب سر جایش (چپ)، پنل زیرش وسط */
+.tk-mb .tk-so.is-preview .tk-so__anchor {
+	position: static;
+	flex-direction: column;
+	align-items: flex-end;
+	width: 100%;
+}
+
+.tk-mb .tk-so.is-preview .tk-so__panel {
+	align-self: center;
+}
+
+.tk-mb.tk-mb--preview-sort .tk-mb__btn--filters {
+	position: absolute;
+}
+
+.tk-mb.tk-mb--preview-sort .tk-mb__bar {
+	position: relative;
+}
+
+.tk-mb.tk-mb--preview .tk-mb__bar:has(.tk-so.is-preview) {
+	align-items: flex-start;
+}
+
+/* پیش‌نمایش ترتیب تمام‌عرضِ ستون؛ دکمهٔ ترتیب سر جایش */
+.tk-mb.tk-mb--preview-sort .tk-so.is-preview .tk-so__panel {
+	width: min(430px, calc(100vw - 32px));
+}
+
 /* ---------- نوار ثابت پایین صفحه (اختیاری) ---------- */
 
 .tk-mb.tk-mb--fixed .tk-mb__bar {
