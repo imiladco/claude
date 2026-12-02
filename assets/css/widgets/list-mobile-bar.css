@@ -13,7 +13,8 @@
 	--tk-mb-backdrop: rgba(12, 9, 12, .42);
 	--tk-mb-sheet-r: 20px;
 	--tk-mb-divider: #e7e4e7;
-	--tk-mb-row-h: 52px;
+	--tk-mb-row-h: 32px;
+	--tk-mb-row-gap: 24px;
 	--tk-mb-dur: 380ms;
 	--tk-mb-ease: cubic-bezier(.22, 1, .36, 1);
 	--tk-mb-spring: cubic-bezier(.34, 1.56, .64, 1);
@@ -338,11 +339,14 @@
 }
 
 .tk-mb .tk-mb__body {
+	display: flex;
+	flex-direction: column;
+	gap: var(--tk-mb-row-gap);
 	flex: 1 1 auto;
 	min-height: 0;
 	/* کمی جای کناری تا جهش سوییچ/موج لبه را رد نکند؛ و هرگز اسکرول افقی */
 	margin-inline: -6px;
-	padding: 8px 6px;
+	padding: 20px 6px 8px;
 	overflow-x: hidden;
 	overflow-y: auto;
 	-webkit-overflow-scrolling: touch;
@@ -444,7 +448,9 @@
 
 /* سوییچ‌های پنل: کوچک‌تر و برچسب معمولی (طرح) */
 .tk-mb .tk-mb__toggles {
-	display: block;
+	display: flex;
+	flex-direction: column;
+	gap: var(--tk-mb-row-gap);
 	--tk-lt-sw-w: 40px;
 	--tk-lt-sw-h: 22px;
 	--tk-lt-knob: 16px;

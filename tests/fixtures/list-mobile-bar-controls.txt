@@ -99,7 +99,9 @@ st_div_w
 st_rows
 st_row_typo
 st_row_c
+st_row_gap
 st_row_h
+st_body_top
 st_row_sep
 st_chev
 st_chev_c

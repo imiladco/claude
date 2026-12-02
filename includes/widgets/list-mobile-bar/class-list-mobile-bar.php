@@ -250,7 +250,9 @@ class List_Mobile_Bar extends Widget_Base {
 		$this->kit_section( 'st_rows', esc_html__( 'ردیف‌ها و سوییچ‌های پنل فیلتر', 'tekto-core' ) );
 		$this->kit_typo( 'st_row_typo', $w . ' .tk-mb__row-title' );
 		$this->kit_color( 'st_row_c', esc_html__( 'رنگ', 'tekto-core' ), $w . ' .tk-mb__row-title' );
-		$this->kit_slider( 'st_row_h', esc_html__( 'ارتفاع ردیف', 'tekto-core' ), $w, '--tk-mb-row-h: {{SIZE}}{{UNIT}};', 32, 90 );
+		$this->kit_slider( 'st_row_gap', esc_html__( 'فاصلهٔ ردیف‌ها', 'tekto-core' ), $w, '--tk-mb-row-gap: {{SIZE}}{{UNIT}};', 0, 48 );
+		$this->kit_slider( 'st_row_h', esc_html__( 'کمترین ارتفاع ردیف', 'tekto-core' ), $w, '--tk-mb-row-h: {{SIZE}}{{UNIT}};', 20, 90 );
+		$this->kit_slider( 'st_body_top', esc_html__( 'فاصلهٔ ردیف اول از خط بالا', 'tekto-core' ), $w . ' .tk-mb__body', 'padding-top', 0, 48 );
 		$this->kit_color( 'st_row_sep', esc_html__( 'خط بین ردیف‌ها', 'tekto-core' ), $w, '--tk-mb-row-sep' );
 		$this->kit_slider( 'st_chev', esc_html__( 'اندازهٔ فلش', 'tekto-core' ), $w, '--tk-mb-chev: {{SIZE}}{{UNIT}};', 8, 32 );
 		$this->kit_color( 'st_chev_c', esc_html__( 'رنگ فلش', 'tekto-core' ), $w, '--tk-mb-chev-c' );
