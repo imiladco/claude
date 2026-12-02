@@ -12,7 +12,11 @@ if ( ! defined( 'ABSPATH' ) ) {
  *  cat      → product_cat (دسته‌های اصلی)
  *  sub      → product_cat (زیر دسته‌ها)
  *  branch   → product_cat (شاخه‌ها: زیرِ زیر دسته‌ها)
+ *  ship     → product_shipping_class (کلاس حمل؛ مثلاً «ارسال رایگان»)
  *  {tax}    → همان طبقه‌بندی محصول (برند، برچسب، ویژگی pa_*)
+ *
+ * سوییچ‌ها (مقدار ۱): pf_stock (فقط موجود)، pf_sale (تخفیف‌دار)،
+ * pf_featured (ویژه). مثل بقیه با «و».
  *
  * مقدار: شناسهٔ ترم‌ها؛ «,» = یکی از این‌ها (OR)، «.» = همهٔ این‌ها (AND).
  * هر پارامتر یک شرط جدا در tax_query است، پس گروه‌ها با هم «و» می‌شوند
@@ -25,6 +29,9 @@ final class List_Terms {
 
 	public const PREFIX = 'pf_';
 	public const CATS   = [ 'cat', 'sub', 'branch' ];
+	public const FLAGS  = [ 'stock', 'sale', 'featured' ];
+	/** متغیر کوئری «فقط تخفیف‌دار» (شرطش در List_Flags) */
+	public const SALE_VAR = 'tk_sale';
 
 	/** @var array|null کش درخواست */
 	private static $cache = null;
@@ -36,6 +43,9 @@ final class List_Terms {
 	public static function taxonomy( string $key ): string {
 		if ( in_array( $key, self::CATS, true ) ) {
 			return 'product_cat';
+		}
+		if ( 'ship' === $key ) {
+			return function_exists( 'taxonomy_exists' ) && ! taxonomy_exists( 'product_shipping_class' ) ? '' : 'product_shipping_class';
 		}
 
 		return in_array( $key, self::taxonomies(), true ) ? $key : '';
@@ -65,6 +75,12 @@ final class List_Terms {
 				continue;
 			}
 			$key = substr( $param, strlen( self::PREFIX ) );
+			if ( in_array( $key, self::FLAGS, true ) ) {
+				if ( is_scalar( $raw ) && '1' === (string) $raw ) {
+					$out[ $key ] = [ 'taxonomy' => '', 'ids' => [], 'and' => false, 'flag' => true ];
+				}
+				continue;
+			}
 			$tax = self::taxonomy( $key );
 			if ( '' === $tax ) {
 				continue;
@@ -166,6 +182,14 @@ final class List_Terms {
 			if ( $key === $except ) {
 				continue;
 			}
+			if ( ! empty( $f['flag'] ) ) {
+				if ( 'stock' === $key ) {
+					$out[] = [ 'taxonomy' => 'product_visibility', 'field' => 'name', 'terms' => [ 'outofstock' ], 'operator' => 'NOT IN' ];
+				} elseif ( 'featured' === $key ) {
+					$out[] = [ 'taxonomy' => 'product_visibility', 'field' => 'name', 'terms' => [ 'featured' ], 'operator' => 'IN' ];
+				}
+				continue; // sale: متغیر کوئری (vars)
+			}
 			$out[] = [
 				'taxonomy'         => $f['taxonomy'],
 				'field'            => 'term_id',
@@ -177,6 +201,13 @@ final class List_Terms {
 		}
 
 		return $out;
+	}
+
+	/** شرط‌هایی که tax_query نیستند (متغیر کوئری)؛ همان مسیر همهٔ کوئری‌ها */
+	public static function vars( string $except = '' ): array {
+		$f = self::requested();
+
+		return isset( $f['sale'] ) && 'sale' !== $except ? [ self::SALE_VAR => 1 ] : [];
 	}
 
 	/**

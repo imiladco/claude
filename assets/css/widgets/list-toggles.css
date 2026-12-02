@@ -1,0 +1,245 @@
+/**
+ * «سوییچ فیلتر و تعداد کالا» (.tk-lt) — پیش‌فرض‌ها از طرح:
+ * برچسب، کلید نارنجی/خاکستری، خط جداکننده و «۱۲۰ کالا یافت شد».
+ */
+
+.tk-lt {
+	--tk-lt-gap: 40px;
+	--tk-lt-inner: 24px;
+	--tk-lt-count-gap: 24px;
+	--tk-lt-sw-w: 62px;
+	--tk-lt-sw-h: 31px;
+	--tk-lt-knob: 25px;
+	--tk-lt-knob-gap: 3px;
+	--tk-lt-sw-r: 999px;
+	--tk-lt-sw-bw: 0px;
+	--tk-lt-dur: 260ms;
+	--tk-lt-off-bg: #f2f0f3;
+	--tk-lt-off-knob: #fff;
+	--tk-lt-off-border: transparent;
+	--tk-lt-on-bg: #ff491a;
+	--tk-lt-on-knob: #fff;
+	--tk-lt-on-border: transparent;
+	--tk-lt-focus: rgba(255, 73, 26, .35);
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: flex-start;
+	column-gap: var(--tk-lt-count-gap);
+	row-gap: 16px;
+	margin: 0;
+}
+
+.tk-lt .tk-lt__toggles {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 12px var(--tk-lt-gap);
+}
+
+.tk-lt .tk-lt__toggle {
+	position: relative;
+	display: inline-flex;
+	align-items: center;
+	gap: var(--tk-lt-inner);
+	margin: 0;
+	cursor: pointer;
+	user-select: none;
+	-webkit-tap-highlight-color: transparent;
+}
+
+.tk-lt .tk-lt__label {
+	color: #0c090c;
+	font-size: 18px;
+	font-weight: 600;
+	line-height: 1.5;
+	white-space: nowrap;
+	transition: color var(--tk-lt-dur);
+}
+
+.tk-lt.tk-lt--switch-before .tk-lt__label {
+	order: 2;
+}
+
+/* چک‌باکس واقعی (صفحه‌خوان و کیبورد) روی کلید، نامرئی */
+.tk-lt .tk-lt__input {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	margin: 0;
+	opacity: 0;
+	cursor: pointer;
+}
+
+.tk-lt .tk-lt__switch {
+	position: relative;
+	flex: 0 0 auto;
+	box-sizing: border-box;
+	width: var(--tk-lt-sw-w);
+	height: var(--tk-lt-sw-h);
+	border: var(--tk-lt-sw-bw) solid var(--tk-lt-off-border);
+	border-radius: var(--tk-lt-sw-r);
+	background: var(--tk-lt-off-bg);
+	transition: background-color var(--tk-lt-dur), border-color var(--tk-lt-dur), box-shadow .18s;
+}
+
+/* دایره: «خاموش» سمت چپ، «روشن» سمت راست (طرح؛ مستقل از جهت صفحه) */
+.tk-lt .tk-lt__knob {
+	position: absolute;
+	top: 50%;
+	left: var(--tk-lt-knob-gap);
+	width: var(--tk-lt-knob);
+	height: var(--tk-lt-knob);
+	border-radius: 50%;
+	background: var(--tk-lt-off-knob);
+	box-shadow: 0 1px 3px rgba(12, 9, 12, .12);
+	transform: translate(0, -50%);
+	transition: transform var(--tk-lt-dur) cubic-bezier(.4, 0, .2, 1), background-color var(--tk-lt-dur), width .16s;
+}
+
+.tk-lt .tk-lt__input:checked + .tk-lt__switch {
+	border-color: var(--tk-lt-on-border);
+	background: var(--tk-lt-on-bg);
+}
+
+.tk-lt .tk-lt__input:checked + .tk-lt__switch .tk-lt__knob {
+	background: var(--tk-lt-on-knob);
+	transform: translate(calc(var(--tk-lt-sw-w) - var(--tk-lt-knob) - 2 * var(--tk-lt-knob-gap) - 2 * var(--tk-lt-sw-bw)), -50%);
+}
+
+/* فشردن: دایره کمی کش می‌آید (حس لمسی) */
+.tk-lt .tk-lt__toggle:active .tk-lt__knob {
+	width: calc(var(--tk-lt-knob) * 1.18);
+}
+
+.tk-lt .tk-lt__input:focus-visible + .tk-lt__switch {
+	box-shadow: 0 0 0 4px var(--tk-lt-focus);
+}
+
+.tk-lt .tk-lt__divider {
+	display: block;
+	flex: 0 0 auto;
+	width: 1px;
+	height: 36px;
+	background: #e7e4e7;
+}
+
+.tk-lt .tk-lt__count {
+	display: inline-flex;
+	align-items: baseline;
+	gap: 8px;
+	margin: 0;
+	white-space: nowrap;
+}
+
+.tk-lt .tk-lt__num {
+	color: #0c090c;
+	font-size: 24px;
+	font-weight: 800;
+	line-height: 1.4;
+}
+
+.tk-lt .tk-lt__text {
+	color: #79697b;
+	font-size: 18px;
+	line-height: 1.5;
+}
+
+/* تعداد سمت راست: اول تعداد، بعد جداکننده، بعد سوییچ‌ها */
+.tk-lt.tk-lt--count-start .tk-lt__count {
+	order: -2;
+}
+
+.tk-lt.tk-lt--count-start .tk-lt__divider {
+	order: -1;
+}
+
+/* «تعداد در خط جدا» (پیش‌فرض موبایل): جداکننده پنهان، تعداد یک سطر کامل.
+   کلاس‌ها از کنترل واکنش‌گرای المنتور (prefix_class) */
+.tk-lt-count-own .tk-lt .tk-lt__divider {
+	display: none;
+}
+
+.tk-lt-count-own .tk-lt .tk-lt__count {
+	flex-basis: 100%;
+}
+
+@media (max-width: 1024px) {
+	.tk-lt-count-tablet-inline .tk-lt .tk-lt__divider {
+		display: block;
+	}
+	.tk-lt-count-tablet-inline .tk-lt .tk-lt__count {
+		flex-basis: auto;
+	}
+	.tk-lt-count-tablet-own .tk-lt .tk-lt__divider {
+		display: none;
+	}
+	.tk-lt-count-tablet-own .tk-lt .tk-lt__count {
+		flex-basis: 100%;
+	}
+}
+
+@media (max-width: 767px) {
+	.tk-lt-count-mobile-inline .tk-lt .tk-lt__divider {
+		display: block;
+	}
+	.tk-lt-count-mobile-inline .tk-lt .tk-lt__count {
+		flex-basis: auto;
+	}
+	.tk-lt-count-mobile-own .tk-lt .tk-lt__divider {
+		display: none;
+	}
+	.tk-lt-count-mobile-own .tk-lt .tk-lt__count {
+		flex-basis: 100%;
+	}
+}
+
+/* موبایل: اندازه‌های کوچک‌تر تا دو سوییچ کنار هم جا شوند (کنترل‌ها بالاتر از این‌اند) */
+@media (max-width: 767px) {
+	.tk-lt {
+		--tk-lt-gap: 24px;
+		--tk-lt-inner: 12px;
+		--tk-lt-count-gap: 16px;
+		--tk-lt-sw-w: 48px;
+		--tk-lt-sw-h: 26px;
+		--tk-lt-knob: 20px;
+	}
+	.tk-lt .tk-lt__label {
+		font-size: 15px;
+	}
+	.tk-lt .tk-lt__num {
+		font-size: 20px;
+	}
+	.tk-lt .tk-lt__text {
+		font-size: 15px;
+	}
+}
+
+/* در حال بارگذاری فهرست */
+.tk-lt.is-busy .tk-lt__count {
+	opacity: .55;
+	transition: opacity .2s;
+}
+
+/* بدون جاوااسکریپت: دکمهٔ اعمال؛ با جاوااسکریپت سوییچ خودش اعمال می‌کند */
+.tk-lt .tk-lt__apply {
+	padding: 6px 14px;
+	border: 1px solid #e7e4e7;
+	border-radius: 8px;
+	background: #fff;
+	color: #0c090c;
+	font: inherit;
+	cursor: pointer;
+}
+
+.tk-lt.is-js .tk-lt__apply {
+	display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.tk-lt .tk-lt__switch,
+	.tk-lt .tk-lt__knob {
+		transition: none;
+	}
+}

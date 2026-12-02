@@ -175,6 +175,9 @@ final class Term_Facets {
 		if ( $price ) {
 			$args[ List_Price::VAR ] = $price;
 		}
+		foreach ( List_Terms::vars( $key ) as $k => $v ) {
+			$args[ $k ] = $v;
+		}
 
 		return $args;
 	}

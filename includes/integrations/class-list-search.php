@@ -232,6 +232,9 @@ final class List_Search {
 		if ( $price ) {
 			$args[ List_Price::VAR ] = $price;
 		}
+		foreach ( List_Terms::vars() as $k => $v ) {
+			$args[ $k ] = $v;
+		}
 
 		return $args;
 	}
@@ -252,6 +255,9 @@ final class List_Search {
 		$price = List_Price::requested();
 		if ( $price ) {
 			$query->set( List_Price::VAR, $price );
+		}
+		foreach ( List_Terms::vars() as $k => $v ) {
+			$query->set( $k, $v );
 		}
 		$query->set( self::MARK, 1 );
 	}

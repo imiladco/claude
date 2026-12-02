@@ -25,7 +25,7 @@ final class Loop_Filter {
 
 	public const PREFIX = 'tkf_';
 
-	private const WIDGETS = [ 'tekto-blog-header', 'tekto-loop-pagination', 'tekto-product-search', 'tekto-product-filter', 'tekto-price-filter' ];
+	private const WIDGETS = [ 'tekto-blog-header', 'tekto-loop-pagination', 'tekto-product-search', 'tekto-product-filter', 'tekto-price-filter', 'tekto-list-toggles' ];
 
 	/** @var array<string,bool> شناسه‌هایی که هوکشان ثبت شده */
 	private static $watched = [];

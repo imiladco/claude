@@ -65,7 +65,9 @@ final class Renderer {
 	public static function kept( array $get ): array {
 		$out = [];
 		foreach ( $get as $key => $value ) {
-			if ( ! is_string( $key ) || 0 === strpos( $key, List_Terms::PREFIX ) || in_array( $key, [ 'paged', 'page', 'product-page' ], true ) || ! preg_match( '/^[A-Za-z0-9_\-]{1,64}$/', $key ) || ! is_scalar( $value ) ) {
+			// پارامترهای همین ویجت نه؛ سوییچ‌ها (pf_stock، pf_ship…) می‌مانند
+			$own = is_string( $key ) && 0 === strpos( $key, List_Terms::PREFIX ) && ! in_array( substr( $key, strlen( List_Terms::PREFIX ) ), array_merge( List_Terms::FLAGS, [ 'ship' ] ), true );
+			if ( ! is_string( $key ) || $own || in_array( $key, [ 'paged', 'page', 'product-page' ], true ) || ! preg_match( '/^[A-Za-z0-9_\-]{1,64}$/', $key ) || ! is_scalar( $value ) ) {
 				continue;
 			}
 			$out[ $key ] = sanitize_text_field( wp_unslash( (string) $value ) );
