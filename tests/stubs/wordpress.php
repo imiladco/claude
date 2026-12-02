@@ -307,3 +307,4 @@ function wp_reset_test_state(): void {
 function esc_url_raw( $u ) { return (string) $u; }
 function maybe_unserialize( $v ) { return is_string( $v ) && false !== ( $u = @unserialize( $v ) ) ? $u : $v; }
 function wp_kses_post( $h ) { return strip_tags( (string) $h, '<p><br><strong><b><em><i><a><ul><ol><li><span>' ); }
+function get_comments_number( $p = 0 ) { $id = is_object( $p ) ? $p->ID : (int) $p; return count( array_filter( $GLOBALS['wp_comments'] ?? [], function ( $c ) use ( $id ) { return (int) $c->comment_post_ID === $id && '1' === (string) $c->comment_approved; } ) ); }

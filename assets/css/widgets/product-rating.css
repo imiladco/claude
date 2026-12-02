@@ -1,0 +1,144 @@
+/**
+ * «امتیاز و تعداد نظرات» (.tk-pr) — پیش‌فرض‌ها از طرح:
+ * راست: ستارهٔ نارنجی توخالی، «۴.۵» مشکی، «از ۱۲۴ نظر» خاکستری؛
+ * چپ: آیکون گفتگو، «۱۲۴ نظر» خاکستری و فلش.
+ */
+
+.tk-pr {
+	--tk-pr-star: 26px;
+	--tk-pr-star-c: #ffa000;
+	--tk-pr-icon: 26px;
+	--tk-pr-arrow: 20px;
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px 32px;
+	line-height: 1.5;
+}
+
+.tk-pr .tk-pr__rating {
+	display: inline-flex;
+	align-items: center;
+	gap: 12px;
+	min-width: 0;
+}
+
+.tk-pr .tk-pr__star {
+	display: inline-flex;
+	flex: 0 0 auto;
+	color: var(--tk-pr-star-c);
+	font-size: var(--tk-pr-star);
+}
+
+.tk-pr-fill-yes .tk-pr .tk-pr__star svg {
+	fill: currentColor;
+}
+
+.tk-pr .tk-pr__rating.is-empty .tk-pr__star {
+	opacity: .45;
+}
+
+.tk-pr .tk-pr__avg {
+	color: #0c090c;
+	font-size: 20px;
+	font-weight: 500;
+	font-variant-numeric: tabular-nums;
+}
+
+.tk-pr .tk-pr__of {
+	color: #79697b;
+	font-size: 20px;
+	white-space: nowrap;
+}
+
+.tk-pr .tk-pr__link {
+	display: inline-flex;
+	align-items: center;
+	color: #79697b;
+	font-size: 20px;
+	text-decoration: none;
+	white-space: nowrap;
+	transition: color .2s;
+	-webkit-tap-highlight-color: transparent;
+}
+
+.tk-pr a.tk-pr__link:hover,
+.tk-pr a.tk-pr__link:focus {
+	color: #0c090c;
+	text-decoration: none;
+}
+
+.tk-pr a.tk-pr__link:focus-visible {
+	outline: 2px solid #ff491a;
+	outline-offset: 4px;
+	border-radius: 4px;
+}
+
+.tk-pr .tk-pr__icon,
+.tk-pr .tk-pr__arrow {
+	display: inline-flex;
+	flex: 0 0 auto;
+	color: #0c090c;
+}
+
+.tk-pr .tk-pr__icon {
+	margin-inline-end: var(--tk-pr-link-gap, 16px);
+	font-size: var(--tk-pr-icon);
+}
+
+.tk-pr .tk-pr__arrow {
+	margin-inline-start: var(--tk-pr-arrow-gap, 24px);
+	font-size: var(--tk-pr-arrow);
+	transition: transform .25s cubic-bezier(.34, 1.56, .64, 1);
+}
+
+.tk-pr a.tk-pr__link:hover .tk-pr__arrow {
+	transform: translateX(-4px);
+}
+
+[dir="ltr"] .tk-pr a.tk-pr__link:hover .tk-pr__arrow {
+	transform: translateX(4px);
+}
+
+.tk-pr .tk-pr__icon:empty,
+.tk-pr .tk-pr__arrow:empty,
+.tk-pr .tk-pr__star:empty {
+	display: none;
+}
+
+.tk-pr .tk-pr__svg,
+.tk-pr .tk-pr__svg svg,
+.tk-pr .tk-pr__svg i {
+	display: inline-flex;
+	width: 1em;
+	height: 1em;
+	font-size: inherit;
+}
+
+.tk-pr .tk-pr__star .tk-pr__svg svg {
+	stroke-width: 1.8;
+}
+
+@media (max-width: 767px) {
+	.tk-pr {
+		--tk-pr-star: 20px;
+		--tk-pr-icon: 20px;
+		--tk-pr-arrow: 16px;
+		gap: 8px 16px;
+	}
+	.tk-pr .tk-pr__rating {
+		gap: 8px;
+	}
+	.tk-pr .tk-pr__avg,
+	.tk-pr .tk-pr__of,
+	.tk-pr .tk-pr__link {
+		font-size: 15px;
+	}
+	.tk-pr .tk-pr__icon {
+		margin-inline-end: var(--tk-pr-link-gap, 10px);
+	}
+	.tk-pr .tk-pr__arrow {
+		margin-inline-start: var(--tk-pr-arrow-gap, 12px);
+	}
+}
