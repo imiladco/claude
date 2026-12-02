@@ -44,7 +44,7 @@ final class Config {
 		$c->per_page      = max( 1, min( 30, (int) ( $s['per_page'] ?? 5 ) ?: 5 ) );
 		$c->sort          = in_array( $s['sort'] ?? '', Store::SORTS, true ) ? $s['sort'] : 'newest';
 		$c->show_sort     = $on( 'show_sort', false );
-		$c->access        = 'site' === ( $s['access'] ?? '' ) ? 'site' : 'everyone';
+		$c->access        = \Tekto_Core\Reviews\Store::access( $s['access'] ?? 'everyone' );
 		$c->show_votes    = $on( 'show_votes', true );
 		$c->show_replies  = $on( 'show_replies', true );
 		$c->reply_open    = $on( 'reply_open', false );
@@ -85,7 +85,7 @@ final class Config {
 			'badges'        => $this->badges,
 			'staff_name'    => $this->staff_name,
 			'staff_logo'    => $this->staff_logo,
-			'can_reply'     => Store::can_review( $post, true, 'everyone' === $this->access ),
+			'can_reply'     => Store::can_review( $post, true, $this->access ),
 			'ctx'           => $ctx,
 		];
 	}

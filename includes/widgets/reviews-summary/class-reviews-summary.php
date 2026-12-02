@@ -50,7 +50,7 @@ class Reviews_Summary extends Widget_Base {
 				return;
 			}
 
-			echo Renderer::render( $c, $post, Store::stats( $post ), Store::can_review( $post, false, 'everyone' === $c->access ), $this->get_id(), [ // phpcs:ignore WordPress.Security.EscapeOutput -- Renderer escapes.
+			echo Renderer::render( $c, $post, Store::stats( $post ), Store::can_review( $post, false, $c->access ), $this->get_id(), [ // phpcs:ignore WordPress.Security.EscapeOutput -- Renderer escapes.
 				'rest'    => Rest::url(),
 				'nonce'   => is_user_logged_in() ? wp_create_nonce( 'wp_rest' ) : '',
 				'post'    => $post->ID,

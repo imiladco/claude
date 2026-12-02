@@ -73,8 +73,9 @@ final class Rest {
 			return new \WP_Error( 'not_found', __( 'مطلب پیدا نشد.', 'tekto-core' ), [ 'status' => 404 ] );
 		}
 
-		$open    = self::open_access( $request, $post );
-		$allowed = Store::can_review( $post, $parent > 0, $open );
+		$access  = self::access( $request, $post );
+		$open    = 'everyone' === $access;
+		$allowed = Store::can_review( $post, $parent > 0, $access );
 		if ( ! $allowed['ok'] ) {
 			return new \WP_Error( $allowed['code'], $allowed['message'], [ 'status' => 403 ] );
 		}
@@ -115,19 +116,19 @@ final class Rest {
 	}
 
 	/**
-	 * «همه می‌توانند نظر بدهند»؟ از تنظیم همان ویجتی که فرم را ساخته؛ سند
+	 * «چه کسی می‌تواند نظر بدهد» از تنظیم همان ویجتی که فرم را ساخته؛ سند
 	 * باید خود نوشته یا یک قالب المنتور باشد تا ویجتِ صفحهٔ دیگری نتواند
-	 * شرط ورودِ این نوشته را باز کند. پیدا نشد = تنظیمات وردپرس.
+	 * شرطِ این نوشته را عوض کند. پیدا نشد = تنظیمات سایت.
 	 */
-	private static function open_access( \WP_REST_Request $request, \WP_Post $post ): bool {
+	private static function access( \WP_REST_Request $request, \WP_Post $post ): string {
 		$doc = absint( $request->get_param( 'tk_doc' ) );
 		$el  = sanitize_key( (string) $request->get_param( 'tk_el' ) );
 		if ( ! $doc || '' === $el || ( $doc !== $post->ID && 'elementor_library' !== get_post_type( $doc ) ) ) {
-			return false;
+			return 'site';
 		}
 		$found = Element_Settings::find_any( $doc, $el, [ 'tekto-reviews-summary', self::LIST ] );
 
-		return null !== $found && 'site' !== ( $found['settings']['access'] ?? 'everyone' );
+		return null === $found ? 'site' : Store::access( $found['settings']['access'] ?? 'everyone' );
 	}
 
 	/** امتیاز دیدگاه نوشته‌ها (محصول را ووکامرس ذخیره می‌کند) */

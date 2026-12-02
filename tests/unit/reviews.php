@@ -171,11 +171,18 @@ test( 'reviews summary: stats, stars, modal form per permissions', function () {
 	T::contains( 'ارسال به‌عنوان میلاد', $html );
 	T::not_contains( 'name="author"', $html );
 
+	// «فقط خریداران» ووکامرس: در حالت «طبق تنظیمات سایت» رعایت می‌شود؛ تنظیم ویجت مقدم است
 	$GLOBALS['wp_options']['woocommerce_review_rating_verification_required'] = 'yes';
-	$html = rv_render( Reviews_Summary::class );
+	$html = rv_render( Reviews_Summary::class, [ 'access' => 'site' ] );
 	T::contains( 'فقط خریداران این محصول', $html );
 	T::not_contains( 'tk-rvm__form', $html );
-	T::not_contains( 'tk-rvs__open', rv_render( Reviews_Summary::class, [ 'blocked' => 'hide' ] ) );
+	T::not_contains( 'tk-rvs__open', rv_render( Reviews_Summary::class, [ 'access' => 'site', 'blocked' => 'hide' ] ) );
+	T::contains( 'tk-rvm__form', rv_render( Reviews_Summary::class ), '«everyone» on the widget wins over the WooCommerce setting' );
+	unset( $GLOBALS['wp_options']['woocommerce_review_rating_verification_required'] );
+	T::contains( 'فقط خریداران این محصول', rv_render( Reviews_Summary::class, [ 'access' => 'buyers' ] ), 'widget «buyers only» without the WooCommerce setting' );
+	$GLOBALS['wp_current_user'] = null;
+	T::contains( 'وارد حساب کاربری', rv_render( Reviews_Summary::class, [ 'access' => 'users' ] ), 'widget «logged-in users only»' );
+	$GLOBALS['wp_current_user'] = new WP_User( 9, [ 'display_name' => 'میلاد' ] );
 
 	$GLOBALS['wc_products'][500]->review_count = 0;
 	$GLOBALS['wc_products'][500]->average_rating = 0;
@@ -329,4 +336,28 @@ test( 'reviews stars: outline by default, filled from the left, solid or custom 
 	// آیکون دلخواهِ خالی = ستارهٔ طرح
 	T::contains( 'tk-star--outline', rv_render( Reviews_Summary::class, [ 'star_type' => 'custom', 'star_icon' => [] ] ) );
 	T::contains( 'tk-star--solid', rv_render( Reviews::class, [ 'star_type' => 'solid' ] ) );
+} );
+
+test( 'reviews access: everyone / users / buyers / site — the widget setting wins; replies only need a login', function () {
+	rv_fixture();
+	$post = get_post( 500 );
+	$GLOBALS['wp_options']['comment_registration'] = 1;
+	$GLOBALS['wp_options']['woocommerce_review_rating_verification_required'] = 'yes';
+	$GLOBALS['wp_current_user'] = null;
+	T::true( Store::can_review( $post, false, 'everyone' )['ok'], 'guest, despite login + buyers-only site settings' );
+	T::eq( 'login', Store::can_review( $post, false, 'users' )['code'] );
+	T::eq( 'login', Store::can_review( $post, false, 'buyers' )['code'] );
+	T::eq( 'login', Store::can_review( $post, false, 'site' )['code'] );
+	T::true( Store::can_review( $post, false, true )['ok'], 'old boolean «open» still understood' );
+
+	$GLOBALS['wp_current_user'] = new WP_User( 9, [ 'user_email' => 'nobuy@b.c' ] );
+	T::true( Store::can_review( $post, false, 'users' )['ok'] );
+	T::eq( 'buyers', Store::can_review( $post, false, 'buyers' )['code'] );
+	T::eq( 'buyers', Store::can_review( $post, false, 'site' )['code'] );
+	T::true( Store::can_review( $post, true, 'buyers' )['ok'], 'replying needs only a login' );
+
+	unset( $GLOBALS['wp_options']['woocommerce_review_rating_verification_required'] );
+	T::true( Store::can_review( $post, false, 'site' )['ok'], 'site: no buyers rule set' );
+	T::eq( 'buyers', Store::can_review( $post, false, 'buyers' )['code'], 'widget buyers-only regardless' );
+	T::eq( 'everyone', Store::access( 'bogus' ) );
 } );

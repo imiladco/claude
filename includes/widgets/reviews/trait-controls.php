@@ -64,9 +64,10 @@ trait Controls {
 			'default'     => 'everyone',
 			'options'     => [
 				'everyone' => esc_html__( 'همه (بدون نیاز به ورود)', 'tekto-core' ),
-				'site'     => esc_html__( 'طبق تنظیمات گفت‌وگوی وردپرس', 'tekto-core' ),
+				'users'    => esc_html__( 'فقط کاربران واردشده', 'tekto-core' ),
+				'site'     => esc_html__( 'طبق تنظیمات وردپرس', 'tekto-core' ),
 			],
-			'description' => esc_html__( '«همه»: مهمان‌ها با نام (و ایمیل اگر در تنظیمات گفت‌وگو لازم باشد) پاسخ می‌دهند؛ تأیید مدیر و ضداسپم وردپرس سر جایشان هستند. دیدگاهِ بسته‌شدهٔ یک نوشته همیشه بسته می‌ماند.', 'tekto-core' ),
+			'description' => esc_html__( 'برای پاسخ به نظرها؛ بر تنظیمات عمومی سایت مقدم است. تأیید مدیر و ضداسپم وردپرس سر جایشان هستند؛ دیدگاهِ بسته‌شدهٔ یک مطلب همیشه بسته می‌ماند.', 'tekto-core' ),
 		] );
 		$this->add_control( 'show_votes', [ 'label' => esc_html__( 'لایک و دیسلایک', 'tekto-core' ), 'type' => Controls_Manager::SWITCHER, 'default' => 'yes' ] );
 		$this->add_control( 'show_replies', [ 'label' => esc_html__( 'پاسخ‌ها و تعداد پاسخ', 'tekto-core' ), 'type' => Controls_Manager::SWITCHER, 'default' => 'yes' ] );

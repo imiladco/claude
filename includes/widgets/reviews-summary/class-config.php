@@ -48,7 +48,7 @@ final class Config {
 		$c->button_text = $text( 'button_text', __( 'ثبت نظر', 'tekto-core' ) );
 		$c->show_button = $on( 'show_button', true );
 		$c->blocked     = 'hide' === ( $s['blocked'] ?? '' ) ? 'hide' : 'message';
-		$c->access      = 'site' === ( $s['access'] ?? '' ) ? 'site' : 'everyone';
+		$c->access      = \Tekto_Core\Reviews\Store::access( $s['access'] ?? 'everyone' );
 		$c->decimal     = $on( 'decimal', true );
 		$c->persian     = $on( 'persian_digits', true );
 

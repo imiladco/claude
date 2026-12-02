@@ -47,15 +47,29 @@ final class Store {
 		return [ 'average' => $rated ? round( $sum / $rated, 1 ) : 0.0, 'count' => $count ];
 	}
 
+	public const ACCESS = [ 'everyone', 'users', 'buyers', 'site' ];
+
+	/** مقدار معتبر تنظیم «چه کسی می‌تواند نظر بدهد» (مقدار قدیمی = everyone) */
+	public static function access( $value ): string {
+		return in_array( $value, self::ACCESS, true ) ? (string) $value : 'everyone';
+	}
+
 	/**
-	 * آیا کاربر فعلی می‌تواند نظر (یا پاسخ) بدهد؟ طبق تنظیمات خودِ سایت:
-	 * دیدگاه باز، نظرات محصول فعال، ورود لازم، فقط خریداران.
-	 * $open: «همه می‌توانند نظر بدهند» — شرط «ورود لازم» وردپرس نادیده گرفته می‌شود
-	 * (بسته بودن دیدگاهِ خودِ نوشته همیشه رعایت می‌شود).
+	 * آیا کاربر فعلی می‌تواند نظر (یا پاسخ) بدهد؟
 	 *
+	 * $access از تنظیم ویجت (بر تنظیمات عمومی سایت مقدم است):
+	 *   everyone  همه، حتی مهمان (حتی با «فقط خریداران» ووکامرس)
+	 *   users     فقط کاربران واردشده
+	 *   buyers    فقط خریداران همین محصول (نوشته: مثل users)
+	 *   site      طبق تنظیمات گفت‌وگوی وردپرس و نظرات ووکامرس
+	 * همیشه: دیدگاهِ بستهٔ خودِ نوشته و «نظرات محصولات» غیرفعال ووکامرس.
+	 * پاسخ: فقط ورود (در users/buyers) — مدیر و کاربران دیگر پاسخ می‌دهند.
+	 *
+	 * @param string|bool $access (bool قدیمی: true = everyone)
 	 * @return array{ok:bool,code:string,message:string}
 	 */
-	public static function can_review( \WP_Post $post, bool $reply = false, bool $open = false ): array {
+	public static function can_review( \WP_Post $post, bool $reply = false, $access = 'site' ): array {
+		$access = is_bool( $access ) ? ( $access ? 'everyone' : 'site' ) : self::access( $access );
 		$no = static function ( string $code, string $message ): array {
 			return [ 'ok' => false, 'code' => $code, 'message' => $message ];
 		};
@@ -66,13 +80,15 @@ final class Store {
 		if ( self::is_product( $post ) && 'no' === get_option( 'woocommerce_enable_reviews', 'yes' ) ) {
 			return $no( 'disabled', __( 'نظرات محصولات غیرفعال است.', 'tekto-core' ) );
 		}
-		if ( ! $open && get_option( 'comment_registration' ) && ! is_user_logged_in() ) {
+		$login = 'users' === $access || 'buyers' === $access || ( 'site' === $access && get_option( 'comment_registration' ) );
+		if ( $login && ! is_user_logged_in() ) {
 			return $no( 'login', __( 'برای ثبت نظر وارد حساب کاربری شوید.', 'tekto-core' ) );
 		}
 		if ( $reply && ! get_option( 'thread_comments' ) ) {
 			return $no( 'no_threads', __( 'پاسخ به نظرات فعال نیست.', 'tekto-core' ) );
 		}
-		if ( ! $reply && self::is_product( $post ) && 'yes' === get_option( 'woocommerce_review_rating_verification_required' ) && ! self::bought( $post ) ) {
+		$buyers = 'buyers' === $access || ( 'site' === $access && 'yes' === get_option( 'woocommerce_review_rating_verification_required' ) );
+		if ( ! $reply && $buyers && self::is_product( $post ) && ! self::bought( $post ) ) {
 			return $no( 'buyers', __( 'فقط خریداران این محصول می‌توانند نظر ثبت کنند.', 'tekto-core' ) );
 		}
 
