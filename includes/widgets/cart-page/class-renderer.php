@@ -208,7 +208,10 @@ final class Renderer {
 				. '</div></div></article>';
 		}
 		$html .= '</div>'
-			. '<p class="tk-cart__wish-empty"' . ( $cards ? ' hidden' : '' ) . '>' . esc_html( (string) $w['empty'] ) . '</p>';
+			. ( ! empty( $w['login'] )
+				? '<div class="tk-cart__wish-login"><p class="tk-cart__wish-empty">' . esc_html( (string) $w['login']['text'] ) . '</p>'
+					. ( '' !== (string) $w['login']['btn'] ? '<a class="tk-cart__empty-btn tk-cart__wish-login-btn" href="' . esc_url( (string) $w['login']['href'] ) . '">' . esc_html( (string) $w['login']['btn'] ) . '</a>' : '' ) . '</div>'
+				: '<p class="tk-cart__wish-empty"' . ( $cards ? ' hidden' : '' ) . '>' . esc_html( (string) $w['empty'] ) . '</p>' );
 
 		if ( count( (array) $w['sorts'] ) > 1 ) {
 			$html .= '<div class="tk-cart__sort-sheet" role="dialog" aria-modal="true" aria-labelledby="' . esc_attr( $uid ) . '-s" hidden>'

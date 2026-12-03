@@ -106,6 +106,8 @@ wish_remove_icon_type
 wish_remove_icon
 wish_remove_show
 wish_empty
+wish_login_text
+wish_login_btn
 wish_hide_empty
 section_layout
 layout

@@ -53,7 +53,8 @@ final class Wishlist {
 
 	/**
 	 * وضعیت Data Store برای راهنمای ویرایشگر:
-	 * ok | inactive (ماژول خاموش) | missing (نامک پیدا نشد) | local (Local Storage؛ سرور نمی‌بیند)
+	 * ok | user (متای کاربر: در دیتابیس، فقط واردشده‌ها) | inactive (ماژول خاموش) |
+	 * missing (نامک پیدا نشد) | local (Local Storage؛ سرور نمی‌بیند)
 	 */
 	public static function status( string $slug ): string {
 		if ( ! self::available() ) {
@@ -65,7 +66,13 @@ final class Wishlist {
 		}
 		$id = method_exists( $type, 'type_id' ) ? (string) $type->type_id() : '';
 
-		return 'local-storage' === $id || false !== stripos( get_class( $type ), 'local' ) ? 'local' : 'ok';
+		$class = get_class( $type );
+		$class = false !== strpos( $class, '@anonymous' ) ? '' : (string) substr( (string) strrchr( '\\' . $class, '\\' ), 1 ); // فقط نام کلاس (User_Meta_Store…)
+		if ( 'local-storage' === $id || false !== stripos( $class, 'local' ) ) {
+			return 'local';
+		}
+
+		return 'user-meta' === $id || false !== stripos( $class, 'user' ) ? 'user' : 'ok';
 	}
 
 	/** @return int[] شناسهٔ محصولات منتشرشدهٔ لیست، به ترتیب افزودن (تازه‌ترها اول) */

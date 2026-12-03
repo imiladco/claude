@@ -145,3 +145,26 @@ test( 'cart page: Latin product words stay whole in RTL names', function () {
 	T::eq( 'مولتی‌متر <span class="tk-ltr" dir="ltr">UNI-T</span> مدل <span class="tk-ltr" dir="ltr">AC/DC</span> 600', \Tekto_Core\Widgets\Cart_Page\Renderer::name( 'مولتی‌متر UNI-T مدل AC/DC 600' ) );
 	T::eq( 'a&lt;b', \Tekto_Core\Widgets\Cart_Page\Renderer::name( 'a<b' ) );
 } );
+
+test( 'cart page wishlist: «user meta» store (database) → guests see a login prompt, logged-in users their list', function () {
+	if ( ! class_exists( 'User_Meta_Store_Fake' ) ) {
+		eval( 'class User_Meta_Store_Fake { public function get( $s ) { return is_user_logged_in() ? [ 992 ] : []; } public function remove( $s, $id ) {} }' );
+	}
+	cp_fake_store( [] );
+	new WP_Post( 992, 'product' );
+	new WC_Product( 992, [ 'type' => 'simple', 'name' => 'الف', 'price' => '300', 'regular' => '300' ] );
+	$factory = new class() { public function get_type() { return new User_Meta_Store_Fake(); } };
+	$stores  = \Jet_Engine\Modules\Data_Stores\Module::instance()->stores;
+	\Jet_Engine\Modules\Data_Stores\Module::instance()->stores = new class( $factory ) { private $f; public function __construct( $f ) { $this->f = $f; } public function get_store( $s ) { return $this->f; } };
+	T::eq( 'user', \Tekto_Core\Products\Wishlist::status( 'wishlist' ) );
+	$GLOBALS['wc_cart'] = [];
+	$html = cp_render();
+	T::contains( '<div class="tk-cart__wish-login"><p class="tk-cart__wish-empty">برای دیدن و ذخیرهٔ علاقه‌مندی‌ها وارد حساب کاربری خود شوید.</p>', $html );
+	T::contains( 'tk-cart__wish-login-btn', $html );
+	$GLOBALS['wp_current_user'] = new WP_User( 5 );
+	$html = cp_render();
+	T::not_contains( 'tk-cart__wish-login', $html );
+	T::contains( 'data-id="992"', $html );
+	$GLOBALS['wp_current_user'] = new WP_User();
+	\Jet_Engine\Modules\Data_Stores\Module::instance()->stores = $stores;
+} );
