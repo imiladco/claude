@@ -765,6 +765,7 @@
 
 .tk-co .tk-co__opt-cost {
 	display: inline-flex;
+	align-self: center;
 	align-items: baseline;
 	gap: 4px;
 	white-space: nowrap;
@@ -774,6 +775,14 @@
 
 .tk-co .tk-co__opt-cost .tk-co__currency {
 	font-size: 12px;
+}
+
+/* «رایگان» به‌جای مبلغ: هم‌اندازهٔ ردیف‌ها و به رنگ سود */
+.tk-co .tk-co__amount.tk-co__free,
+.tk-co .tk-co__row-value .tk-co__amount.tk-co__free {
+	color: var(--tk-co-ok);
+	font-size: 14px;
+	font-weight: 700;
 }
 
 .tk-co .tk-co__tag {

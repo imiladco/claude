@@ -406,7 +406,8 @@ test( 'checkout widget: settings — texts, parts off, widths, phone/postcode mo
 	T::contains( '<h3 class="tk-co__sec-title" id="tk-co-', $html );
 	T::contains( '>گیرنده</h3>', $html );
 	T::contains( '<span class="tk-co__opt-cost"><span class="tk-co__amount">120,000</span><span class="tk-co__currency">ریال</span></span>', $html );
-	T::contains( '<span class="tk-co__opt-cost"><span class="tk-co__amount">رایگان</span></span>', $html );
+	T::not_contains( '<span class="tk-co__opt-cost"><span class="tk-co__amount tk-co__free">رایگان</span></span>', $html, 'free rate whose tag already says free: no duplicate cost' );
+	T::contains( '<span class="tk-co__tag tk-co__tag--green">رایگان</span>', $html );
 
 	$fields = [ [ 'field' => 'phone', 'label' => 'موبایل', 'required' => 'yes' ], [ 'field' => 'notes', 'label' => 'یادداشت', 'required' => '' ] ];
 	$html = co_render( [ 'fields' => $fields ] );
@@ -461,12 +462,21 @@ test( 'checkout renderer: fragments cover every live section with the same marku
 	$v = $view;
 	$v['packages'][0]['rates'] = [];
 	T::contains( 'برای این آدرس روش ارسالی نیست', $r->ship( $v ) );
+	// رایگان با برچسب دلخواه: «رایگان» در ستون هزینه (وقتی هزینهٔ هر روش روشن است)
+	$cc = $cfg;
+	$cc['parts']['ship_cost'] = true;
+	$v = $view;
+	$v['packages'][0]['rates'][1]['badge'] = 'سریع';
+	$v['packages'][0]['rates'][1]['tone'] = 'blue';
+	T::contains( '<span class="tk-co__opt-cost"><span class="tk-co__amount tk-co__free">رایگان</span></span>', ( new Renderer( $cc ) )->ship( $v ) );
+	$v['packages'][0]['rates'][1]['badge'] = '';
+	T::not_contains( 'tk-co__free', ( new Renderer( $cc ) )->ship( $v ) );
 	// یک روش: ورودی پنهان (رفتار ووکامرس)
 	$v = $view;
 	$v['packages'][0]['rates'] = [ $view['packages'][0]['rates'][1] ];
 	T::contains( '<input type="hidden" name="shipping_method[0]"', $r->ship( $v ) );
 	T::contains( 'checked="checked"', $r->ship( $v ) );
-	T::contains( '<span class="tk-co__amount">رایگان</span>', $r->rows( $v ), 'free shipping row (only rate counts as chosen)' );
+	T::contains( '<span class="tk-co__amount tk-co__free">رایگان</span>', $r->rows( $v ), 'free shipping row (only rate counts as chosen)' );
 	// انتخاب کهنهٔ سشن (روش دیگر نیست): اولین روش انتخاب‌شده
 	$v = $view;
 	$v['packages'][0]['rates'][0]['chosen'] = false;

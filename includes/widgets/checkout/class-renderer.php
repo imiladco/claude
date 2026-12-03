@@ -362,7 +362,7 @@ final class Renderer {
 					. ( '' !== $badge ? '<span class="tk-co__tag tk-co__tag--' . esc_attr( $tone ) . '">' . esc_html( $badge ) . '</span>' : '' ) . '</span>'
 					. ( '' !== (string) $r['eta'] ? '<span class="tk-co__opt-desc">' . esc_html( (string) $r['eta'] ) . '</span>' : '' )
 					. '</span>'
-					. ( $this->on( 'ship_cost' ) ? '<span class="tk-co__opt-cost">' . ( $r['free'] ? '<span class="tk-co__amount">' . esc_html( $this->t( 'free' ) ) . '</span>' : $this->money( (float) $r['cost'] ) ) . '</span>' : '' )
+					. ( $this->on( 'ship_cost' ) && ! ( $r['free'] && '' === (string) $r['badge'] ) ? '<span class="tk-co__opt-cost">' . ( $r['free'] ? '<span class="tk-co__amount tk-co__free">' . esc_html( $this->t( 'free' ) ) . '</span>' : $this->money( (float) $r['cost'] ) ) . '</span>' : '' )
 					. '</label></li>';
 			}
 			$html .= '</ul>';
@@ -410,7 +410,7 @@ final class Renderer {
 				}
 			}
 			if ( null !== $chosen ) {
-				$html .= $this->row( 'shipping', $this->t( 'row_shipping' ), $chosen <= 0 ? '<span class="tk-co__amount">' . esc_html( $this->t( 'free' ) ) . '</span>' : $this->money( $chosen ), ! $this->on( 'row_shipping' ) );
+				$html .= $this->row( 'shipping', $this->t( 'row_shipping' ), $chosen <= 0 ? '<span class="tk-co__amount tk-co__free">' . esc_html( $this->t( 'free' ) ) . '</span>' : $this->money( $chosen ), ! $this->on( 'row_shipping' ) );
 			}
 		}
 		foreach ( (array) ( $view['fees'] ?? [] ) as $f ) {
