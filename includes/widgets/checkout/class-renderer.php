@@ -328,9 +328,13 @@ final class Renderer {
 
 	public function ship( array $view ): string {
 		$show = ! empty( $view['needs_shipping'] );
+		$wait = ! $show && ! empty( $view['ship_wait'] );
 		$tg   = $this->tag();
-		$html = '<section class="tk-co__sec tk-co__ship tk-co-f-ship"' . ( $show ? '' : ' hidden' ) . '>'
+		$html = '<section class="tk-co__sec tk-co__ship tk-co-f-ship"' . ( $show || $wait ? '' : ' hidden' ) . '>'
 			. '<' . $tg . ' class="tk-co__sec-title">' . esc_html( $this->t( 'ship' ) ) . '</' . $tg . '>';
+		if ( $wait ) {
+			return $html . '<p class="tk-co__empty-note">' . esc_html( $this->t( 'ship_address' ) ) . '</p></section>';
+		}
 		if ( ! $show ) {
 			return $html . '</section>';
 		}

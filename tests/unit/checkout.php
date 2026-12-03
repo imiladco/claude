@@ -450,6 +450,9 @@ test( 'checkout renderer: fragments cover every live section with the same marku
 	$v['needs_shipping'] = false;
 	T::contains( 'tk-co-f-ship" hidden>', $r->ship( $v ) );
 	T::false( strpos( $r->rows( $v ), 'tk-co__row--shipping' ) );
+	$v['ship_wait'] = true;
+	T::contains( 'tk-co-f-ship"><h2 class="tk-co__sec-title">روش های ارسال</h2><p class="tk-co__empty-note">برای دیدن روش‌های ارسال، استان و شهر را وارد کنید.</p>', $r->ship( $v ), 'shipping hidden until address → guidance, not a missing section' );
+	$v['ship_wait'] = false;
 	$v['needs_payment'] = false;
 	T::contains( 'tk-co-f-pay" hidden>', $r->pay( $v ) );
 	$v = $view;

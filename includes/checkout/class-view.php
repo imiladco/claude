@@ -23,6 +23,7 @@ final class View {
 		$view = $base + [
 			'packages'       => [],
 			'needs_shipping' => false,
+			'ship_wait'      => false,
 			'coupons'        => [],
 			'fees'           => [],
 			'taxes'          => [],
@@ -34,7 +35,10 @@ final class View {
 		}
 
 		// ---------- ارسال
-		$view['needs_shipping'] = method_exists( $cart, 'needs_shipping' ) && $cart->needs_shipping() && ( ! method_exists( $cart, 'show_shipping' ) || $cart->show_shipping() );
+		$needs = method_exists( $cart, 'needs_shipping' ) && $cart->needs_shipping();
+		$view['needs_shipping'] = $needs && ( ! method_exists( $cart, 'show_shipping' ) || $cart->show_shipping() );
+		// «نمایش هزینهٔ ارسال پس از ورود نشانی» در ووکامرس: تا نشانی کامل نشده پیام راهنما
+		$view['ship_wait'] = $needs && ! $view['needs_shipping'];
 		if ( $view['needs_shipping'] && method_exists( $wc, 'shipping' ) ) {
 			$chosen = isset( $wc->session ) ? (array) $wc->session->get( 'chosen_shipping_methods', [] ) : [];
 			foreach ( (array) $wc->shipping()->get_packages() as $i => $pkg ) {

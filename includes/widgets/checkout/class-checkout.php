@@ -184,6 +184,7 @@ class Checkout extends Widget_Base {
 		$this->add_control( 'ship_title', $text( esc_html__( 'عنوان', 'tekto-core' ), esc_html__( 'روش های ارسال', 'tekto-core' ) ) );
 		$this->add_control( 'ship_cost', $sw( esc_html__( 'هزینهٔ هر روش', 'tekto-core' ), '', [ 'description' => esc_html__( 'طرح: بدون هزینه (هزینه در ردیف «هزینهٔ ارسال» جمع‌ها).', 'tekto-core' ) ] ) );
 		$this->add_control( 'free_text', $text( esc_html__( 'برچسب رایگان', 'tekto-core' ), esc_html__( 'رایگان', 'tekto-core' ) ) );
+		$this->add_control( 'ship_address', $text( esc_html__( 'پیش از ورود نشانی', 'tekto-core' ), esc_html__( 'برای دیدن روش‌های ارسال، استان و شهر را وارد کنید.', 'tekto-core' ), [ 'description' => esc_html__( 'وقتی در ووکامرس «پنهان کردن هزینهٔ ارسال تا ورود نشانی» روشن است.', 'tekto-core' ) ] ) );
 		$this->add_control( 'ship_none', $text( esc_html__( 'بدون روش ارسال', 'tekto-core' ), esc_html__( 'برای این آدرس روش ارسالی نیست؛ استان و شهر را بررسی کنید.', 'tekto-core' ) ) );
 		$this->add_control( 'ship_note', [ 'type' => Controls_Manager::RAW_HTML, 'raw' => esc_html__( '«زمان تحویل» و «برچسب» هر روش در ووکامرس › تنظیمات › حمل‌ونقل › ویرایش روش.', 'tekto-core' ), 'content_classes' => 'elementor-descriptor' ] );
 		$this->end_controls_section();
@@ -543,6 +544,7 @@ class Checkout extends Widget_Base {
 				'qty_static'   => $t( 'qty_static', __( '{n} عدد', 'tekto-core' ) ),
 				'badge'        => false !== strpos( (string) ( $s['badge_format'] ?? '' ), '{percent}' ) ? (string) $s['badge_format'] : '%{percent}',
 				'ship'         => $t( 'ship_title', __( 'روش های ارسال', 'tekto-core' ) ),
+				'ship_address' => $t( 'ship_address', __( 'برای دیدن روش‌های ارسال، استان و شهر را وارد کنید.', 'tekto-core' ) ),
 				'ship_none'    => $t( 'ship_none', __( 'برای این آدرس روش ارسالی نیست؛ استان و شهر را بررسی کنید.', 'tekto-core' ) ),
 				'free'         => $t( 'free_text', __( 'رایگان', 'tekto-core' ) ),
 				'coupon'       => $t( 'coupon_title', __( 'کد تخفیف', 'tekto-core' ) ),
@@ -623,6 +625,7 @@ class Checkout extends Widget_Base {
 		}
 
 		$renderer = new Renderer( $cfg );
+		$hints    = $edit ? $this->editor_hints( $cfg ) : '';
 		$uid      = 'tk-co-' . $this->get_id();
 		$errors   = 'errors' === $state ? [
 			'billing_first_name' => str_replace( '{label}', __( 'نام', 'tekto-core' ), $cfg['texts']['err_required'] ),
@@ -770,6 +773,7 @@ class Checkout extends Widget_Base {
 			'sheet'    => 'sheet' === $state,
 		] + Cart_Lines::endpoints();
 
+		echo $hints; // phpcs:ignore WordPress.Security.EscapeOutput -- escaped in editor_hints.
 		echo $renderer->page( $view, [ // phpcs:ignore WordPress.Security.EscapeOutput -- Renderer escapes.
 			'ref'          => $edit ? '' : Config::store( $cfg ),
 			'uid'          => $uid,
@@ -790,6 +794,45 @@ class Checkout extends Widget_Base {
 			'editor_state' => $state,
 		] );
 		Config::activate( null );
+	}
+
+	/**
+	 * راهنمای ویرایشگر: بخش‌هایی که در نمونه دیده می‌شوند ولی با تنظیمات
+	 * فعلی ووکامرس در سایت نمایش داده نمی‌شوند.
+	 */
+	private function editor_hints( array $cfg ): string {
+		$out = [];
+		if ( ! empty( $cfg['parts']['coupon'] ) && function_exists( 'wc_coupons_enabled' ) && ! wc_coupons_enabled() ) {
+			$out[] = __( 'کد تخفیف در ووکامرس خاموش است؛ این بخش در سایت دیده نمی‌شود. روشن کردن: ووکامرس › پیکربندی › عمومی › «فعال‌سازی کدهای تخفیف».', 'tekto-core' );
+		}
+		if ( function_exists( 'wc_shipping_enabled' ) && ! wc_shipping_enabled() ) {
+			$out[] = __( 'حمل‌ونقل در ووکامرس خاموش است؛ روش‌های ارسال در سایت دیده نمی‌شوند. روشن کردن: ووکامرس › پیکربندی › عمومی › «مکان(های) حمل‌ونقل».', 'tekto-core' );
+		} elseif ( class_exists( '\\WC_Shipping_Zones' ) && ! self::has_shipping_methods() ) {
+			$out[] = __( 'هیچ روش ارسال فعالی تعریف نشده؛ روش‌های ارسال در سایت دیده نمی‌شوند. افزودن: ووکامرس › پیکربندی › حمل‌ونقل › ناحیه‌های حمل‌ونقل.', 'tekto-core' );
+		}
+		if ( ! $out ) {
+			return '';
+		}
+		$html = '';
+		foreach ( $out as $m ) {
+			$html .= '<div class="tk-editor-notice tk-co__hint">' . esc_html( $m ) . '</div>';
+		}
+
+		return $html;
+	}
+
+	private static function has_shipping_methods(): bool {
+		$zones   = (array) \WC_Shipping_Zones::get_zones();
+		$zones[] = [ 'shipping_methods' => ( new \WC_Shipping_Zone( 0 ) )->get_shipping_methods( true ) ];
+		foreach ( $zones as $z ) {
+			foreach ( (array) ( $z['shipping_methods'] ?? [] ) as $m ) {
+				if ( is_object( $m ) && 'yes' === ( $m->enabled ?? 'yes' ) ) {
+					return true;
+				}
+			}
+		}
+
+		return false;
 	}
 
 	/** تعریف فیلدها در ویرایشگر (بدون ووکامرس واقعی) */

@@ -47,6 +47,7 @@ section_ship
 ship_title
 ship_cost
 free_text
+ship_address
 ship_none
 ship_note
 section_coupon
