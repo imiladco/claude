@@ -23,6 +23,9 @@ schema
 st_list
 st_gap
 st_item
+item_style
+st_sep_c
+st_sep_w
 st_item_pad
 st_qa_gap
 st_item_r

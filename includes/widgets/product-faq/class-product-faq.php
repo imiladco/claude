@@ -113,6 +113,20 @@ class Product_Faq extends Widget_Base {
 		$this->end_controls_section();
 
 		$this->kit_section( 'st_item', esc_html__( 'کادر سوال', 'tekto-core' ) );
+		$this->add_responsive_control( 'item_style', [
+			'label'          => esc_html__( 'ظاهر سوال‌ها', 'tekto-core' ),
+			'type'           => Controls_Manager::SELECT,
+			'default'        => 'boxes',
+			'mobile_default' => 'lines',
+			'options'        => [
+				'boxes' => esc_html__( 'کادرهای جدا (طرح دسکتاپ)', 'tekto-core' ),
+				'lines' => esc_html__( 'خط جداکننده (طرح موبایل)', 'tekto-core' ),
+			],
+			'prefix_class'   => 'tk-faq-style%s-',
+			'description'    => esc_html__( 'خط جداکننده: بی‌کادر و بی‌فاصله، فقط یک خط بین سوال‌ها.', 'tekto-core' ),
+		] );
+		$this->kit_color( 'st_sep_c', esc_html__( 'رنگ خط جداکننده', 'tekto-core' ), $w, '--tk-faq-sep-c' );
+		$this->kit_slider( 'st_sep_w', esc_html__( 'ضخامت خط جداکننده', 'tekto-core' ), $w, '--tk-faq-sep-w: {{SIZE}}{{UNIT}};', 0, 6 );
 		$this->add_responsive_control( 'st_item_pad', [
 			'label'      => esc_html__( 'فاصلهٔ داخلی', 'tekto-core' ),
 			'type'       => Controls_Manager::DIMENSIONS,

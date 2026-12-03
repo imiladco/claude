@@ -14,6 +14,8 @@
 	--tk-faq-pb: 22px;
 	--tk-faq-pl: 24px;
 	--tk-faq-gap: 14px;
+	--tk-faq-sep-c: #e7e4e7;
+	--tk-faq-sep-w: 1px;
 	display: flex;
 	flex-direction: column;
 	gap: 16px;
@@ -189,6 +191,74 @@
 	.tk-faq .tk-faq__a-inner {
 		font-size: 13px;
 		line-height: 1.9;
+	}
+}
+
+/*
+ * «خط جداکننده» (طرح موبایل): بی‌کادر، بی‌فاصله، فقط خط بین سوال‌ها.
+ * مقدار هر دستگاه از کلاس‌های prefix المنتور؛ بازه‌ها جدا هستند تا تبلت/
+ * موبایلِ خالی مقدار دستگاه بزرگ‌تر را بگیرد و نیاز به برگرداندن نباشد.
+ */
+@media (min-width: 1025px) {
+	.tk-faq-style-lines .tk-faq {
+		--tk-faq-pr: 0px;
+		--tk-faq-pl: 0px;
+		gap: 0;
+	}
+
+	.tk-faq-style-lines .tk-faq .tk-faq__item {
+		border-width: 0;
+		border-radius: 0;
+		background: transparent;
+	}
+
+	.tk-faq-style-lines .tk-faq .tk-faq__item + .tk-faq__item {
+		border-top: var(--tk-faq-sep-w) solid var(--tk-faq-sep-c);
+	}
+}
+
+@media (min-width: 768px) and (max-width: 1024px) {
+	.tk-faq-style-tablet-lines .tk-faq,
+	.tk-faq-style-lines:not(.tk-faq-style-tablet-boxes) .tk-faq {
+		--tk-faq-pr: 0px;
+		--tk-faq-pl: 0px;
+		gap: 0;
+	}
+
+	.tk-faq-style-tablet-lines .tk-faq .tk-faq__item,
+	.tk-faq-style-lines:not(.tk-faq-style-tablet-boxes) .tk-faq .tk-faq__item {
+		border-width: 0;
+		border-radius: 0;
+		background: transparent;
+	}
+
+	.tk-faq-style-tablet-lines .tk-faq .tk-faq__item + .tk-faq__item,
+	.tk-faq-style-lines:not(.tk-faq-style-tablet-boxes) .tk-faq .tk-faq__item + .tk-faq__item {
+		border-top: var(--tk-faq-sep-w) solid var(--tk-faq-sep-c);
+	}
+}
+
+@media (max-width: 767px) {
+	.tk-faq-style-mobile-lines .tk-faq,
+	.tk-faq-style-tablet-lines:not(.tk-faq-style-mobile-boxes) .tk-faq,
+	.tk-faq-style-lines:not(.tk-faq-style-tablet-boxes):not(.tk-faq-style-mobile-boxes) .tk-faq {
+		--tk-faq-pr: 0px;
+		--tk-faq-pl: 0px;
+		gap: 0;
+	}
+
+	.tk-faq-style-mobile-lines .tk-faq .tk-faq__item,
+	.tk-faq-style-tablet-lines:not(.tk-faq-style-mobile-boxes) .tk-faq .tk-faq__item,
+	.tk-faq-style-lines:not(.tk-faq-style-tablet-boxes):not(.tk-faq-style-mobile-boxes) .tk-faq .tk-faq__item {
+		border-width: 0;
+		border-radius: 0;
+		background: transparent;
+	}
+
+	.tk-faq-style-mobile-lines .tk-faq .tk-faq__item + .tk-faq__item,
+	.tk-faq-style-tablet-lines:not(.tk-faq-style-mobile-boxes) .tk-faq .tk-faq__item + .tk-faq__item,
+	.tk-faq-style-lines:not(.tk-faq-style-tablet-boxes):not(.tk-faq-style-mobile-boxes) .tk-faq .tk-faq__item + .tk-faq__item {
+		border-top: var(--tk-faq-sep-w) solid var(--tk-faq-sep-c);
 	}
 }
 
