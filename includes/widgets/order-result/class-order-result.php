@@ -483,6 +483,12 @@ class Order_Result extends Widget_Base {
 		if ( '' === $view['track_url'] ) {
 			$view['track_url'] = $view['customer'] ? $view['view_url'] : ( function_exists( 'wc_get_page_permalink' ) ? (string) wc_get_page_permalink( 'myaccount' ) : '' );
 		}
+		if ( ! empty( $res['preview'] ) ) {
+			// قلاب‌ها (پیکسل خرید و…) برای مدیر اجرا نمی‌شوند
+			$note = '<div class="tk-editor-notice tk-or__hint">' . esc_html__( 'پیش‌نمایش مدیر فروشگاه: مشتری همین صفحه را می‌بیند. اطلاعات افزونه‌ها و درگاه (مثل شمارهٔ حساب) در پیش‌نمایش اجرا نمی‌شوند.', 'tekto-core' ) . '</div>';
+
+			return $note . $r->page( $view, [ '', '' ] );
+		}
 		$hooks = Result::hooks( $o );
 		if ( empty( $cfg['parts']['hooks'] ) ) {
 			$hooks[1] = '';

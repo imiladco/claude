@@ -35,6 +35,7 @@ class Result {
 		add_filter( 'woocommerce_settings_pages', [ self::class, 'settings' ] );
 		add_filter( 'display_post_states', [ self::class, 'post_states' ], 10, 2 );
 		add_action( 'elementor/document/after_save', [ self::class, 'after_save' ], 10, 2 );
+		add_action( 'woocommerce_admin_order_data_after_order_details', [ self::class, 'admin_link' ] );
 	}
 
 	/* ---------- برگه ---------- */
@@ -126,13 +127,16 @@ class Result {
 			return self::$resolved;
 		}
 		[ $id, $key ] = self::request();
-		$out          = [ 'status' => 'none', 'order' => null, 'failed_verify' => false ];
+		$out          = [ 'status' => 'none', 'order' => null, 'failed_verify' => false, 'preview' => false ];
 		$order        = $id > 0 && function_exists( 'wc_get_order' ) ? wc_get_order( $id ) : null;
 		if ( ! $order || ! is_a( $order, 'WC_Order' ) || '' === $key || ! hash_equals( (string) $order->get_order_key(), $key ) ) {
 			$order = null;
 		}
 
-		if ( $id > 0 && function_exists( 'WC' ) && WC() ) {
+		// پیش‌نمایش مدیر فروشگاه از صفحهٔ سفارش: بدون اثر روی سبد، IP و پیکسل‌ها
+		$preview = $order && self::is_preview( $order );
+
+		if ( $id > 0 && ! $preview && function_exists( 'WC' ) && WC() ) {
 			if ( isset( WC()->session ) && WC()->session ) {
 				unset( WC()->session->order_awaiting_payment );
 			}
@@ -146,9 +150,13 @@ class Result {
 		}
 
 		if ( $order ) {
-			$out['order']  = $order;
-			$out['status'] = 'ok';
-			$customer      = (int) $order->get_customer_id();
+			$out['order']   = $order;
+			$out['status']  = 'ok';
+			$out['preview'] = $preview;
+			$customer       = (int) $order->get_customer_id();
+			if ( $preview ) {
+				return self::$resolved = $out;
+			}
 			if ( apply_filters( 'woocommerce_order_received_verify_known_shoppers', true ) && $customer && get_current_user_id() !== $customer ) {
 				$out['status'] = 'login';
 			} elseif ( self::should_verify( $order ) ) {
@@ -158,6 +166,37 @@ class Result {
 		}
 
 		return self::$resolved = $out;
+	}
+
+	/** مدیر فروشگاه با لینک «پیش‌نمایش» صفحهٔ سفارش (و خودش مشتری این سفارش نیست) */
+	public static function is_preview( $order ): bool {
+		if ( empty( $_GET['tk-preview'] ) || ! function_exists( 'current_user_can' ) ) { // phpcs:ignore WordPress.Security.NonceVerification
+			return false;
+		}
+		$customer = (int) $order->get_customer_id();
+		if ( $customer && get_current_user_id() === $customer ) {
+			return false;
+		}
+
+		return current_user_can( 'edit_shop_orders' ) || current_user_can( 'manage_woocommerce' );
+	}
+
+	/** لینک صفحهٔ نتیجه برای مدیر (برگهٔ تکتو یا اندپوینت ووکامرس) */
+	public static function preview_url( $order ): string {
+		$url = self::url_for( $order );
+		if ( '' === $url ) {
+			$url = (string) $order->get_checkout_order_received_url();
+		}
+
+		return add_query_arg( 'tk-preview', '1', $url );
+	}
+
+	/** صفحهٔ ویرایش سفارش: لینک صفحهٔ نتیجه */
+	public static function admin_link( $order ): void {
+		if ( ! is_object( $order ) || ! method_exists( $order, 'get_order_key' ) ) {
+			return;
+		}
+		echo '<p class="form-field form-field-wide tk-or-admin-link"><a href="' . esc_url( self::preview_url( $order ) ) . '" target="_blank" rel="noopener">' . esc_html__( 'نمایش صفحهٔ نتیجهٔ سفارش ↗', 'tekto-core' ) . '</a></p>';
 	}
 
 	/** برای تست: پاک کردن نتیجهٔ ذخیره‌شده */

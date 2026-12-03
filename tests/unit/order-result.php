@@ -281,3 +281,46 @@ test( 'order result: invoice modes and empty parts', function () {
 	T::not_contains( 'tk-or__summary', $html );
 	T::not_contains( 'tk-or__items', $html );
 } );
+
+test( 'order result: shop manager preview from the order screen (no cart, no pixels)', function () {
+	$GLOBALS['wc_orders'] = [ 71 => or_order( [ 'id' => 71, 'customer' => 5 ] ) ];
+	$GLOBALS['wc_emptied'] = 0;
+	$GLOBALS['wp_current_user'] = (object) [ 'ID' => 1 ];
+
+	or_request( 71, 'wc_order_abc' );
+	$_GET['tk-preview'] = '1';
+	$GLOBALS['wp_current_caps'] = [];
+	T::eq( 'login', Result::resolve()['status'], 'preview flag alone gives nothing' );
+
+	or_request( 71, 'wc_order_abc' );
+	$_GET['tk-preview'] = '1';
+	$GLOBALS['wp_current_caps'] = [ 'edit_shop_orders' ];
+	$GLOBALS['wc_emptied'] = 0;
+	$r = Result::resolve();
+	T::eq( 'ok', $r['status'] );
+	T::true( $r['preview'] );
+	T::eq( 0, $GLOBALS['wc_emptied'], 'manager cart untouched' );
+
+	or_request( 71, 'wc_order_WRONG' );
+	$_GET['tk-preview'] = '1';
+	T::eq( 'none', Result::resolve()['status'], 'key still required' );
+
+	or_request( 71, 'wc_order_abc' );
+	$GLOBALS['wp_current_caps'] = [ 'edit_shop_orders' ];
+	T::eq( 'login', Result::resolve()['status'], 'without the preview link: WooCommerce behaviour' );
+
+	// لینک صفحهٔ سفارش
+	T::eq( 'https://shop.test/checkout/order-received/71?tk-preview=1', Result::preview_url( $GLOBALS['wc_orders'][71] ), 'no page → WooCommerce endpoint' );
+	$GLOBALS['wp_posts'][555] = (object) [ 'ID' => 555, 'post_type' => 'page', 'post_status' => 'publish' ];
+	$GLOBALS['wp_options'][ Result::OPTION ] = 555;
+	T::eq( 'https://shop.test/?p=555&tk-order=71&key=wc_order_abc&tk-preview=1', Result::preview_url( $GLOBALS['wc_orders'][71] ) );
+	ob_start();
+	Result::admin_link( $GLOBALS['wc_orders'][71] );
+	T::contains( 'target="_blank" rel="noopener">نمایش صفحهٔ نتیجهٔ سفارش ↗</a>', (string) ob_get_clean() );
+
+	unset( $GLOBALS['wp_posts'][555], $GLOBALS['wp_options'][ Result::OPTION ], $GLOBALS['wc_orders'] );
+	$GLOBALS['wp_current_caps'] = [];
+	$GLOBALS['wp_current_user'] = null;
+	$_GET = [];
+	Result::reset();
+} );
