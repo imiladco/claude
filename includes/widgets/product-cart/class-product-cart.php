@@ -183,6 +183,12 @@ class Product_Cart extends Widget_Base {
 			'prefix_class'   => 'tk-pc-bar%s-',
 			'description'    => esc_html__( 'طرح موبایل: همیشه چسبیده به پایین. انتهای صفحه به اندازهٔ نوار جا باز می‌شود تا چیزی زیرش پنهان نماند.', 'tekto-core' ),
 		] );
+		$this->add_control( 'bar_escape', [
+			'label'       => esc_html__( 'نوار چسبیده حتی وقتی ستون والد پنهان است', 'tekto-core' ),
+			'type'        => Controls_Manager::SWITCHER,
+			'default'     => 'yes',
+			'description' => esc_html__( 'اگر ستون یا بخشِ دربرگیرنده در این دستگاه پنهان باشد (مثلاً «پنهان در موبایل» برای ستون کناری صفحهٔ محصول)، نوار چسبیده به پایین باز هم نمایش داده می‌شود. پنهان کردن خود این ویجت همچنان آن را پنهان می‌کند.', 'tekto-core' ),
+		] );
 		$this->end_controls_section();
 
 		$this->start_controls_section( 'section_toast', [ 'label' => esc_html__( 'پیام افزوده شد', 'tekto-core' ) ] );
@@ -407,6 +413,7 @@ class Product_Cart extends Widget_Base {
 			'offText'  => (string) ( $s['off_text'] ?? '' ),
 			'error'    => __( 'افزودن به سبد انجام نشد؛ دوباره تلاش کنید.', 'tekto-core' ),
 			'editor'   => $edit,
+			'escape'   => 'yes' === ( $s['bar_escape'] ?? 'yes' ),
 			'inCart'   => in_array( $s['in_cart'] ?? '', [ 'add', 'hide' ], true ) ? $s['in_cart'] : 'view',
 			'reset'    => 'keep' !== ( $s['qty_after'] ?? 'reset' ),
 			'note'     => 'add' === ( $s['in_cart'] ?? '' ) && 'yes' === ( $s['note'] ?? 'yes' ) ? ( (string) ( $s['note_text'] ?? '' ) ?: __( '{n} عدد از این کالا در {cart} شماست', 'tekto-core' ) ) : '',

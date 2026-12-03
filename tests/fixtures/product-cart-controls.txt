@@ -41,6 +41,7 @@ thousand_separator
 section_layout
 layout
 bar
+bar_escape
 section_toast
 toast
 toast_text

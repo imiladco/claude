@@ -799,6 +799,7 @@
 		}
 		var mine = false;
 		var pad = function () {
+			self.escape();
 			var on = window.getComputedStyle( bar ).position === 'fixed' && window.getComputedStyle( self.root ).display !== 'none';
 			var h = on ? bar.offsetHeight : 0;
 			self.root.style.setProperty( '--tk-pc-bar-h', h + 'px' );
@@ -816,6 +817,55 @@
 		window.addEventListener( 'resize', pad );
 		if ( window.ResizeObserver ) {
 			new window.ResizeObserver( pad ).observe( bar );
+		}
+	};
+
+	/**
+	 * ستون والد پنهان (مثلاً «پنهان در موبایل» المنتور) ولی نوار در این
+	 * دستگاه چسبیده است: کل المان ویجت به ظرفی در body می‌رود که کلاس‌های
+	 * سند المنتور (elementor-{id}) را دارد، پس همهٔ استایل‌های {{WRAPPER}} و
+	 * کلاس‌های prefix همچنان می‌خورند. با برگشتن شرایط (مثلاً دسکتاپ) سر جای
+	 * خودش برمی‌گردد. اگر خود ویجت پنهان شده باشد کاری نمی‌کند.
+	 */
+	function hiddenAncestor( el ) {
+		for ( var n = el; n && n !== document.body && n.nodeType === 1; n = n.parentElement ) {
+			if ( window.getComputedStyle( n ).display === 'none' ) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	Widget.prototype.escape = function () {
+		if ( this.cfg.escape === false || this.cfg.editor ) {
+			return;
+		}
+		var wrap = this.root.closest( '.elementor-widget-tekto-product-cart' ) || this.root;
+		var fixed = window.getComputedStyle( this.bar ).position === 'fixed';
+		if ( ! this.anchor ) {
+			if ( ! fixed || window.getComputedStyle( wrap ).display === 'none' || ! hiddenAncestor( wrap.parentElement ) ) {
+				return;
+			}
+			var doc = wrap.parentElement.closest( '[data-elementor-id]' );
+			this.anchor = document.createComment( 'tekto-product-cart' );
+			wrap.parentNode.insertBefore( this.anchor, wrap );
+			this.portal = document.createElement( 'div' );
+			this.portal.className = ( doc ? doc.className : 'elementor' ) + ' tk-pc-portal';
+			this.portal.setAttribute( 'dir', window.getComputedStyle( wrap ).direction || 'rtl' );
+			this.portal.appendChild( wrap );
+			document.body.appendChild( this.portal );
+			return;
+		}
+		// برگشت: ستون دیده می‌شود یا نوار دیگر چسبیده نیست
+		var parent = this.anchor.parentNode;
+		if ( parent && ( ! fixed || ! hiddenAncestor( parent ) ) ) {
+			parent.insertBefore( wrap, this.anchor );
+			parent.removeChild( this.anchor );
+			if ( this.portal.parentNode ) {
+				this.portal.parentNode.removeChild( this.portal );
+			}
+			this.anchor = null;
+			this.portal = null;
 		}
 	};
 

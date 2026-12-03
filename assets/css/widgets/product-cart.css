@@ -944,3 +944,11 @@
 		transition-duration: .01ms !important;
 	}
 }
+
+/* ستون والد پنهان: ویجت در این ظرف (انتهای body) است؛ فقط نوار ثابت و پیام دیده می‌شوند */
+.tk-pc-portal {
+	height: 0;
+	margin: 0;
+	padding: 0;
+	overflow: visible;
+}
