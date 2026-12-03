@@ -10,6 +10,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  *   div.tk-faq[data-tk-faq]
  *     details.tk-faq__item[open] ×n          بی‌جاوااسکریپت هم باز و بسته می‌شود
+ *     div.tk-faq__sep (بین سوال‌ها)          خط جداکننده؛ فقط در ظاهر «خط جداکننده»
  *       summary.tk-faq__q
  *         {tag}.tk-faq__title > span.tk-faq__num «۱.» + span.tk-faq__text
  *         span.tk-faq__icon
@@ -39,7 +40,8 @@ final class Renderer {
 		foreach ( array_values( $items ) as $i => $it ) {
 			$is_open = 'all' === $open ? ! $single || 0 === $i : ( 'first' === $open && 0 === $i );
 			$num     = ! empty( $o['numbers'] ) ? str_replace( '{n}', (string) ( $i + 1 ), $format ) : '';
-			$html   .= '<details class="tk-faq__item"' . ( $is_open ? ' open' : '' ) . ( $single ? ' name="tk-faq-' . esc_attr( $uid ) . '"' : '' ) . '>'
+			$html   .= ( $i > 0 ? '<div class="tk-faq__sep" aria-hidden="true"></div>' : '' )
+				. '<details class="tk-faq__item"' . ( $is_open ? ' open' : '' ) . ( $single ? ' name="tk-faq-' . esc_attr( $uid ) . '"' : '' ) . '>'
 				. '<summary class="tk-faq__q">'
 				. '<' . $tag . ' class="tk-faq__title">'
 				. ( '' !== $num ? '<span class="tk-faq__num">' . esc_html( $persian ? Jalali::digits( $num ) : $num ) . '</span>' : '' )

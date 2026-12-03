@@ -148,6 +148,15 @@
 	overflow: hidden;
 }
 
+/* خط جداکننده: عنصر جدا تا هیچ تنظیم حاشیهٔ کادر آن را نپوشاند */
+.tk-faq .tk-faq__sep {
+	display: none;
+	flex: 0 0 auto;
+	height: var(--tk-faq-sep-w);
+	margin: 0;
+	background: var(--tk-faq-sep-c);
+}
+
 .tk-faq .tk-faq__a.is-animating {
 	transition: height var(--tk-faq-speed) cubic-bezier(.4, 0, .2, 1);
 }
@@ -207,13 +216,15 @@
 	}
 
 	.tk-faq-style-lines .tk-faq .tk-faq__item {
-		border-width: 0;
-		border-radius: 0;
+		/* کنترل‌های کادر (حاشیه/سایه) مال ظاهر «کادرهای جدا» است */
+		border-style: none !important;
+		border-radius: 0 !important;
+		box-shadow: none !important;
 		background: transparent;
 	}
 
-	.tk-faq-style-lines .tk-faq .tk-faq__item + .tk-faq__item {
-		border-top: var(--tk-faq-sep-w) solid var(--tk-faq-sep-c);
+	.tk-faq-style-lines .tk-faq .tk-faq__sep {
+		display: block;
 	}
 }
 
@@ -227,14 +238,16 @@
 
 	.tk-faq-style-tablet-lines .tk-faq .tk-faq__item,
 	.tk-faq-style-lines:not(.tk-faq-style-tablet-boxes) .tk-faq .tk-faq__item {
-		border-width: 0;
-		border-radius: 0;
+		/* کنترل‌های کادر (حاشیه/سایه) مال ظاهر «کادرهای جدا» است */
+		border-style: none !important;
+		border-radius: 0 !important;
+		box-shadow: none !important;
 		background: transparent;
 	}
 
-	.tk-faq-style-tablet-lines .tk-faq .tk-faq__item + .tk-faq__item,
-	.tk-faq-style-lines:not(.tk-faq-style-tablet-boxes) .tk-faq .tk-faq__item + .tk-faq__item {
-		border-top: var(--tk-faq-sep-w) solid var(--tk-faq-sep-c);
+	.tk-faq-style-tablet-lines .tk-faq .tk-faq__sep,
+	.tk-faq-style-lines:not(.tk-faq-style-tablet-boxes) .tk-faq .tk-faq__sep {
+		display: block;
 	}
 }
 
@@ -250,15 +263,17 @@
 	.tk-faq-style-mobile-lines .tk-faq .tk-faq__item,
 	.tk-faq-style-tablet-lines:not(.tk-faq-style-mobile-boxes) .tk-faq .tk-faq__item,
 	.tk-faq-style-lines:not(.tk-faq-style-tablet-boxes):not(.tk-faq-style-mobile-boxes) .tk-faq .tk-faq__item {
-		border-width: 0;
-		border-radius: 0;
+		/* کنترل‌های کادر (حاشیه/سایه) مال ظاهر «کادرهای جدا» است */
+		border-style: none !important;
+		border-radius: 0 !important;
+		box-shadow: none !important;
 		background: transparent;
 	}
 
-	.tk-faq-style-mobile-lines .tk-faq .tk-faq__item + .tk-faq__item,
-	.tk-faq-style-tablet-lines:not(.tk-faq-style-mobile-boxes) .tk-faq .tk-faq__item + .tk-faq__item,
-	.tk-faq-style-lines:not(.tk-faq-style-tablet-boxes):not(.tk-faq-style-mobile-boxes) .tk-faq .tk-faq__item + .tk-faq__item {
-		border-top: var(--tk-faq-sep-w) solid var(--tk-faq-sep-c);
+	.tk-faq-style-mobile-lines .tk-faq .tk-faq__sep,
+	.tk-faq-style-tablet-lines:not(.tk-faq-style-mobile-boxes) .tk-faq .tk-faq__sep,
+	.tk-faq-style-lines:not(.tk-faq-style-tablet-boxes):not(.tk-faq-style-mobile-boxes) .tk-faq .tk-faq__sep {
+		display: block;
 	}
 }
 
