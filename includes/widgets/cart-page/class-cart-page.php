@@ -182,7 +182,7 @@ class Cart_Page extends Widget_Base {
 		$this->start_controls_section( 'section_wish', [ 'label' => esc_html__( 'علاقه‌مندی‌ها (جت‌انجین)', 'tekto-core' ) ] );
 		$this->add_control( 'wish', $sw( esc_html__( 'نمایش علاقه‌مندی‌ها', 'tekto-core' ) ) );
 		$w = [ 'wish' => 'yes' ];
-		$this->add_control( 'wish_store', $text( esc_html__( 'نامک Data Store', 'tekto-core' ), 'wishlist', [ 'description' => esc_html__( 'جت‌انجین › Data Stores: نامک (slug) لیست علاقه‌مندی؛ نوع ذخیره: کوکی، نشست یا متای کاربر (نه Local Storage). دکمهٔ افزودن: «Data Store Button» جت‌انجین روی کارت/صفحهٔ محصول.', 'tekto-core' ), 'condition' => $w ] ) );
+		$this->add_control( 'wish_store', $text( esc_html__( 'نامک Data Store', 'tekto-core' ), 'wishlist', [ 'description' => esc_html__( 'جت‌انجین › Data Stores: نامک (slug) لیست. مهم: «نوع فروشگاه» باید «کوکی‌ها» باشد (یا «متای کاربر» اگر فقط کاربران واردشده ذخیره می‌کنند)؛ «ذخیره‌سازی محلی» فقط در مرورگر است و سرور آن را نمی‌بیند. دکمهٔ افزودن: «دکمهٔ ذخیره داده» (Data Store Button) جت‌انجین با همین فروشگاه.', 'tekto-core' ), 'condition' => $w ] ) );
 		$this->add_control( 'wish_anchor', $text( esc_html__( 'شناسهٔ بخش (برای پرش)', 'tekto-core' ), 'wishlist', [ 'condition' => $w ] ) );
 		$this->add_control( 'wish_title', $text( esc_html__( 'عنوان', 'tekto-core' ), esc_html__( 'علاقه مندی ها', 'tekto-core' ), [ 'condition' => $w ] ) );
 		$this->icon_control( 'wish_icon', esc_html__( 'آیکون عنوان', 'tekto-core' ), esc_html__( 'نشان (طرح)', 'tekto-core' ), $w );
@@ -630,6 +630,17 @@ class Cart_Page extends Widget_Base {
 		$sorts = [];
 		if ( 'yes' === ( $s['wish'] ?? 'yes' ) ) {
 			$store = sanitize_key( (string) ( $s['wish_store'] ?? 'wishlist' ) ) ?: 'wishlist';
+			if ( $edit ) {
+				$state_msg = [
+					'inactive' => __( 'علاقه‌مندی‌ها: ماژول Data Stores جت‌انجین فعال نیست (جت‌انجین › ماژول‌ها).', 'tekto-core' ),
+					/* translators: %s store slug */
+					'missing'  => sprintf( __( 'علاقه‌مندی‌ها: Data Store با نامک «%s» پیدا نشد؛ نامک را دقیقاً مثل جت‌انجین بنویسید.', 'tekto-core' ), $store ),
+					'local'    => __( 'علاقه‌مندی‌ها: نوع این Data Store «ذخیره‌سازی محلی» است که فقط در مرورگر می‌ماند و سرور آن را نمی‌بیند؛ در جت‌انجین › Data Stores نوع را «کوکی‌ها» (یا برای کاربران واردشده «متای کاربر») بگذارید.', 'tekto-core' ),
+				][ Wishlist::status( $store ) ] ?? '';
+				if ( '' !== $state_msg ) {
+					$this->editor_notice( $state_msg );
+				}
+			}
 			$cards = $edit ? Wishlist::sample() : Wishlist::cards( Wishlist::ids( $store ) );
 			foreach ( (array) ( $s['wish_sorts'] ?? [ 'sale', 'newest', 'cheap' ] ) as $k ) {
 				if ( in_array( $k, [ 'added', 'sale', 'newest', 'cheap', 'expensive' ], true ) ) {

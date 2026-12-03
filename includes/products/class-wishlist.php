@@ -51,6 +51,23 @@ final class Wishlist {
 		}
 	}
 
+	/**
+	 * وضعیت Data Store برای راهنمای ویرایشگر:
+	 * ok | inactive (ماژول خاموش) | missing (نامک پیدا نشد) | local (Local Storage؛ سرور نمی‌بیند)
+	 */
+	public static function status( string $slug ): string {
+		if ( ! self::available() ) {
+			return 'inactive';
+		}
+		$type = self::type( $slug );
+		if ( ! $type ) {
+			return 'missing';
+		}
+		$id = method_exists( $type, 'type_id' ) ? (string) $type->type_id() : '';
+
+		return 'local-storage' === $id || false !== stripos( get_class( $type ), 'local' ) ? 'local' : 'ok';
+	}
+
 	/** @return int[] شناسهٔ محصولات منتشرشدهٔ لیست، به ترتیب افزودن (تازه‌ترها اول) */
 	public static function ids( string $slug ): array {
 		$type = self::type( $slug );
