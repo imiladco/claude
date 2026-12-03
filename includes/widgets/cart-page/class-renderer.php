@@ -200,7 +200,7 @@ final class Renderer {
 				. $link( $img, 'tk-cart__card-thumb' )
 				. '<div class="tk-cart__card-body">'
 				. ( $show( 'cat' ) && '' !== $c['cat'] ? '<span class="tk-cart__card-cat">' . esc_html( $c['cat'] ) . '</span>' : '' )
-				. $link( esc_html( $c['name'] ), 'tk-cart__card-name' )
+				. $link( self::name( $c['name'] ), 'tk-cart__card-name' )
 				. '<div class="tk-cart__card-price">'
 				. ( $sale && $show( 'badge' ) ? '<span class="tk-cart__badge">' . esc_html( str_replace( '{percent}', $this->n( $percent ), $this->t( 'badge' ) ) ) . '</span>' : '' )
 				. ( $sale && $show( 'old' ) ? '<del class="tk-cart__old"><span class="tk-cart__amount">' . esc_html( $this->fmt->format( $c['regular'] ) ) . '</span></del>' : '' )
@@ -212,7 +212,7 @@ final class Renderer {
 
 		if ( count( (array) $w['sorts'] ) > 1 ) {
 			$html .= '<div class="tk-cart__sort-sheet" role="dialog" aria-modal="true" aria-labelledby="' . esc_attr( $uid ) . '-s" hidden>'
-				. '<div class="tk-cart__sort-panel"><div class="tk-cart__sort-head"><span class="tk-cart__sort-title" id="' . esc_attr( $uid ) . '-s">' . esc_html( (string) $w['sheet_title'] ) . '</span><button type="button" class="tk-cart__sort-close" aria-label="' . esc_attr__( 'بستن', 'tekto-core' ) . '">' . $this->i( 'close' ) . '</button></div>'
+				. '<div class="tk-cart__sort-panel" tabindex="-1"><div class="tk-cart__sort-head"><span class="tk-cart__sort-title" id="' . esc_attr( $uid ) . '-s">' . esc_html( (string) $w['sheet_title'] ) . '</span><button type="button" class="tk-cart__sort-close" aria-label="' . esc_attr__( 'بستن', 'tekto-core' ) . '">' . $this->i( 'close' ) . '</button></div>'
 				. '<div class="tk-cart__sort-list" role="radiogroup">';
 			foreach ( (array) $w['sorts'] as $k => $label ) {
 				$html .= '<button type="button" class="tk-cart__sort-opt' . ( $k === $sort ? ' is-active' : '' ) . '" role="radio" aria-checked="' . ( $k === $sort ? 'true' : 'false' ) . '" data-sort="' . esc_attr( $k ) . '"><span class="tk-cart__radio" aria-hidden="true"></span>' . esc_html( $label ) . '</button>';
@@ -221,6 +221,20 @@ final class Renderer {
 		}
 
 		return $html . '</section>';
+	}
+
+	/**
+	 * نام محصول: کلمه‌های لاتین (UNI-T، AC/DC، 220V…) جدا و نشکستنی تا در متن
+	 * راست‌به‌چپ سر خط به «-UNI T» نشکنند و جابه‌جا نشوند.
+	 */
+	public static function name( string $name ): string {
+		$parts = preg_split( '/([A-Za-z0-9][A-Za-z0-9\-_.\/+]*[A-Za-z0-9]|[A-Za-z0-9])/u', $name, -1, PREG_SPLIT_DELIM_CAPTURE );
+		$out   = '';
+		foreach ( (array) $parts as $i => $p ) {
+			$out .= $i % 2 && preg_match( '/[\-\/_.+]/', $p ) ? '<span class="tk-ltr" dir="ltr">' . esc_html( $p ) . '</span>' : esc_html( $p );
+		}
+
+		return $out;
 	}
 
 	public function line( array $l ): string {
@@ -238,7 +252,7 @@ final class Renderer {
 			$l['url'] = '';
 		}
 		$thumb   = '' !== $l['url'] ? '<a class="tk-cart__thumb" href="' . esc_url( $l['url'] ) . '" tabindex="-1" aria-hidden="true">' . $image . '</a>' : '<span class="tk-cart__thumb" aria-hidden="true">' . $image . '</span>';
-		$name    = '' !== $l['url'] ? '<a class="tk-cart__name" href="' . esc_url( $l['url'] ) . '">' . esc_html( $l['name'] ) . '</a>' : '<span class="tk-cart__name">' . esc_html( $l['name'] ) . '</span>';
+		$name    = '' !== $l['url'] ? '<a class="tk-cart__name" href="' . esc_url( $l['url'] ) . '">' . self::name( $l['name'] ) . '</a>' : '<span class="tk-cart__name">' . self::name( $l['name'] ) . '</span>';
 		$meta    = '';
 		foreach ( $l['variation'] as $v ) {
 			$meta .= '<li>' . esc_html( $v['label'] . ' : ' . $v['value'] ) . '</li>';

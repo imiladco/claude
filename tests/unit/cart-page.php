@@ -51,7 +51,7 @@ test( 'cart page: design markup in the editor — items, prices, qty with trash 
 	T::contains( '<span>سبد خرید شما</span></h2>', $html );
 	T::contains( 'class="tk-cart__corner" href="#wishlist" data-tk-jump="#wishlist" aria-label="علاقه‌مندی‌ها"', $html );
 	T::eq( 2, substr_count( $html, 'class="tk-cart__item' ) );
-	T::contains( '<span class="tk-cart__name">مولتی‌متر دیجیتال حرفه‌ای UNI-T</span><ul class="tk-cart__meta"><li>رنگ : قرمز</li></ul>', $html );
+	T::contains( '<span class="tk-cart__name">مولتی‌متر دیجیتال حرفه‌ای <span class="tk-ltr" dir="ltr">UNI-T</span></span><ul class="tk-cart__meta"><li>رنگ : قرمز</li></ul>', $html );
 	T::contains( '<span class="tk-cart__badge">%۱۰</span><del class="tk-cart__old"><span class="tk-cart__amount">۲.۴۵۸.۰۰۰</span></del>', $html );
 	T::contains( '<div class="tk-cart__now"><span class="tk-cart__amount">۲.۲۲۴.۰۰۰</span><span class="tk-cart__currency">تومان</span></div>', $html );
 	T::contains( 'tk-cart__step tk-cart__step--minus is-trash" aria-label="حذف از سبد خرید"', $html );
@@ -139,4 +139,9 @@ test( 'cart page options: parts off, unit price, title count, continue link, sav
 	T::not_contains( 'tk-cart__step--minus is-trash', $html );
 	T::not_contains( 'tk-cart__bar-total', $html );
 	T::contains( 'class="tk-cart__undo" role="status"', cp_render( [ 'editor_state' => 'undo' ], true ) );
+} );
+
+test( 'cart page: Latin product words stay whole in RTL names', function () {
+	T::eq( 'مولتی‌متر <span class="tk-ltr" dir="ltr">UNI-T</span> مدل <span class="tk-ltr" dir="ltr">AC/DC</span> 600', \Tekto_Core\Widgets\Cart_Page\Renderer::name( 'مولتی‌متر UNI-T مدل AC/DC 600' ) );
+	T::eq( 'a&lt;b', \Tekto_Core\Widgets\Cart_Page\Renderer::name( 'a<b' ) );
 } );

@@ -271,7 +271,6 @@ class Cart_Page extends Widget_Base {
 		/* چیدمان */
 		$this->kit_section( 'st_layout', esc_html__( 'چیدمان کلی', 'tekto-core' ) );
 		$this->kit_slider( 'st_gap', esc_html__( 'فاصلهٔ ستون‌ها', 'tekto-core' ), $w, 'gap', 0, 100 );
-		$this->kit_slider( 'st_col_gap', esc_html__( 'فاصلهٔ سبد و علاقه‌مندی‌ها', 'tekto-core' ), $w . ' .tk-cart__col', 'gap', 0, 100 );
 		$this->kit_slider( 'st_sum_w', esc_html__( 'عرض جزییات پرداخت', 'tekto-core' ), $w, '--tk-cart-sum-w: {{SIZE}}{{UNIT}};', 200, 640, [ 'px', '%' ] );
 		$this->kit_color( 'st_accent', esc_html__( 'رنگ اصلی (دکمه، تمرکز)', 'tekto-core' ), $w, '--tk-cart-accent' );
 		$this->kit_color( 'st_danger', esc_html__( 'رنگ حذف و خطا', 'tekto-core' ), $w, '--tk-cart-error' );
@@ -442,6 +441,17 @@ class Cart_Page extends Widget_Base {
 		/* علاقه‌مندی‌ها */
 		$this->kit_section( 'st_wish', esc_html__( 'علاقه‌مندی‌ها', 'tekto-core' ), [ 'wish' => 'yes' ] );
 		$this->kit_box( 'st_wish', $wish );
+		$this->kit_heading( 'st_sep_h', esc_html__( 'خط جداکننده از سبد', 'tekto-core' ) );
+		$this->add_responsive_control( 'st_sep', [
+			'label'                => esc_html__( 'نمایش', 'tekto-core' ),
+			'type'                 => Controls_Manager::SELECT,
+			'options'              => [ '' => esc_html__( 'پیش‌فرض (فقط موبایل)', 'tekto-core' ), 'block' => esc_html__( 'نمایش', 'tekto-core' ), 'none' => esc_html__( 'پنهان', 'tekto-core' ) ],
+			'selectors'            => [ $w => '--tk-cart-sep: {{VALUE}};' ],
+		] );
+		$this->kit_slider( 'st_sep_w', esc_html__( 'ضخامت', 'tekto-core' ), $w, '--tk-cart-sep-w: {{SIZE}}{{UNIT}};', 0, 16 );
+		$this->kit_color( 'st_sep_c', esc_html__( 'رنگ', 'tekto-core' ), $w, '--tk-cart-sep-c' );
+		$this->kit_slider( 'st_sep_bleed', esc_html__( 'بیرون‌زدگی از دو طرف (منفی = تمام‌عرض)', 'tekto-core' ), $w, '--tk-cart-sep-bleed: {{SIZE}}{{UNIT}};', -60, 60 );
+		$this->kit_slider( 'st_sep_gap', esc_html__( 'فاصلهٔ سبد و علاقه‌مندی‌ها', 'tekto-core' ), $w, '--tk-cart-col-gap: {{SIZE}}{{UNIT}};', 0, 120 );
 		$this->kit_heading( 'st_tabs_h', esc_html__( 'تب‌های مرتب‌سازی', 'tekto-core' ) );
 		$this->kit_typo( 'st_tab_typo', $wish . ' .tk-cart__sort' );
 		$this->kit_slider( 'st_tab_gap', esc_html__( 'فاصلهٔ تب‌ها', 'tekto-core' ), $wish . ' .tk-cart__sorts', 'gap', 0, 40 );

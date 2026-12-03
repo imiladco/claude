@@ -1016,12 +1016,18 @@
 }
 
 
+/* کلمهٔ لاتین نام (UNI-T) یکجا و چپ‌به‌راست */
+.tk-cart .tk-ltr {
+	unicode-bidi: isolate;
+	white-space: nowrap;
+}
+
 /* ---------- ستون سبد + علاقه‌مندی‌ها ---------- */
 
 .tk-cart .tk-cart__col {
 	display: flex;
 	flex-direction: column;
-	gap: 36px;
+	gap: var(--tk-cart-col-gap, 36px);
 	min-width: 0;
 }
 
@@ -1109,6 +1115,7 @@
 	--tk-wish-gap: 26px;
 	--tk-wish-img: 200px;
 	--tk-wish-active: #ff491a;
+	--tk-cart-col-gap: 36px;
 }
 
 .tk-cart .tk-cart__wish {
@@ -1419,6 +1426,28 @@
 	text-align: center;
 }
 
+/* خط جداکنندهٔ سبد و علاقه‌مندی‌ها (پیش‌فرض: فقط موبایل) */
+.tk-cart .tk-cart__col > .tk-cart__wish::before {
+	content: "";
+	position: absolute;
+	top: calc(var(--tk-cart-col-gap, 48px) / -2 - var(--tk-cart-sep-w, 0px) / 2);
+	right: var(--tk-cart-sep-bleed, 0px);
+	left: var(--tk-cart-sep-bleed, 0px);
+	display: var(--tk-cart-sep, none);
+	height: var(--tk-cart-sep-w, 0px);
+	background: var(--tk-cart-sep-c, #e7e4e7);
+	pointer-events: none;
+}
+
+@media (max-width: 767px) {
+	.tk-cart {
+		--tk-cart-col-gap: 48px;
+		--tk-cart-sep: block;
+		--tk-cart-sep-w: 2px;
+		--tk-cart-sep-bleed: -16px;
+	}
+}
+
 /* کشوی مرتب‌سازی (موبایل) */
 .tk-cart .tk-cart__sort-sheet {
 	position: fixed;
@@ -1437,7 +1466,7 @@
 .tk-cart .tk-cart__sort-panel {
 	box-sizing: border-box;
 	width: 100%;
-	padding: 20px 20px calc(24px + env(safe-area-inset-bottom, 0px));
+	padding: 24px 22px calc(26px + env(safe-area-inset-bottom, 0px));
 	border-radius: var(--tk-cart-sheet-r, 16px 16px 0 0);
 	background: var(--tk-cart-sheet-bg, #fff);
 	animation: tk-cart-up .32s cubic-bezier(.32, .72, 0, 1);
@@ -1447,32 +1476,49 @@
 	from { transform: translateY(100%); }
 }
 
+.tk-cart .tk-cart__sort-panel:focus {
+	outline: none;
+}
+
+.tk-cart .tk-cart__sort-opt:focus:not(:focus-visible) {
+	outline: none;
+}
+
 .tk-cart .tk-cart__sort-head {
 	display: flex;
 	align-items: center;
 	justify-content: space-between;
 	gap: 12px;
-	padding-bottom: 18px;
-	margin-bottom: 14px;
-	border-bottom: 1px dashed #e7e4e7;
+	padding-bottom: 22px;
+	margin-bottom: 18px;
+	border-bottom: 1.5px dashed #e7e4e7;
+	color: #0c090c;
 	font-size: 17px;
 	font-weight: 700;
+	line-height: 1.5;
 }
 
 .tk-cart .tk-cart__sort-close {
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
-	width: 44px;
-	height: 44px;
+	width: 52px;
+	height: 52px;
 	margin: 0;
 	padding: 0;
 	border: 1px solid #e7e4e7;
 	border-radius: 10px;
 	background: #fff;
 	color: #0c090c;
-	font-size: 20px;
+	font-size: 22px;
 	cursor: pointer;
+}
+
+.tk-cart .tk-cart__sort-close:hover,
+.tk-cart .tk-cart__sort-close:focus {
+	border-color: #c9c2c9;
+	background: #fff;
+	color: #0c090c;
 }
 
 .tk-cart .tk-cart__sort-list {
@@ -1484,13 +1530,16 @@
 	display: flex;
 	align-items: center;
 	gap: 12px;
+	width: 100%;
 	margin: 0;
-	padding: 12px 0;
+	padding: 14px 0;
 	border: 0;
+	border-radius: 0;
 	background: transparent;
 	color: #b9b0ba;
 	font: inherit;
-	font-size: 16px;
+	font-size: 17px;
+	line-height: 1.5;
 	text-align: start;
 	cursor: pointer;
 }
@@ -1509,8 +1558,8 @@
 .tk-cart .tk-cart__radio {
 	position: relative;
 	flex: 0 0 auto;
-	width: 22px;
-	height: 22px;
+	width: 24px;
+	height: 24px;
 	box-sizing: border-box;
 	border: 1.5px solid #e7e4e7;
 	border-radius: 50%;
@@ -1518,13 +1567,13 @@
 }
 
 .tk-cart .tk-cart__sort-opt.is-active .tk-cart__radio {
-	border-color: var(--tk-wish-active);
+	border: 2px solid var(--tk-wish-active);
 }
 
 .tk-cart .tk-cart__sort-opt.is-active .tk-cart__radio::after {
 	content: "";
 	position: absolute;
-	inset: 4px;
+	inset: 3px;
 	border-radius: 50%;
 	background: var(--tk-wish-active);
 	animation: tk-cart-pop .25s cubic-bezier(.34, 1.56, .64, 1);
@@ -1546,14 +1595,13 @@
 		--tk-wish-img: 120px;
 	}
 	.tk-cart .tk-cart__col {
-		gap: 24px;
+		gap: var(--tk-cart-col-gap, 48px);
 	}
 	.tk-cart .tk-cart__wish {
-		margin: 0 -16px;
-		padding: 24px 16px;
+		padding: 0;
 		border: 0;
-		border-top: 8px solid #f7f6f8;
 		border-radius: 0;
+		background: transparent;
 	}
 	.tk-cart .tk-cart__wish-head {
 		flex-wrap: nowrap;
@@ -1584,12 +1632,21 @@
 	.tk-cart .tk-cart__card-name {
 		font-size: 14px;
 	}
+	/* طرح موبایل: قیمت بالا، زیرش «قیمت پیشین | بج» */
 	.tk-cart .tk-cart__card-price {
-		flex-direction: column-reverse;
-		align-items: flex-start;
+		gap: 6px 10px;
+		padding-top: 10px;
 	}
 	.tk-cart .tk-cart__card-now {
+		order: -1;
+		flex: 0 0 100%;
 		margin-inline-start: 0;
+	}
+	.tk-cart .tk-cart__card-price .tk-cart__old {
+		order: 1;
+	}
+	.tk-cart .tk-cart__card-price .tk-cart__badge {
+		order: 2;
 	}
 	.tk-cart .tk-cart__card-now .tk-cart__amount {
 		font-size: 15px;

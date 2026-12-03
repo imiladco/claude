@@ -117,7 +117,6 @@ bar_count
 bar_total
 st_layout
 st_gap
-st_col_gap
 st_sum_w
 st_accent
 st_danger
@@ -313,6 +312,12 @@ st_wish_border_c
 st_wish_radius
 st_wish_pad
 st_wish_shadow
+st_sep_h
+st_sep
+st_sep_w
+st_sep_c
+st_sep_bleed
+st_sep_gap
 st_tabs_h
 st_tab_typo
 st_tab_gap

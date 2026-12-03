@@ -143,9 +143,10 @@
 		document.documentElement.style.overflow = open ? 'hidden' : '';
 		var btn = this.wish.querySelector( '.tk-cart__sort-btn' );
 		if ( open ) {
-			var act = sheet.querySelector( '.tk-cart__sort-opt.is-active' ) || sheet.querySelector( '.tk-cart__sort-close' );
-			if ( act ) {
-				act.focus();
+			// تمرکز روی خود کشو (نه گزینه) تا قاب تمرکز روی گزینهٔ فعال نیفتد
+			var panel = sheet.querySelector( '.tk-cart__sort-panel' );
+			if ( panel ) {
+				panel.focus( { preventScroll: true } );
 			}
 		} else if ( btn ) {
 			btn.focus();
