@@ -756,19 +756,9 @@
 
 /* ---------- ویرایشگر ---------- */
 
+/* پیش‌نمایش پیام: همان جای واقعی (گوشه / بالای نوار / بالای صفحه)، فقط باز می‌ماند */
 .tk-pc.is-editor-toast .tk-pc__toast {
-	position: relative !important;
-	inset: auto !important;
-	width: 100% !important;
-	max-width: none !important;
-	margin: 0 0 16px !important;
-	opacity: 1;
-	transform: none;
-}
-
-.tk-pc.is-editor-toast {
-	display: flex;
-	flex-direction: column-reverse;
+	transition: none;
 }
 
 .tk-pc-layout-row .tk-pc .tk-pc__bar { flex-direction: row; align-items: center; }
@@ -1040,6 +1030,19 @@
 }
 
 /* ستون والد پنهان: ویجت در این ظرف (انتهای body) است؛ فقط نوار ثابت و پیام دیده می‌شوند */
+/* نسخهٔ پیش‌نمایش پیام در body (ویرایشگر): جا نمی‌گیرد */
+.tk-pc-preview-portal,
+.tk-pc-preview-portal > .elementor-element {
+	position: static;
+	height: 0 !important;
+	min-height: 0 !important;
+	margin: 0 !important;
+	padding: 0 !important;
+	border: 0 !important;
+	background: none !important;
+	overflow: visible !important;
+}
+
 .tk-pc-portal {
 	height: 0;
 	margin: 0;

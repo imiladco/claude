@@ -78,6 +78,9 @@
 			setTimeout( function () {
 				self0.paint();
 			} );
+			if ( root.classList.contains( 'is-editor-toast' ) ) {
+				this.previewPortal();
+			}
 		} else {
 			Cart.setup( this.cfg );
 			Cart.seed( this.cfg.lines );
@@ -818,6 +821,101 @@
 				el.hidden = true;
 			}
 		}, 400 );
+	};
+
+	/* ---------- پیش‌نمایش پیام در ویرایشگر ---------- */
+
+	/** والدی که position: fixed را در خودش زندانی می‌کند (filter، transform…) */
+	function trapsFixed( el ) {
+		for ( ; el && el !== document.body && el.nodeType === 1; el = el.parentElement ) {
+			var cs = window.getComputedStyle( el );
+			if ( ( cs.filter && cs.filter !== 'none' ) || ( cs.transform && cs.transform !== 'none' ) || ( cs.perspective && cs.perspective !== 'none' )
+				|| ( cs.backdropFilter && cs.backdropFilter !== 'none' ) || /paint|layout|strict|content/.test( cs.contain || '' ) || /transform|filter|perspective/.test( cs.willChange || '' ) ) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/**
+	 * پیام در جای واقعی (گوشه / بالای نوار / بالای صفحه) است، ولی ویرایشگر
+	 * ستون پنهان در این دستگاه را با filter کم‌رنگ می‌کند (یا انیمیشن/افکت
+	 * transform دارد) و fixed را در همان ستون نگه می‌دارد. آن وقت یک نسخه با
+	 * همان کلاس‌های سند و المان در body نشان داده می‌شود تا استایل‌های
+	 * {{WRAPPER}} و جای هر دستگاه همچنان اعمال شوند. با عوض شدن دستگاه یا
+	 * کلاس‌ها به‌روز می‌شود و با رندر دوباره/حذف ویجت پاک می‌شود.
+	 */
+	Widget.prototype.previewPortal = function () {
+		var self = this;
+		var orig = this.toastEl;
+		var wrap = this.root.closest( '.elementor-element' );
+		if ( ! orig || ! wrap ) {
+			return;
+		}
+		var key = wrap.getAttribute( 'data-id' ) || '';
+		var all = window.tektoPcPreview = window.tektoPcPreview || {};
+		if ( all[ key ] ) {
+			all[ key ].stop();
+		}
+		var box = null;
+		var timer = 0;
+		var last = '';
+		var drop = function () {
+			if ( box ) {
+				box.remove();
+				box = null;
+				last = '';
+			}
+			orig.style.visibility = '';
+		};
+		var tick = function () {
+			if ( ! document.contains( self.root ) || ! self.root.classList.contains( 'is-editor-toast' ) ) {
+				stop();
+				return;
+			}
+			var trapped = window.getComputedStyle( orig ).position === 'fixed' && trapsFixed( orig.parentElement );
+			if ( ! trapped ) {
+				drop();
+				return;
+			}
+			var doc = self.root.closest( '[data-elementor-id]' );
+			if ( ! box ) {
+				box = document.createElement( 'div' );
+				box.className = 'tk-pc-preview-portal';
+				box.innerHTML = '<div><div class="tk-pc"></div></div>';
+				document.body.appendChild( box );
+			}
+			var cls = ( doc ? doc.className : '' ) + ' tk-pc-preview-portal';
+			if ( box.className !== cls ) {
+				box.className = cls;
+			}
+			var w = box.firstChild;
+			var wc = wrap.className.replace( /\belementor-element-(edit-mode|editable)\b/g, '' );
+			if ( w.className !== wc ) {
+				w.className = wc;
+			}
+			var tk = w.firstChild;
+			if ( tk.className !== self.root.className ) {
+				tk.className = self.root.className;
+			}
+			var html = orig.outerHTML;
+			if ( html !== last || ! tk.firstChild ) {
+				last = html;
+				tk.innerHTML = html;
+				tk.firstChild.style.visibility = '';
+			}
+			orig.style.visibility = 'hidden';
+		};
+		var stop = function () {
+			clearInterval( timer );
+			drop();
+			if ( all[ key ] && all[ key ].stop === stop ) {
+				delete all[ key ];
+			}
+		};
+		all[ key ] = { stop: stop };
+		tick();
+		timer = setInterval( tick, 400 );
 	};
 
 	/* ---------- نوار چسبیده به پایین ---------- */
