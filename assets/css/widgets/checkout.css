@@ -1,0 +1,1832 @@
+/**
+ * «صفحهٔ پرداخت» (.tk-co) — پیش‌فرض‌ها از طرح:
+ * دسکتاپ: ستون اصلی (سرتیتر، تحویل گیرنده، سبد خرید) و ستون کناری چسبان
+ * (روش‌های ارسال، کد تخفیف، جمع‌ها، روش‌های پرداخت، مجموع و دکمهٔ سبز).
+ * موبایل: یک ستون با بخش‌های جدا، خلاصهٔ سفارش تاشو و نوار پایین.
+ */
+
+.tk-co {
+	--tk-co-accent: #ff491a;
+	--tk-co-ok: #00bf7c;
+	--tk-co-error: #e1251b;
+	--tk-co-line: #e7e4e7;
+	--tk-co-muted: #79697b;
+	--tk-co-text: #0c090c;
+	--tk-co-gap: 24px;
+	--tk-co-side-w: 420px;
+	--tk-co-fh: 56px;
+	--tk-co-fpad: 16px;
+	--tk-co-fgap-x: 16px;
+	--tk-co-fgap-y: 20px;
+	--tk-co-label-bg: #fff;
+	--tk-co-thumb: 100px;
+	--tk-co-step: 34px;
+	--tk-co-radio: 20px;
+	--tk-co-btn-h: 56px;
+	--tk-co-item-pad: 22px;
+	--tk-co-item-line: 1px;
+	--tk-co-title-gap: 22px;
+	--tk-co-div: 1px;
+	--tk-co-div-gap: 26px;
+	--tk-co-pay-icon: 28px;
+	--tk-co-sep: 8px;
+	--tk-co-sep-c: #f5f4f5;
+	--tk-co-sec-pad: 22px 16px;
+	color: var(--tk-co-text);
+}
+
+.tk-co [hidden] {
+	display: none !important;
+}
+
+.tk-co *,
+.tk-co *::before,
+.tk-co *::after {
+	box-sizing: border-box;
+}
+
+.tk-co .tk-co__svg,
+.tk-co .tk-co__svg svg,
+.tk-co .tk-icon,
+.tk-co .tk-icon svg,
+.tk-co .tk-co__back svg,
+.tk-co .tk-co__title-icon svg,
+.tk-co .tk-co__corner-icon svg,
+.tk-co .tk-co__row-icon svg,
+.tk-co .tk-co__pay-icon > svg,
+.tk-co .tk-co__back i,
+.tk-co .tk-co__title-icon i,
+.tk-co .tk-co__corner-icon i,
+.tk-co .tk-co__row-icon i {
+	display: inline-flex;
+	width: 1em;
+	height: 1em;
+	font-size: inherit;
+}
+
+.tk-co button {
+	font-family: inherit;
+}
+
+/* ---------- چیدمان ---------- */
+
+.tk-co .tk-co__form {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-start;
+	column-gap: var(--tk-co-gap);
+	row-gap: var(--tk-co-gap);
+	margin: 0;
+}
+
+.tk-co .tk-co__main {
+	display: flex;
+	flex: 999 1 560px;
+	flex-direction: column;
+	gap: var(--tk-co-gap);
+	min-width: 0;
+}
+
+.tk-co .tk-co__side {
+	position: relative;
+	display: flex;
+	flex: 1 1 var(--tk-co-side-w);
+	flex-direction: column;
+	min-width: 0;
+	max-width: 100%;
+	padding: 28px 28px 30px;
+	border: 1px solid var(--tk-co-line);
+	border-radius: 16px;
+	background: #fff;
+}
+
+.tk-co-sticky-yes .tk-co .tk-co__side {
+	position: sticky;
+	top: var(--tk-co-sticky, 24px);
+}
+
+.tk-co .tk-co__card {
+	position: relative;
+	padding: 28px 30px 30px;
+	border: 1px solid var(--tk-co-line);
+	border-radius: 16px;
+	background: #fff;
+}
+
+/* خط میان بخش‌های ستون کناری */
+.tk-co .tk-co__side > .tk-co__sec:not([hidden]) ~ .tk-co__sec,
+.tk-co .tk-co__side > .tk-co__sec:not([hidden]) ~ .tk-co__place {
+	margin-top: var(--tk-co-div-gap);
+	padding-top: var(--tk-co-div-gap);
+	border-top: var(--tk-co-div) solid var(--tk-co-line);
+}
+
+.tk-co .tk-co__side > .tk-co__totals + .tk-co__pay {
+	border-top: 0;
+	padding-top: 0;
+}
+
+/* ---------- سرتیتر و عنوان‌ها ---------- */
+
+.tk-co .tk-co__head {
+	display: flex;
+	align-items: center;
+	gap: 14px;
+	padding: 20px 26px;
+	border: 1px solid var(--tk-co-line);
+	border-radius: 16px;
+	background: #fff;
+	color: var(--tk-co-text);
+}
+
+.tk-co .tk-co__back {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	color: inherit;
+	font-size: 24px;
+	text-decoration: none;
+}
+
+.tk-co .tk-co__back:hover {
+	color: var(--tk-co-accent);
+}
+
+.tk-co .tk-co__title {
+	margin: 0;
+	color: inherit;
+	font-family: inherit;
+	font-size: 18px;
+	font-weight: 700;
+	line-height: 1.5;
+}
+
+.tk-co .tk-co__sec-head {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	margin-bottom: var(--tk-co-title-gap);
+}
+
+.tk-co .tk-co__sec-title {
+	display: flex;
+	flex: 1 1 auto;
+	align-items: center;
+	gap: 10px;
+	margin: 0 0 var(--tk-co-title-gap);
+	color: var(--tk-co-text);
+	font-family: inherit;
+	font-size: 17px;
+	font-weight: 700;
+	line-height: 1.5;
+}
+
+.tk-co .tk-co__sec-head .tk-co__sec-title {
+	margin: 0;
+}
+
+.tk-co .tk-co__title-icon {
+	display: inline-flex;
+	font-size: 24px;
+}
+
+.tk-co .tk-co__items-mob {
+	display: none;
+}
+
+.tk-co .tk-co__pay-title {
+	display: none;
+}
+
+.tk-co-paytitle-yes .tk-co .tk-co__pay-title {
+	display: flex;
+}
+
+.tk-co .tk-co__corner {
+	position: relative;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 44px;
+	height: 44px;
+	border: 1px solid var(--tk-co-line);
+	border-radius: 10px;
+	color: var(--tk-co-text);
+	font-size: 22px;
+	text-decoration: none;
+}
+
+.tk-co .tk-co__corner:hover {
+	border-color: #c9c2c9;
+	color: var(--tk-co-text);
+}
+
+.tk-co .tk-co__corner-icon {
+	display: inline-flex;
+}
+
+.tk-co .tk-co__corner-badge {
+	position: absolute;
+	top: -7px;
+	left: -7px;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-width: 20px;
+	height: 20px;
+	padding: 0 5px;
+	border-radius: 10px;
+	background: var(--tk-co-ok);
+	color: #fff;
+	font-size: 11px;
+	font-weight: 700;
+	line-height: 1;
+}
+
+/* تاشو (فقط موبایل) */
+.tk-co .tk-co__fold-btn {
+	display: none;
+	align-items: center;
+	justify-content: center;
+	width: 32px;
+	height: 32px;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	background: transparent;
+	color: var(--tk-co-text);
+	font-size: 20px;
+	cursor: pointer;
+	transition: transform .3s;
+}
+
+.tk-co .tk-co__fold-btn:hover,
+.tk-co .tk-co__fold-btn:focus {
+	background: transparent;
+	color: var(--tk-co-text);
+}
+
+/* ---------- فیلدها ---------- */
+
+.tk-co .tk-co__fields {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--tk-co-fgap-y) var(--tk-co-fgap-x);
+}
+
+.tk-co .tk-co__fields > * {
+	flex: 1 0 calc(var(--tk-co-w, 100) * 1% - var(--tk-co-fgap-x) * (100 - var(--tk-co-w, 100)) / 100);
+	max-width: 100%;
+	min-width: 0;
+}
+
+.tk-co .tk-co__fields > .tk-co__field--wide,
+.tk-co .tk-co__fields > .tk-co__field--ext,
+.tk-co .tk-co__fields > .tk-co__fields-head {
+	flex-basis: 100%;
+}
+
+.tk-co .tk-co__fields-head {
+	margin: 10px 0 0;
+	color: var(--tk-co-text);
+	font-size: 16px;
+	font-weight: 700;
+	line-height: 1.5;
+}
+
+.tk-co .tk-co__field {
+	position: relative;
+	margin: 0;
+	padding: 0;
+}
+
+.tk-co .tk-co__control {
+	position: relative;
+	display: block;
+}
+
+.tk-co .tk-co__input {
+	display: block;
+	width: 100%;
+	height: var(--tk-co-fh);
+	margin: 0;
+	padding: 0 var(--tk-co-fpad);
+	border: 1px solid var(--tk-co-line);
+	border-radius: 8px;
+	outline: 0;
+	background: #fff;
+	box-shadow: none;
+	color: var(--tk-co-text);
+	font-family: inherit;
+	font-size: 15px;
+	line-height: 1.5;
+	transition: border-color .2s, box-shadow .2s, background-color .2s;
+}
+
+.tk-co textarea.tk-co__input {
+	height: auto;
+	min-height: calc(var(--tk-co-fh) * 1.6);
+	padding-top: 16px;
+	padding-bottom: 12px;
+	resize: vertical;
+}
+
+.tk-co .tk-co__input:hover {
+	border-color: #c9c2c9;
+}
+
+.tk-co .tk-co__input:focus {
+	border-color: var(--tk-co-accent);
+	box-shadow: 0 0 0 3px color-mix(in srgb, var(--tk-co-accent) 12%, transparent);
+}
+
+.tk-co .tk-co__input[dir="ltr"] {
+	text-align: right;
+}
+
+.tk-co .tk-co__input[dir="ltr"]:focus,
+.tk-co .tk-co__field.is-filled .tk-co__input[dir="ltr"] {
+	text-align: left;
+}
+
+.tk-co .tk-co__select {
+	padding-left: 40px;
+	-webkit-appearance: none;
+	appearance: none;
+	background-image: none;
+	cursor: pointer;
+}
+
+.tk-co .tk-co__field:not(.is-filled) .tk-co__select {
+	color: transparent;
+}
+
+.tk-co .tk-co__select option {
+	color: var(--tk-co-text);
+}
+
+.tk-co .tk-co__chevron {
+	position: absolute;
+	top: 50%;
+	left: 14px;
+	display: inline-flex;
+	color: var(--tk-co-muted);
+	font-size: 18px;
+	pointer-events: none;
+	transform: translateY(-50%);
+}
+
+/* برچسب شناور با شکاف در حاشیه */
+.tk-co .tk-co__label {
+	position: absolute;
+	top: calc(var(--tk-co-fh) / 2);
+	right: calc(var(--tk-co-fpad) - 6px);
+	max-width: calc(100% - var(--tk-co-fpad) * 2);
+	overflow: hidden;
+	margin: 0;
+	padding: 0 6px;
+	background: transparent;
+	color: var(--tk-co-muted);
+	font-size: 14px;
+	font-weight: 400;
+	line-height: 1.4;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+	pointer-events: none;
+	transform: translateY(-50%);
+	transition: top .18s ease, font-size .18s ease, color .18s, background-color .18s;
+}
+
+.tk-co .tk-co__input:focus + .tk-co__label,
+.tk-co .tk-co__input:not(:placeholder-shown) + .tk-co__label,
+.tk-co .tk-co__field.is-filled .tk-co__label,
+.tk-co .tk-co__field.is-select:focus-within .tk-co__label,
+.tk-co textarea.tk-co__input + .tk-co__label {
+	top: 0;
+	background: var(--tk-co-label-bg);
+	font-size: 12px;
+}
+
+.tk-co .tk-co__input:focus + .tk-co__label {
+	color: var(--tk-co-accent);
+}
+
+.tk-co textarea.tk-co__input:placeholder-shown:not(:focus) + .tk-co__label {
+	top: 28px;
+	background: transparent;
+	font-size: 14px;
+}
+
+.tk-co .tk-co__req {
+	margin-right: 2px;
+	border: 0;
+	color: var(--tk-co-error);
+	text-decoration: none;
+	cursor: default;
+}
+
+.tk-co .tk-co__optional {
+	color: var(--tk-co-muted);
+	font-size: .9em;
+}
+
+/* خطاها (ووکامرس: woocommerce-invalid و پیام درون‌خطی) */
+.tk-co .tk-co__field.woocommerce-invalid .tk-co__input,
+.tk-co .tk-co__field.woocommerce-invalid .select2-selection {
+	border-color: var(--tk-co-error);
+}
+
+.tk-co .tk-co__field.woocommerce-invalid .tk-co__label {
+	color: var(--tk-co-error);
+}
+
+.tk-co .tk-co__field.woocommerce-invalid .tk-co__input:focus {
+	box-shadow: 0 0 0 3px color-mix(in srgb, var(--tk-co-error) 12%, transparent);
+}
+
+.tk-co .checkout-inline-error-message {
+	margin: 6px 4px 0;
+	color: var(--tk-co-error);
+	font-size: 12px;
+	line-height: 1.6;
+}
+
+/* select2/selectWoo (ووکامرس فارسی، افزونه‌ها) */
+.tk-co .tk-co__field .select2-container {
+	width: 100% !important;
+}
+
+.tk-co .tk-co__field .select2-container .select2-selection--single {
+	height: var(--tk-co-fh);
+	border: 1px solid var(--tk-co-line);
+	border-radius: 8px;
+}
+
+.tk-co .tk-co__field .select2-container .select2-selection__rendered {
+	padding: 0 var(--tk-co-fpad);
+	line-height: calc(var(--tk-co-fh) - 2px);
+}
+
+.tk-co .tk-co__field .select2-container .select2-selection__arrow {
+	height: calc(var(--tk-co-fh) - 2px);
+}
+
+.tk-co .tk-co__field .select2-container ~ .tk-co__chevron {
+	display: none;
+}
+
+/* فیلدهای افزونه‌های دیگر (مارکاپ استاندارد ووکامرس) */
+.tk-co .tk-co__field--ext label {
+	display: block;
+	margin-bottom: 6px;
+	color: var(--tk-co-muted);
+	font-size: 13px;
+}
+
+.tk-co .tk-co__field--ext .input-text,
+.tk-co .tk-co__field--ext select {
+	width: 100%;
+	min-height: var(--tk-co-fh);
+	padding: 0 var(--tk-co-fpad);
+	border: 1px solid var(--tk-co-line);
+	border-radius: 8px;
+	background: #fff;
+}
+
+.tk-co .tk-co__check label,
+.tk-co .tk-co__terms label {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	cursor: pointer;
+}
+
+.tk-co .tk-co__account {
+	display: grid;
+	gap: 14px;
+	margin-top: 16px;
+}
+
+.tk-co .tk-co__check {
+	margin: 18px 0 0;
+}
+
+/* ---------- دفترچهٔ آدرس ---------- */
+
+.tk-co .tk-co__book {
+	margin-bottom: 24px;
+}
+
+.tk-co .tk-co__book-title {
+	margin: 0 0 12px;
+	color: var(--tk-co-muted);
+	font-size: 14px;
+	line-height: 1.5;
+}
+
+.tk-co .tk-co__book-list {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+	gap: 12px;
+}
+
+.tk-co .tk-co__addr {
+	position: relative;
+	display: flex;
+	align-items: stretch;
+	border: 1px solid var(--tk-co-line);
+	border-radius: 10px;
+	background: #fff;
+	transition: border-color .2s, background-color .2s, box-shadow .2s;
+}
+
+.tk-co .tk-co__addr:hover {
+	border-color: #c9c2c9;
+}
+
+.tk-co .tk-co__addr.is-active {
+	border-color: var(--tk-co-accent);
+	background: color-mix(in srgb, var(--tk-co-accent) 4%, #fff);
+}
+
+.tk-co .tk-co__addr-pick {
+	display: flex;
+	flex: 1 1 auto;
+	align-items: flex-start;
+	gap: 10px;
+	min-width: 0;
+	margin: 0;
+	padding: 14px;
+	border: 0;
+	background: transparent;
+	color: inherit;
+	font: inherit;
+	text-align: right;
+	cursor: pointer;
+}
+
+.tk-co .tk-co__addr-pick:hover,
+.tk-co .tk-co__addr-pick:focus {
+	background: transparent;
+	color: inherit;
+}
+
+.tk-co .tk-co__addr-pick:focus-visible {
+	outline: 2px solid var(--tk-co-accent);
+	outline-offset: -2px;
+	border-radius: 10px;
+}
+
+.tk-co .tk-co__addr-body {
+	display: flex;
+	flex-direction: column;
+	gap: 3px;
+	min-width: 0;
+}
+
+.tk-co .tk-co__addr-title {
+	color: var(--tk-co-text);
+	font-size: 14px;
+	font-weight: 700;
+	line-height: 1.6;
+}
+
+.tk-co .tk-co__addr-line,
+.tk-co .tk-co__addr-who {
+	overflow: hidden;
+	color: var(--tk-co-muted);
+	font-size: 12px;
+	line-height: 1.7;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.tk-co .tk-co__addr--new .tk-co__addr-pick {
+	align-items: center;
+}
+
+.tk-co .tk-co__addr-del {
+	display: inline-flex;
+	flex: 0 0 auto;
+	align-items: flex-start;
+	justify-content: center;
+	margin: 0;
+	padding: 14px 12px;
+	border: 0;
+	background: transparent;
+	color: var(--tk-co-muted);
+	font-size: 17px;
+	cursor: pointer;
+}
+
+.tk-co .tk-co__addr-del:hover,
+.tk-co .tk-co__addr-del:focus {
+	background: transparent;
+	color: var(--tk-co-error);
+}
+
+.tk-co .tk-co__addr.is-busy {
+	opacity: .5;
+	pointer-events: none;
+}
+
+/* ---------- رادیو مشترک ---------- */
+
+.tk-co .tk-co__radio {
+	position: relative;
+	display: inline-flex;
+	flex: 0 0 auto;
+	width: var(--tk-co-radio);
+	height: var(--tk-co-radio);
+	margin-top: 2px;
+	border: 2px solid #c9c2c9;
+	border-radius: 50%;
+	color: var(--tk-co-accent);
+	transition: border-color .2s;
+}
+
+.tk-co .tk-co__radio::after {
+	content: "";
+	position: absolute;
+	inset: 3px;
+	border-radius: 50%;
+	background: currentColor;
+	opacity: 0;
+	transform: scale(.4);
+	transition: opacity .2s, transform .25s cubic-bezier(.34, 1.56, .64, 1);
+}
+
+.tk-co .tk-co__opt.is-checked .tk-co__radio,
+.tk-co .tk-co__opt-input:checked + .tk-co__opt-label .tk-co__radio,
+.tk-co .tk-co__addr.is-active .tk-co__radio {
+	border-color: currentColor;
+}
+
+.tk-co .tk-co__opt.is-checked .tk-co__radio::after,
+.tk-co .tk-co__opt-input:checked + .tk-co__opt-label .tk-co__radio::after,
+.tk-co .tk-co__addr.is-active .tk-co__radio::after {
+	opacity: 1;
+	transform: none;
+}
+
+/* ---------- گزینه‌ها: ارسال و پرداخت ---------- */
+
+.tk-co .tk-co__opts {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.tk-co .tk-co__opt {
+	position: relative;
+	margin: 0;
+	padding: 0;
+	border: 1px solid var(--tk-co-line);
+	border-radius: 10px;
+	background: #fff;
+	transition: border-color .2s, background-color .2s, box-shadow .2s;
+}
+
+.tk-co .tk-co__opt::before {
+	display: none;
+}
+
+.tk-co .tk-co__opt:hover {
+	border-color: #c9c2c9;
+}
+
+.tk-co .tk-co__opt.is-checked,
+.tk-co .tk-co__opt:has(> .tk-co__opt-input:checked) {
+	border-color: var(--tk-co-accent);
+}
+
+.tk-co .tk-co__opt-input {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	margin: 0;
+	opacity: 0;
+	pointer-events: none;
+}
+
+.tk-co .tk-co__opt-input:focus-visible + .tk-co__opt-label {
+	outline: 2px solid var(--tk-co-accent);
+	outline-offset: 2px;
+	border-radius: 10px;
+}
+
+.tk-co .tk-co__opt-input[type="hidden"] + .tk-co__opt-label .tk-co__radio {
+	display: none;
+}
+
+.tk-co .tk-co__opt-label {
+	display: flex;
+	align-items: flex-start;
+	gap: 12px;
+	margin: 0;
+	padding: 16px;
+	color: inherit;
+	cursor: pointer;
+}
+
+.tk-co .tk-co__opt-body {
+	display: flex;
+	flex: 1 1 auto;
+	flex-direction: column;
+	gap: 6px;
+	min-width: 0;
+}
+
+.tk-co .tk-co__opt-line {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px 10px;
+}
+
+.tk-co .tk-co__opt-name {
+	color: var(--tk-co-text);
+	font-size: 15px;
+	font-weight: 700;
+	line-height: 1.5;
+}
+
+.tk-co .tk-co__opt-desc {
+	color: var(--tk-co-muted);
+	font-size: 13px;
+	line-height: 1.6;
+}
+
+.tk-co .tk-co__opt-cost {
+	display: inline-flex;
+	align-items: baseline;
+	gap: 4px;
+	white-space: nowrap;
+	font-size: 14px;
+	font-weight: 700;
+}
+
+.tk-co .tk-co__opt-cost .tk-co__currency {
+	font-size: 12px;
+}
+
+.tk-co .tk-co__tag {
+	display: inline-flex;
+	align-items: center;
+	padding: 3px 8px;
+	border-radius: 6px;
+	font-size: 12px;
+	font-weight: 600;
+	line-height: 1.4;
+	white-space: nowrap;
+}
+
+.tk-co .tk-co__tag--orange { background: #fff1eb; color: #ff491a; }
+.tk-co .tk-co__tag--green { background: #e6f9f2; color: #00a86c; }
+.tk-co .tk-co__tag--blue { background: #e8f1ff; color: #1f6fe5; }
+.tk-co .tk-co__tag--gray { background: #f2f1f2; color: #5b4f5d; }
+.tk-co .tk-co__tag--red { background: #fdeceb; color: #e1251b; }
+
+.tk-co .tk-co__pkg {
+	margin: 0 0 10px;
+	color: var(--tk-co-muted);
+	font-size: 13px;
+}
+
+.tk-co .tk-co__empty-note {
+	margin: 0;
+	padding: 14px 16px;
+	border: 1px dashed var(--tk-co-line);
+	border-radius: 10px;
+	color: var(--tk-co-muted);
+	font-size: 13px;
+	line-height: 1.7;
+	list-style: none;
+}
+
+.tk-co .tk-co__pay-icon {
+	display: inline-flex;
+	align-items: center;
+	color: var(--tk-co-text);
+	font-size: calc(var(--tk-co-pay-icon) * .85);
+	line-height: 1;
+}
+
+.tk-co .tk-co__pay-icon img {
+	display: block;
+	width: auto;
+	max-width: calc(var(--tk-co-pay-icon) * 3);
+	height: var(--tk-co-pay-icon);
+	margin: 0 !important;
+	object-fit: contain;
+}
+
+.tk-co .tk-co__pay-box {
+	margin: 0 16px 16px;
+	padding: 14px;
+	border-radius: 8px;
+	background: #f8f7f8;
+	color: var(--tk-co-text);
+	font-size: 13px;
+	line-height: 1.7;
+}
+
+.tk-co .tk-co__pay-box::before {
+	display: none;
+}
+
+.tk-co .tk-co__pay-box p:last-child {
+	margin-bottom: 0;
+}
+
+/* خنثی‌کردن استایل پیش‌فرض #payment ووکامرس (woocommerce.css) */
+.tk-co #payment.tk-co__payment,
+.woocommerce-checkout .tk-co #payment.tk-co__payment {
+	padding: 0;
+	border-radius: 0;
+	background: transparent;
+}
+
+.tk-co #payment ul.payment_methods.tk-co__pay-list {
+	margin: 0;
+	padding: 0;
+	border: 0;
+	text-align: inherit;
+}
+
+.tk-co #payment ul.payment_methods.tk-co__pay-list::before,
+.tk-co #payment ul.payment_methods.tk-co__pay-list::after {
+	display: none;
+}
+
+.tk-co #payment ul.payment_methods li.tk-co__opt {
+	margin: 0;
+	font-weight: inherit;
+	line-height: inherit;
+	text-align: inherit;
+}
+
+.tk-co #payment ul.payment_methods li.tk-co__opt input.tk-co__opt-input {
+	margin: 0;
+}
+
+.tk-co #payment div.payment_box.tk-co__pay-box {
+	margin: 0 16px 16px;
+	padding: 14px;
+	border-radius: 8px;
+	background: #f8f7f8;
+	color: var(--tk-co-text);
+	font-size: 13px;
+}
+
+.tk-co #payment div.payment_box.tk-co__pay-box::before {
+	display: none;
+}
+
+.tk-co #payment .tk-co__pay-icon img {
+	float: none;
+	max-height: none;
+}
+
+/* ---------- کد تخفیف ---------- */
+
+.tk-co .tk-co__coupon .tk-co__sec-head {
+	margin-bottom: 14px;
+}
+
+.tk-co .tk-co__coupon-box {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	min-height: 52px;
+	padding: 4px 6px 4px 4px;
+	border: 1px solid var(--tk-co-line);
+	border-radius: 8px;
+	background: #fff;
+	transition: border-color .2s;
+}
+
+.tk-co .tk-co__coupon-box:focus-within {
+	border-color: var(--tk-co-accent);
+}
+
+.tk-co .tk-co__coupon.is-error .tk-co__coupon-box {
+	border-color: var(--tk-co-error);
+}
+
+.tk-co .tk-co__coupon-input {
+	flex: 1 1 auto;
+	min-width: 0;
+	height: 42px;
+	margin: 0;
+	padding: 0 12px;
+	border: 0 !important;
+	outline: 0;
+	background: transparent !important;
+	box-shadow: none !important;
+	color: var(--tk-co-text);
+	font-family: inherit;
+	font-size: 14px;
+}
+
+.tk-co .tk-co__coupon-apply {
+	flex: 0 0 auto;
+	height: 40px;
+	margin: 0;
+	padding: 0 16px;
+	border: 0;
+	border-radius: 6px;
+	background: transparent;
+	color: var(--tk-co-accent);
+	font-size: 14px;
+	font-weight: 700;
+	cursor: pointer;
+	transition: background-color .2s, opacity .2s;
+}
+
+.tk-co .tk-co__coupon-apply:hover,
+.tk-co .tk-co__coupon-apply:focus {
+	background: color-mix(in srgb, var(--tk-co-accent) 8%, transparent);
+	color: var(--tk-co-accent);
+}
+
+.tk-co .tk-co__coupon.is-busy .tk-co__coupon-apply {
+	opacity: .5;
+	pointer-events: none;
+}
+
+.tk-co .tk-co__coupon-msg {
+	margin: 8px 4px 0;
+	color: var(--tk-co-error);
+	font-size: 12px;
+	line-height: 1.6;
+}
+
+.tk-co .tk-co__coupon-msg.is-ok {
+	color: var(--tk-co-ok);
+}
+
+.tk-co .tk-co__chips {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	margin: 12px 0 0;
+	padding: 0;
+	list-style: none;
+}
+
+.tk-co .tk-co__chip {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	margin: 0;
+	padding: 4px 10px 4px 4px;
+	border-radius: 6px;
+	background: #e6f9f2;
+	color: #00a86c;
+	font-size: 13px;
+	font-weight: 700;
+}
+
+.tk-co .tk-co__chip-x {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 24px;
+	height: 24px;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	border-radius: 4px;
+	background: transparent;
+	color: inherit;
+	font-size: 14px;
+	cursor: pointer;
+}
+
+.tk-co .tk-co__chip-x:hover,
+.tk-co .tk-co__chip-x:focus {
+	background: rgba(0, 0, 0, .06);
+	color: inherit;
+}
+
+/* ---------- جمع‌ها ---------- */
+
+.tk-co .tk-co__rows {
+	display: flex;
+	flex-direction: column;
+	row-gap: 20px;
+	margin: 0;
+}
+
+.tk-co .tk-co__row {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+}
+
+.tk-co .tk-co__row-label {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	margin: 0;
+	color: var(--tk-co-muted);
+	font-size: 14px;
+	font-weight: 400;
+	line-height: 1.6;
+}
+
+.tk-co .tk-co__row-value {
+	display: inline-flex;
+	align-items: baseline;
+	gap: 6px;
+	margin: 0;
+	white-space: nowrap;
+}
+
+.tk-co .tk-co__row-value .tk-co__amount {
+	color: var(--tk-co-text);
+	font-size: 16px;
+	font-weight: 800;
+}
+
+.tk-co .tk-co__currency {
+	color: var(--tk-co-muted);
+	font-size: 13px;
+	font-weight: 400;
+}
+
+.tk-co .tk-co__rows .tk-co__row--savings .tk-co__row-label,
+.tk-co .tk-co__rows .tk-co__row--savings .tk-co__row-value .tk-co__amount,
+.tk-co .tk-co__rows .tk-co__row--savings .tk-co__currency,
+.tk-co .tk-co__rows .tk-co__row--coupon .tk-co__row-value .tk-co__amount {
+	color: var(--tk-co-ok);
+}
+
+.tk-co .tk-co__row-icon {
+	display: inline-flex;
+	font-size: 20px;
+}
+
+.tk-co .tk-co__row-icon:empty {
+	display: none;
+}
+
+/* در ستون کناری مجموع کنار دکمه است */
+.tk-co .tk-co__side .tk-co__row--total {
+	display: none;
+}
+
+.tk-co .tk-co__sheet .tk-co__row--total {
+	padding-top: 18px;
+	border-top: 1px solid var(--tk-co-line);
+}
+
+/* ---------- ثبت ---------- */
+
+.tk-co .tk-co__terms {
+	margin-bottom: 18px;
+	color: var(--tk-co-muted);
+	font-size: 13px;
+	line-height: 1.8;
+}
+
+.tk-co .tk-co__terms:empty,
+.tk-co .tk-co__terms .woocommerce-terms-and-conditions-wrapper:empty {
+	display: none;
+}
+
+.tk-co .tk-co__terms p {
+	margin: 0 0 8px;
+}
+
+.tk-co .tk-co__terms .woocommerce-terms-and-conditions {
+	max-height: 200px;
+	overflow: auto;
+	margin-bottom: 10px;
+	padding: 12px;
+	border: 1px solid var(--tk-co-line);
+	border-radius: 8px;
+}
+
+.tk-co .tk-co__grand {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	margin-bottom: 18px;
+}
+
+.tk-co .tk-co__grand-label {
+	color: var(--tk-co-text);
+	font-size: 15px;
+	font-weight: 700;
+}
+
+.tk-co .tk-co__total {
+	display: inline-flex;
+	align-items: baseline;
+	gap: 6px;
+	white-space: nowrap;
+}
+
+.tk-co .tk-co__grand .tk-co__amount {
+	color: var(--tk-co-text);
+	font-size: 20px;
+	font-weight: 800;
+}
+
+.tk-co .tk-co__submit {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 100%;
+	min-height: var(--tk-co-btn-h);
+	margin: 0;
+	padding: 0 20px;
+	border: 0;
+	border-radius: 8px;
+	background: var(--tk-co-ok);
+	color: #fff;
+	font-size: 16px;
+	font-weight: 700;
+	line-height: 1.4;
+	text-align: center;
+	text-decoration: none;
+	cursor: pointer;
+	touch-action: manipulation;
+	transition: background-color .2s, filter .2s, transform .15s, opacity .2s;
+}
+
+.tk-co .tk-co__submit:hover,
+.tk-co .tk-co__submit:focus {
+	background: var(--tk-co-ok);
+	color: #fff;
+	filter: brightness(.95);
+}
+
+.tk-co .tk-co__submit:active {
+	transform: scale(.98);
+}
+
+.tk-co .tk-co__submit:focus-visible {
+	outline: 2px solid var(--tk-co-text);
+	outline-offset: 2px;
+}
+
+.tk-co.is-processing .tk-co__submit,
+.tk-co .tk-co__submit:disabled {
+	opacity: .6;
+	cursor: progress;
+	filter: none;
+}
+
+/* ---------- کالاها ---------- */
+
+.tk-co .tk-co__list {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.tk-co .tk-co__item {
+	display: grid;
+	grid-template-columns: var(--tk-co-thumb) minmax(0, 1fr) auto;
+	grid-template-areas: "thumb info buy";
+	align-items: start;
+	gap: 8px 20px;
+	margin: 0;
+	padding: var(--tk-co-item-pad) 0;
+	border-bottom: var(--tk-co-item-line) solid var(--tk-co-line);
+	transition: opacity .3s, transform .3s;
+}
+
+.tk-co .tk-co__item:first-child {
+	padding-top: 0;
+}
+
+.tk-co .tk-co__item:last-child {
+	padding-bottom: 0;
+	border-bottom: 0;
+}
+
+.tk-co .tk-co__item.no-thumb {
+	grid-template-columns: minmax(0, 1fr) auto;
+	grid-template-areas: "info buy";
+}
+
+.tk-co .tk-co__item.is-busy {
+	opacity: .55;
+	pointer-events: none;
+}
+
+.tk-co .tk-co__item.is-leaving {
+	opacity: 0;
+	transform: translateX(-24px);
+}
+
+.tk-co .tk-co__thumb {
+	grid-area: thumb;
+	display: block;
+	overflow: hidden;
+	width: var(--tk-co-thumb);
+	height: var(--tk-co-thumb);
+	border-radius: 8px;
+}
+
+.tk-co .tk-co__thumb img,
+.tk-co .tk-co__img {
+	display: block;
+	width: 100%;
+	height: 100%;
+	object-fit: contain;
+}
+
+.tk-co .tk-co__info {
+	grid-area: info;
+	min-width: 0;
+	padding-top: 4px;
+}
+
+.tk-co .tk-co__name {
+	display: block;
+	color: var(--tk-co-text);
+	font-size: 16px;
+	font-weight: 700;
+	line-height: 1.6;
+	text-decoration: none;
+}
+
+.tk-co a.tk-co__name:hover {
+	color: var(--tk-co-accent);
+}
+
+.tk-co .tk-co__meta {
+	margin: 8px 0 0;
+	padding: 0;
+	color: var(--tk-co-muted);
+	font-size: 14px;
+	line-height: 1.7;
+	list-style: none;
+}
+
+.tk-co .tk-co__line-error {
+	margin: 8px 0 0;
+	color: var(--tk-co-error);
+	font-size: 13px;
+	line-height: 1.6;
+}
+
+.tk-co .tk-co__buy {
+	grid-area: buy;
+	display: flex;
+	flex-direction: column;
+	align-items: flex-end;
+	gap: 18px;
+}
+
+.tk-co .tk-co__price {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-end;
+	gap: 6px;
+	white-space: nowrap;
+}
+
+.tk-co .tk-co__old-group {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+}
+
+.tk-co .tk-co__badge {
+	display: inline-flex;
+	align-items: center;
+	height: 20px;
+	padding: 0 7px;
+	border-radius: 5px;
+	background: #fb2c36;
+	color: #fff;
+	font-size: 12px;
+	font-weight: 600;
+	line-height: 1;
+}
+
+.tk-co .tk-co__old {
+	color: var(--tk-co-muted);
+	font-size: 12px;
+	text-decoration: line-through;
+}
+
+.tk-co .tk-co__now {
+	display: flex;
+	align-items: baseline;
+	gap: 6px;
+}
+
+.tk-co .tk-co__now .tk-co__amount {
+	color: var(--tk-co-text);
+	font-size: 16px;
+	font-weight: 800;
+}
+
+.tk-co .tk-co__qty {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+
+.tk-co .tk-co__qty-static {
+	display: none;
+	color: var(--tk-co-muted);
+	font-size: 13px;
+}
+
+.tk-co .tk-co__step,
+.tk-co .tk-co__num {
+	position: relative;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: var(--tk-co-step);
+	height: var(--tk-co-step);
+	margin: 0;
+	padding: 0;
+	border: 1px solid var(--tk-co-line);
+	border-radius: 6px;
+	background: #fff;
+	color: var(--tk-co-text);
+	font-size: 14px;
+	font-weight: 700;
+}
+
+.tk-co .tk-co__step {
+	font-size: calc(var(--tk-co-step) * .55);
+	cursor: pointer;
+	touch-action: manipulation;
+	-webkit-tap-highlight-color: transparent;
+	transition: border-color .2s, color .2s, background-color .2s, transform .15s, opacity .2s;
+}
+
+.tk-co .tk-co__step:hover,
+.tk-co .tk-co__step:focus {
+	border-color: #c9c2c9;
+	background: #fff;
+	color: var(--tk-co-text);
+}
+
+.tk-co .tk-co__step:active {
+	transform: scale(.9);
+}
+
+.tk-co .tk-co__step:disabled {
+	opacity: .35;
+	cursor: not-allowed;
+	transform: none;
+}
+
+.tk-co .tk-co__step.is-trash,
+.tk-co .tk-co__step.is-trash:hover,
+.tk-co .tk-co__step.is-trash:focus {
+	color: var(--tk-co-error);
+}
+
+.tk-co .tk-co__ico {
+	position: absolute;
+	inset: 0;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	transition: opacity .2s, transform .25s cubic-bezier(.34, 1.56, .64, 1);
+}
+
+.tk-co .tk-co__step--minus .tk-co__ico--trash,
+.tk-co .tk-co__step--minus.is-trash .tk-co__ico--minus {
+	opacity: 0;
+	transform: scale(.5) rotate(-30deg);
+}
+
+.tk-co .tk-co__step--minus.is-trash .tk-co__ico--trash {
+	opacity: 1;
+	transform: none;
+}
+
+/* خاموش‌کردن تغییر تعداد (واکنش‌گرا) */
+.tk-co-edit-no .tk-co .tk-co__qty { display: none; }
+.tk-co-edit-no .tk-co .tk-co__qty-static { display: inline; }
+
+/* ---------- بارگذاری (update_checkout) ---------- */
+
+.tk-co .tk-co__side.is-loading .tk-co-f-ship,
+.tk-co .tk-co__side.is-loading .tk-co-f-totals,
+.tk-co .tk-co__side.is-loading .tk-co-f-pay,
+.tk-co .tk-co__side.is-loading .tk-co__grand {
+	opacity: .5;
+	transition: opacity .2s;
+}
+
+.tk-co .tk-co__side.is-loading .tk-co__submit {
+	pointer-events: none;
+}
+
+.tk-co .blockUI.blockOverlay {
+	border-radius: 10px;
+}
+
+/* ---------- پیام‌های ووکامرس ---------- */
+
+.tk-co .woocommerce-NoticeGroup,
+.tk-co > .woocommerce-notices-wrapper,
+.tk-co > .woocommerce-error,
+.tk-co > .woocommerce-message,
+.tk-co > .woocommerce-info {
+	flex: 1 1 100%;
+	width: 100%;
+	margin: 0 0 var(--tk-co-gap);
+}
+
+.tk-co .woocommerce-NoticeGroup ul,
+.tk-co .woocommerce-error {
+	list-style: none;
+}
+
+.tk-co .woocommerce-NoticeGroup .woocommerce-error,
+.tk-co .woocommerce-NoticeGroup .woocommerce-message,
+.tk-co .woocommerce-NoticeGroup .woocommerce-info {
+	margin: 0;
+	padding: 16px 20px;
+	border: 1px solid #f7c7c4;
+	border-radius: 12px;
+	background: #fdeceb;
+	color: var(--tk-co-error);
+	font-size: 14px;
+	line-height: 1.8;
+}
+
+.tk-co .woocommerce-NoticeGroup .woocommerce-error::before,
+.tk-co .woocommerce-NoticeGroup .woocommerce-message::before,
+.tk-co .woocommerce-NoticeGroup .woocommerce-info::before {
+	display: none;
+}
+
+.tk-co .woocommerce-NoticeGroup li[data-id].is-inline {
+	display: none;
+}
+
+.tk-co--empty {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 18px;
+	padding: 40px 20px;
+	text-align: center;
+}
+
+.tk-co--empty .tk-co__submit {
+	width: auto;
+	min-width: 220px;
+}
+
+/* ---------- نوار و کشوی موبایل ---------- */
+
+.tk-co .tk-co__bar,
+.tk-co .tk-co__sheet,
+.tk-co .tk-co__backdrop {
+	display: none;
+}
+
+.tk-co .tk-co__bar {
+	position: fixed;
+	z-index: 997;
+	right: 0;
+	bottom: 0;
+	left: 0;
+	align-items: center;
+	gap: 16px;
+	padding: 12px 16px;
+	border-top: 1px solid var(--tk-co-line);
+	border-bottom: env(safe-area-inset-bottom, 0px) solid #fff;
+	background: #fff;
+	box-shadow: 0 -6px 24px rgba(12, 9, 12, .06);
+}
+
+.tk-co .tk-co__submit--bar {
+	flex: 0 0 52%;
+	min-height: 50px;
+}
+
+.tk-co .tk-co__bar-toggle {
+	display: flex;
+	flex: 1 1 auto;
+	flex-direction: column;
+	align-items: flex-end;
+	gap: 2px;
+	min-width: 0;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	background: transparent;
+	color: inherit;
+	font: inherit;
+	cursor: pointer;
+	-webkit-tap-highlight-color: transparent;
+}
+
+.tk-co .tk-co__bar-toggle:hover,
+.tk-co .tk-co__bar-toggle:focus {
+	background: transparent;
+	color: inherit;
+}
+
+.tk-co .tk-co__bar-count {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	color: var(--tk-co-accent);
+	font-size: 14px;
+	line-height: 1.5;
+}
+
+.tk-co .tk-co__bar-chevron {
+	display: inline-flex;
+	font-size: 18px;
+	transition: transform .3s;
+}
+
+.tk-co.is-sheet .tk-co__bar-chevron {
+	transform: rotate(180deg);
+}
+
+.tk-co .tk-co__bar-total .tk-co__amount {
+	font-size: 18px;
+	font-weight: 800;
+}
+
+.tk-co .tk-co__sheet {
+	position: fixed;
+	z-index: 996;
+	right: 0;
+	bottom: 0;
+	left: 0;
+}
+
+.tk-co .tk-co__sheet-panel {
+	max-height: 80vh;
+	overflow: auto;
+	padding: 20px 16px calc(96px + env(safe-area-inset-bottom, 0px));
+	border-radius: 20px 20px 0 0;
+	outline: 0;
+	background: #fff;
+	transform: translateY(100%);
+	transition: transform .3s cubic-bezier(.2, .8, .2, 1);
+}
+
+.tk-co.is-sheet .tk-co__sheet-panel {
+	transform: none;
+}
+
+.tk-co .tk-co__sheet-head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	margin-bottom: 20px;
+}
+
+.tk-co .tk-co__sheet-title {
+	font-size: 17px;
+	font-weight: 700;
+}
+
+.tk-co .tk-co__sheet-close {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 40px;
+	height: 40px;
+	margin: 0;
+	padding: 0;
+	border: 1px solid var(--tk-co-line);
+	border-radius: 10px;
+	background: #fff;
+	color: var(--tk-co-text);
+	font-size: 18px;
+	cursor: pointer;
+}
+
+.tk-co .tk-co__backdrop {
+	position: fixed;
+	z-index: 994;
+	inset: 0;
+	background: rgba(12, 9, 12, .4);
+	opacity: 0;
+	transition: opacity .3s;
+}
+
+.tk-co.is-sheet .tk-co__backdrop {
+	opacity: 1;
+}
+
+/* ---------- تبلت ---------- */
+
+@media (max-width: 1024px) {
+	.tk-co-edit-tablet-no .tk-co .tk-co__qty { display: none; }
+	.tk-co-edit-tablet-no .tk-co .tk-co__qty-static { display: inline; }
+	.tk-co-edit-tablet-yes .tk-co .tk-co__qty { display: flex; }
+	.tk-co-edit-tablet-yes .tk-co .tk-co__qty-static { display: none; }
+	.tk-co-paytitle-tablet-yes .tk-co .tk-co__pay-title { display: flex; }
+	.tk-co-paytitle-tablet-no .tk-co .tk-co__pay-title { display: none; }
+
+	.tk-co .tk-co__side {
+		position: relative;
+		top: auto;
+	}
+}
+
+/* ---------- موبایل: یک ستون، بخش‌های جدا ---------- */
+
+@media (max-width: 767px) {
+	.tk-co-edit-mobile-no .tk-co .tk-co__qty { display: none; }
+	.tk-co-edit-mobile-no .tk-co .tk-co__qty-static { display: inline; }
+	.tk-co-edit-mobile-yes .tk-co .tk-co__qty { display: flex; }
+	.tk-co-edit-mobile-yes .tk-co .tk-co__qty-static { display: none; }
+	.tk-co-paytitle-mobile-yes .tk-co .tk-co__pay-title { display: flex; }
+	.tk-co-paytitle-mobile-no .tk-co .tk-co__pay-title { display: none; }
+
+	.tk-co {
+		--tk-co-thumb: 72px;
+		--tk-co-fgap-y: 18px;
+	}
+
+	.tk-co .tk-co__form {
+		display: flex;
+		flex-direction: column;
+		flex-wrap: nowrap;
+		align-items: stretch;
+		row-gap: 0;
+	}
+
+	.tk-co .tk-co__main,
+	.tk-co .tk-co__side {
+		display: contents;
+	}
+
+	.tk-co .tk-co__head { order: 1; }
+	.tk-co .tk-co__address { order: 2; }
+	.tk-co .tk-co__ship { order: 3; }
+	.tk-co .tk-co__coupon { order: 4; }
+	.tk-co .tk-co__pay { order: 5; }
+	.tk-co .tk-co__items { order: 6; }
+	.tk-co .tk-co__totals { order: 7; }
+	.tk-co .tk-co__place { order: 8; }
+
+	.tk-co .tk-co__head {
+		padding: 14px 16px;
+		border: 0;
+		border-bottom: 1px solid var(--tk-co-line);
+		border-radius: 0;
+	}
+
+	.tk-co .tk-co__head .tk-co__title {
+		font-size: 16px;
+	}
+
+	.tk-co .tk-co__card,
+	.tk-co .tk-co__side > .tk-co__sec,
+	.tk-co .tk-co__place {
+		margin: 0 !important;
+		padding: var(--tk-co-sec-pad) !important;
+		border: 0 !important;
+		border-top: var(--tk-co-sep) solid var(--tk-co-sep-c) !important;
+		border-radius: 0;
+		background: #fff;
+	}
+
+	.tk-co .tk-co__address {
+		border-top: 0 !important;
+	}
+
+	.tk-co .tk-co__fields > * {
+		--tk-co-w: 100;
+	}
+
+	.tk-co .tk-co__items-desk { display: none; }
+	.tk-co .tk-co__items-mob { display: inline; }
+	.tk-co .tk-co__items .tk-co__title-icon,
+	.tk-co .tk-co__items .tk-co__corner { display: none; }
+
+	.tk-co .tk-co__fold-btn {
+		display: inline-flex;
+	}
+
+	.tk-co .tk-co__fold:not(.is-open) .tk-co__fold-btn {
+		transform: rotate(180deg);
+	}
+
+	.tk-co .tk-co__fold:not(.is-open) .tk-co__fold-body {
+		display: none;
+	}
+
+	.tk-co .tk-co__fold:not(.is-open) .tk-co__sec-head {
+		margin-bottom: 0;
+	}
+
+	.tk-co .tk-co__item {
+		grid-template-columns: var(--tk-co-thumb) minmax(0, 1fr);
+		grid-template-areas: "thumb info" "thumb buy";
+		gap: 6px 14px;
+	}
+
+	.tk-co .tk-co__item.no-thumb {
+		grid-template-columns: minmax(0, 1fr);
+		grid-template-areas: "info" "buy";
+	}
+
+	.tk-co .tk-co__name {
+		font-size: 14px;
+	}
+
+	.tk-co .tk-co__meta {
+		margin-top: 4px;
+		font-size: 13px;
+	}
+
+	.tk-co .tk-co__buy {
+		flex-direction: row-reverse;
+		align-items: center;
+		justify-content: space-between;
+	}
+
+	.tk-co .tk-co__price {
+		align-items: flex-end;
+	}
+
+	/* با نوار پایین: جمع‌ها و دکمهٔ اصلی در کشو/نوار */
+	.tk-co.has-bar .tk-co__bar { display: flex; }
+	.tk-co.has-bar .tk-co__sheet,
+	.tk-co.has-bar .tk-co__backdrop { display: block; }
+	.tk-co.has-bar .tk-co__totals,
+	.tk-co.has-bar .tk-co__grand,
+	.tk-co.has-bar #place_order { display: none; }
+
+	.tk-co.has-bar .tk-co__place {
+		border-top: 0 !important;
+		padding-top: 0 !important;
+	}
+
+	.tk-co.has-bar .tk-co__place:not(:has(.tk-co__terms > *, input, .woocommerce-privacy-policy-text)) {
+		display: none;
+	}
+
+	.tk-co.has-bar {
+		padding-bottom: calc(80px + env(safe-area-inset-bottom, 0px));
+	}
+
+	.tk-co .tk-co__book-list {
+		display: flex;
+		overflow-x: auto;
+		margin: 0 -16px;
+		padding: 2px 16px 6px;
+		scroll-snap-type: x mandatory;
+		scrollbar-width: none;
+	}
+
+	.tk-co .tk-co__book-list::-webkit-scrollbar {
+		display: none;
+	}
+
+	.tk-co .tk-co__addr {
+		flex: 0 0 76%;
+		scroll-snap-align: start;
+	}
+
+	.tk-co .tk-co__addr--new {
+		flex-basis: 44%;
+	}
+
+	.tk-co .woocommerce-NoticeGroup,
+	.tk-co > .woocommerce-notices-wrapper {
+		order: 0;
+		margin: 12px 16px;
+		width: auto;
+	}
+}
+
+/* ---------- ویرایشگر: پیش‌نمایش کشو ---------- */
+
+.elementor-editor-active .tk-co .tk-co__bar,
+.elementor-editor-preview .tk-co .tk-co__bar {
+	z-index: 5;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.tk-co *,
+	.tk-co *::before,
+	.tk-co *::after {
+		transition-duration: .01ms !important;
+		animation-duration: .01ms !important;
+	}
+}

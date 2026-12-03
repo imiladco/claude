@@ -168,6 +168,12 @@ function WC() {
 					public function get_cart() { return $GLOBALS['wc_cart'] ?? []; }
 				};
 			}
+			public function checkout() {
+				return new class() {
+					public function get_checkout_fields( $group = '' ) { $f = $GLOBALS['wc_checkout_fields'] ?? []; return '' === $group ? $f : ( $f[ $group ] ?? [] ); }
+					public function get_value( $k ) { return $GLOBALS['wc_checkout_values'][ $k ] ?? ''; }
+				};
+			}
 		};
 	}
 	return $wc;

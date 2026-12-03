@@ -322,3 +322,17 @@ if ( ! defined( 'YEAR_IN_SECONDS' ) ) {
 function is_ssl() { return true; }
 function admin_url( $path = '' ) { return 'https://shop.test/wp-admin/' . $path; }
 function wp_add_inline_script( $handle, $js, $pos = 'after' ) { $GLOBALS['wp_inline_scripts'][ $handle ][] = [ $pos, $js ]; return true; }
+
+/* ---- صفحهٔ پرداخت ---- */
+if ( ! function_exists( 'wp_hash' ) ) {
+	function wp_hash( $data, $scheme = 'auth' ) { return hash_hmac( 'md5', (string) $data, 'test-salt' ); }
+}
+if ( ! function_exists( 'checked' ) ) {
+	function checked( $a, $b = true, $echo = true ) { $r = (string) $a === (string) $b ? " checked='checked'" : ''; if ( $echo ) { echo $r; } return $r; }
+}
+if ( ! function_exists( 'esc_textarea' ) ) {
+	function esc_textarea( $t ) { return htmlspecialchars( (string) $t, ENT_QUOTES, 'UTF-8' ); }
+}
+if ( ! function_exists( 'wp_generate_password' ) ) {
+	function wp_generate_password( $len = 12, $special = true, $extra = false ) { static $n = 0; $n++; return substr( str_pad( 'abc' . $n, $len, 'x' ), 0, $len ); }
+}

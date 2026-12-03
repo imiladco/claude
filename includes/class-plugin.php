@@ -58,6 +58,8 @@ final class Plugin {
 			Suggest\Finder::hook();
 			Suggest\Box::hook();
 			Suggest\Meta_Box::hook();
+			Checkout\Flow::hook();
+			Checkout\Flow::set_fragments( [ Widgets\Checkout\Renderer::class, 'fragments' ] );
 		}
 	}
 

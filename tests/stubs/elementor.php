@@ -29,6 +29,7 @@ class Controls_Manager {
 class Repeater {
 	private $controls = [];
 	public function add_control( $id, $args = [] ) { $this->controls[ $id ] = $args + [ 'name' => $id ]; }
+	public function add_responsive_control( $id, $args = [] ) { $this->controls[ $id ] = $args + [ 'name' => $id, 'responsive' => true ]; }
 	public function get_controls() { return $this->controls; }
 }
 
