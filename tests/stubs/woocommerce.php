@@ -101,8 +101,8 @@ function wc_get_product( $id ) {
 	return $GLOBALS['wc_products'][ (int) $id ] ?? false;
 }
 
-function wc_get_price_to_display( $product, $args ) {
-	return (float) $args['price'] * ( 1 + $GLOBALS['wc_tax_rate'] );
+function wc_get_price_to_display( $product, $args = [] ) {
+	return (float) ( $args['price'] ?? $product->get_price() ) * ( 1 + $GLOBALS['wc_tax_rate'] );
 }
 
 function wc_get_price_decimals() { return $GLOBALS['wc_settings']['decimals']; }

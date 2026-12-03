@@ -10,6 +10,7 @@ const root = new URL( '../../', import.meta.url ).pathname;
 const jquery = readFileSync( require.resolve( 'jquery' ), 'utf8' );
 const state = readFileSync( root + 'assets/js/product-state.js', 'utf8' );
 const variations = readFileSync( root + 'assets/js/widgets/product-variations.js', 'utf8' );
+const storeJs = readFileSync( root + 'assets/js/cart-store.js', 'utf8' );
 const cartJs = readFileSync( root + 'assets/js/widgets/product-cart.js', 'utf8' );
 
 const render = ( php ) => execFileSync( 'php', [ '-r', `
@@ -92,6 +93,7 @@ function setup( markup, opts ) {
 	w.jQuery( w.document.body ).on( 'wc_fragment_refresh', () => refreshed++ );
 	w.eval( state );
 	w.eval( variations );
+	w.eval( storeJs );
 	w.eval( cartJs );
 	w.tektoProductVariations.init();
 	w.tektoProductCart.init();

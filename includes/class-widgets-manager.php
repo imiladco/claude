@@ -51,6 +51,7 @@ final class Widgets_Manager {
 		Widgets\Section_Nav\Section_Nav::class => [],
 		Widgets\Product_Rating\Product_Rating::class => [],
 		Widgets\Product_Spec_Cards\Product_Spec_Cards::class => [ 'woocommerce' ],
+		Widgets\Cart_Page\Cart_Page::class => [ 'woocommerce' ],
 		Widgets\Product_Timer\Product_Timer::class => [ 'woocommerce' ],
 		Widgets\Product_Specs\Product_Specs::class => [ 'woocommerce' ],
 		Widgets\Product_Brand\Product_Brand::class => [ 'woocommerce' ],
