@@ -13,6 +13,12 @@
 	--tk-pc-step-w: 52px;
 	--tk-pc-ok: #00bf7c;
 	--tk-pc-err: #e1251b;
+	--tk-pc-upd: var(--tk-pc-ok);
+	--tk-pc-rem: #6b6670;
+	--tk-pc-ticon-bw: 1px;
+	--tk-pc-ticon-fg: #fff;
+	--tk-pc-tclose: 16px;
+	--tk-pc-tdur: 350ms;
 	--tk-pc-ticon-box: 46px;
 	--tk-pc-ticon: 22px;
 	--tk-pc-tbar: 2px;
@@ -532,9 +538,11 @@
 	display: none !important;
 }
 
-/* ---------- پیام افزوده شد ---------- */
+/* ---------- پیام‌ها (افزوده / به‌روز / حذف / خطا) ---------- */
 
 .tk-pc .tk-pc__toast {
+	--tk-pc-tc: var(--tk-pc-ok);
+	--tk-pc-tin: translateY(12px);
 	position: fixed;
 	z-index: calc(var(--tk-pc-z, 990) + 1);
 	right: 24px;
@@ -554,10 +562,14 @@
 	box-shadow: 0 10px 30px rgba(12, 9, 12, .1);
 	color: #0c090c;
 	opacity: 0;
-	transform: translateY(12px);
-	transition: opacity .25s, transform .35s cubic-bezier(.34, 1.4, .64, 1);
+	transform: var(--tk-pc-tin);
+	transition: opacity calc(var(--tk-pc-tdur) * .7), transform var(--tk-pc-tdur) cubic-bezier(.34, 1.4, .64, 1);
 	pointer-events: none;
 }
+
+.tk-pc .tk-pc__toast.is-type-updated { --tk-pc-tc: var(--tk-pc-upd); }
+.tk-pc .tk-pc__toast.is-type-removed { --tk-pc-tc: var(--tk-pc-rem); }
+.tk-pc .tk-pc__toast.is-type-error { --tk-pc-tc: var(--tk-pc-err); }
 
 [dir="ltr"] .tk-pc .tk-pc__toast {
 	right: auto;
@@ -570,6 +582,17 @@
 	pointer-events: auto;
 }
 
+/* انیمیشن ورود */
+/* (کلاس دوتایی: بر جهت لغزشِ جای پیام در هر دستگاه غلبه کند) */
+.tk-pc-tanim-fade .tk-pc .tk-pc__toast.tk-pc__toast { --tk-pc-tin: none; }
+.tk-pc-tanim-scale .tk-pc .tk-pc__toast.tk-pc__toast { --tk-pc-tin: scale(.9); }
+.tk-pc-tanim-none .tk-pc .tk-pc__toast { transition: none; }
+
+@media (prefers-reduced-motion: reduce) {
+	.tk-pc .tk-pc__toast { transition: opacity .2s; transform: none; }
+}
+
+/* آیکون: یک قاب، آیکون نوع فعال */
 .tk-pc .tk-pc__toast-icon {
 	display: inline-flex;
 	flex: 0 0 auto;
@@ -578,28 +601,49 @@
 	box-sizing: border-box;
 	width: var(--tk-pc-ticon-box);
 	height: var(--tk-pc-ticon-box);
-	border: 1px solid var(--tk-pc-ok);
+	border: var(--tk-pc-ticon-bw) solid var(--tk-pc-tc);
 	border-radius: 8px;
-	color: var(--tk-pc-ok);
+	color: var(--tk-pc-tc);
 	font-size: var(--tk-pc-ticon);
+	transition: color .2s, border-color .2s, background-color .2s;
 }
 
-.tk-pc .tk-pc__toast-icon:not(:has(.tk-icon)) {
+.tk-pc .tk-pc__toast-ico {
 	display: none;
+	line-height: 0;
 }
 
-.tk-pc .tk-pc__toast-err,
-.tk-pc .tk-pc__toast.is-error .tk-pc__toast-ok {
-	display: none;
-}
-
-.tk-pc .tk-pc__toast.is-error .tk-pc__toast-err {
+.tk-pc .tk-pc__toast.is-type-added .tk-pc__toast-ico--added,
+.tk-pc .tk-pc__toast.is-type-updated .tk-pc__toast-ico--updated,
+.tk-pc .tk-pc__toast.is-type-removed .tk-pc__toast-ico--removed,
+.tk-pc .tk-pc__toast.is-type-error .tk-pc__toast-ico--error {
 	display: inline-flex;
 }
 
-.tk-pc .tk-pc__toast.is-error .tk-pc__toast-icon {
-	border-color: var(--tk-pc-err);
-	color: var(--tk-pc-err);
+/* نوع فعال بی‌آیکون («بدون آیکون»): قاب هم نه */
+.tk-pc .tk-pc__toast.is-type-added .tk-pc__toast-icon:has(.tk-pc__toast-ico--added.is-empty),
+.tk-pc .tk-pc__toast.is-type-updated .tk-pc__toast-icon:has(.tk-pc__toast-ico--updated.is-empty),
+.tk-pc .tk-pc__toast.is-type-removed .tk-pc__toast-icon:has(.tk-pc__toast-ico--removed.is-empty),
+.tk-pc .tk-pc__toast.is-type-error .tk-pc__toast-icon:has(.tk-pc__toast-ico--error.is-empty) {
+	display: none;
+}
+
+.tk-pc-ticon-soft .tk-pc .tk-pc__toast-icon {
+	border-color: transparent;
+	background-color: color-mix(in srgb, var(--tk-pc-tc) 12%, transparent);
+}
+
+.tk-pc-ticon-solid .tk-pc .tk-pc__toast-icon {
+	border-color: var(--tk-pc-tc);
+	background-color: var(--tk-pc-tc);
+	color: var(--tk-pc-ticon-fg);
+}
+
+.tk-pc-ticon-plain .tk-pc .tk-pc__toast-icon {
+	width: auto;
+	height: auto;
+	border: 0;
+	background: none;
 }
 
 .tk-pc .tk-pc__toast-text {
@@ -610,26 +654,73 @@
 }
 
 .tk-pc .tk-pc__toast-link {
-	color: var(--tk-pc-ok);
+	color: var(--tk-pc-tc);
 	font-weight: 600;
 	text-decoration: none;
 }
 
-.tk-pc .tk-pc__toast-link:hover {
+.tk-pc-tlink-hover .tk-pc .tk-pc__toast-link:hover,
+.tk-pc-tlink-always .tk-pc .tk-pc__toast-link,
+.tk-pc .tk-pc__toast-link:focus-visible {
 	text-decoration: underline;
 }
 
+.tk-pc-tlink-none .tk-pc .tk-pc__toast-link:hover {
+	text-decoration: none;
+}
+
+/* دکمهٔ بستن */
+.tk-pc .tk-pc__toast-close {
+	display: inline-flex;
+	flex: 0 0 auto;
+	align-items: center;
+	justify-content: center;
+	align-self: flex-start;
+	width: calc(var(--tk-pc-tclose) + 12px);
+	height: calc(var(--tk-pc-tclose) + 12px);
+	margin: -4px;
+	padding: 0;
+	border: 0;
+	border-radius: 50%;
+	background: none;
+	box-shadow: none;
+	color: #a19ba3;
+	cursor: pointer;
+	transition: color .2s, background-color .2s;
+}
+
+.tk-pc .tk-pc__toast-close:hover {
+	background: rgba(12, 9, 12, .05);
+	color: #0c090c;
+}
+
+.tk-pc .tk-pc__toast-close svg {
+	width: var(--tk-pc-tclose);
+	height: var(--tk-pc-tclose);
+	fill: none;
+	stroke: currentColor;
+	stroke-width: 2;
+	stroke-linecap: round;
+}
+
+/* نوار زمان */
 .tk-pc .tk-pc__toast-bar {
 	position: absolute;
 	bottom: 0;
 	inset-inline-start: 0;
 	width: 100%;
 	height: var(--tk-pc-tbar);
-	background: var(--tk-pc-ok);
+	background: var(--tk-pc-tbar-c, var(--tk-pc-tc));
+	box-shadow: 100vw 0 0 0 var(--tk-pc-tbar-track, transparent);
 }
 
-.tk-pc .tk-pc__toast.is-error .tk-pc__toast-bar {
-	background: var(--tk-pc-err);
+[dir="rtl"] .tk-pc .tk-pc__toast-bar {
+	box-shadow: -100vw 0 0 0 var(--tk-pc-tbar-track, transparent);
+}
+
+.tk-pc-tbar-top .tk-pc .tk-pc__toast-bar {
+	top: 0;
+	bottom: auto;
 }
 
 .tk-pc .tk-pc__toast.is-running .tk-pc__toast-bar {
@@ -655,16 +746,12 @@
 }
 
 .tk-pc-toast-top .tk-pc .tk-pc__toast {
+	--tk-pc-tin: translateY(-12px);
 	top: var(--tk-pc-toast-gap);
 	bottom: auto;
 	right: 0;
 	left: 0;
 	margin: 0 auto;
-	transform: translateY(-12px);
-}
-
-.tk-pc-toast-top .tk-pc .tk-pc__toast.is-shown {
-	transform: none;
 }
 
 /* ---------- ویرایشگر ---------- */
@@ -781,6 +868,7 @@
 		max-width: none;
 	}
 	.tk-pc-toast-tablet-above .tk-pc .tk-pc__toast {
+		--tk-pc-tin: translateY(12px);
 		position: absolute;
 		top: auto;
 		right: 0;
@@ -791,6 +879,7 @@
 		margin: 0;
 	}
 	.tk-pc-toast-tablet-corner .tk-pc .tk-pc__toast {
+		--tk-pc-tin: translateY(12px);
 		position: fixed;
 		top: auto;
 		right: 16px;
@@ -801,6 +890,7 @@
 		margin: 0;
 	}
 	.tk-pc-toast-tablet-top .tk-pc .tk-pc__toast {
+		--tk-pc-tin: translateY(-12px);
 		position: fixed;
 		top: var(--tk-pc-toast-gap);
 		right: 0;
@@ -861,6 +951,7 @@
 		max-width: none;
 	}
 	.tk-pc-toast-mobile-above .tk-pc .tk-pc__toast {
+		--tk-pc-tin: translateY(12px);
 		position: absolute;
 		top: auto;
 		right: 0;
@@ -871,6 +962,7 @@
 		margin: 0;
 	}
 	.tk-pc-toast-mobile-corner .tk-pc .tk-pc__toast {
+		--tk-pc-tin: translateY(12px);
 		position: fixed;
 		top: auto;
 		right: 16px;
@@ -881,6 +973,7 @@
 		margin: 0;
 	}
 	.tk-pc-toast-mobile-top .tk-pc .tk-pc__toast {
+		--tk-pc-tin: translateY(-12px);
 		position: fixed;
 		top: var(--tk-pc-toast-gap);
 		right: 0;

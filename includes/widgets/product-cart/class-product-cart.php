@@ -54,14 +54,14 @@ class Product_Cart extends Widget_Base {
 		return [ 'tekto-product-state', 'tekto-product-price', 'tekto-product-cart' ];
 	}
 
-	private function icon_control( string $id, string $label, string $design_label ): void {
+	private function icon_control( string $id, string $label, string $design_label, array $cond = [] ): void {
 		$this->add_control( $id . '_type', [
 			'label'   => $label,
 			'type'    => Controls_Manager::SELECT,
 			'default' => Icons::DESIGN,
 			'options' => [ Icons::DESIGN => $design_label, Icons::CUSTOM => esc_html__( 'دلخواه', 'tekto-core' ), Icons::NONE => esc_html__( 'بدون آیکون', 'tekto-core' ) ],
-		] );
-		$this->add_control( $id, [ 'label' => esc_html__( 'انتخاب آیکون', 'tekto-core' ), 'type' => Controls_Manager::ICONS, 'skin' => 'inline', 'label_block' => false, 'condition' => [ $id . '_type' => Icons::CUSTOM ] ] );
+		] + ( $cond ? [ 'condition' => $cond ] : [] ) );
+		$this->add_control( $id, [ 'label' => esc_html__( 'انتخاب آیکون', 'tekto-core' ), 'type' => Controls_Manager::ICONS, 'skin' => 'inline', 'label_block' => false, 'condition' => $cond + [ $id . '_type' => Icons::CUSTOM ] ] );
 	}
 
 	protected function register_controls(): void {
@@ -72,7 +72,7 @@ class Product_Cart extends Widget_Base {
 			'label'       => esc_html__( 'نمایش در ویرایشگر', 'tekto-core' ),
 			'type'        => Controls_Manager::SELECT,
 			'default'     => 'button',
-			'options'     => [ 'button' => esc_html__( 'دکمهٔ افزودن', 'tekto-core' ), 'qty' => esc_html__( 'کالا در سبد (کادر تعداد)', 'tekto-core' ), 'toast' => esc_html__( 'کادر تعداد + پیام افزوده شد', 'tekto-core' ), 'off' => esc_html__( 'ناموجود', 'tekto-core' ) ],
+			'options'     => [ 'button' => esc_html__( 'دکمهٔ افزودن', 'tekto-core' ), 'qty' => esc_html__( 'کالا در سبد (کادر تعداد)', 'tekto-core' ), 'toast' => esc_html__( 'کادر تعداد + پیام افزوده شد', 'tekto-core' ), 'toast_updated' => esc_html__( 'کادر تعداد + پیام به‌روزرسانی سبد', 'tekto-core' ), 'toast_removed' => esc_html__( 'دکمه + پیام حذف از سبد', 'tekto-core' ), 'toast_error' => esc_html__( 'دکمه + پیام خطا', 'tekto-core' ), 'off' => esc_html__( 'ناموجود', 'tekto-core' ) ],
 			'description' => esc_html__( 'فقط برای استایل‌دادن؛ در سایت حالت واقعی سبد نمایش داده می‌شود.', 'tekto-core' ),
 			'separator'   => 'before',
 		] );
@@ -191,13 +191,28 @@ class Product_Cart extends Widget_Base {
 		] );
 		$this->end_controls_section();
 
-		$this->start_controls_section( 'section_toast', [ 'label' => esc_html__( 'پیام افزوده شد', 'tekto-core' ) ] );
-		$this->add_control( 'toast', [ 'label' => esc_html__( 'نمایش پیام', 'tekto-core' ), 'type' => Controls_Manager::SWITCHER, 'default' => 'yes' ] );
+		$this->start_controls_section( 'section_toast', [ 'label' => esc_html__( 'پیام‌ها', 'tekto-core' ) ] );
+		$this->add_control( 'toast', [ 'label' => esc_html__( 'پیام افزوده شد', 'tekto-core' ), 'type' => Controls_Manager::SWITCHER, 'default' => 'yes' ] );
 		$t = [ 'toast' => 'yes' ];
 		$this->add_control( 'toast_text', [ 'label' => esc_html__( 'متن', 'tekto-core' ), 'type' => Controls_Manager::TEXT, 'default' => esc_html__( 'کالا به {cart} شما اضافه شد !', 'tekto-core' ), 'description' => esc_html__( '{cart} = لینک سبد خرید', 'tekto-core' ), 'condition' => $t ] );
-		$this->add_control( 'toast_link', [ 'label' => esc_html__( 'متن لینک', 'tekto-core' ), 'type' => Controls_Manager::TEXT, 'default' => esc_html__( 'سبد خرید', 'tekto-core' ), 'condition' => $t ] );
-		$this->add_control( 'toast_time', [ 'label' => esc_html__( 'مدت نمایش (ثانیه)', 'tekto-core' ), 'type' => Controls_Manager::NUMBER, 'default' => 4, 'min' => 1, 'max' => 20, 'step' => 0.5, 'condition' => $t ] );
-		$this->icon_control( 'toast_icon', esc_html__( 'آیکون پیام', 'tekto-core' ), esc_html__( 'فروشگاه (طرح)', 'tekto-core' ) );
+		$this->icon_control( 'toast_icon', esc_html__( 'آیکون', 'tekto-core' ), esc_html__( 'فروشگاه (طرح)', 'tekto-core' ), $t );
+
+		$this->add_control( 'toast_update', [ 'label' => esc_html__( 'پیام به‌روزرسانی سبد', 'tekto-core' ), 'type' => Controls_Manager::SWITCHER, 'default' => 'yes', 'separator' => 'before', 'description' => esc_html__( 'پس از تغییر تعداد با + و −؛ یک بار، وقتی سبد واقعاً ذخیره شد (نه با هر کلیک).', 'tekto-core' ) ] );
+		$u = [ 'toast_update' => 'yes' ];
+		$this->add_control( 'toast_update_text', [ 'label' => esc_html__( 'متن', 'tekto-core' ), 'type' => Controls_Manager::TEXT, 'default' => esc_html__( '{cart} به‌روزرسانی شد', 'tekto-core' ), 'description' => esc_html__( '{cart} = لینک سبد خرید، {n} = تعداد جدید', 'tekto-core' ), 'condition' => $u ] );
+		$this->icon_control( 'toast_update_icon', esc_html__( 'آیکون', 'tekto-core' ), esc_html__( 'تازه‌سازی (طرح)', 'tekto-core' ), $u );
+
+		$this->add_control( 'toast_remove', [ 'label' => esc_html__( 'پیام حذف از سبد', 'tekto-core' ), 'type' => Controls_Manager::SWITCHER, 'default' => 'yes', 'separator' => 'before' ] );
+		$r = [ 'toast_remove' => 'yes' ];
+		$this->add_control( 'toast_remove_text', [ 'label' => esc_html__( 'متن', 'tekto-core' ), 'type' => Controls_Manager::TEXT, 'default' => esc_html__( 'کالا از {cart} شما حذف شد', 'tekto-core' ), 'description' => esc_html__( '{cart} = لینک سبد خرید', 'tekto-core' ), 'condition' => $r ] );
+		$this->icon_control( 'toast_remove_icon', esc_html__( 'آیکون', 'tekto-core' ), esc_html__( 'سطل (طرح)', 'tekto-core' ), $r );
+
+		$this->add_control( 'toast_error_h', [ 'label' => esc_html__( 'پیام خطا', 'tekto-core' ), 'type' => Controls_Manager::HEADING, 'separator' => 'before', 'description' => esc_html__( 'همیشه نمایش داده می‌شود (مثلاً ناموجود شدن یا قطع اینترنت).', 'tekto-core' ) ] );
+		$this->icon_control( 'toast_error_icon', esc_html__( 'آیکون', 'tekto-core' ), esc_html__( 'اطلاعات (طرح)', 'tekto-core' ) );
+
+		$this->add_control( 'toast_common_h', [ 'label' => esc_html__( 'همهٔ پیام‌ها', 'tekto-core' ), 'type' => Controls_Manager::HEADING, 'separator' => 'before' ] );
+		$this->add_control( 'toast_link', [ 'label' => esc_html__( 'متن لینک {cart}', 'tekto-core' ), 'type' => Controls_Manager::TEXT, 'default' => esc_html__( 'سبد خرید', 'tekto-core' ) ] );
+		$this->add_control( 'toast_time', [ 'label' => esc_html__( 'مدت نمایش (ثانیه)', 'tekto-core' ), 'type' => Controls_Manager::NUMBER, 'default' => 4, 'min' => 1, 'max' => 20, 'step' => 0.5 ] );
 		$this->add_responsive_control( 'toast_pos', [
 			'label'          => esc_html__( 'جای پیام', 'tekto-core' ),
 			'type'           => Controls_Manager::SELECT,
@@ -206,8 +221,8 @@ class Product_Cart extends Widget_Base {
 			'mobile_default' => 'above',
 			'options'        => [ 'above' => esc_html__( 'بالای ویجت / نوار (طرح موبایل)', 'tekto-core' ), 'corner' => esc_html__( 'گوشهٔ پایین صفحه', 'tekto-core' ), 'top' => esc_html__( 'بالای صفحه', 'tekto-core' ) ],
 			'prefix_class'   => 'tk-pc-toast%s-',
-			'condition'      => $t,
 		] );
+		$this->add_control( 'toast_close', [ 'label' => esc_html__( 'دکمهٔ بستن (×)', 'tekto-core' ), 'type' => Controls_Manager::SWITCHER, 'default' => '', 'description' => esc_html__( 'بدون آن هم با لمس پیام بسته می‌شود.', 'tekto-core' ) ] );
 		$this->end_controls_section();
 
 		$this->style_controls();
@@ -284,21 +299,96 @@ class Product_Cart extends Widget_Base {
 		$this->kit_color( 'st_step_hover', esc_html__( 'رنگ هاور', 'tekto-core' ), $qty . ' .tk-pc__step:not(:disabled):hover' );
 		$this->end_controls_section();
 
-		$this->kit_section( 'st_toast', esc_html__( 'پیام افزوده شد', 'tekto-core' ), [ 'toast' => 'yes' ] );
+		$this->kit_section( 'st_toast', esc_html__( 'پیام‌ها', 'tekto-core' ) );
 		$this->kit_box( 'st_toast_box', $ts );
 		$this->kit_slider( 'st_toast_w', esc_html__( 'بیشترین عرض (گوشه / بالای صفحه)', 'tekto-core' ), $w, '--tk-pc-toast-w: {{SIZE}}{{UNIT}};', 200, 800 );
 		$this->kit_slider( 'st_toast_off', esc_html__( 'فاصله از نوار / لبه', 'tekto-core' ), $w, '--tk-pc-toast-gap: {{SIZE}}{{UNIT}};', 0, 80 );
+		$this->kit_slider( 'st_toast_gap', esc_html__( 'فاصلهٔ آیکون و متن', 'tekto-core' ), $ts, 'gap', 0, 40 );
+		$this->kit_slider( 'st_toast_minh', esc_html__( 'کمترین ارتفاع', 'tekto-core' ), $ts, 'min-height', 0, 160 );
+
+		$this->kit_heading( 'st_ttext_h', esc_html__( 'متن و لینک', 'tekto-core' ) );
 		$this->kit_typo( 'st_toast_typo', $ts . ' .tk-pc__toast-text' );
 		$this->kit_color( 'st_toast_c', esc_html__( 'رنگ متن', 'tekto-core' ), $ts . ' .tk-pc__toast-text' );
-		$this->kit_color( 'st_toast_link', esc_html__( 'رنگ لینک', 'tekto-core' ), $ts . ' .tk-pc__toast-link' );
+		$this->kit_typo( 'st_tlink_typo', $ts . ' .tk-pc__toast-link', esc_html__( 'تایپوگرافی لینک', 'tekto-core' ) );
+		$this->kit_color( 'st_toast_link', esc_html__( 'رنگ لینک (خالی = رنگ اصلی پیام)', 'tekto-core' ), $ts . ' .tk-pc__toast-link' );
+		$this->kit_color( 'st_tlink_hover', esc_html__( 'رنگ هاور لینک', 'tekto-core' ), $ts . ' .tk-pc__toast-link:hover' );
+		$this->add_control( 'st_tlink_line', [
+			'label'        => esc_html__( 'زیرخط لینک', 'tekto-core' ),
+			'type'         => Controls_Manager::SELECT,
+			'default'      => 'hover',
+			'options'      => [ 'hover' => esc_html__( 'فقط هاور', 'tekto-core' ), 'always' => esc_html__( 'همیشه', 'tekto-core' ), 'none' => esc_html__( 'هرگز', 'tekto-core' ) ],
+			'prefix_class' => 'tk-pc-tlink-',
+		] );
+
+		$this->kit_heading( 'st_ttype_h', esc_html__( 'رنگ هر پیام', 'tekto-core' ) );
+		$types = [
+			'added'   => [ esc_html__( 'افزوده', 'tekto-core' ), 'st_ticon_c', '--tk-pc-ok' ],
+			'updated' => [ esc_html__( 'به‌روز', 'tekto-core' ), 'st_tupd_c', '--tk-pc-upd' ],
+			'removed' => [ esc_html__( 'حذف', 'tekto-core' ), 'st_trem_c', '--tk-pc-rem' ],
+			'error'   => [ esc_html__( 'خطا', 'tekto-core' ), 'st_ticon_err', '--tk-pc-err' ],
+		];
+		$this->start_controls_tabs( 'st_ttype_tabs' );
+		foreach ( $types as $type => [ $label, $accent, $var ] ) {
+			$one = $ts . '.is-type-' . $type;
+			$this->start_controls_tab( 'st_ttype_tab_' . $type, [ 'label' => $label ] );
+			$this->kit_color( $accent, esc_html__( 'رنگ اصلی (آیکون، لینک، نوار زمان)', 'tekto-core' ), $ts, $var );
+			$this->kit_color( 'st_tbg_' . $type, esc_html__( 'پس‌زمینه', 'tekto-core' ), $one, 'background-color' );
+			$this->kit_color( 'st_tc_' . $type, esc_html__( 'رنگ متن', 'tekto-core' ), $one . ' .tk-pc__toast-text' );
+			$this->kit_color( 'st_tbc_' . $type, esc_html__( 'رنگ حاشیه', 'tekto-core' ), $one, 'border-color' );
+			$this->end_controls_tab();
+		}
+		$this->end_controls_tabs();
+
 		$this->kit_heading( 'st_ticon_h', esc_html__( 'آیکون', 'tekto-core' ) );
-		$this->kit_slider( 'st_ticon_box', esc_html__( 'اندازهٔ قاب', 'tekto-core' ), $ts, '--tk-pc-ticon-box: {{SIZE}}{{UNIT}};', 20, 100 );
+		$this->add_control( 'st_ticon_style', [
+			'label'        => esc_html__( 'قاب آیکون', 'tekto-core' ),
+			'type'         => Controls_Manager::SELECT,
+			'default'      => 'outline',
+			'options'      => [ 'outline' => esc_html__( 'خطی (طرح)', 'tekto-core' ), 'soft' => esc_html__( 'پس‌زمینهٔ کم‌رنگ', 'tekto-core' ), 'solid' => esc_html__( 'توپُر', 'tekto-core' ), 'plain' => esc_html__( 'بدون قاب', 'tekto-core' ) ],
+			'prefix_class' => 'tk-pc-ticon-',
+		] );
+		$frame = [ 'condition' => [ 'st_ticon_style!' => 'plain' ] ];
+		$this->kit_slider( 'st_ticon_box', esc_html__( 'اندازهٔ قاب', 'tekto-core' ), $ts, '--tk-pc-ticon-box: {{SIZE}}{{UNIT}};', 20, 100, [ 'px' ], $frame );
 		$this->kit_slider( 'st_ticon', esc_html__( 'اندازهٔ آیکون', 'tekto-core' ), $ts, '--tk-pc-ticon: {{SIZE}}{{UNIT}};', 10, 60 );
-		$this->kit_color( 'st_ticon_c', esc_html__( 'رنگ آیکون و قاب', 'tekto-core' ), $ts, '--tk-pc-ok' );
-		$this->kit_color( 'st_ticon_err', esc_html__( 'رنگ خطا', 'tekto-core' ), $ts, '--tk-pc-err' );
-		$this->kit_dims( 'st_ticon_r', esc_html__( 'گردی قاب', 'tekto-core' ), $ts . ' .tk-pc__toast-icon', 'border-radius', [ 'px', '%' ] );
+		$this->kit_slider( 'st_ticon_bw', esc_html__( 'ضخامت خط قاب', 'tekto-core' ), $ts, '--tk-pc-ticon-bw: {{SIZE}}{{UNIT}};', 0, 6, [ 'px' ], [ 'condition' => [ 'st_ticon_style' => 'outline' ] ] );
+		$this->kit_dims( 'st_ticon_r', esc_html__( 'گردی قاب', 'tekto-core' ), $ts . ' .tk-pc__toast-icon', 'border-radius', [ 'px', '%' ], $frame );
+		$this->kit_color( 'st_ticon_fg', esc_html__( 'رنگ آیکون روی قاب توپُر', 'tekto-core' ), $ts, '--tk-pc-ticon-fg', [ 'condition' => [ 'st_ticon_style' => 'solid' ] ] );
+
 		$this->kit_heading( 'st_tbar_h', esc_html__( 'نوار زمان', 'tekto-core' ) );
 		$this->kit_slider( 'st_tbar', esc_html__( 'ضخامت (۰ = بدون نوار)', 'tekto-core' ), $ts, '--tk-pc-tbar: {{SIZE}}{{UNIT}};', 0, 8 );
+		$this->add_control( 'st_tbar_pos', [
+			'label'        => esc_html__( 'جای نوار', 'tekto-core' ),
+			'type'         => Controls_Manager::SELECT,
+			'default'      => 'bottom',
+			'options'      => [ 'bottom' => esc_html__( 'پایین', 'tekto-core' ), 'top' => esc_html__( 'بالا', 'tekto-core' ) ],
+			'prefix_class' => 'tk-pc-tbar-',
+		] );
+		$this->kit_color( 'st_tbar_c', esc_html__( 'رنگ (خالی = رنگ اصلی پیام)', 'tekto-core' ), $ts, '--tk-pc-tbar-c' );
+		$this->kit_color( 'st_tbar_track', esc_html__( 'رنگ زمینهٔ نوار', 'tekto-core' ), $ts, '--tk-pc-tbar-track' );
+
+		$this->kit_heading( 'st_tclose_h', esc_html__( 'دکمهٔ بستن', 'tekto-core' ) );
+		$this->kit_slider( 'st_tclose', esc_html__( 'اندازه', 'tekto-core' ), $ts, '--tk-pc-tclose: {{SIZE}}{{UNIT}};', 8, 40, [ 'px' ], [ 'condition' => [ 'toast_close' => 'yes' ] ] );
+		$this->kit_color( 'st_tclose_c', esc_html__( 'رنگ', 'tekto-core' ), $ts . ' .tk-pc__toast-close', 'color', [ 'condition' => [ 'toast_close' => 'yes' ] ] );
+		$this->kit_color( 'st_tclose_hc', esc_html__( 'رنگ هاور', 'tekto-core' ), $ts . ' .tk-pc__toast-close:hover', 'color', [ 'condition' => [ 'toast_close' => 'yes' ] ] );
+		$this->add_control( 'st_tclose_note', [ 'type' => Controls_Manager::RAW_HTML, 'raw' => esc_html__( 'برای نمایش دکمه، «دکمهٔ بستن» را در تب محتوا › پیام‌ها روشن کنید.', 'tekto-core' ), 'content_classes' => 'elementor-descriptor', 'condition' => [ 'toast_close!' => 'yes' ] ] );
+
+		$this->kit_heading( 'st_tanim_h', esc_html__( 'انیمیشن', 'tekto-core' ) );
+		$this->add_control( 'st_tanim', [
+			'label'        => esc_html__( 'ورود', 'tekto-core' ),
+			'type'         => Controls_Manager::SELECT,
+			'default'      => 'slide',
+			'options'      => [ 'slide' => esc_html__( 'لغزش با جهش (طرح)', 'tekto-core' ), 'fade' => esc_html__( 'محو', 'tekto-core' ), 'scale' => esc_html__( 'بزرگ شدن', 'tekto-core' ), 'none' => esc_html__( 'بدون انیمیشن', 'tekto-core' ) ],
+			'prefix_class' => 'tk-pc-tanim-',
+		] );
+		$this->add_control( 'st_tdur', [
+			'label'     => esc_html__( 'مدت (میلی‌ثانیه)', 'tekto-core' ),
+			'type'      => Controls_Manager::NUMBER,
+			'min'       => 0,
+			'max'       => 2000,
+			'step'      => 50,
+			'condition' => [ 'st_tanim!' => 'none' ],
+			'selectors' => [ $ts => '--tk-pc-tdur: {{VALUE}}ms;' ],
+		] );
 		$this->end_controls_section();
 	}
 
@@ -375,7 +465,8 @@ class Product_Cart extends Widget_Base {
 		if ( 'external' === $type ) {
 			$avail = true;
 		}
-		if ( 'qty' === $state || 'toast' === $state ) {
+		$preview = 0 === strpos( $state, 'toast' ) ? ( 'toast' === $state ? 'added' : substr( $state, 6 ) ) : '';
+		if ( 'qty' === $state || 'added' === $preview || 'updated' === $preview ) {
 			$qty = max( 3, $min );
 		}
 		if ( 'off' === $state ) {
@@ -389,7 +480,12 @@ class Product_Cart extends Widget_Base {
 			'qty'   => __( 'تعداد در سبد خرید', 'tekto-core' ),
 		];
 		$ends   = Cart_Lines::endpoints();
-		$toast  = Renderer::toast( (string) ( $s['toast_text'] ?? '' ) ?: __( 'کالا به {cart} شما اضافه شد !', 'tekto-core' ), (string) ( $s['toast_link'] ?? '' ), $ends['cart'] );
+		$link   = (string) ( $s['toast_link'] ?? '' );
+		$toasts = [
+			'added'   => Renderer::toast( (string) ( $s['toast_text'] ?? '' ) ?: __( 'کالا به {cart} شما اضافه شد !', 'tekto-core' ), $link, $ends['cart'] ),
+			'updated' => Renderer::toast( (string) ( $s['toast_update_text'] ?? '' ) ?: __( '{cart} به‌روزرسانی شد', 'tekto-core' ), $link, $ends['cart'] ),
+			'removed' => Renderer::toast( (string) ( $s['toast_remove_text'] ?? '' ) ?: __( 'کالا از {cart} شما حذف شد', 'tekto-core' ), $link, $ends['cart'] ),
+		];
 		$text   = trim( (string) ( $s['btn_text'] ?? '' ) );
 		if ( '' === $text ) {
 			$text = $product ? (string) $product->single_add_to_cart_text() : __( 'اضافه به سبد', 'tekto-core' );
@@ -408,6 +504,8 @@ class Product_Cart extends Widget_Base {
 			'trash'    => 'minus' !== ( $s['trash_mode'] ?? 'trash' ),
 			'after'    => in_array( $s['after_add'] ?? '', [ 'cart', 'checkout' ], true ) ? $s['after_add'] : 'stay',
 			'toast'    => 'yes' === ( $s['toast'] ?? 'yes' ),
+			'toastUpd' => 'yes' === ( $s['toast_update'] ?? 'yes' ),
+			'toastRem' => 'yes' === ( $s['toast_remove'] ?? 'yes' ),
 			'time'     => max( 1, min( 20, (float) ( $s['toast_time'] ?? 4 ) ) ),
 			'select'   => (string) ( $s['select_text'] ?? '' ) ?: __( 'لطفاً {attrs} را انتخاب کنید.', 'tekto-core' ),
 			'offText'  => (string) ( $s['off_text'] ?? '' ),
@@ -430,12 +528,14 @@ class Product_Cart extends Widget_Base {
 			'minus' => Icons::wrap( $this->icon( $s, 'minus_icon', 'minus' ), 'tk-pc__icon' ),
 			'trash' => Icons::wrap( $this->icon( $s, 'trash_icon', 'trash' ), 'tk-pc__icon' ),
 			'toast' => Icons::wrap( $this->icon( $s, 'toast_icon', 'store' ), 'tk-pc__icon' ),
-			'error' => Icons::wrap( Icons::design( 'info' ), 'tk-pc__icon' ),
+			'toast_updated' => Icons::wrap( $this->icon( $s, 'toast_update_icon', 'refresh' ), 'tk-pc__icon' ),
+			'toast_removed' => Icons::wrap( $this->icon( $s, 'toast_remove_icon', 'trash' ), 'tk-pc__icon' ),
+			'error' => Icons::wrap( $this->icon( $s, 'toast_error_icon', 'info' ), 'tk-pc__icon' ),
 			'done'  => Icons::wrap( Icons::design( 'check' ), 'tk-pc__icon' ),
 		];
 
 		$classes = [];
-		if ( 'toast' === $state ) {
+		if ( '' !== $preview ) {
 			$classes[] = 'is-editor-toast';
 		}
 		if ( $edit ) {
@@ -456,7 +556,11 @@ class Product_Cart extends Widget_Base {
 			'min'      => $min,
 			'icons'    => $icons,
 			'labels'   => $labels,
-			'toast'    => $toast,
+			'toast'    => $toasts['added'],
+			'toasts'   => $toasts,
+			'close'    => 'yes' === ( $s['toast_close'] ?? '' ) ? __( 'بستن پیام', 'tekto-core' ) : '',
+			'preview'  => $preview,
+			'preview_error' => __( 'این کالا دیگر موجود نیست.', 'tekto-core' ),
 			'href'     => 'external' === $type ? (string) $product->get_product_url() : '',
 			'classes'  => $classes,
 		] );

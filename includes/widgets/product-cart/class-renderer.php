@@ -17,7 +17,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  *     always — کادر تعداد همیشه بالای دکمه (طرح دسکتاپ): پیش از افزودن تعداد
  *              خرید را انتخاب می‌کند، پس از افزودن تعداد سبد را؛ دکمه: «مشاهده سبد»
  *     cart   — دیجی‌کالا (طرح موبایل): دکمه، و پس از افزودن کادر تعداد به‌جایش
- *     div.tk-pc__toast[role=status]           «کالا به سبد خرید شما اضافه شد !»
+ *     div.tk-pc__toast.is-type-{added|updated|removed|error}[role=status]
  */
 final class Renderer {
 
@@ -81,11 +81,7 @@ final class Renderer {
 			. '</button>'
 			. '</div>';
 
-		$toast = '<div class="tk-pc__toast" role="status" aria-live="polite" hidden>'
-			. '<span class="tk-pc__toast-icon"><span class="tk-pc__toast-ok">' . ( $icons['toast'] ?? '' ) . '</span><span class="tk-pc__toast-err">' . ( $icons['error'] ?? '' ) . '</span></span>'
-			. '<span class="tk-pc__toast-text" data-added="' . esc_attr( (string) ( $a['toast'] ?? '' ) ) . '">' . wp_kses( (string) ( $a['toast'] ?? '' ), [ 'a' => [ 'href' => true, 'class' => true ] ] ) . '</span>'
-			. '<span class="tk-pc__toast-bar" aria-hidden="true"></span>'
-			. '</div>';
+		$toast = self::toast_html( $a, $qty );
 
 		return '<div class="' . esc_attr( implode( ' ', $classes ) ) . '" data-tk-pc="' . esc_attr( (string) wp_json_encode( (array) ( $a['cfg'] ?? [] ) ) ) . '">'
 			. '<div class="tk-pc__bar">'
@@ -93,6 +89,35 @@ final class Renderer {
 			. '<div class="tk-pc__action">' . $qty_html . $button . '<p class="tk-pc__note" aria-live="polite" hidden></p></div>'
 			. '</div>'
 			. $toast
+			. '</div>';
+	}
+
+	/**
+	 * پیام: یک جعبه برای همهٔ نوع‌ها (افزوده / به‌روز / حذف / خطا)؛ JS متن و
+	 * کلاس is-type-* را عوض می‌کند. پیش‌نمایش ویرایشگر همان نوع را باز نشان می‌دهد.
+	 */
+	private static function toast_html( array $a, int $qty ): string {
+		$icons   = (array) ( $a['icons'] ?? [] );
+		$toasts  = (array) ( $a['toasts'] ?? [] ) + [ 'added' => (string) ( $a['toast'] ?? '' ), 'updated' => '', 'removed' => '' ];
+		$preview = (string) ( $a['preview'] ?? '' );
+		$type    = in_array( $preview, [ 'added', 'updated', 'removed', 'error' ], true ) ? $preview : 'added';
+		$allowed = [ 'a' => [ 'href' => true, 'class' => true ] ];
+		if ( 'error' === $type ) {
+			$text = esc_html( (string) ( $a['preview_error'] ?? '' ) );
+		} else {
+			$text = str_replace( '{n}', self::digits( (string) max( 1, $qty ), ! empty( $a['cfg']['persian'] ) ), wp_kses( $toasts[ $type ], $allowed ) );
+		}
+		$ico = '';
+		foreach ( [ 'added' => 'toast', 'updated' => 'toast_updated', 'removed' => 'toast_removed', 'error' => 'error' ] as $t => $key ) {
+			$ico .= '<span class="tk-pc__toast-ico tk-pc__toast-ico--' . $t . ( '' === (string) ( $icons[ $key ] ?? '' ) ? ' is-empty' : '' ) . '">' . ( $icons[ $key ] ?? '' ) . '</span>';
+		}
+		$close = (string) ( $a['close'] ?? '' );
+
+		return '<div class="tk-pc__toast is-type-' . $type . ( 'error' === $type ? ' is-error' : '' ) . ( '' !== $preview ? ' is-shown' : '' ) . '" role="status" aria-live="polite"' . ( '' !== $preview ? '' : ' hidden' ) . '>'
+			. '<span class="tk-pc__toast-icon">' . $ico . '</span>'
+			. '<span class="tk-pc__toast-text" data-added="' . esc_attr( $toasts['added'] ) . '" data-updated="' . esc_attr( $toasts['updated'] ) . '" data-removed="' . esc_attr( $toasts['removed'] ) . '">' . $text . '</span>'
+			. ( '' !== $close ? '<button type="button" class="tk-pc__toast-close" aria-label="' . esc_attr( $close ) . '"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg></button>' : '' )
+			. '<span class="tk-pc__toast-bar" aria-hidden="true"></span>'
 			. '</div>';
 	}
 

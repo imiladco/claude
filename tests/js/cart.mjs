@@ -148,9 +148,14 @@ const tests = {
 		t.q( '.tk-pc__step--plus' ).click();
 		assert.equal( t.q( '.tk-pc__num-text' ).value, '۴', 'optimistic' );
 		assert.equal( t.server.calls.length, 0 );
+		assert.ok( t.q( '.tk-pc__toast' ).hidden, 'no message per click' );
 		await tick( 450 );
 		assert.deepEqual( t.server.calls.map( ( c ) => c.path + ':' + JSON.stringify( c.body ) ), [ 'cart/update-item:{"key":"abc","quantity":4}' ] );
 		assert.ok( ! t.q( '.tk-pc__step--minus' ).classList.contains( 'is-trash' ) );
+		const toast = t.q( '.tk-pc__toast' );
+		assert.ok( toast.classList.contains( 'is-shown' ) && toast.classList.contains( 'is-type-updated' ) && ! toast.classList.contains( 'is-type-added' ), 'cart updated' );
+		assert.equal( toast.querySelector( '.tk-pc__toast-text' ).textContent, 'سبد خرید به‌روزرسانی شد' );
+		assert.equal( toast.querySelector( 'a' ).getAttribute( 'href' ), 'https://shop.test/cart/' );
 	},
 
 	async 'trash at quantity 1 removes the line and brings the button back'() {
@@ -159,7 +164,8 @@ const tests = {
 		await tick( 5 );
 		assert.deepEqual( t.server.calls[ 0 ], { path: 'cart/remove-item', body: { key: 'abc' }, nonce: 'nonce-wc_store_api', keepalive: false } );
 		assert.ok( ! t.q( '.tk-pc' ).classList.contains( 'is-in-cart' ) );
-		assert.ok( ! t.q( '.tk-pc' ).classList.contains( 'is-in-cart' ) );
+		assert.ok( t.q( '.tk-pc__toast' ).classList.contains( 'is-type-removed' ) && t.q( '.tk-pc__toast' ).classList.contains( 'is-shown' ) );
+		assert.equal( t.q( '.tk-pc__toast-text' ).textContent, 'کالا از سبد خرید شما حذف شد' );
 	},
 
 	async 'maximum (stock) disables +; Store API error shows its message and keeps the real quantity'() {
@@ -340,6 +346,7 @@ const tests = {
 		assert.deepEqual( t.server.calls.map( ( c ) => c.body.quantity ), [ 2, 4 ] );
 		assert.equal( t.server.cart.items[ 0 ].quantity, 4 );
 		assert.equal( t.server.stats.maxInflight, 1 );
+		assert.equal( t.q( '.tk-pc__toast-text' ).textContent, 'سبد خرید به‌روزرسانی شد', 'one message, after the final number' );
 	},
 
 	async 'a read that started before a change is stale and ignored'() {
@@ -374,6 +381,23 @@ const tests = {
 		t.w.dispatchEvent( new t.w.Event( 'pagehide' ) );
 		await tick( 5 );
 		assert.deepEqual( t.server.calls[ 0 ], { path: 'cart/update-item', body: { key: 'abc', quantity: 2 }, nonce: 'nonce-wc_store_api', keepalive: true } );
+	},
+
+	async 'messages: {n} = new quantity, switched-off update message, close button'() {
+		const markup = render( `pc_simple(); $GLOBALS['wc_cart'] = [ 'abc' => [ 'product_id' => 960, 'variation_id' => 0, 'quantity' => 1, 'variation' => [] ] ]; echo pc_render( [ 'product_source' => 'manual', 'product_id' => '960', 'toast_update_text' => '{n} عدد در {cart}', 'toast_close' => 'yes' ] ); echo pc_render( [ 'product_source' => 'manual', 'product_id' => '960', 'toast_update' => '' ] );` );
+		const t = setup( markup, { items: [ { key: 'abc', id: 960, quantity: 1 } ] } );
+		const [ a, b ] = t.w.document.querySelectorAll( '.tk-pc' );
+		a.querySelector( '.tk-pc__step--plus' ).click();
+		a.querySelector( '.tk-pc__step--plus' ).click();
+		await tick( 450 );
+		assert.equal( a.querySelector( '.tk-pc__toast-text' ).textContent, '۳ عدد در سبد خرید' );
+		assert.ok( b.querySelector( '.tk-pc__toast' ).hidden, 'the synced widget does not repeat it' );
+		a.querySelector( '.tk-pc__toast-close' ).click();
+		assert.ok( ! a.querySelector( '.tk-pc__toast' ).classList.contains( 'is-shown' ) );
+		b.querySelector( '.tk-pc__step--plus' ).click();
+		await tick( 450 );
+		assert.equal( t.server.cart.items[ 0 ].quantity, 4 );
+		assert.ok( ! b.querySelector( '.tk-pc__toast' ).classList.contains( 'is-shown' ), 'update message switched off' );
 	},
 
 	async 'editor: works locally without requests'() {

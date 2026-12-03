@@ -674,6 +674,7 @@
 		if ( this.cfg.editor ) {
 			l.qty = next;
 			this.paint();
+			this.toast( null, false, 'updated', next );
 			return true;
 		}
 		// کلیک‌های پشت‌سرهم: یک درخواست با آخرین عدد، ۴۰۰ms پس از آخرین کلیک؛
@@ -715,6 +716,9 @@
 			self.paint();
 			if ( self.pending !== null ) {
 				self.flush();
+			} else {
+				// فقط وقتی سبد به عدد نهایی رسید (نه با هر کلیک)
+				self.toast( null, false, 'updated', want );
 			}
 		}, function ( err ) {
 			self.sending = false;
@@ -733,12 +737,14 @@
 		if ( this.cfg.editor ) {
 			this.local = null;
 			this.paint();
+			this.toast( null, false, 'removed' );
 			return;
 		}
 		this.loading( true );
 		Cart.remove( l.key ).then( function () {
 			self.loading( false );
 			self.paint();
+			self.toast( null, false, 'removed' );
 			if ( self.add && self.mode() === 'cart' ) {
 				self.add.focus();
 			}
@@ -751,30 +757,55 @@
 
 	/* ---------- پیام ---------- */
 
-	Widget.prototype.toast = function ( message, error ) {
+	var TOAST_TYPES = [ 'added', 'updated', 'removed', 'error' ];
+
+	/**
+	 * @param {string|null} message متن خطا (برای بقیه از HTML ساختهٔ سرور)
+	 * @param {boolean}     error
+	 * @param {string}      type    added | updated | removed (پیش‌فرض added)
+	 * @param {number}      n       تعداد جدید برای {n}
+	 */
+	Widget.prototype.toast = function ( message, error, type, n ) {
 		var el = this.toastEl;
 		var self = this;
-		if ( ! el || ( ! error && ! this.cfg.toast ) ) {
+		var c = this.cfg;
+		type = error ? 'error' : ( type || 'added' );
+		var on = { added: c.toast, updated: c.toastUpd !== false, removed: c.toastRem !== false, error: true };
+		if ( ! el || ! on[ type ] ) {
 			return;
 		}
 		var text = el.querySelector( '.tk-pc__toast-text' );
 		if ( error ) {
 			text.textContent = message || '';
 		} else {
-			text.innerHTML = text.getAttribute( 'data-added' ) || ''; // HTML ساختهٔ سرور (escaped)
+			// HTML ساختهٔ سرور (escaped)؛ {n} فقط رقم
+			var num = String( Math.max( 0, parseInt( n, 10 ) || 0 ) );
+			text.innerHTML = ( text.getAttribute( 'data-' + type ) || '' ).split( '{n}' ).join( c.persian ? num.replace( /\d/g, function ( d ) {
+				return '۰۱۲۳۴۵۶۷۸۹'.charAt( d );
+			} ) : num );
 		}
+		if ( ! text.textContent.trim() ) {
+			return;
+		}
+		TOAST_TYPES.forEach( function ( t ) {
+			el.classList.toggle( 'is-type-' + t, t === type );
+		} );
 		el.classList.toggle( 'is-error', !! error );
-		el.style.setProperty( '--tk-pc-time', ( this.cfg.time || 4 ) + 's' );
+		el.style.setProperty( '--tk-pc-time', ( c.time || 4 ) + 's' );
 		el.hidden = false;
 		el.classList.remove( 'is-running' );
 		void el.offsetWidth; // eslint-disable-line no-void
 		el.classList.add( 'is-shown', 'is-running' );
 		clearTimeout( this.toastTimer );
+		if ( this.root.classList.contains( 'is-editor-toast' ) ) {
+			return; // پیش‌نمایش: باز بماند
+		}
 		this.toastTimer = setTimeout( function () {
 			self.hideToast();
-		}, ( this.cfg.time || 4 ) * 1000 );
+		}, ( c.time || 4 ) * 1000 );
 	};
 
+	/** بستن (زمان، دکمهٔ ×، لمس پیام)؛ پیش‌نمایش ویرایشگر باز می‌ماند */
 	Widget.prototype.hideToast = function () {
 		var el = this.toastEl;
 		if ( ! el || this.root.classList.contains( 'is-editor-toast' ) ) {
@@ -786,7 +817,7 @@
 			if ( ! el.classList.contains( 'is-shown' ) ) {
 				el.hidden = true;
 			}
-		}, 300 );
+		}, 400 );
 	};
 
 	/* ---------- نوار چسبیده به پایین ---------- */

@@ -45,7 +45,11 @@ test( 'product cart: simple product not in cart → design price + add button th
 	T::contains( '<div class="tk-pc__action"><div class="tk-pc__qty" role="group" aria-label="تعداد در سبد خرید">', $html );
 	T::contains( 'class="tk-pc__step tk-pc__step--minus" disabled aria-label="کاهش تعداد"', $html );
 	T::contains( 'value="۱"', $html );
-	T::contains( 'class="tk-pc__toast" role="status"', $html );
+	T::contains( 'class="tk-pc__toast is-type-added" role="status" aria-live="polite" hidden>', $html );
+	T::contains( 'data-updated="&lt;a class=&quot;tk-pc__toast-link&quot; href=&quot;https://shop.test/cart/&quot;&gt;سبد خرید&lt;/a&gt; به‌روزرسانی شد"', $html );
+	T::contains( 'data-removed="کالا از &lt;a', $html );
+	T::contains( '<span class="tk-pc__toast-ico tk-pc__toast-ico--updated"><span class="tk-icon tk-pc__icon', $html );
+	T::not_contains( 'tk-pc__toast-close', $html, 'close button is opt-in' );
 	T::contains( 'کالا به &lt;a class=&quot;tk-pc__toast-link&quot; href=&quot;https://shop.test/cart/&quot;&gt;سبد خرید&lt;/a&gt; شما اضافه شد !', $html );
 	$cfg = pc_cfg( $html );
 	T::eq( 960, $cfg['product'] );
@@ -111,6 +115,33 @@ test( 'product cart: editor states, external link, no price, toast text', functi
 	T::eq( 'A&lt;b&gt;', Renderer::toast( 'A<b>', 'B', 'x' ) );
 	T::eq( 'AC', Renderer::toast( 'A{cart}C', '', 'x' ) );
 	T::eq( '۱۲', Renderer::digits( '12', true ) );
+} );
+
+test( 'product cart: message types — per-type switches/icons, close button, editor previews', function () {
+	pc_simple();
+	$m    = [ 'product_source' => 'manual', 'product_id' => '960' ];
+	$cfg  = pc_cfg( pc_render( $m ) );
+	T::true( $cfg['toastUpd'] );
+	T::true( $cfg['toastRem'] );
+	$html = pc_render( $m + [ 'toast_update' => '', 'toast_remove' => '', 'toast_close' => 'yes', 'toast_update_text' => '{n} عدد در {cart}', 'toast_remove_icon_type' => 'none' ] );
+	$cfg  = pc_cfg( $html );
+	T::false( $cfg['toastUpd'] );
+	T::false( $cfg['toastRem'] );
+	T::contains( '<button type="button" class="tk-pc__toast-close" aria-label="بستن پیام">', $html );
+	T::contains( 'data-updated="{n} عدد در &lt;a', $html );
+	T::contains( 'tk-pc__toast-ico--removed is-empty"></span>', $html );
+
+	$html = pc_render( $m + [ 'editor_state' => 'toast_updated', 'toast_update_text' => '{n} عدد در {cart}' ], true );
+	T::contains( 'is-editor-toast', $html );
+	T::contains( 'class="tk-pc__toast is-type-updated is-shown" role="status" aria-live="polite">', $html );
+	T::contains( '>۳ عدد در <a class="tk-pc__toast-link"', $html );
+	$html = pc_render( $m + [ 'editor_state' => 'toast_removed' ], true );
+	T::contains( 'tk-pc__toast is-type-removed is-shown', $html );
+	T::not_contains( 'is-in-cart', $html );
+	$html = pc_render( $m + [ 'editor_state' => 'toast_error' ], true );
+	T::contains( 'tk-pc__toast is-type-error is-error is-shown', $html );
+	T::contains( 'این کالا دیگر موجود نیست.', $html );
+	T::contains( '<path d="M20 11a8.1', pc_render( $m ), 'refresh design icon for updates' );
 } );
 
 test( 'product cart: nothing found → nothing on the site, sample in the editor', function () {

@@ -60,6 +60,7 @@ final class Icons {
 		'plus'         => '<path d="M12 5v14"/><path d="M5 12h14"/>',
 		'minus'        => '<path d="M5 12h14"/>',
 		'trash'        => '<path d="M4 7h16"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2l1-12"/><path d="M9 7V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v3"/>',
+		'refresh'      => '<path d="M20 11a8.1 8.1 0 0 0-15.5-2m-.5-4v4h4"/><path d="M4 13a8.1 8.1 0 0 0 15.5 2m.5 4v-4h-4"/>',
 		'check'        => '<path d="M5 12l5 5l10 -10"/>',
 		'search'       => '<path d="M10 10m-7 0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0"/><path d="M21 21l-6 -6"/>',
 		'x'            => '<path d="M18 6L6 18"/><path d="M6 6l12 12"/>',
