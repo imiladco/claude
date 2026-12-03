@@ -461,8 +461,35 @@ class Product_Cart extends Widget_Base {
 			'classes'  => $classes,
 		] );
 
+		if ( ! $edit && $cfg['escape'] ) {
+			echo self::escape_script(); // phpcs:ignore WordPress.Security.EscapeOutput -- static script.
+		}
+
 		if ( $product && Product_State::is_page_product( $id, $edit ) ) {
 			echo Product_State::script( $product ); // phpcs:ignore WordPress.Security.EscapeOutput -- JSON with hex-escaped tags.
 		}
+	}
+
+	/**
+	 * ستون والد پنهان + نوار چسبیده: همان لحظهٔ رسیدن مارکاپ (نه پس از بار
+	 * شدن اسکریپت‌های فوتر) المان ویجت به ظرفی در body می‌رود؛ product-cart.js
+	 * همین را ادامه می‌دهد (برگشت با تغییر اندازه). چسبیده بودن از کلاس‌های
+	 * prefix خوانده می‌شود تا به بار شدن CSS وابسته نباشد. ویژگی‌ها: از
+	 * تأخیر/تجمیع افزونه‌های بهینه‌سازی (WP Rocket، LiteSpeed، Cloudflare) مستثنا.
+	 */
+	public static function escape_script(): string {
+		// بدون «&»: محتوای محصول از the_content می‌گذرد و wptexturize آن را به &#038; تبدیل می‌کند
+		$js = '(function(s){var w=s.parentNode?s.parentNode.closest(".elementor-widget-tekto-product-cart"):null;'
+			. 'if(!w||w.tektoAnchor||!w.parentElement)return;var c=" "+w.className+" ",W=window.innerWidth,'
+			. 'v=function(d){var m=c.match(new RegExp(" tk-pc-bar"+(d?"-"+d:"")+"-(fixed|inline) "));return m?m[1]:""},'
+			. 'f=(W<=767?v("mobile"):"")||(W<=1024?v("tablet"):"")||v("");'
+			. 'if(f!=="fixed"||getComputedStyle(w).display==="none")return;'
+			. 'var h=false;for(var n=w.parentElement;n;n=n.parentElement){if(n===document.body)break;if(getComputedStyle(n).display==="none"){h=true;break}}'
+			. 'if(!h)return;var d=w.parentElement.closest("[data-elementor-id]"),a=document.createComment("tekto-product-cart"),p=document.createElement("div");'
+			. 'p.className=(d?d.className:"elementor")+" tk-pc-portal";p.setAttribute("dir",getComputedStyle(w).direction||"rtl");'
+			. 'w.parentNode.insertBefore(a,w);p.appendChild(w);document.body.appendChild(p);w.tektoAnchor=a;w.tektoPortal=p;s.parentNode.removeChild(s)'
+			. '})(document.currentScript)';
+
+		return '<script data-no-optimize="1" data-no-defer="1" data-cfasync="false" nowprocket>' . $js . '</script>';
 	}
 }

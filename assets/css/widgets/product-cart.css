@@ -36,7 +36,8 @@
 	display: flex;
 	flex-direction: column;
 	gap: 26px;
-	min-width: 0;
+	/* هر عرضی تنظیم شود، کادر تعداد از محتوایش باریک‌تر نشود (عدد و منها بیرون نزنند) */
+	min-width: min-content;
 }
 
 /* حالت تعداد: always (طرح دسکتاپ) | cart (دیجی‌کالا، طرح موبایل) — JS از --tk-pc-mode می‌خواند */
@@ -406,11 +407,11 @@
 .tk-pc .tk-pc__num {
 	position: relative;
 	display: flex;
-	flex: 0 1 auto;
 	align-items: center;
 	justify-content: center;
 	box-sizing: border-box;
-	width: 54%;
+	flex: 0 1 54%;
+	min-width: 40px;
 	height: 34px;
 	border: 1px solid #e7e4e7;
 	border-radius: 5px;

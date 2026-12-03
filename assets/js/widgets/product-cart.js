@@ -841,6 +841,11 @@
 			return;
 		}
 		var wrap = this.root.closest( '.elementor-widget-tekto-product-cart' ) || this.root;
+		if ( ! this.anchor && wrap.tektoAnchor ) {
+			// اسکریپت درون‌خطی همان لحظهٔ رسیدن مارکاپ جابه‌جایش کرده
+			this.anchor = wrap.tektoAnchor;
+			this.portal = wrap.tektoPortal;
+		}
 		var fixed = window.getComputedStyle( this.bar ).position === 'fixed';
 		if ( ! this.anchor ) {
 			if ( ! fixed || window.getComputedStyle( wrap ).display === 'none' || ! hiddenAncestor( wrap.parentElement ) ) {
@@ -866,6 +871,8 @@
 			}
 			this.anchor = null;
 			this.portal = null;
+			wrap.tektoAnchor = null;
+			wrap.tektoPortal = null;
 		}
 	};
 
