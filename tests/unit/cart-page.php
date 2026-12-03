@@ -84,17 +84,18 @@ test( 'cart page: empty and error editor states; nothing in the cart on the site
 	T::contains( 'tk-cart is-empty', cp_render() );
 } );
 
-/** Data Store جت‌انجین ساختگی (همان API: get_store → get_type → get / remove) */
-function cp_fake_store( array $ids ): void {
-	$GLOBALS['cp_store'] = $ids;
-	if ( ! class_exists( '\\Jet_Engine\\Modules\\Data_Stores\\Module' ) ) {
-		eval( 'namespace Jet_Engine\\Modules\\Data_Stores; class Module { public $stores; private static $i; public static function instance() { if ( ! self::$i ) { self::$i = new self(); self::$i->stores = new class() { public function get_store( $slug ) { return "wishlist" === $slug ? new class() { public function get_type() { return new class() { public function get( $s ) { return $GLOBALS["cp_store"]; } public function remove( $s, $id ) { $GLOBALS["cp_store"] = array_values( array_diff( $GLOBALS["cp_store"], [ $id ] ) ); } public function add_to_store( $s, $id ) { $GLOBALS["cp_store"][] = $id; } }; } } : null; } }; } return self::$i; } }' );
+/** لیست علاقه‌مندی مهمان در کوکی (قدیمی‌ترین اول) */
+function cp_wish( array $ids ): void {
+	$GLOBALS['wp_current_user'] = new WP_User();
+	if ( $ids ) {
+		$_COOKIE['tekto_wishlist'] = implode( '.', $ids );
+	} else {
+		unset( $_COOKIE['tekto_wishlist'] );
 	}
-	jet_engine()->modules = new class() { public function is_module_active( $m ) { return 'data-stores' === $m; } };
 }
 
-test( 'cart page wishlist: products from the JetEngine data store, sorted, design header, corner badge = count', function () {
-	cp_fake_store( [ 992, 993, 994 ] );
+test( 'cart page wishlist: guest list from the Tekto cookie, sorted, design header, corner badge = count', function () {
+	cp_wish( [ 992, 993, 994 ] );
 	new WP_Post( 992, 'product', [ 'post_date_gmt' => '2026-01-01 00:00:00' ] );
 	new WP_Post( 993, 'product', [ 'post_date_gmt' => '2026-03-01 00:00:00' ] );
 	new WP_Post( 994, 'product', [ 'post_date_gmt' => '2026-02-01 00:00:00' ] );
@@ -103,7 +104,7 @@ test( 'cart page wishlist: products from the JetEngine data store, sorted, desig
 	new WC_Product( 994, [ 'type' => 'simple', 'name' => 'پ', 'price' => '200', 'regular' => '200', 'in_stock' => false ] );
 	$GLOBALS['wc_cart'] = [];
 	$html = cp_render( [ 'wish_sort' => 'cheap' ] );
-	T::contains( '<section class="tk-cart__wish" id="wishlist" data-wish="{&quot;store&quot;:&quot;wishlist&quot;,&quot;sort&quot;:&quot;cheap&quot;}"', $html );
+	T::contains( '<section class="tk-cart__wish" id="wishlist" data-wish="{&quot;sort&quot;:&quot;cheap&quot;}"', $html );
 	T::contains( '<span>علاقه مندی ها</span></h2><span class="tk-cart__wish-count" data-format="{n} کالا">۳ کالا</span>', $html );
 	T::contains( 'class="tk-cart__sort is-active" role="tab" aria-selected="true" data-sort="cheap">ارزان ترین</button>', $html );
 	T::true( strpos( $html, 'data-id="993"' ) < strpos( $html, 'data-id="994"' ) && strpos( $html, 'data-id="994"' ) < strpos( $html, 'data-id="992"' ), 'cheapest first' );
@@ -113,17 +114,17 @@ test( 'cart page wishlist: products from the JetEngine data store, sorted, desig
 	T::contains( '<span class="tk-cart__card-oos">ناموجود</span>', $html );
 	T::contains( '<span class="tk-cart__corner-badge" data-auto>۳</span>', $html );
 	T::contains( 'tk-cart__sort-sheet', $html );
+	T::true( in_array( 'tekto-wishlist', $GLOBALS['wp_enqueued'], true ), 'store enqueued' );
 	$html = cp_render( [ 'wish_sort' => 'newest' ] );
 	T::true( strpos( $html, 'data-id="993"' ) < strpos( $html, 'data-id="994"' ) && strpos( $html, 'data-id="994"' ) < strpos( $html, 'data-id="992"' ), 'newest first' );
+	$html = cp_render( [ 'wish_sorts' => [ 'added' ], 'wish_sort' => 'added' ] );
+	T::true( strpos( $html, 'data-id="994"' ) < strpos( $html, 'data-id="993"' ) && strpos( $html, 'data-id="993"' ) < strpos( $html, 'data-id="992"' ), 'last added first' );
 
-	$r = \Tekto_Core\Products\Wishlist::rest_remove( new WP_REST_Request( [ 'store' => 'wishlist', 'id' => 993, 'nonce' => 'nonce-tekto_wishlist' ] ) );
-	T::eq( [ 994, 992 ], $r->data['ids'] );
-	T::eq( 'bad_nonce', \Tekto_Core\Products\Wishlist::rest_remove( new WP_REST_Request( [ 'store' => 'wishlist', 'id' => 992, 'nonce' => 'x' ] ) )->get_error_code() );
-
-	cp_fake_store( [] );
+	cp_wish( [] );
 	$html = cp_render();
 	T::contains( 'tk-cart__wish is-empty', $html );
 	T::contains( '<p class="tk-cart__wish-empty">', $html );
+	T::not_contains( 'tk-cart__wish-login', $html );
 	T::not_contains( 'tk-cart__wish', cp_render( [ 'wish_hide_empty' => 'yes' ] ) );
 	T::not_contains( 'tk-cart__wish', cp_render( [ 'wish' => '' ] ) );
 } );
@@ -144,52 +145,4 @@ test( 'cart page options: parts off, unit price, title count, continue link, sav
 test( 'cart page: Latin product words stay whole in RTL names', function () {
 	T::eq( 'مولتی‌متر <span class="tk-ltr" dir="ltr">UNI-T</span> مدل <span class="tk-ltr" dir="ltr">AC/DC</span> 600', \Tekto_Core\Widgets\Cart_Page\Renderer::name( 'مولتی‌متر UNI-T مدل AC/DC 600' ) );
 	T::eq( 'a&lt;b', \Tekto_Core\Widgets\Cart_Page\Renderer::name( 'a<b' ) );
-} );
-
-test( 'cart page wishlist: «user meta» store (database) → guests see a login prompt, logged-in users their list', function () {
-	if ( ! class_exists( 'User_Meta_Store_Fake' ) ) {
-		eval( 'class User_Meta_Store_Fake { public function get( $s ) { return is_user_logged_in() ? [ 992 ] : []; } public function remove( $s, $id ) {} }' );
-	}
-	cp_fake_store( [] );
-	new WP_Post( 992, 'product' );
-	new WC_Product( 992, [ 'type' => 'simple', 'name' => 'الف', 'price' => '300', 'regular' => '300' ] );
-	$factory = new class() { public function get_type() { return new User_Meta_Store_Fake(); } };
-	$stores  = \Jet_Engine\Modules\Data_Stores\Module::instance()->stores;
-	\Jet_Engine\Modules\Data_Stores\Module::instance()->stores = new class( $factory ) { private $f; public function __construct( $f ) { $this->f = $f; } public function get_store( $s ) { return $this->f; } };
-	T::eq( 'user', \Tekto_Core\Products\Wishlist::status( 'wishlist' ) );
-	$GLOBALS['wc_cart'] = [];
-	$html = cp_render();
-	T::contains( '<div class="tk-cart__wish-login"><p class="tk-cart__wish-empty">برای دیدن و ذخیرهٔ علاقه‌مندی‌ها وارد حساب کاربری خود شوید.</p>', $html );
-	T::contains( 'tk-cart__wish-login-btn', $html );
-	$GLOBALS['wp_current_user'] = new WP_User( 5 );
-	$html = cp_render();
-	T::not_contains( 'tk-cart__wish-login', $html );
-	T::contains( 'data-id="992"', $html );
-	$GLOBALS['wp_current_user'] = new WP_User();
-	\Jet_Engine\Modules\Data_Stores\Module::instance()->stores = $stores;
-} );
-
-test( 'wishlist sync: guest cookie list moves to the account on login; logged-in adds/removes kept in the database across devices', function () {
-	cp_fake_store( [ 11, 12 ] ); // کوکی این مرورگر
-	\Tekto_Core\Products\Wishlist::set_sync( 'wishlist', true );
-	T::eq( [ 'wishlist' ], \Tekto_Core\Products\Wishlist::synced() );
-
-	\Tekto_Core\Products\Wishlist::on_login( 'u', new WP_User( 7 ) );
-	T::eq( [ 11, 12 ], get_user_meta( 7, 'tekto_wishlist_wishlist', true ) );
-
-	$GLOBALS['wp_current_user'] = new WP_User( 7 );
-	\Tekto_Core\Products\Wishlist::on_add( 13, 'wishlist' );
-	\Tekto_Core\Products\Wishlist::on_remove( 11, 'wishlist' );
-	T::eq( [ 12, 13 ], get_user_meta( 7, 'tekto_wishlist_wishlist', true ) );
-
-	// دستگاه دیگر: کوکی فقط 11 (حذف‌شده) و 99 (تازه بدون هوک)
-	cp_fake_store( [ 11, 99 ] );
-	\Tekto_Core\Products\Wishlist::reconcile();
-	T::eq( [ 12, 13, 99 ], get_user_meta( 7, 'tekto_wishlist_wishlist', true ), 'new add learned, removed one not re-added' );
-	sort( $GLOBALS['cp_store'] );
-	T::eq( [ 12, 13, 99 ], $GLOBALS['cp_store'], 'cookie now mirrors the account (11 removed, 12/13 added)' );
-
-	\Tekto_Core\Products\Wishlist::set_sync( 'wishlist', false );
-	T::eq( [], \Tekto_Core\Products\Wishlist::synced() );
-	$GLOBALS['wp_current_user'] = new WP_User();
 } );

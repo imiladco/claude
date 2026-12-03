@@ -283,6 +283,8 @@ function wp_reset_test_state(): void {
 	$GLOBALS['wp_comments']  = [];
 	$GLOBALS['wpdb'] = new TK_Test_WPDB();
 	$_GET = [];
+	$_COOKIE = [];
+	$GLOBALS['wp_inline_scripts'] = [];
 	unset( $GLOBALS['wp_pagenum_base'] );
 	if ( class_exists( '\\Tekto_Core\\Integrations\\List_Terms', false ) ) {
 		\Tekto_Core\Integrations\List_Terms::reset();
@@ -312,3 +314,11 @@ function get_post_time( $format = 'U', $gmt = false, $post = null ) { $p = get_p
 function get_user_meta( $u, $k = '', $single = false ) { return $GLOBALS['wp_user_meta'][ (int) $u ][ $k ] ?? ''; }
 function update_user_meta( $u, $k, $v ) { $GLOBALS['wp_user_meta'][ (int) $u ][ $k ] = $v; return true; }
 function wp_doing_cron() { return false; }
+
+/* ---- علاقه‌مندی‌ها ---- */
+if ( ! defined( 'YEAR_IN_SECONDS' ) ) {
+	define( 'YEAR_IN_SECONDS', 31536000 );
+}
+function is_ssl() { return true; }
+function admin_url( $path = '' ) { return 'https://shop.test/wp-admin/' . $path; }
+function wp_add_inline_script( $handle, $js, $pos = 'after' ) { $GLOBALS['wp_inline_scripts'][ $handle ][] = [ $pos, $js ]; return true; }

@@ -81,8 +81,7 @@ note_icon
 errors_text
 section_wish
 wish
-wish_store
-wish_sync
+wish_note
 wish_anchor
 wish_title
 wish_icon_type
@@ -107,8 +106,6 @@ wish_remove_icon_type
 wish_remove_icon
 wish_remove_show
 wish_empty
-wish_login_text
-wish_login_btn
 wish_hide_empty
 section_layout
 layout

@@ -68,7 +68,7 @@ class Cart_Page extends Widget_Base {
 	}
 
 	public function get_script_depends(): array {
-		return [ 'tekto-cart-store', 'tekto-jump', 'tekto-cart-page' ];
+		return [ 'tekto-cart-store', 'tekto-wishlist', 'tekto-jump', 'tekto-cart-page' ];
 	}
 
 	private function icon_control( string $id, string $label, string $design_label, array $condition = [] ): void {
@@ -179,11 +179,10 @@ class Cart_Page extends Widget_Base {
 		$this->end_controls_section();
 
 		/* ---------- علاقه‌مندی‌ها ---------- */
-		$this->start_controls_section( 'section_wish', [ 'label' => esc_html__( 'علاقه‌مندی‌ها (جت‌انجین)', 'tekto-core' ) ] );
+		$this->start_controls_section( 'section_wish', [ 'label' => esc_html__( 'علاقه‌مندی‌ها', 'tekto-core' ) ] );
 		$this->add_control( 'wish', $sw( esc_html__( 'نمایش علاقه‌مندی‌ها', 'tekto-core' ) ) );
 		$w = [ 'wish' => 'yes' ];
-		$this->add_control( 'wish_store', $text( esc_html__( 'نامک Data Store', 'tekto-core' ), 'wishlist', [ 'description' => esc_html__( 'جت‌انجین › Data Stores: نامک (slug) لیست. «نوع فروشگاه» را «کوکی‌ها» بگذارید (مهمان و واردشده هر دو؛ با گزینهٔ زیر برای واردشده‌ها در دیتابیس هم ذخیره می‌شود). «ذخیره‌سازی محلی» فقط در مرورگر است و سرور آن را نمی‌بیند. دکمهٔ افزودن: «دکمهٔ ذخیره داده» جت‌انجین با همین فروشگاه.', 'tekto-core' ), 'condition' => $w ] ) );
-		$this->add_control( 'wish_sync', $sw( esc_html__( 'ذخیره در حساب کاربری (دیتابیس) برای واردشده‌ها', 'tekto-core' ), 'yes', [ 'condition' => $w, 'description' => esc_html__( 'با نوع فروشگاه «کوکی‌ها»: مهمان‌ها در کوکی، کاربران واردشده در دیتابیس هم؛ با ورود، لیست مهمان به حساب منتقل و در همهٔ دستگاه‌های کاربر یکی می‌شود.', 'tekto-core' ) ] ) );
+		$this->add_control( 'wish_note', [ 'type' => Controls_Manager::RAW_HTML, 'raw' => esc_html__( 'علاقه‌مندی‌های خود تکتو: مهمان در مرورگر (کوکی)، کاربر واردشده در حسابش (دیتابیس، همهٔ دستگاه‌ها)؛ با ورود، لیست مهمان به حساب منتقل می‌شود. دکمهٔ افزودن: آیتم «ذخیره» در ویجت شبکه‌های اجتماعی.', 'tekto-core' ), 'content_classes' => 'elementor-descriptor', 'condition' => $w ] );
 		$this->add_control( 'wish_anchor', $text( esc_html__( 'شناسهٔ بخش (برای پرش)', 'tekto-core' ), 'wishlist', [ 'condition' => $w ] ) );
 		$this->add_control( 'wish_title', $text( esc_html__( 'عنوان', 'tekto-core' ), esc_html__( 'علاقه مندی ها', 'tekto-core' ), [ 'condition' => $w ] ) );
 		$this->icon_control( 'wish_icon', esc_html__( 'آیکون عنوان', 'tekto-core' ), esc_html__( 'نشان (طرح)', 'tekto-core' ), $w );
@@ -224,8 +223,6 @@ class Cart_Page extends Widget_Base {
 			'condition'            => [ 'wish' => 'yes' ],
 		] );
 		$this->add_control( 'wish_empty', $text( esc_html__( 'متن لیست خالی', 'tekto-core' ), esc_html__( 'هنوز محصولی به علاقه‌مندی‌ها اضافه نکرده‌اید.', 'tekto-core' ), [ 'condition' => $w ] ) );
-		$this->add_control( 'wish_login_text', $text( esc_html__( 'پیام مهمان (فروشگاه «متای کاربر»)', 'tekto-core' ), esc_html__( 'برای دیدن و ذخیرهٔ علاقه‌مندی‌ها وارد حساب کاربری خود شوید.', 'tekto-core' ), [ 'condition' => $w, 'description' => esc_html__( 'لیست «متای کاربر» در دیتابیس و در حساب هر کاربر است؛ مهمان این پیام را می‌بیند.', 'tekto-core' ) ] ) );
-		$this->add_control( 'wish_login_btn', $text( esc_html__( 'متن دکمهٔ ورود', 'tekto-core' ), esc_html__( 'ورود / ثبت‌نام', 'tekto-core' ), [ 'condition' => $w ] ) );
 		$this->add_control( 'wish_hide_empty', $sw( esc_html__( 'پنهان شدن بخش وقتی لیست خالی است', 'tekto-core' ), '', [ 'condition' => $w ] ) );
 		$this->end_controls_section();
 
@@ -632,22 +629,8 @@ class Cart_Page extends Widget_Base {
 		$wish  = null;
 		$sorts = [];
 		if ( 'yes' === ( $s['wish'] ?? 'yes' ) ) {
-			$store = sanitize_key( (string) ( $s['wish_store'] ?? 'wishlist' ) ) ?: 'wishlist';
-			if ( ! $edit ) {
-				Wishlist::set_sync( $store, 'yes' === ( $s['wish_sync'] ?? 'yes' ) );
-			}
-			if ( $edit ) {
-				$state_msg = [
-					'inactive' => __( 'علاقه‌مندی‌ها: ماژول Data Stores جت‌انجین فعال نیست (جت‌انجین › ماژول‌ها).', 'tekto-core' ),
-					/* translators: %s store slug */
-					'missing'  => sprintf( __( 'علاقه‌مندی‌ها: Data Store با نامک «%s» پیدا نشد؛ نامک را دقیقاً مثل جت‌انجین بنویسید.', 'tekto-core' ), $store ),
-					'local'    => __( 'علاقه‌مندی‌ها: نوع این Data Store «ذخیره‌سازی محلی» است که فقط در مرورگر می‌ماند و سرور آن را نمی‌بیند؛ در جت‌انجین › Data Stores نوع را «متای کاربر» (در دیتابیس، برای کاربران واردشده) یا «کوکی‌ها» بگذارید.', 'tekto-core' ),
-				][ Wishlist::status( $store ) ] ?? '';
-				if ( '' !== $state_msg ) {
-					$this->editor_notice( $state_msg );
-				}
-			}
-			$cards = $edit ? Wishlist::sample() : Wishlist::cards( Wishlist::ids( $store ) );
+			$cards = $edit ? Wishlist::sample() : Wishlist::cards( Wishlist::ids() );
+			Wishlist::enqueue();
 			foreach ( (array) ( $s['wish_sorts'] ?? [ 'sale', 'newest', 'cheap' ] ) as $k ) {
 				if ( in_array( $k, [ 'added', 'sale', 'newest', 'cheap', 'expensive' ], true ) ) {
 					$sorts[ $k ] = $t( 'wish_sort_' . $k, $k );
@@ -657,20 +640,9 @@ class Cart_Page extends Widget_Base {
 			if ( $sorts && ! isset( $sorts[ $sort ] ) ) {
 				$sort = (string) array_key_first( $sorts );
 			}
-			$login = null;
-			if ( ! $edit && ! is_user_logged_in() && 'user' === Wishlist::status( $store ) ) {
-				$back  = function_exists( 'wc_get_page_permalink' ) ? (string) wc_get_page_permalink( 'myaccount' ) : '';
-				$here  = (string) ( get_permalink( get_queried_object_id() ) ?: home_url( '/' ) );
-				$login = [
-					'text' => $t( 'wish_login_text', __( 'برای دیدن و ذخیرهٔ علاقه‌مندی‌ها وارد حساب کاربری خود شوید.', 'tekto-core' ) ),
-					'btn'  => trim( (string) ( $s['wish_login_btn'] ?? '' ) ),
-					'href' => '' !== $back ? add_query_arg( 'redirect_to', rawurlencode( $here ), $back ) : wp_login_url( $here ),
-				];
-			}
-			if ( $cards || $login || 'yes' !== ( $s['wish_hide_empty'] ?? '' ) ) {
+			if ( $cards || 'yes' !== ( $s['wish_hide_empty'] ?? '' ) ) {
 				$wish = [
 					'cards'       => self::sort_cards( $cards, $sorts ? $sort : 'added' ),
-					'store'       => $store,
 					'anchor'      => sanitize_html_class( (string) ( $s['wish_anchor'] ?? 'wishlist' ) ),
 					'title'       => $t( 'wish_title', __( 'علاقه مندی ها', 'tekto-core' ) ),
 					'count'       => trim( (string) ( $s['wish_count'] ?? '' ) ),
@@ -678,7 +650,6 @@ class Cart_Page extends Widget_Base {
 					'sort'        => $sort,
 					'sheet_title' => $t( 'wish_sheet', __( 'مرتب سازی بر اساس', 'tekto-core' ) ),
 					'empty'       => $t( 'wish_empty', __( 'هنوز محصولی به علاقه‌مندی‌ها اضافه نکرده‌اید.', 'tekto-core' ) ),
-					'login'       => $login,
 					'parts'       => [ 'cat' => 'yes' === ( $s['wish_cat'] ?? 'yes' ), 'badge' => 'yes' === ( $s['wish_badge'] ?? 'yes' ), 'old' => 'yes' === ( $s['wish_old'] ?? 'yes' ) ],
 				];
 			}
@@ -771,9 +742,6 @@ class Cart_Page extends Widget_Base {
 				'bottom' => max( 0, (int) ( $s['sticky_bottom'] ?? 24 ) ),
 			] : null,
 			'parts'    => $o['parts'],
-			'wishRest' => esc_url_raw( rest_url( Wishlist::NAMESPACE . '/wishlist/remove' ) ),
-			'wishNonce' => wp_create_nonce( 'tekto_wishlist' ),
-			'restNonce' => wp_create_nonce( 'wp_rest' ),
 			'wishError' => __( 'حذف از علاقه‌مندی‌ها انجام نشد؛ دوباره تلاش کنید.', 'tekto-core' ),
 		] + Cart_Lines::endpoints();
 

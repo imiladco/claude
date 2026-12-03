@@ -14,6 +14,9 @@ show_sep
 new_tab
 nofollow
 original_colors
+save_heading
+saved_text
+unsaved_text
 aria_label
 section_style_layout
 direction
@@ -31,6 +34,10 @@ frame_edge_color
 icon_color_hover
 frame_bg_hover
 frame_edge_color_hover
+active_note
+icon_color_active
+frame_bg_active
+frame_edge_color_active
 hover_animation
 transition
 section_style_frame

@@ -256,6 +256,41 @@
 	white-space: nowrap;
 }
 
+/* ---------- دکمهٔ ذخیره ----------
+ * aria-pressed یکی از دو آیکون/نام را نشان می‌دهد؛ رنگ حالت ذخیره‌شده از
+ * --tk-social-on (کنترل استایل یا رنگ اختصاصی آیتم)، وگرنه همان رنگ عادی.
+ */
+
+.tk-social .tk-social__save[aria-pressed="true"] {
+	border-color: var(--tk-social-edge-on, var(--tk-social-edge, transparent));
+	background: var(--tk-social-bg-on, var(--tk-social-bg, transparent));
+	color: var(--tk-social-on, var(--tk-social-color));
+}
+
+.tk-social .tk-social__save[aria-pressed="true"]:hover,
+.tk-social .tk-social__save[aria-pressed="true"]:focus-visible {
+	border-color: var(--tk-social-edge-on, var(--tk-social-edge-hover, var(--tk-social-edge, transparent)));
+	background: var(--tk-social-bg-on, var(--tk-social-bg-hover, var(--tk-social-bg, transparent)));
+	color: var(--tk-social-on, var(--tk-social-hover, var(--tk-social-color)));
+}
+
+.tk-social .tk-social__save[aria-pressed="true"] .tk-social__icon--off,
+.tk-social .tk-social__save:not([aria-pressed="true"]) .tk-social__icon--on,
+.tk-social .tk-social__save[aria-pressed="true"] .tk-social__label--off,
+.tk-social .tk-social__save:not([aria-pressed="true"]) .tk-social__label--on {
+	display: none;
+}
+
+.tk-social .tk-social__save.is-pop .tk-social__icon--on {
+	animation: tk-social-pop .4s cubic-bezier(.3, 1.6, .5, 1);
+}
+
+@keyframes tk-social-pop {
+	0% { transform: scale(.6); }
+	60% { transform: scale(1.2); }
+	100% { transform: scale(1); }
+}
+
 /* ---------- انیمیشن هاور ---------- */
 
 .tk-social-anim-lift .tk-social__link:hover,
@@ -297,7 +332,8 @@
 
 @media (prefers-reduced-motion: reduce) {
 	.tk-social .tk-social__link,
-	.tk-social .tk-social__link::after {
+	.tk-social .tk-social__link::after,
+	.tk-social .tk-social__save .tk-social__icon {
 		transition-duration: 1ms !important;
 		animation: none !important;
 	}

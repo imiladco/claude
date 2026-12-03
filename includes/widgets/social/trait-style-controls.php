@@ -144,12 +144,21 @@ trait Style_Controls {
 		$vars = [
 			'normal' => [ esc_html__( 'عادی', 'tekto-core' ), '--tk-social-color', '--tk-social-bg', '--tk-social-edge' ],
 			'hover'  => [ esc_html__( 'هاور', 'tekto-core' ), '--tk-social-hover', '--tk-social-bg-hover', '--tk-social-edge-hover' ],
+			'active' => [ esc_html__( 'ذخیره‌شده', 'tekto-core' ), '--tk-social-on', '--tk-social-bg-on', '--tk-social-edge-on' ],
 		];
 
 		foreach ( $vars as $state => [ $label, $color, $bg, $edge ] ) {
 			$suffix = 'normal' === $state ? '' : '_' . $state;
 
 			$this->start_controls_tab( 'icon_tab_' . $state, [ 'label' => $label ] );
+
+			if ( 'active' === $state ) {
+				$this->add_control( 'active_note', [
+					'type'            => Controls_Manager::RAW_HTML,
+					'raw'             => esc_html__( 'دکمهٔ «ذخیره» وقتی محصول در علاقه‌مندی‌هاست.', 'tekto-core' ),
+					'content_classes' => 'elementor-descriptor',
+				] );
+			}
 
 			$this->add_control( 'icon_color' . $suffix, [
 				'label'     => esc_html__( 'رنگ آیکون', 'tekto-core' ),

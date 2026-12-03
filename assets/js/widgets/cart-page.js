@@ -163,13 +163,25 @@
 		on();
 	};
 
-	/* ---------- علاقه‌مندی‌ها (Data Store جت‌انجین) ---------- */
+	/* ---------- علاقه‌مندی‌ها (window.tektoWishlist) ---------- */
 
 	Page.prototype.bindWish = function () {
 		var self = this;
 		var wish = this.wish;
 		var sheet = wish.querySelector( '.tk-cart__sort-sheet' );
 		this.wishCfg = json( wish.getAttribute( 'data-wish' ), {} );
+
+		// برداشته‌شده از جای دیگر (دکمهٔ ذخیره، تب دیگر): کارتش هم برود
+		if ( window.tektoWishlist && ! this.cfg.editor ) {
+			window.tektoWishlist.on( function () {
+				Array.prototype.forEach.call( wish.querySelectorAll( '.tk-cart__card:not(.is-leaving)' ), function ( card ) {
+					var id = Number( card.getAttribute( 'data-id' ) );
+					if ( id && ! window.tektoWishlist.has( id ) ) {
+						self.dropCard( card );
+					}
+				} );
+			} );
+		}
 
 		wish.addEventListener( 'click', function ( e ) {
 			var t = e.target;
@@ -191,7 +203,7 @@
 			}
 			var rm = t.closest( '.tk-cart__card-remove' );
 			if ( rm ) {
-				self.removeWish( rm.closest( '.tk-cart__card' ), rm );
+				self.removeWish( rm.closest( '.tk-cart__card' ) );
 			}
 		} );
 		wish.addEventListener( 'keydown', function ( e ) {
@@ -295,46 +307,42 @@
 		}
 	};
 
-	Page.prototype.removeWish = function ( card, btn ) {
-		var self = this;
+	Page.prototype.dropCard = function ( card ) {
 		if ( ! card || card.classList.contains( 'is-leaving' ) ) {
 			return;
 		}
-		var gone = function () {
-			card.classList.add( 'is-leaving' );
-			self.paintWishCount();
-			setTimeout( function () {
-				if ( card.parentNode ) {
-					card.parentNode.removeChild( card );
-				}
-			}, 300 );
-		};
-		if ( this.cfg.editor ) {
-			gone();
+		card.classList.add( 'is-leaving' );
+		this.paintWishCount();
+		card.tektoLeave = setTimeout( function () {
+			if ( card.parentNode && card.classList.contains( 'is-leaving' ) ) {
+				card.parentNode.removeChild( card );
+			}
+		}, 300 );
+	};
+
+	Page.prototype.removeWish = function ( card ) {
+		var self = this;
+		var store = window.tektoWishlist;
+		if ( ! card || card.classList.contains( 'is-leaving' ) ) {
 			return;
 		}
-		btn.classList.add( 'is-busy' );
-		window.fetch( this.cfg.wishRest, {
-			method: 'POST',
-			credentials: 'same-origin',
-			// X-WP-Nonce: کاربر واردشده در REST هم شناخته شود (حذف از دیتابیس حسابش)
-			headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'X-WP-Nonce': this.cfg.restNonce || '' },
-			body: JSON.stringify( { store: this.wishCfg.store, id: Number( card.getAttribute( 'data-id' ) ), nonce: this.cfg.wishNonce } ),
-		} ).then( function ( res ) {
-			return res.json().catch( function () {
-				return {};
-			} ).then( function ( data ) {
-				if ( ! res.ok ) {
-					throw new Error( data.message || '' );
-				}
-				return data;
-			} );
-		} ).then( function () {
-			gone();
-			document.dispatchEvent( new CustomEvent( 'tekto:wishlist', { detail: { removed: Number( card.getAttribute( 'data-id' ) ) } } ) );
-		}, function ( err ) {
-			btn.classList.remove( 'is-busy' );
-			self.flashError( ( err && err.message ) || self.cfg.wishError );
+		var id = Number( card.getAttribute( 'data-id' ) );
+		if ( this.cfg.editor || ! store || ! id ) {
+			this.dropCard( card );
+			return;
+		}
+		// خوش‌بینانه: کارت همین حالا می‌رود؛ اگر ذخیره نشد برمی‌گردد
+		var next = card.nextSibling;
+		var parent = card.parentNode;
+		this.dropCard( card );
+		store.set( id, false ).catch( function ( err ) {
+			clearTimeout( card.tektoLeave );
+			card.classList.remove( 'is-leaving' );
+			if ( ! card.parentNode && parent ) {
+				parent.insertBefore( card, next && next.parentNode === parent ? next : null );
+			}
+			self.paintWishCount();
+			self.flashError( ( err && err.status && err.message ) || self.cfg.wishError );
 		} );
 	};
 

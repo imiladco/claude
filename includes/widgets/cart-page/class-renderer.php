@@ -154,14 +154,14 @@ final class Renderer {
 	}
 
 	/**
-	 * «علاقه‌مندی‌ها» (Data Store جت‌انجین):
+	 * «علاقه‌مندی‌ها» (Products\Wishlist):
 	 *   section.tk-cart__wish#wishlist[data-wish]
 	 *     div.tk-cart__wish-head > h2 + span.count | div.tk-cart__sorts[role=tablist] | button.tk-cart__sort-btn (موبایل)
 	 *     div.tk-cart__wish-track > article.tk-cart__card[data-id][data-price][data-date][data-sale] ×n
 	 *     p.tk-cart__wish-empty
 	 *     div.tk-cart__sort-sheet (موبایل)
 	 *
-	 * @param array $w [ cards, anchor, title, count, sorts{key=>label}, sort, sheet_title, empty, store, parts ]
+	 * @param array $w [ cards, anchor, title, count, sorts{key=>label}, sort, sheet_title, empty, parts ]
 	 */
 	public function wishlist( array $w ): string {
 		$cards = (array) $w['cards'];
@@ -173,7 +173,7 @@ final class Renderer {
 		};
 		$sort  = isset( $w['sorts'][ $w['sort'] ] ) ? $w['sort'] : (string) array_key_first( (array) $w['sorts'] );
 
-		$html = '<section class="tk-cart__wish' . ( $cards ? '' : ' is-empty' ) . '"' . ( '' !== $id ? ' id="' . esc_attr( $id ) . '"' : '' ) . ' data-wish="' . esc_attr( (string) wp_json_encode( [ 'store' => $w['store'], 'sort' => $sort ] ) ) . '" aria-labelledby="' . esc_attr( $uid ) . '-t">'
+		$html = '<section class="tk-cart__wish' . ( $cards ? '' : ' is-empty' ) . '"' . ( '' !== $id ? ' id="' . esc_attr( $id ) . '"' : '' ) . ' data-wish="' . esc_attr( (string) wp_json_encode( [ 'sort' => $sort ] ) ) . '" aria-labelledby="' . esc_attr( $uid ) . '-t">'
 			. '<div class="tk-cart__wish-head">'
 			. '<div class="tk-cart__wish-heading"><' . $this->tag() . ' class="tk-cart__wish-title" id="' . esc_attr( $uid ) . '-t"><span class="tk-cart__wish-icon" aria-hidden="true">' . $this->i( 'wish' ) . '</span><span>' . esc_html( (string) $w['title'] ) . '</span></' . $this->tag() . '>'
 			. ( '' !== (string) $w['count'] ? '<span class="tk-cart__wish-count" data-format="' . esc_attr( (string) $w['count'] ) . '">' . esc_html( str_replace( '{n}', $this->n( count( $cards ) ), (string) $w['count'] ) ) . '</span>' : '' )
@@ -208,10 +208,7 @@ final class Renderer {
 				. '</div></div></article>';
 		}
 		$html .= '</div>'
-			. ( ! empty( $w['login'] )
-				? '<div class="tk-cart__wish-login"><p class="tk-cart__wish-empty">' . esc_html( (string) $w['login']['text'] ) . '</p>'
-					. ( '' !== (string) $w['login']['btn'] ? '<a class="tk-cart__empty-btn tk-cart__wish-login-btn" href="' . esc_url( (string) $w['login']['href'] ) . '">' . esc_html( (string) $w['login']['btn'] ) . '</a>' : '' ) . '</div>'
-				: '<p class="tk-cart__wish-empty"' . ( $cards ? ' hidden' : '' ) . '>' . esc_html( (string) $w['empty'] ) . '</p>' );
+			. '<p class="tk-cart__wish-empty"' . ( $cards ? ' hidden' : '' ) . '>' . esc_html( (string) $w['empty'] ) . '</p>';
 
 		if ( count( (array) $w['sorts'] ) > 1 ) {
 			$html .= '<div class="tk-cart__sort-sheet" role="dialog" aria-modal="true" aria-labelledby="' . esc_attr( $uid ) . '-s" hidden>'

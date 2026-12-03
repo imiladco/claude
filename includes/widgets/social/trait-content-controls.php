@@ -38,7 +38,7 @@ trait Content_Controls {
 
 		$this->add_control( 'mode_note_share', [
 			'type'            => Controls_Manager::RAW_HTML,
-			'raw'             => esc_html__( 'هر دکمه صفحهٔ فعلی (یا محصول کارت لیستینگ) را در آن شبکه به اشتراک می‌گذارد. «کپی لینک» و «اشتراک‌گذاری» (منوی اشتراک گوشی) هم هست.', 'tekto-core' ),
+			'raw'             => esc_html__( 'هر دکمه صفحهٔ فعلی (یا محصول کارت لیستینگ) را در آن شبکه به اشتراک می‌گذارد. «کپی لینک»، «اشتراک‌گذاری» (منوی اشتراک گوشی) و «ذخیره» (علاقه‌مندی‌ها) هم هست.', 'tekto-core' ),
 			'content_classes' => 'elementor-descriptor',
 			'condition'       => [ 'mode' => 'share' ],
 		] );
@@ -154,6 +154,25 @@ trait Content_Controls {
 			'description' => esc_html__( 'برای لوگوهای چندرنگی که جای آیکون شبکه آپلود کرده‌اید.', 'tekto-core' ),
 		] );
 
+		$this->add_control( 'save_heading', [
+			'label'     => esc_html__( 'دکمهٔ ذخیره', 'tekto-core' ),
+			'type'      => Controls_Manager::HEADING,
+			'separator' => 'before',
+		] );
+
+		$this->add_control( 'saved_text', [
+			'label'       => esc_html__( 'پیام پس از ذخیره', 'tekto-core' ),
+			'type'        => Controls_Manager::TEXT,
+			'placeholder' => esc_html__( 'به علاقه‌مندی‌ها اضافه شد', 'tekto-core' ),
+			'description' => esc_html__( 'در راهنمای هاور و برای صفحه‌خوان‌ها؛ فقط وقتی آیتم «ذخیره» دارید.', 'tekto-core' ),
+		] );
+
+		$this->add_control( 'unsaved_text', [
+			'label'       => esc_html__( 'پیام پس از برداشتن', 'tekto-core' ),
+			'type'        => Controls_Manager::TEXT,
+			'placeholder' => esc_html__( 'از علاقه‌مندی‌ها برداشته شد', 'tekto-core' ),
+		] );
+
 		$this->add_control( 'aria_label', [
 			'label'       => esc_html__( 'برچسب دسترس‌پذیری', 'tekto-core' ),
 			'type'        => Controls_Manager::TEXT,
@@ -186,7 +205,7 @@ trait Content_Controls {
 				'label_block' => true,
 				'placeholder' => 'tekto',
 				'description' => esc_html__( 'اینستاگرام/تلگرام/…: نام کاربری بدون @. واتساپ و تلفن: شماره (۰۹۱۲… هم درست است). ایمیل: نشانی ایمیل. نقشه و وب‌سایت: لینک.', 'tekto-core' ),
-				'condition'   => [ 'network!' => 'custom' ],
+				'condition'   => [ 'network!' => [ 'custom', 'save' ] ],
 			] );
 
 			$r->add_control( 'message', [
@@ -222,6 +241,28 @@ trait Content_Controls {
 			'description' => esc_html__( 'خالی = آیکون طرح تکتو. برای ایتا، بله، روبیکا و آپارات می‌توانید لوگوی رسمی را آپلود کنید.', 'tekto-core' ),
 		] );
 
+		$r->add_control( 'save_note', [
+			'type'            => Controls_Manager::RAW_HTML,
+			'raw'             => esc_html__( 'محصول صفحه (یا کارت لیستینگ) را در علاقه‌مندی‌ها ذخیره می‌کند؛ مهمان در مرورگر، کاربر واردشده در حسابش. همان لیست در بخش علاقه‌مندی‌های صفحهٔ سبد خرید نمایش داده می‌شود. بیرون از صفحهٔ محصول نمایش داده نمی‌شود.', 'tekto-core' ),
+			'content_classes' => 'elementor-descriptor',
+			'condition'       => [ 'network' => 'save' ],
+		] );
+
+		$r->add_control( 'label_saved', [
+			'label'       => esc_html__( 'نام پس از ذخیره', 'tekto-core' ),
+			'type'        => Controls_Manager::TEXT,
+			'placeholder' => esc_html__( 'ذخیره شده', 'tekto-core' ),
+			'condition'   => [ 'network' => 'save' ],
+		] );
+
+		$r->add_control( 'icon_saved', [
+			'label'       => esc_html__( 'آیکون پس از ذخیره', 'tekto-core' ),
+			'type'        => Controls_Manager::ICONS,
+			'skin'        => 'inline',
+			'description' => esc_html__( 'خالی = نشانک توپر.', 'tekto-core' ),
+			'condition'   => [ 'network' => 'save' ],
+		] );
+
 		$r->add_control( 'item_colors', [
 			'label'     => esc_html__( 'رنگ اختصاصی این آیتم', 'tekto-core' ),
 			'type'      => Controls_Manager::HEADING,
@@ -229,18 +270,20 @@ trait Content_Controls {
 		] );
 
 		$colors = [
-			'item_color'       => [ esc_html__( 'آیکون', 'tekto-core' ), '--tk-social-color' ],
-			'item_color_hover' => [ esc_html__( 'آیکون (هاور)', 'tekto-core' ), '--tk-social-hover' ],
-			'item_bg'          => [ esc_html__( 'پس‌زمینه', 'tekto-core' ), '--tk-social-bg' ],
-			'item_bg_hover'    => [ esc_html__( 'پس‌زمینه (هاور)', 'tekto-core' ), '--tk-social-bg-hover' ],
+			'item_color'       => [ esc_html__( 'آیکون', 'tekto-core' ), '--tk-social-color', null ],
+			'item_color_hover' => [ esc_html__( 'آیکون (هاور)', 'tekto-core' ), '--tk-social-hover', null ],
+			'item_bg'          => [ esc_html__( 'پس‌زمینه', 'tekto-core' ), '--tk-social-bg', null ],
+			'item_bg_hover'    => [ esc_html__( 'پس‌زمینه (هاور)', 'tekto-core' ), '--tk-social-bg-hover', null ],
+			'item_color_on'    => [ esc_html__( 'آیکون (ذخیره‌شده)', 'tekto-core' ), '--tk-social-on', [ 'network' => 'save' ] ],
+			'item_bg_on'       => [ esc_html__( 'پس‌زمینه (ذخیره‌شده)', 'tekto-core' ), '--tk-social-bg-on', [ 'network' => 'save' ] ],
 		];
 
-		foreach ( $colors as $key => [ $label, $var ] ) {
+		foreach ( $colors as $key => [ $label, $var, $cond ] ) {
 			$r->add_control( $key, [
 				'label'     => $label,
 				'type'      => Controls_Manager::COLOR,
 				'selectors' => [ '{{WRAPPER}} {{CURRENT_ITEM}} .tk-social__link' => $var . ': {{VALUE}};' ],
-			] );
+			] + ( $cond ? [ 'condition' => $cond ] : [] ) );
 		}
 
 		return $r->get_controls();

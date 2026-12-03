@@ -2,6 +2,7 @@
 namespace Tekto_Core\Widgets\Social;
 
 use Tekto_Core\Integrations\Jet_Engine;
+use Tekto_Core\Products\Wishlist;
 use Tekto_Core\Widgets\Widget_Base;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -49,8 +50,13 @@ class Social extends Widget_Base {
 
 	protected function render(): void {
 		try {
-			$c    = Config::from_settings( $this->get_settings_for_display() );
-			$html = Renderer::render( $c, Config::MODE_SHARE === $c->mode ? $this->share_target( $c ) : [ 'url' => '', 'title' => '' ] );
+			$c      = Config::from_settings( $this->get_settings_for_display() );
+			$target = Config::MODE_SHARE === $c->mode ? $this->share_target( $c ) : [ 'url' => '', 'title' => '' ];
+			if ( $c->has_save() ) {
+				$target += $this->save_target();
+				Wishlist::enqueue();
+			}
+			$html = Renderer::render( $c, $target );
 
 			if ( '' === $html && $this->is_edit_mode() ) {
 				$this->editor_notice( __( 'هیچ شبکه‌ای لینک ندارد؛ شناسه یا لینک هر شبکه را در تب محتوا وارد کنید.', 'tekto-core' ) );
@@ -63,6 +69,26 @@ class Social extends Widget_Base {
 			}
 			$this->editor_notice( __( 'خطا در نمایش شبکه‌های اجتماعی؛ جزئیات در debug.log.', 'tekto-core' ) );
 		}
+	}
+
+	/** محصولِ دکمهٔ «ذخیره»: محصول کارت لیستینگ، وگرنه محصول همین صفحه */
+	private function save_target(): array {
+		$id     = 0;
+		$object = Jet_Engine::current_object();
+		if ( $object instanceof \WP_Post && 'product' === $object->post_type ) {
+			$id = (int) $object->ID;
+		} elseif ( in_the_loop() && 'product' === get_post_type() ) {
+			$id = (int) get_the_ID();
+		} elseif ( is_singular( 'product' ) ) {
+			$id = (int) get_queried_object_id();
+		}
+		$preview = $this->is_edit_mode();
+
+		return [
+			'product' => $id,
+			'saved'   => $id > 0 && ! $preview && Wishlist::has( $id ),
+			'preview' => $preview,
+		];
 	}
 
 	/** نشانی و عنوانِ چیزی که به اشتراک گذاشته می‌شود */

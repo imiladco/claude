@@ -52,6 +52,22 @@ final class Config {
 	/** @var string */
 	public $copied_text = '';
 
+	/** @var string اعلان صفحه‌خوان پس از ذخیره / برداشتن */
+	public $saved_text = '';
+
+	/** @var string */
+	public $unsaved_text = '';
+
+	public function has_save(): bool {
+		foreach ( $this->items as $item ) {
+			if ( Networks::SAVE === $item['network'] ) {
+				return true;
+			}
+		}
+
+		return false;
+	}
+
 	public static function from_settings( array $s ): self {
 		$c = new self();
 
@@ -76,6 +92,8 @@ final class Config {
 				'label'   => trim( (string) ( $row['label'] ?? '' ) ),
 				'icon'    => is_array( $row['icon'] ?? null ) ? $row['icon'] : [],
 				'url'     => trim( (string) ( $link['url'] ?? '' ) ),
+				'label_saved' => trim( (string) ( $row['label_saved'] ?? '' ) ),
+				'icon_saved'  => is_array( $row['icon_saved'] ?? null ) ? $row['icon_saved'] : [],
 			];
 		}
 
@@ -93,6 +111,14 @@ final class Config {
 		}
 		if ( '' === $c->copied_text ) {
 			$c->copied_text = __( 'لینک کپی شد', 'tekto-core' );
+		}
+		$c->saved_text   = trim( (string) ( $s['saved_text'] ?? '' ) );
+		$c->unsaved_text = trim( (string) ( $s['unsaved_text'] ?? '' ) );
+		if ( '' === $c->saved_text ) {
+			$c->saved_text = __( 'به علاقه‌مندی‌ها اضافه شد', 'tekto-core' );
+		}
+		if ( '' === $c->unsaved_text ) {
+			$c->unsaved_text = __( 'از علاقه‌مندی‌ها برداشته شد', 'tekto-core' );
 		}
 
 		return $c;

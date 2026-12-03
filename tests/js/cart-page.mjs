@@ -9,6 +9,7 @@ const { JSDOM, VirtualConsole } = require( 'jsdom' );
 const root = new URL( '../../', import.meta.url ).pathname;
 const storeJs = readFileSync( root + 'assets/js/cart-store.js', 'utf8' );
 const pageJs = readFileSync( root + 'assets/js/widgets/cart-page.js', 'utf8' );
+const wishJs = readFileSync( root + 'assets/js/wishlist.js', 'utf8' );
 
 // مارکاپ ویرایشگر (دو کالای نمونه) ولی در حالت سایت
 const markup = execFileSync( 'php', [ '-r', `
@@ -17,11 +18,16 @@ const markup = execFileSync( 'php', [ '-r', `
 	wp_reset_test_state(); echo cp_render( [], true );
 ` ], { encoding: 'utf8' } ).replace( /&quot;editor&quot;:true/, '&quot;editor&quot;:false' )
 	.replace( /&quot;key&quot;:&quot;s1&quot;,&quot;id&quot;:0/, '&quot;key&quot;:&quot;s1&quot;,&quot;id&quot;:11' )
-	.replace( /&quot;key&quot;:&quot;s2&quot;,&quot;id&quot;:0/, '&quot;key&quot;:&quot;s2&quot;,&quot;id&quot;:12' );
+	.replace( /&quot;key&quot;:&quot;s2&quot;,&quot;id&quot;:0/, '&quot;key&quot;:&quot;s2&quot;,&quot;id&quot;:12' )
+	.replace( /(<article class="tk-cart__card[^"]*" data-id=")0"/g, ( () => {
+		let i = 20;
+		return ( m, a ) => a + ( ++i ) + '"';
+	} )() );
 
 function api( w ) {
 	const cart = { items: [ { key: 's1', id: 11, quantity: 1 }, { key: 's2', id: 12, quantity: 1 } ] };
 	const calls = [];
+	const wish = { ids: [ 23, 22, 21 ], fail: false };
 	let n = 0;
 	const out = () => ( {
 		items: cart.items.map( ( i ) => ( { key: i.key, id: i.id, quantity: i.quantity, quantity_limits: { minimum: 1, maximum: 5, multiple_of: 1 }, prices: { price: '2224000', regular_price: '2458000', currency_minor_unit: 0 } } ) ),
@@ -33,8 +39,13 @@ function api( w ) {
 		const path = url.replace( /^.*store\/v1\//, '' );
 		const body = init.body ? JSON.parse( init.body ) : null;
 		calls.push( { path, body } );
-		if ( url.includes( 'wishlist/remove' ) ) {
-			return { ok: true, status: 200, headers: { get: () => null }, json: async () => ( { ok: true, ids: [] } ) };
+		if ( url.includes( 'tekto/v1/wishlist' ) ) {
+			calls.at( -1 ).nonce = init.headers[ 'X-WP-Nonce' ];
+			if ( wish.fail ) {
+				return { ok: false, status: 500, headers: { get: () => null }, json: async () => ( { message: 'خطای سرور' } ) };
+			}
+			wish.ids = wish.ids.filter( ( id ) => id !== body.id ).concat( body.op === 'add' ? [ body.id ] : [] );
+			return { ok: true, status: 200, headers: { get: () => null }, json: async () => ( { user: true, ids: wish.ids } ) };
 		}
 		if ( path === 'cart/update-item' ) {
 			cart.items.find( ( i ) => i.key === body.key ).quantity = body.quantity;
@@ -45,13 +56,15 @@ function api( w ) {
 		}
 		return { ok: true, status: 200, headers: { get: () => null }, json: async () => out() };
 	};
-	return { cart, calls };
+	return { cart, calls, wish };
 }
 
 function setup() {
 	const dom = new JSDOM( `<html dir="rtl"><body>${ markup }</body></html>`, { runScripts: 'outside-only', pretendToBeVisual: true, url: 'https://shop.test/cart/', virtualConsole: new VirtualConsole() } );
 	const w = dom.window;
 	const server = api( w );
+	w.tektoWishlistConfig = { user: true, ids: [ 23, 22, 21 ], rest: 'https://shop.test/wp-json/tekto/v1/wishlist', nonce: 'n1' };
+	w.eval( wishJs );
 	w.eval( storeJs );
 	w.eval( pageJs );
 	w.tektoCartPage.init();
@@ -126,13 +139,32 @@ const tests = {
 		t.q( '.tk-cart__sort-opt[data-sort="cheap"]' ).click();
 		assert.equal( t.q( '.tk-cart__sort-sheet' ).hidden, true, 'sheet closes after choosing' );
 		assert.ok( t.q( '.tk-cart__sort[data-sort="cheap"]' ).classList.contains( 'is-active' ), 'tabs follow the sheet' );
+		const removed = Number( t.qa( '.tk-cart__card' )[ 0 ].getAttribute( 'data-id' ) );
 		t.qa( '.tk-cart__card-remove' )[ 0 ].click();
-		await tick( 20 );
-		assert.deepEqual( t.server.calls.map( ( c ) => c.body ), [ { store: 'wishlist', id: 0, nonce: 'nonce-tekto_wishlist' } ], 'only the wishlist endpoint, cart untouched' );
+		assert.equal( t.w.tektoWishlist.has( removed ), false );
 		assert.equal( t.q( '.tk-cart__wish-count' ).textContent, '۲ کالا' );
 		assert.equal( t.q( '.tk-cart__corner-badge' ).textContent, '۲' );
 		await tick( 350 );
 		assert.equal( t.qa( '.tk-cart__card' ).length, 2 );
+		assert.deepEqual( JSON.parse( JSON.stringify( t.server.calls.map( ( c ) => [ c.body, c.nonce ] ) ) ), [ [ { id: removed, op: 'remove' }, 'n1' ] ], 'only the wishlist endpoint (with the REST nonce), cart untouched' );
+	},
+
+	async 'wishlist: removed elsewhere (save button, other tab) → card leaves; failed remove → card comes back with an error'() {
+		const t = setup();
+		t.w.tektoWishlist.set( 22, false );
+		assert.ok( t.q( '.tk-cart__card[data-id="22"]' ).classList.contains( 'is-leaving' ) );
+		assert.equal( t.q( '.tk-cart__wish-count' ).textContent, '۲ کالا' );
+		await tick( 350 );
+		assert.equal( t.q( '.tk-cart__card[data-id="22"]' ), null );
+
+		t.server.wish.fail = true;
+		t.q( '.tk-cart__card[data-id="21"] .tk-cart__card-remove' ).click();
+		assert.equal( t.q( '.tk-cart__wish-count' ).textContent, '۱ کالا', 'optimistic' );
+		await tick( 400 );
+		const back = t.q( '.tk-cart__card[data-id="21"]' );
+		assert.ok( back && ! back.classList.contains( 'is-leaving' ), 'card restored' );
+		assert.equal( t.q( '.tk-cart__wish-count' ).textContent, '۲ کالا' );
+		assert.equal( t.w.tektoWishlist.has( 21 ), true );
 	},
 
 	async 'typing a quantity: clamp to stock, 0 removes'() {

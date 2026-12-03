@@ -117,3 +117,35 @@ test( 'social: every network has an icon and brand colour; share options only sh
 		T::contains( '.tk-social-color-' . $mode . ')', $css );
 	}
 } );
+
+test( 'social save: toggle button for the page product, pressed state from the wishlist, store enqueued', function () {
+	$GLOBALS['wp_is']['is_singular'] = true;
+	$GLOBALS['wp_queried']           = new WP_Post( 50, 'product', [ 'post_title' => 'متر لیزری' ] );
+	$items = [ [ 'network' => 'save' ], [ 'network' => 'copy' ] ];
+
+	$html = social_render( [ 'mode' => 'share', 'share_items' => $items ] );
+	T::contains( 'data-saved="به علاقه‌مندی‌ها اضافه شد" data-unsaved="از علاقه‌مندی‌ها برداشته شد" data-error="', $html );
+	T::contains( '<li class="tk-social__item tk-social__item--save', $html );
+	T::contains( '<button type="button" class="tk-social__link tk-social__save" aria-label="ذخیره" aria-pressed="false" data-tk-action="save" data-id="50">', $html );
+	T::contains( 'tk-social__icon tk-social__icon--off', $html );
+	T::contains( 'tk-social__icon tk-social__icon--on', $html );
+	T::contains( 'fill="currentColor"', $html );
+	T::contains( '<span class="tk-social__label tk-social__label--on">ذخیره شده</span>', $html );
+	T::true( in_array( 'tekto-wishlist', $GLOBALS['wp_enqueued'], true ) );
+
+	$_COOKIE['tekto_wishlist'] = '7.50';
+	$html = social_render( [ 'mode' => 'share', 'label_mode' => 'tooltip', 'share_items' => [ [ 'network' => 'save', 'label' => 'نشان کن', 'label_saved' => 'نشان شد' ] ] ] );
+	T::contains( 'class="tk-social__link tk-social__save is-saved" aria-label="نشان کن" aria-pressed="true"', $html );
+	T::contains( 'data-tooltip="نشان شد" data-tip-off="نشان کن" data-tip-on="نشان شد"', $html );
+
+	// پروفایل‌ها هم ذخیره دارند؛ بیرون از صفحهٔ محصول نمایش داده نمی‌شود
+	$html = social_render( [ 'items' => [ [ 'network' => 'save' ], [ 'network' => 'instagram', 'value' => 'tekto' ] ] ] );
+	T::contains( 'data-id="50"', $html );
+	$GLOBALS['wp_is']['is_singular'] = false;
+	$html = social_render( [ 'items' => [ [ 'network' => 'save' ], [ 'network' => 'instagram', 'value' => 'tekto' ] ] ] );
+	T::not_contains( 'tk-social__save', $html );
+	T::not_contains( 'tk-social__sep', $html, 'no separator before the first visible item' );
+	T::true( isset( Networks::options( false )['save'] ), 'save offered in profiles mode' );
+	T::true( in_array( 'save', Networks::shareable(), true ), 'save offered in share mode' );
+	unset( $_COOKIE['tekto_wishlist'] );
+} );

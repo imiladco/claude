@@ -16,6 +16,12 @@ final class Networks {
 
 	public const CUSTOM = 'custom';
 
+	/** دکمهٔ ذخیره در علاقه‌مندی‌ها (Products\Wishlist) */
+	public const SAVE = 'save';
+
+	/** آیکون حالت ذخیره‌شده (توپر) */
+	private const SAVED_PATH = '<path d="M18 7v14l-6-4l-6 4V7a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4z" fill="currentColor"/>';
+
 	/**
 	 * key => [نام, path آیکون, رنگ برند, الگوی پروفایل ({v} = شناسه), الگوی اشتراک ({u} نشانی، {t} عنوان) یا '']
 	 */
@@ -39,6 +45,7 @@ final class Networks {
 		'website'   => [ 'وب‌سایت', '<path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0-18 0"/><path d="M3.6 9h16.8"/><path d="M3.6 15h16.8"/><path d="M11.5 3a17 17 0 0 0 0 18"/><path d="M12.5 3a17 17 0 0 1 0 18"/>', '#0c090c', '{v}', '' ],
 		'location'  => [ 'نشانی روی نقشه', '<path d="M9 11a3 3 0 1 0 6 0a3 3 0 0 0-6 0"/><path d="M17.657 16.657L13.414 20.9a2 2 0 0 1-2.827 0l-4.244-4.243a8 8 0 1 1 11.314 0z"/>', '#0c090c', '{v}', '' ],
 		'copy'      => [ 'کپی لینک', '<path d="M9 15l6-6"/><path d="M11 6l.463-.536a5 5 0 0 1 7.071 7.072L18 13"/><path d="M13 18l-.397.534a5.068 5.068 0 0 1-7.127 0a4.972 4.972 0 0 1 0-7.071L6 11"/>', '#0c090c', '', 'copy' ],
+		'save'      => [ 'ذخیره', '<path d="M18 7v14l-6-4l-6 4V7a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4z"/>', '#0c090c', '', 'save' ],
 		'share'     => [ 'اشتراک‌گذاری', '<path d="M3 12a3 3 0 1 0 6 0a3 3 0 1 0-6 0"/><path d="M15 6a3 3 0 1 0 6 0a3 3 0 1 0-6 0"/><path d="M15 18a3 3 0 1 0 6 0a3 3 0 1 0-6 0"/><path d="M8.7 10.7l6.6-3.4"/><path d="M8.7 13.3l6.6 3.4"/>', '#0c090c', '', 'native' ],
 	];
 
@@ -52,7 +59,7 @@ final class Networks {
 	public static function options( bool $with_share_actions = true ): array {
 		$out = [];
 		foreach ( self::LIST as $key => $row ) {
-			if ( $with_share_actions || '' !== $row[3] ) {
+			if ( $with_share_actions || '' !== $row[3] || self::SAVE === $key ) {
 				$out[ $key ] = $row[0];
 			}
 		}
@@ -68,6 +75,10 @@ final class Networks {
 		return isset( self::LIST[ $key ] ) ? self::SVG_OPEN . self::LIST[ $key ][1] . '</svg>' : '';
 	}
 
+	public static function saved_svg(): string {
+		return self::SVG_OPEN . self::SAVED_PATH . '</svg>';
+	}
+
 	public static function brand( string $key ): string {
 		return self::LIST[ $key ][2] ?? '';
 	}
@@ -79,11 +90,11 @@ final class Networks {
 		} ) );
 	}
 
-	/** «copy» یا «native» برای دکمه‌ها، وگرنه '' */
+	/** «copy»، «native» یا «save» برای دکمه‌ها، وگرنه '' */
 	public static function action( string $key ): string {
 		$share = self::LIST[ $key ][4] ?? '';
 
-		return in_array( $share, [ 'copy', 'native' ], true ) ? $share : '';
+		return in_array( $share, [ 'copy', 'native', 'save' ], true ) ? $share : '';
 	}
 
 	/**
