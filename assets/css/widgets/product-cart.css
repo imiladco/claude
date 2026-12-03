@@ -419,7 +419,6 @@
 	font-size: 18px;
 	font-weight: 800;
 	line-height: 1;
-	font-variant-numeric: tabular-nums;
 }
 
 .tk-pc .tk-pc__num-text {
@@ -436,7 +435,6 @@
 	box-shadow: none;
 	color: inherit;
 	font: inherit;
-	font-variant-numeric: tabular-nums;
 	line-height: 1;
 	text-align: center;
 	-moz-appearance: textfield;

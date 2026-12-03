@@ -266,10 +266,6 @@
 	font-weight: 400;
 }
 
-.tk-cart .tk-cart__amount {
-	font-variant-numeric: tabular-nums;
-}
-
 .tk-cart .tk-cart__amount.is-bump {
 	animation: tk-cart-bump .3s ease-out;
 }
@@ -380,7 +376,6 @@
 	font: inherit;
 	font-size: 15px;
 	font-weight: 700;
-	font-variant-numeric: tabular-nums;
 	text-align: center;
 	transition: opacity .15s;
 }
