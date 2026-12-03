@@ -54,6 +54,7 @@
 .tk-co .tk-co__corner-icon svg,
 .tk-co .tk-co__row-icon svg,
 .tk-co .tk-co__pay-icon > svg,
+.tk-co .tk-co__pay-icon > i,
 .tk-co .tk-co__back i,
 .tk-co .tk-co__title-icon i,
 .tk-co .tk-co__corner-icon i,
@@ -121,9 +122,11 @@
 	border-top: var(--tk-co-div) solid var(--tk-co-line);
 }
 
-.tk-co .tk-co__side > .tk-co__totals + .tk-co__pay {
-	border-top: 0;
+/* طبق طرح: میان جمع‌ها، درگاه‌ها و دکمهٔ ثبت خط نیست */
+.tk-co .tk-co__side > .tk-co__sec.tk-co__totals:not([hidden]) + .tk-co__sec.tk-co__pay,
+.tk-co .tk-co__side > .tk-co__sec.tk-co__pay:not([hidden]) + .tk-co__place.tk-co__place {
 	padding-top: 0;
+	border-top: 0;
 }
 
 /* ---------- سرتیتر و عنوان‌ها ---------- */
@@ -784,7 +787,7 @@
 	white-space: nowrap;
 }
 
-.tk-co .tk-co__tag--orange { background: #fff1eb; color: #ff491a; }
+.tk-co .tk-co__tag--orange { background: #fffbeb; color: #fe9a00; }
 .tk-co .tk-co__tag--green { background: #e6f9f2; color: #00a86c; }
 .tk-co .tk-co__tag--blue { background: #e8f1ff; color: #1f6fe5; }
 .tk-co .tk-co__tag--gray { background: #f2f1f2; color: #5b4f5d; }
@@ -813,6 +816,10 @@
 	color: var(--tk-co-text);
 	font-size: calc(var(--tk-co-pay-icon) * .85);
 	line-height: 1;
+}
+
+.tk-co .tk-co__pay-icon--svg {
+	color: var(--tk-co-muted);
 }
 
 .tk-co .tk-co__pay-icon img {
@@ -1076,8 +1083,8 @@
 	display: none;
 }
 
-/* در ستون کناری مجموع کنار دکمه است */
-.tk-co .tk-co__side .tk-co__row--total {
+/* مجموع کنار دکمه همیشه هست؛ ردیف فهرست قابل خاموش شدن است */
+.tk-co-sidetotal-no .tk-co .tk-co__side .tk-co__row--total {
 	display: none;
 }
 
@@ -1122,9 +1129,9 @@
 }
 
 .tk-co .tk-co__grand-label {
-	color: var(--tk-co-text);
+	color: var(--tk-co-muted);
 	font-size: 15px;
-	font-weight: 700;
+	font-weight: 400;
 }
 
 .tk-co .tk-co__total {
@@ -1136,7 +1143,7 @@
 
 .tk-co .tk-co__grand .tk-co__amount {
 	color: var(--tk-co-text);
-	font-size: 20px;
+	font-size: 22px;
 	font-weight: 800;
 }
 

@@ -395,7 +395,8 @@ final class Renderer {
 	public function rows( array $view ): string {
 		$tot  = (array) $view['totals'];
 		$html = '<dl class="tk-co__rows tk-co-f-totals">'
-			. $this->row( 'items', str_replace( '{n}', $this->n( (int) $tot['count'] ), $this->t( 'row_items' ) ), $this->money( (float) $tot['regular'] ) );
+			. $this->row( 'items', str_replace( '{n}', $this->n( (int) $tot['count'] ), $this->t( 'row_items' ) ), $this->money( (float) $tot['regular'] ) )
+			. $this->row( 'savings', $this->t( 'row_savings' ), $this->money( (float) $tot['savings'] ), (float) $tot['savings'] <= 0 || ! $this->on( 'savings' ), $this->i( 'savings' ) );
 		foreach ( (array) ( $view['coupons'] ?? [] ) as $c ) {
 			$html .= $this->row( 'coupon', str_replace( '{code}', strtoupper( (string) $c['code'] ), $this->t( 'row_coupon' ) ), $this->money( (float) $c['amount'] ), ! $this->on( 'row_coupon' ) );
 		}
@@ -418,8 +419,7 @@ final class Renderer {
 		foreach ( (array) ( $view['taxes'] ?? [] ) as $x ) {
 			$html .= $this->row( 'tax', (string) $x['name'], $this->money( (float) $x['amount'] ) );
 		}
-		$html .= $this->row( 'savings', $this->t( 'row_savings' ), $this->money( (float) $tot['savings'] ), (float) $tot['savings'] <= 0 || ! $this->on( 'savings' ), $this->i( 'savings' ) )
-			. $this->row( 'total', $this->t( 'row_total' ), $this->money( (float) $tot['total'] ) );
+		$html .= $this->row( 'total', $this->t( 'row_total' ), $this->money( (float) $tot['total'] ) );
 
 		return $html . '</dl>';
 	}
@@ -451,7 +451,7 @@ final class Renderer {
 				. '<label class="tk-co__opt-label" for="payment_method_' . esc_attr( $id ) . '">'
 				. '<span class="tk-co__radio" aria-hidden="true"></span>'
 				. '<span class="tk-co__opt-body"><span class="tk-co__opt-line">'
-				. ( '' !== $icon ? '<span class="tk-co__pay-icon">' . $icon . '</span>' : ( 'tekto_online' === $id ? '<span class="tk-co__pay-icon">' . $this->i( 'card' ) . '</span>' : '' ) )
+				. ( '' !== $icon ? '<span class="tk-co__pay-icon">' . $icon . '</span>' : ( '' !== $this->i( 'card' ) ? '<span class="tk-co__pay-icon tk-co__pay-icon--svg">' . $this->i( 'card' ) . '</span>' : '' ) )
 				. '<span class="tk-co__opt-name">' . esc_html( wp_strip_all_tags( (string) $g['title'] ) ) . '</span></span>'
 				. ( '' !== $desc ? '<span class="tk-co__opt-desc">' . esc_html( $desc ) . '</span>' : '' )
 				. '</span></label>'

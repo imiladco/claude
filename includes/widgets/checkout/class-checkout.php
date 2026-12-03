@@ -211,6 +211,7 @@ class Checkout extends Widget_Base {
 		$this->add_control( 'row_coupon_on', $sw( esc_html__( 'ردیف هر کد تخفیف', 'tekto-core' ) ) );
 		$this->add_control( 'row_coupon', $text( esc_html__( 'متن آن', 'tekto-core' ), esc_html__( 'کد تخفیف {code}', 'tekto-core' ), [ 'condition' => [ 'row_coupon_on' => 'yes' ] ] ) );
 		$this->add_control( 'row_total', $text( esc_html__( 'مجموع', 'tekto-core' ), esc_html__( 'مجموع سبد خرید', 'tekto-core' ), [ 'separator' => 'before' ] ) );
+		$this->add_control( 'row_total_side', $sw( esc_html__( 'ردیف مجموع در فهرست جمع‌ها', 'tekto-core' ), 'yes', [ 'prefix_class' => 'tk-co-sidetotal-', 'description' => esc_html__( 'مجموع کنار دکمهٔ ثبت همیشه نمایش داده می‌شود.', 'tekto-core' ) ] ) );
 		$this->end_controls_section();
 
 		/* ---------- پرداخت ---------- */
@@ -219,13 +220,15 @@ class Checkout extends Widget_Base {
 		$resp_sw( 'pay_title_show', esc_html__( 'نمایش عنوان', 'tekto-core' ), 'no', 'yes', 'tk-co-paytitle' );
 		$this->add_control( 'pay_desc', $sw( esc_html__( 'توضیح درگاه', 'tekto-core' ) ) );
 		$this->add_control( 'pay_icons', $sw( esc_html__( 'آیکون درگاه (از افزونهٔ درگاه)', 'tekto-core' ) ) );
+		$this->icon_control( 'pay_icon', esc_html__( 'آیکون درگاه‌های بدون لوگو', 'tekto-core' ), esc_html__( 'کارت بانکی (طرح)', 'tekto-core' ) );
 		$g = new Repeater();
 		$g->add_control( 'gateway', [ 'label' => esc_html__( 'شناسهٔ درگاه', 'tekto-core' ), 'type' => Controls_Manager::TEXT, 'default' => '', 'description' => esc_html__( 'مثل bacs یا cod؛ در ووکامرس › تنظیمات › پرداخت‌ها.', 'tekto-core' ) ] );
 		$g->add_control( 'image', [ 'label' => esc_html__( 'لوگو', 'tekto-core' ), 'type' => Controls_Manager::MEDIA ] );
 		$this->add_control( 'pay_logos', [ 'label' => esc_html__( 'لوگوی دلخواه درگاه‌ها', 'tekto-core' ), 'type' => Controls_Manager::REPEATER, 'fields' => $g->get_controls(), 'default' => [], 'title_field' => '{{{ gateway }}}' ] );
 		$this->add_control( 'pay_none', $text( esc_html__( 'بدون درگاه', 'tekto-core' ), esc_html__( 'روش پرداختی در دسترس نیست؛ با فروشگاه تماس بگیرید.', 'tekto-core' ) ) );
 		$this->add_control( 'submit_text', $text( esc_html__( 'دکمهٔ ثبت', 'tekto-core' ), esc_html__( 'پرداخت و تکمیل سفارش', 'tekto-core' ), [ 'separator' => 'before' ] ) );
-		$this->add_control( 'terms_note', [ 'type' => Controls_Manager::RAW_HTML, 'raw' => esc_html__( 'شرایط و قوانین و متن حریم خصوصی از تنظیمات ووکامرس (سفارشی‌سازی › ووکامرس › پرداخت) بالای دکمه نمایش داده می‌شوند.', 'tekto-core' ), 'content_classes' => 'elementor-descriptor' ] );
+		$this->add_control( 'privacy', $sw( esc_html__( 'متن حریم خصوصی ووکامرس', 'tekto-core' ), '' ) );
+		$this->add_control( 'terms_note', [ 'type' => Controls_Manager::RAW_HTML, 'raw' => esc_html__( 'چک‌باکس شرایط و قوانین (اگر در سفارشی‌سازی › ووکامرس › پرداخت صفحه‌اش تعیین شده باشد) همیشه بالای دکمه نمایش داده می‌شود؛ متن حریم خصوصی هم از همان‌جا خوانده می‌شود.', 'tekto-core' ), 'content_classes' => 'elementor-descriptor' ] );
 		$this->end_controls_section();
 
 		/* ---------- موبایل ---------- */
@@ -575,7 +578,7 @@ class Checkout extends Widget_Base {
 				'trash'   => Icons::wrap( Icons::design( 'trash' ), 'tk-co__svg' ),
 				'chevron' => Icons::wrap( Icons::design( 'chevron-down' ), 'tk-co__svg' ),
 				'close'   => Icons::wrap( Icons::design( 'x' ), 'tk-co__svg' ),
-				'card'    => Icons::wrap( Icons::design( 'credit-card' ), 'tk-co__svg' ),
+				'card'    => $this->icon( $s, 'pay_icon', 'credit-card' ),
 			],
 		];
 	}
@@ -739,9 +742,17 @@ class Checkout extends Widget_Base {
 			do_action( 'woocommerce_before_checkout_form', $checkout );
 			$before = (string) ob_get_clean();
 			add_action( 'woocommerce_before_checkout_form', 'woocommerce_checkout_coupon_form', 10 );
+			$privacy = 'yes' === ( $s['privacy'] ?? '' );
+			$p_prio  = has_action( 'woocommerce_checkout_terms_and_conditions', 'wc_checkout_privacy_policy_text' );
+			if ( ! $privacy && false !== $p_prio ) {
+				remove_action( 'woocommerce_checkout_terms_and_conditions', 'wc_checkout_privacy_policy_text', (int) $p_prio );
+			}
 			ob_start();
 			wc_get_template( 'checkout/terms.php' );
 			$terms = '<div class="tk-co__terms">' . ob_get_clean() . '</div>';
+			if ( ! $privacy && false !== $p_prio ) {
+				add_action( 'woocommerce_checkout_terms_and_conditions', 'wc_checkout_privacy_policy_text', (int) $p_prio );
+			}
 			ob_start();
 			do_action( 'woocommerce_review_order_before_submit' );
 			$hooks['before_submit'] = (string) ob_get_clean();
