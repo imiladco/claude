@@ -61,6 +61,7 @@ final class Plugin {
 			Checkout\Flow::hook();
 			Checkout\Flow::set_fragments( [ Widgets\Checkout\Renderer::class, 'fragments' ] );
 			Checkout\Result::hook();
+			Header\Search::hook();
 		}
 	}
 

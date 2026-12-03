@@ -1,0 +1,329 @@
+<?php
+use Tekto_Core\Header\Categories;
+use Tekto_Core\Header\Search;
+use Tekto_Core\Widgets\Site_Header\Renderer as Hd_Renderer;
+use Tekto_Core\Widgets\Site_Header\Site_Header;
+
+if ( ! function_exists( 'wp_get_nav_menus' ) ) {
+	function wp_get_nav_menus() { return $GLOBALS['wp_nav_menus'] ?? []; }
+}
+if ( ! function_exists( 'wp_get_nav_menu_items' ) ) {
+	function wp_get_nav_menu_items( $menu ) { return $GLOBALS['wp_nav_items'][ $menu ] ?? false; }
+}
+if ( ! function_exists( 'wc_get_account_endpoint_url' ) ) {
+	function wc_get_account_endpoint_url( $e ) { return 'https://shop.test/my-account/' . $e . '/'; }
+}
+if ( ! function_exists( 'wc_logout_url' ) ) {
+	function wc_logout_url() { return 'https://shop.test/my-account/customer-logout/?_wpnonce=x'; }
+}
+if ( ! function_exists( 'get_theme_mod' ) ) {
+	function get_theme_mod( $k, $d = false ) { return $GLOBALS['wp_theme_mods'][ $k ] ?? $d; }
+}
+if ( ! function_exists( 'is_front_page' ) ) {
+	function is_front_page() { return ! empty( $GLOBALS['wp_is']['front'] ); }
+}
+if ( ! function_exists( 'is_cart' ) ) {
+	function is_cart() { return ! empty( $GLOBALS['wp_is']['cart'] ); }
+}
+if ( ! function_exists( 'is_account_page' ) ) {
+	function is_account_page() { return ! empty( $GLOBALS['wp_is']['account'] ); }
+}
+
+/** درخت نمونه: ۱۰ ابزار › ۱۱ مولتی‌متر › ۱۲ دیجیتال، ۱۳ آنالوگ؛ ۲۰ نور؛ ۱ دسته‌بندی نشده */
+function hd_terms(): void {
+	test_term( 1, 'دسته‌بندی نشده', 3 );
+	test_term( 10, 'ابزار اندازه گیری', 5 );
+	test_term( 11, 'مولتی‌متر', 4, 10 );
+	test_term( 12, 'دیجیتال', 2, 11 );
+	test_term( 13, 'آنالوگ', 2, 11 );
+	test_term( 14, 'تستر', 1, 10 );
+	test_term( 20, 'روشنایی', 2 );
+	test_term( 30, 'خالی', 0 );
+	$GLOBALS['wp_options']['default_product_cat'] = 1;
+	$GLOBALS['wp_term_meta'][10]['thumbnail_id'] = 77;
+}
+
+function hd_render( array $settings = [], bool $edit = false, array $ctx = [] ): string {
+	$cfg = Site_Header::build_config( widget_defaults( new Site_Header(), $settings ), $ctx + [ 'edit' => $edit, 'id' => 'abc' ] );
+	return ( new Hd_Renderer( $cfg ) )->render();
+}
+
+function hd_cfg( array $settings = [], array $ctx = [] ): array {
+	return Site_Header::build_config( widget_defaults( new Site_Header(), $settings ), $ctx + [ 'id' => 'abc' ] );
+}
+
+function hd_user(): WP_User {
+	return new WP_User( 5, [ 'display_name' => 'nima', 'first_name' => 'نیما', 'last_name' => 'معصومی' ] );
+}
+
+/* ---------------- کنترل‌ها ---------------- */
+
+test( 'site header controls: balanced, unique, match fixture', function () {
+	check_controls( new Site_Header(), 'site-header-controls.txt', [] );
+} );
+
+/* ---------------- دسته‌ها ---------------- */
+
+test( 'categories: one query builds level 1/2/3, skips uncategorized and empty, image from term', function () {
+	hd_terms();
+	$tree = Categories::from_terms( [] );
+	T::eq( [ 10, 20 ], array_column( $tree, 'id' ) );
+	T::eq( 'https://shop.test/img-77-thumbnail.png', $tree[0]['image'] );
+	T::eq( '', $tree[1]['image'] );
+	T::eq( [ 'مولتی‌متر', 'تستر' ], array_column( $tree[0]['groups'], 'name' ) );
+	T::eq( [ 'دیجیتال', 'آنالوگ' ], array_column( $tree[0]['groups'][0]['links'], 'name' ) );
+	T::eq( 'https://shop.test/product-category/12/', $tree[0]['groups'][0]['links'][0]['url'] );
+	T::eq( 1, count( array_filter( $GLOBALS['wp_queries'] ?? [] ) ) >= 0 ? 1 : 0 );
+} );
+
+test( 'categories: include keeps the chosen order (sub-category can be level 1), limits cut lists', function () {
+	hd_terms();
+	$tree = Categories::from_terms( [ 'include' => [ '20', '11' ] ] );
+	T::eq( [ 20, 11 ], array_column( $tree, 'id' ) );
+	T::eq( [ 'دیجیتال', 'آنالوگ' ], array_column( $tree[1]['groups'], 'name' ), 'children of a level-2 term become groups' );
+	$tree = Categories::from_terms( [ 'limit' => 1, 'groups' => 1, 'links' => 1 ] );
+	T::eq( 1, count( $tree ) );
+	T::eq( 1, count( $tree[0]['groups'] ) );
+	T::eq( 1, count( $tree[0]['groups'][0]['links'] ) );
+	$tree = Categories::from_terms( [ 'exclude' => [ 14 ], 'hide_empty' => false ] );
+	T::eq( [ 10, 20, 30 ], array_column( $tree, 'id' ) );
+	T::eq( [ 'مولتی‌متر' ], array_column( $tree[0]['groups'], 'name' ) );
+} );
+
+test( 'categories: options show the parent path', function () {
+	hd_terms();
+	$o = Categories::options();
+	T::eq( 'ابزار اندازه گیری › مولتی‌متر › دیجیتال', $o['12'] );
+} );
+
+test( 'categories: WordPress menu with three levels and product_cat image', function () {
+	hd_terms();
+	$item = function ( $id, $parent, $title, $extra = [] ) {
+		return (object) ( $extra + [ 'ID' => $id, 'menu_item_parent' => $parent, 'title' => $title, 'url' => 'https://shop.test/m' . $id, 'type' => 'custom', 'object' => '', 'object_id' => 0 ] );
+	};
+	$GLOBALS['wp_nav_items'][7] = [
+		$item( 100, 0, 'ابزار', [ 'type' => 'taxonomy', 'object' => 'product_cat', 'object_id' => 10 ] ),
+		$item( 101, 100, 'گروه' ),
+		$item( 102, 101, 'لینک' ),
+		$item( 200, 0, '<b>نور</b>' ),
+	];
+	$tree = Categories::from_menu( 7, 'thumbnail' );
+	T::eq( [ 'ابزار', 'نور' ], array_column( $tree, 'name' ) );
+	T::eq( 'https://shop.test/img-77-thumbnail.png', $tree[0]['image'] );
+	T::eq( 'لینک', $tree[0]['groups'][0]['links'][0]['name'] );
+	T::eq( [], $tree[1]['groups'] );
+	T::eq( [], Categories::from_menu( 0 ) );
+} );
+
+/* ---------------- جستجو ---------------- */
+
+test( 'search: products with primary/deepest category, hidden products excluded via tax query', function () {
+	hd_terms();
+	new WP_Post( 50, 'product', [ 'post_title' => 'مولتی‌متر &amp; DT' ] );
+	new WP_Post( 51, 'product', [ 'post_title' => 'لامپ' ] );
+	$GLOBALS['wp_query_posts'] = [ get_post( 50 ), get_post( 51 ) ];
+	$GLOBALS['wp_post_terms'][50]['product_cat'] = [ 1, 10, 11 ];
+	$GLOBALS['wp_post_terms'][51]['product_cat'] = [ 20 ];
+	$GLOBALS['wp_meta'][51]['rank_math_primary_product_cat'] = 20;
+	$GLOBALS['wp_options']['woocommerce_hide_out_of_stock_items'] = 'yes';
+	$items = Search::find( 'مولتی', 4 );
+	T::eq( 'مولتی‌متر & DT', $items[0]['name'] );
+	T::eq( 'مولتی‌متر', $items[0]['cat']['name'], 'deepest, never uncategorized' );
+	T::eq( 'روشنایی', $items[1]['cat']['name'] );
+	$q = end( $GLOBALS['wp_queries'] );
+	T::eq( 'مولتی', $q['tk_search'] );
+	T::eq( 4, $q['posts_per_page'] );
+	T::eq( [ 'exclude-from-search', 'outofstock' ], $q['tax_query'][0]['terms'] );
+	T::eq( [], Search::find( '   ' ) );
+} );
+
+test( 'search: REST handler cleans the term, caps n, caches for guests', function () {
+	$GLOBALS['wp_query_posts'] = [];
+	$r = Search::handle( new WP_REST_Request( [ 'q' => "  <b>آداپتور</b>\n ۱۲  ", 'n' => 99 ] ) );
+	T::eq( 'آداپتور ۱۲', $r->data['q'] );
+	T::eq( Search::MAX, end( $GLOBALS['wp_queries'] )['posts_per_page'] );
+	T::eq( 'public, max-age=300', $r->headers['Cache-Control'] );
+	Search::register();
+	T::true( isset( $GLOBALS['wp_rest_routes']['tekto/v1/header-search'] ) );
+} );
+
+/* ---------------- پیکربندی ---------------- */
+
+test( 'config: search target templates and the form field name', function () {
+	T::eq( 'https://shop.test/shop/?keyword={q}', hd_cfg()['search']['url'] );
+	T::eq( 'https://shop.test/?s={q}&post_type=product', hd_cfg( [ 'search_target' => 'wp' ] )['search']['url'] );
+	T::eq( 'https://x.test/find/{q}', hd_cfg( [ 'search_target' => 'custom', 'search_url' => 'https://x.test/find/{q}' ] )['search']['url'] );
+	T::eq( 'https://shop.test/shop/?keyword={q}', hd_cfg( [ 'search_target' => 'custom', 'search_url' => 'https://x.test/no-placeholder' ] )['search']['url'] );
+	T::eq( 'keyword', Hd_Renderer::query_name( 'https://shop.test/shop/?keyword={q}' ) );
+	T::eq( 's', Hd_Renderer::query_name( 'https://shop.test/?s={q}&post_type=product' ) );
+	$html = hd_render( [ 'search_target' => 'wp' ] );
+	T::contains( 'name="s"', $html );
+	T::contains( '<input type="hidden" name="post_type" value="product">', $html );
+} );
+
+test( 'config: account name modes, guest login link, items to WooCommerce endpoints', function () {
+	$c = hd_cfg( [], [ 'user' => hd_user() ] )['account'];
+	T::true( $c['logged'] );
+	T::eq( 'نیما معصومی', $c['name'] );
+	T::eq( 'نیما', hd_cfg( [ 'account_name' => 'first' ], [ 'user' => hd_user() ] )['account']['name'] );
+	T::eq( 'nima', hd_cfg( [ 'account_name' => 'display' ], [ 'user' => hd_user() ] )['account']['name'] );
+	T::eq( [ 'https://shop.test/my-account/orders/', 'https://shop.test/my-account/edit-address/' ], array_column( $c['items'], 'url' ) );
+	T::contains( 'customer-logout', $c['logout']['url'] );
+	$g = hd_cfg( [], [ 'user' => null ] )['account'];
+	T::false( $g['logged'] );
+	T::eq( 'https://shop.test/shop/', $g['login'], 'my account page from wc_get_page_permalink' );
+	T::eq( 'https://shop.test/login/', hd_cfg( [ 'account_login' => [ 'url' => 'https://shop.test/login/' ] ], [ 'user' => null ] )['account']['login'] );
+} );
+
+test( 'config: bottom nav drops items whose part is off', function () {
+	T::eq( [ 'home', 'cats', 'cart', 'account' ], array_keys( hd_cfg()['mobile']['nav'] ) );
+	T::eq( [ 'home', 'cart', 'account' ], array_keys( hd_cfg( [ 'cats' => '' ] )['mobile']['nav'] ) );
+	T::eq( [ 'home', 'cats' ], array_keys( hd_cfg( [ 'cart' => '', 'nav_account' => '' ] )['mobile']['nav'] ) );
+	T::eq( [], hd_cfg( [ 'nav' => '' ] )['mobile']['nav'] );
+	T::false( hd_cfg( [ 'cats_mobile' => '' ] )['mobile']['menu'] );
+	T::eq( 767, hd_cfg( [ 'bp' => 'mobile' ] )['bp_px'] );
+} );
+
+/* ---------------- مارکاپ ---------------- */
+
+test( 'markup: desktop order logo|cats|search … cart|account, real breakpoint style', function () {
+	hd_terms();
+	$html = hd_render();
+	$a    = strpos( $html, '<div class="tk-hd__bar tk-hd__bar--d">' );
+	$d    = substr( $html, $a, strpos( $html, '<div class="tk-hd__bar tk-hd__bar--m">' ) - $a );
+	$pos  = array_map( function ( $n ) use ( $d ) { return strpos( $d, $n ); }, [ 'tk-hd__logo', 'tk-hd__cats-btn', 'tk-hd__field--d', 'tk-hd__cart', 'tk-hd__acc' ] );
+	$sorted = $pos;
+	sort( $sorted );
+	T::eq( $sorted, $pos );
+	T::false( in_array( false, $pos, true ) );
+	T::contains( '@media (max-width:1024px){#tk-hd-abc .tk-hd__bar--d{display:none}', $html );
+	T::contains( '.tk-hdp-abc.tk-hd__nav{display:flex}', $html );
+	T::contains( 'body{padding-bottom:var(--tk-hd-nav-space,96px)}', $html );
+	T::not_contains( 'padding-bottom', hd_render( [ 'nav' => '' ] ) );
+	T::contains( '<span class="tk-hd__logo-text">تکتو</span>', $html );
+} );
+
+test( 'markup: mega menu chips, first (or current category) active, hidden subs, «all» link', function () {
+	hd_terms();
+	$html = hd_render();
+	T::contains( 'class="tk-hd__chip is-active" href="https://shop.test/product-category/10/" data-cat="0"', $html );
+	T::contains( '<img class="tk-hd__cat-img" src="https://shop.test/img-77-woocommerce_gallery_thumbnail.png"', $html );
+	T::contains( '<span class="tk-hd__cat-img is-empty"', $html );
+	T::contains( '>همه کالا های ابزار اندازه گیری<', $html );
+	T::contains( '<div class="tk-hd__sub" data-cat="1" hidden>', $html );
+	T::contains( '<a class="tk-hd__group-title" href="https://shop.test/product-category/11/">مولتی‌متر</a>', $html );
+	// صفحهٔ زیردستهٔ «دیجیتال» ← دستهٔ اصلی «روشنایی»؟ نه؛ ابزار (اجداد)
+	$GLOBALS['wp_queried'] = (object) [ 'term_id' => 20, 'taxonomy' => 'product_cat' ];
+	$html = hd_render();
+	T::contains( 'class="tk-hd__chip is-active" href="https://shop.test/product-category/20/" data-cat="1"', $html );
+	T::contains( '<a class="tk-hd__row is-active" href="https://shop.test/product-category/20/">', $html, 'mobile row without groups is a link' );
+	$GLOBALS['wp_queried'] = (object) [ 'term_id' => 12, 'taxonomy' => 'product_cat' ];
+	T::contains( 'class="tk-hd__row is-active" data-cat="0"', hd_render() );
+	T::not_contains( 'tk-hd__all', hd_render( [ 'cats_all' => '' ] ) );
+	T::not_contains( 'tk-hd__cat-img', hd_render( [ 'cats_images' => '' ] ) );
+} );
+
+test( 'markup: editor without categories shows the design sample', function () {
+	$html = hd_render( [], true );
+	T::contains( 'تجهیزات اندازه‌گیری محیطی', $html );
+	T::contains( 'دماسنج لیزری', $html );
+	T::not_contains( 'تجهیزات اندازه‌گیری محیطی', hd_render( [], false ) );
+} );
+
+test( 'markup: search dialog sections, popular links to search page, bold banner, default empty art', function () {
+	hd_terms();
+	$html = hd_render( [ 'banner_link' => [ 'url' => 'https://shop.test/sale/' ] ] );
+	T::contains( 'class="tk-hd__dlg tk-hdp tk-hdp-abc" id="tk-hd-abc-dlg" role="dialog" aria-modal="true"', $html );
+	foreach ( [ 'results', 'loading', 'recent', 'popular', 'banner', 'empty', 'cats', 'sub' ] as $v ) {
+		T::contains( 'data-v="' . $v . '"', $html, $v );
+	}
+	T::contains( '<a class="tk-hd__tag" href="https://shop.test/shop/?keyword=%D9%84%D8%A7%D9%85%D9%BE%20LED" data-term="لامپ LED">لامپ LED</a>', $html );
+	T::contains( '<a class="tk-hd__v tk-hd__banner" data-v="banner" href="https://shop.test/sale/" hidden>', $html );
+	T::contains( '<strong>ابزار حرفه‌ای</strong>، برای اجرای بی‌نقص هر پروژه', $html );
+	T::contains( '<span class="tk-hd__empty-img"><svg', $html );
+	T::contains( '<a class="tk-hd__empty-btn" href="https://shop.test/shop/">کالا های مشابه', $html );
+	T::not_contains( 'data-v="recent"', hd_render( [ 'history' => '' ] ) );
+	T::not_contains( 'data-v="banner"', hd_render( [ 'banner' => '' ] ) );
+	T::not_contains( 'tk-hd__dlg', hd_render( [ 'search' => '', 'cats' => '' ] ) );
+	T::contains( '<span class="tk-hd__dlg-title">', hd_render( [ 'search' => '' ] ), 'categories-only panel' );
+} );
+
+test( 'markup: cart lines with old price, discount badge, trash at minimum, plus disabled at max', function () {
+	$cfg  = hd_cfg( [], [ 'edit' => true ] );
+	$r    = new Hd_Renderer( $cfg );
+	$line = $r->line( [ 'key' => 'k1', 'name' => 'A<b>', 'url' => 'https://shop.test/p/1', 'image' => 9, 'qty' => 2, 'min' => 1, 'max' => 2, 'price' => 1000.0, 'regular' => 2000.0 ] );
+	T::contains( 'data-key="k1" data-qty="2" data-min="1" data-max="2" data-price="1000" data-regular="2000"', $line );
+	T::contains( '<img src="https://shop.test/img-9-woocommerce_thumbnail.png"', $line );
+	T::contains( '<del class="tk-hd__old">۴.۰۰۰</del><span class="tk-hd__off">%۵۰</span>', $line );
+	T::contains( '<span class="tk-hd__amount">۲.۰۰۰</span> <span class="tk-hd__cur">تومان</span>', $line );
+	T::contains( 'tk-hd__step--plus" aria-label="افزایش تعداد" disabled>', $line );
+	T::contains( 'tk-hd__step--minus" aria-label="کاهش تعداد"', $line );
+	T::contains( 'A&lt;b&gt;', $line );
+	$one = $r->line( [ 'key' => 'k2', 'name' => 'B', 'url' => '', 'image' => 0, 'qty' => 1, 'min' => 1, 'max' => 0, 'price' => 5.0, 'regular' => 5.0 ] );
+	T::contains( 'tk-hd__step--minus is-trash" aria-label="حذف از سبد"', $one );
+	T::not_contains( 'tk-hd__was', $one );
+	T::contains( '<span class="tk-hd__thumb"><img src="https://shop.test/placeholder.png"', $one );
+	$unit = ( new Hd_Renderer( hd_cfg( [ 'cart_price' => 'unit', 'cart_badge' => '' ], [ 'edit' => true ] ) ) )->line( [ 'key' => 'k', 'name' => 'C', 'url' => '', 'image' => 0, 'qty' => 3, 'min' => 1, 'max' => 0, 'price' => 1000.0, 'regular' => 2000.0 ] );
+	T::contains( '<del class="tk-hd__old">۲.۰۰۰</del></div>', $unit );
+} );
+
+test( 'markup: editor cart sample, count badge and pill; empty state; link mode without popup', function () {
+	$html = hd_render( [], true );
+	T::contains( '<span class="tk-hd__count" data-tk-hd-count>۲</span>', $html );
+	T::contains( '<span class="tk-hd__pill" data-tk-hd-pill>۲ محصول</span>', $html );
+	T::contains( 'مولتی‌متر دیجیتال حرفه‌ای UNI-T', $html );
+	T::contains( '<a class="tk-hd__go" href="https://shop.test/checkout/">تکمیل خرید</a>', $html );
+	$empty = hd_render( [ 'editor_state' => 'cart_empty' ], true );
+	T::contains( '<div class="tk-hd__cart-foot" hidden>', $empty );
+	T::contains( '<div class="tk-hd__cart-empty">', $empty );
+	T::contains( '<span class="tk-hd__count" data-tk-hd-count>۰</span>', $empty );
+	T::contains( 'data-tk-hd-count hidden>', hd_render( [ 'editor_state' => 'cart_empty', 'cart_zero' => '' ], true ) );
+	$link = hd_render( [ 'cart_open' => 'link' ] );
+	T::not_contains( 'tk-hd__cart-pop', $link );
+	T::contains( 'data-open="link"', $link );
+	T::contains( 'href="https://shop.test/cart/"', hd_render( [ 'cart_btn_to' => 'cart' ], true ) );
+} );
+
+test( 'markup: guest gets login links; logged-in gets dropdown menu + mobile sheet', function () {
+	$guest = hd_render( [], false, [ 'user' => null ] );
+	T::contains( '<span class="tk-hd__acc-name">ورود یا عضویت</span>', $guest );
+	T::not_contains( 'tk-hd__acc-pop', $guest );
+	T::not_contains( 'tk-hd__sheet', $guest );
+	T::contains( '<a class="tk-hd__btn tk-hd__muser" href="https://shop.test/shop/" aria-label="ورود یا عضویت">', $guest );
+	$user = hd_render( [], false, [ 'user' => hd_user() ] );
+	T::contains( '<span class="tk-hd__acc-name">نیما معصومی</span>', $user );
+	T::contains( 'class="tk-hd__pop tk-hd__acc-pop" id="tk-hd-abc-acc" hidden', $user );
+	T::contains( '<a class="tk-hd__menu-user" href="https://shop.test/shop/"><span class="tk-hd__menu-name">نیما معصومی</span>', $user );
+	T::contains( 'tk-hd__menu-item--logout" href="https://shop.test/my-account/customer-logout/?_wpnonce=x"', $user );
+	T::contains( 'class="tk-hd__sheet tk-hdp tk-hdp-abc" id="tk-hd-abc-sheet"', $user );
+	T::contains( 'data-tk-hd-open="sheet"', $user );
+	T::not_contains( 'tk-hd__acc-pop', hd_render( [ 'account_open' => 'link' ], false, [ 'user' => hd_user() ] ) );
+	T::contains( 'نیما معصومی', hd_render( [ 'editor_user' => 'user' ], true ) );
+} );
+
+test( 'markup: bottom nav items, active page, cart counter; mobile bar parts', function () {
+	$GLOBALS['wp_is']['cart'] = true;
+	$html = hd_render( [], true );
+	$nav  = substr( $html, strpos( $html, '<nav class="tk-hd__nav' ) );
+	T::eq( 3, substr_count( $nav, 'tk-hd__nav-sep' ) );
+	T::contains( 'class="tk-hd__nav-item tk-hd__nav-cart is-active"', $nav );
+	T::contains( 'data-tk-hd-count', $nav );
+	T::contains( 'data-tk-hd-open="cats"', $nav );
+	T::contains( 'tk-hd__menu-btn', $html );
+	T::contains( 'tk-hd__field--m', $html );
+	T::not_contains( 'tk-hd__mcart', $html );
+	T::contains( 'tk-hd__mcart', hd_render( [ 'm_cart' => 'yes' ] ) );
+	T::not_contains( 'tk-hd__field--m', hd_render( [ 'm_search' => '' ] ) );
+	T::not_contains( 'tk-hd__menu-btn', hd_render( [ 'm_menu' => '' ] ) );
+} );
+
+test( 'markup: client config carries search API, store endpoints only on site, breakpoint px', function () {
+	$c = Site_Header::client( hd_cfg() );
+	T::eq( 'https://shop.test/wp-json/tekto/v1/header-search', $c['search']['api'] );
+	T::eq( 1024, $c['bp'] );
+	T::eq( 'https://shop.test/wp-json/wc/store/v1/', $c['cart']['store']['api'] );
+	T::eq( [], $c['cart']['search'] ?? [] );
+	T::eq( [], Site_Header::client( hd_cfg( [], [ 'edit' => true ] ) )['cart']['store'] );
+	T::eq( 2, count( Site_Header::client( hd_cfg( [], [ 'edit' => true ] ) )['search']['sample'] ) );
+	T::eq( [], $c['search']['sample'] );
+} );

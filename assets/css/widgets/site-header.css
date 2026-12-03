@@ -1,0 +1,1464 @@
+/* ================= هدر سایت ================= */
+
+.tk-hd,
+.tk-hdp {
+	--tk-hd-accent: #ff491a;
+	--tk-hd-accent-2: #ff8a1a;
+	--tk-hd-text: #0c090c;
+	--tk-hd-muted: #79697b;
+	--tk-hd-line: #ebe9eb;
+	--tk-hd-soft: #f9f9f9;
+	--tk-hd-ok: #00bc7d;
+	--tk-hd-danger: #fb2c36;
+	--tk-hd-bar: #fe9a00;
+	--tk-hd-surface: #fff;
+	--tk-hd-overlay: rgba( 12, 9, 12, .5 );
+	--tk-hd-btn: 56px;
+	--tk-hd-btn-icon: 24px;
+	--tk-hd-field: 56px;
+	--tk-hd-cat-img: 36px;
+	color: var( --tk-hd-text );
+	direction: rtl;
+}
+
+.tk-hd *,
+.tk-hdp * {
+	box-sizing: border-box;
+}
+
+.tk-hd [hidden],
+.tk-hdp[hidden],
+.tk-hdp [hidden] {
+	display: none !important;
+}
+
+/* فونت و رنگ با ویژگی پایین تا کلاس‌های هر دکمه (که بعدتر می‌آیند) برنده شوند */
+.tk-hd :where(button),
+.tk-hdp :where(button) {
+	font: inherit;
+	color: inherit;
+}
+
+.tk-hd button,
+.tk-hdp button {
+	background: none;
+	border: 0;
+	margin: 0;
+	padding: 0;
+	cursor: pointer;
+	line-height: inherit;
+	text-transform: none;
+	letter-spacing: inherit;
+	box-shadow: none;
+	min-height: 0;
+}
+
+.tk-hd a,
+.tk-hdp a {
+	color: inherit;
+	text-decoration: none;
+}
+
+.tk-hd ul,
+.tk-hdp ul {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+
+.tk-hd p,
+.tk-hdp p {
+	margin: 0;
+}
+
+.tk-hd .tk-icon,
+.tk-hdp .tk-icon {
+	display: inline-flex;
+	flex: none;
+	width: 1em;
+	height: 1em;
+	line-height: 1;
+}
+
+.tk-hd .tk-icon svg,
+.tk-hdp .tk-icon svg,
+.tk-hd__step svg,
+.tk-hd__dlg-x svg,
+.tk-hd__submit svg {
+	width: 100%;
+	height: 100%;
+	display: block;
+}
+
+.tk-hd .tk-icon i,
+.tk-hdp .tk-icon i {
+	font-size: 1em;
+}
+
+.tk-hdp .screen-reader-text {
+	position: absolute !important;
+	width: 1px;
+	height: 1px;
+	margin: -1px;
+	overflow: hidden;
+	clip: rect( 0 0 0 0 );
+	white-space: nowrap;
+	border: 0;
+	padding: 0;
+}
+
+.tk-hd :focus-visible,
+.tk-hdp :focus-visible {
+	outline: 2px solid var( --tk-hd-accent );
+	outline-offset: 2px;
+}
+
+/* ---------- نوارها ---------- */
+
+.tk-hd {
+	position: relative;
+}
+
+.tk-hd__bar--d {
+	display: flex;
+	align-items: center;
+	gap: var( --tk-hd-gap, 24px );
+	min-height: 88px;
+	position: relative;
+}
+
+.tk-hd__bar--m {
+	display: none;
+	flex-direction: column;
+	row-gap: 16px;
+}
+
+.tk-hd__start,
+.tk-hd__end {
+	display: flex;
+	align-items: center;
+	gap: var( --tk-hd-gap, 24px );
+	min-width: 0;
+}
+
+.tk-hd__end {
+	margin-inline-start: auto;
+	gap: calc( var( --tk-hd-gap, 24px ) * .75 );
+}
+
+.tk-hd__sep {
+	flex: none;
+	width: 1px;
+	height: var( --tk-hd-sep-h, 24px );
+	background: var( --tk-hd-sep, var( --tk-hd-line ) );
+}
+
+.tk-hd__logo {
+	display: inline-flex;
+	align-items: center;
+	flex: none;
+	width: var( --tk-hd-logo, 150px );
+}
+
+.tk-hd__logo-img {
+	display: block;
+	width: 100%;
+	height: auto;
+	max-width: none;
+}
+
+.tk-hd__logo-text {
+	font-size: 24px;
+	font-weight: 800;
+	color: var( --tk-hd-accent );
+	white-space: nowrap;
+}
+
+/* ---------- دکمه‌های آیکونی ---------- */
+
+.tk-hd__btn {
+	position: relative;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 10px;
+	flex: none;
+	min-width: var( --tk-hd-btn );
+	height: var( --tk-hd-btn );
+	border: 1px solid var( --tk-hd-line );
+	border-radius: 12px;
+	background: var( --tk-hd-surface );
+	color: var( --tk-hd-text );
+	transition: border-color .2s, background-color .2s, color .2s;
+}
+
+.tk-hd button.tk-hd__btn {
+	border: 1px solid var( --tk-hd-line );
+	background: var( --tk-hd-surface );
+}
+
+.tk-hd__btn:hover,
+.tk-hd__btn[aria-expanded="true"] {
+	background: var( --tk-hd-soft );
+}
+
+.tk-hd__btn-icon {
+	font-size: var( --tk-hd-btn-icon );
+}
+
+.tk-hd__cart-btn,
+.tk-hd__mcart {
+	padding-inline: 15px;
+}
+
+.tk-hd__count {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-width: 26px;
+	height: 26px;
+	padding: 0 6px;
+	border-radius: 6px;
+	background: var( --tk-hd-ok );
+	color: #fff;
+	font-size: 13px;
+	font-weight: 700;
+	line-height: 1;
+}
+
+.tk-hd__count.is-bump {
+	animation: tk-hd-bump .4s ease;
+}
+
+@keyframes tk-hd-bump {
+	40% { transform: scale( 1.25 ); }
+}
+
+/* ---------- دسته‌بندی کالاها ---------- */
+
+.tk-hd__cats-btn {
+	position: relative;
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	padding: 10px 0;
+	font-size: 16px;
+	font-weight: 700;
+	white-space: nowrap;
+	color: var( --tk-hd-text );
+}
+
+.tk-hd__cats-icon {
+	font-size: 24px;
+	color: var( --tk-hd-muted );
+}
+
+.tk-hd__chev {
+	font-size: 18px;
+	color: var( --tk-hd-muted );
+	transition: transform .2s;
+}
+
+.tk-hd__cats-btn[aria-expanded="true"] .tk-hd__chev {
+	transform: rotate( 180deg );
+	color: var( --tk-hd-accent );
+}
+
+.tk-hd__cats-btn::after {
+	content: "";
+	position: absolute;
+	bottom: -6px;
+	inset-inline-start: 50%;
+	width: 48px;
+	height: 2px;
+	border-radius: 2px;
+	background: var( --tk-hd-underline, var( --tk-hd-accent ) );
+	transform: translateX( 50% ) scaleX( 0 );
+	transition: transform .2s;
+}
+
+.tk-hd__cats-btn[aria-expanded="true"]::after {
+	transform: translateX( 50% ) scaleX( 1 );
+}
+
+/* ---------- فیلد جستجو ---------- */
+
+.tk-hd__field {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	width: 390px;
+	max-width: 100%;
+	height: var( --tk-hd-field );
+	padding: 0 20px;
+	border: 1px solid var( --tk-hd-line );
+	border-radius: 12px;
+	background: var( --tk-hd-surface );
+	color: var( --tk-hd-placeholder, #a59ca7 );
+	font-size: 15px;
+	text-align: start;
+	transition: border-color .2s;
+}
+
+.tk-hd button.tk-hd__field {
+	padding: 0 20px;
+	border: 1px solid var( --tk-hd-line );
+	background: var( --tk-hd-surface );
+}
+
+.tk-hd__field:hover {
+	border-color: color-mix( in srgb, var( --tk-hd-line ) 50%, var( --tk-hd-muted ) );
+}
+
+.tk-hd__field-text {
+	overflow: hidden;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+
+.tk-hd__field-icon {
+	font-size: 24px;
+	width: 24px;
+	height: 24px;
+	color: var( --tk-hd-text );
+	flex: none;
+}
+
+.tk-hd__bar--d .tk-hd__field {
+	min-width: 200px;
+	flex: 0 1 auto;
+}
+
+.tk-hd .tk-hd__field--m,
+.tk-hdp.is-m .tk-hd__field--input {
+	width: 100%;
+	background: var( --tk-hd-field-mbg, var( --tk-hd-soft ) );
+}
+
+/* ---------- لایه‌های کشویی (سبد، حساب) ---------- */
+
+.tk-hd__drop {
+	position: relative;
+}
+
+.tk-hd__pop,
+.tk-hd__mega {
+	position: absolute;
+	top: calc( 100% + var( --tk-hd-drop, 14px ) );
+	z-index: 60;
+	background: var( --tk-hd-surface );
+	border: 1px solid var( --tk-hd-line );
+	border-radius: 16px;
+	box-shadow: 0 16px 48px rgba( 12, 9, 12, .08 );
+	animation: tk-hd-in .18s ease;
+}
+
+.tk-hd__pop {
+	inset-inline-end: 0;
+	padding: 24px;
+	text-align: start;
+}
+
+/* پل نامرئی تا نشانگر بین دکمه و لایه گم نشود */
+.tk-hd__pop::before,
+.tk-hd__mega::before {
+	content: "";
+	position: absolute;
+	inset-inline: 0;
+	bottom: 100%;
+	height: calc( var( --tk-hd-drop, 14px ) + 2px );
+}
+
+.tk-hd__caret {
+	position: absolute;
+	top: -9px;
+	inset-inline-end: var( --tk-hd-caret, 20px );
+	width: 16px;
+	height: 16px;
+	background: inherit;
+	border-top: 1px solid var( --tk-hd-line );
+	border-inline-start: 1px solid var( --tk-hd-line );
+	border-start-start-radius: 4px;
+	transform: rotate( -45deg );
+	pointer-events: none;
+}
+
+.tk-hd__mega .tk-hd__caret {
+	inset-inline-end: auto;
+	inset-inline-start: var( --tk-hd-caret, 120px );
+	transform: rotate( 45deg );
+	border-inline-start: 0;
+	border-inline-end: 1px solid var( --tk-hd-line );
+	border-start-start-radius: 0;
+	border-start-end-radius: 4px;
+}
+
+@keyframes tk-hd-in {
+	from { opacity: 0; transform: translateY( -6px ); }
+}
+
+/* ---------- سبد کوچک ---------- */
+
+.tk-hd__cart-pop {
+	width: 560px;
+	max-width: calc( 100vw - 32px );
+}
+
+.tk-hd__cart-head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	margin-bottom: 8px;
+}
+
+.tk-hd__cart-title {
+	font-size: 16px;
+	color: var( --tk-hd-muted );
+}
+
+.tk-hd__pill {
+	padding: 6px 12px;
+	border-radius: 8px;
+	background: #eff6ff;
+	color: #2b7fff;
+	font-size: 14px;
+	font-weight: 600;
+	line-height: 1.4;
+}
+
+.tk-hd__lines {
+	max-height: 360px;
+	overflow-y: auto;
+	overscroll-behavior: contain;
+	scrollbar-width: thin;
+}
+
+.tk-hd__line {
+	display: grid;
+	grid-template-columns: var( --tk-hd-thumb, 80px ) minmax( 0, 1fr ) auto;
+	grid-template-areas: "thumb name name" "thumb qty price";
+	align-items: center;
+	column-gap: 16px;
+	row-gap: 14px;
+	padding: 20px 0;
+	border-bottom: 1px dashed var( --tk-hd-divider, var( --tk-hd-line ) );
+	transition: opacity .2s;
+}
+
+.tk-hd__line:last-child {
+	border-bottom: 0;
+}
+
+.tk-hd__line.is-busy {
+	opacity: .6;
+}
+
+.tk-hd__line.is-leaving {
+	opacity: 0;
+}
+
+.tk-hd__thumb {
+	grid-area: thumb;
+	display: block;
+	width: var( --tk-hd-thumb, 80px );
+	aspect-ratio: 1;
+	border-radius: 10px;
+	overflow: hidden;
+}
+
+.tk-hd__thumb img {
+	width: 100%;
+	height: 100%;
+	object-fit: contain;
+	display: block;
+}
+
+.tk-hd__line-name {
+	grid-area: name;
+	font-size: 16px;
+	font-weight: 700;
+	line-height: 1.6;
+	color: var( --tk-hd-text );
+	overflow: hidden;
+	display: -webkit-box;
+	-webkit-line-clamp: 2;
+	-webkit-box-orient: vertical;
+}
+
+a.tk-hd__line-name:hover {
+	color: var( --tk-hd-accent );
+}
+
+.tk-hd__qty {
+	grid-area: qty;
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+
+.tk-hd__step,
+.tk-hd__qty-n {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: var( --tk-hd-step, 40px );
+	height: var( --tk-hd-step, 40px );
+	border: 1px solid var( --tk-hd-line ) !important;
+	border-radius: 8px;
+	background: var( --tk-hd-surface ) !important;
+	font-size: 16px;
+	font-weight: 600;
+}
+
+.tk-hd__step svg {
+	width: 22px;
+	height: 22px;
+}
+
+.tk-hd__step:hover:not( :disabled ) {
+	border-color: var( --tk-hd-muted ) !important;
+}
+
+.tk-hd__step:disabled {
+	opacity: .4;
+	cursor: not-allowed;
+}
+
+.tk-hd__step.is-trash {
+	color: var( --tk-hd-danger );
+}
+
+.tk-hd__line-price {
+	grid-area: price;
+	text-align: end;
+	display: flex;
+	flex-direction: column;
+	align-items: flex-end;
+	gap: 6px;
+}
+
+.tk-hd__was {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+
+.tk-hd__old {
+	font-size: 13px;
+	color: var( --tk-hd-muted );
+}
+
+.tk-hd__off {
+	padding: 3px 8px;
+	border-radius: 6px;
+	background: var( --tk-hd-danger );
+	color: #fff;
+	font-size: 12px;
+	font-weight: 700;
+	line-height: 1.3;
+}
+
+.tk-hd__now,
+.tk-hd__total-value {
+	white-space: nowrap;
+}
+
+.tk-hd__now .tk-hd__amount {
+	font-size: 18px;
+	font-weight: 800;
+}
+
+.tk-hd__cur {
+	font-size: 14px;
+	color: var( --tk-hd-muted );
+}
+
+.tk-hd__cart-foot {
+	display: flex;
+	align-items: flex-end;
+	justify-content: space-between;
+	gap: 16px;
+	padding-top: 20px;
+}
+
+.tk-hd__total {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+}
+
+.tk-hd__total-label {
+	font-size: 14px;
+	color: var( --tk-hd-muted );
+}
+
+.tk-hd__total .tk-hd__amount {
+	font-size: 20px;
+	font-weight: 800;
+}
+
+.tk-hd__go {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-width: 200px;
+	min-height: 60px;
+	padding: 0 24px;
+	border-radius: 12px;
+	background: var( --tk-hd-ok );
+	color: #fff !important;
+	font-size: 18px;
+	font-weight: 700;
+	transition: filter .2s, background-color .2s;
+}
+
+.tk-hd__go:hover {
+	filter: brightness( .95 );
+}
+
+.tk-hd__cart-empty {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 12px;
+	padding: 24px 0 8px;
+	text-align: center;
+}
+
+.tk-hd__cart-empty-icon {
+	font-size: 40px;
+	color: var( --tk-hd-muted );
+}
+
+.tk-hd__cart-empty-text {
+	font-size: 15px;
+	color: var( --tk-hd-muted );
+}
+
+.tk-hd__shop {
+	color: var( --tk-hd-accent ) !important;
+	font-weight: 700;
+}
+
+/* ---------- حساب کاربری ---------- */
+
+.tk-hd__acc-trigger {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+}
+
+.tk-hd__acc-text {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	min-width: 0;
+}
+
+.tk-hd__acc-label {
+	font-size: 13px;
+	color: var( --tk-hd-muted );
+	white-space: nowrap;
+}
+
+.tk-hd__acc-name {
+	font-size: 16px;
+	font-weight: 700;
+	white-space: nowrap;
+	max-width: 180px;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.tk-hd__acc-pop {
+	width: 340px;
+	max-width: calc( 100vw - 32px );
+}
+
+.tk-hd__menu-user {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	padding: 16px 20px;
+	margin-bottom: 8px;
+	border: 1px solid var( --tk-hd-line );
+	border-radius: 12px;
+	font-size: 16px;
+	font-weight: 700;
+}
+
+.tk-hd__menu-chev {
+	font-size: 20px;
+}
+
+.tk-hd__menu-list li + li {
+	border-top: 1px dashed var( --tk-hd-menu-div, var( --tk-hd-line ) );
+}
+
+.tk-hd__menu-item {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	padding: 18px 4px;
+	font-size: 15px;
+	font-weight: 500;
+	transition: color .2s;
+}
+
+.tk-hd__menu-item:hover {
+	color: var( --tk-hd-accent );
+}
+
+.tk-hd__menu-icon {
+	font-size: 22px;
+	color: var( --tk-hd-muted );
+}
+
+.tk-hd__menu-item--logout,
+.tk-hd__menu-item--logout .tk-hd__menu-icon {
+	color: var( --tk-hd-danger );
+}
+
+/* ---------- مگامنو ---------- */
+
+.tk-hd__mega {
+	inset-inline: 0;
+	z-index: 55;
+	padding: 32px;
+	border-radius: 20px;
+}
+
+.tk-hd__chips {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 16px;
+}
+
+.tk-hd__chip {
+	display: inline-flex;
+	align-items: center;
+	gap: 12px;
+	padding: 12px 20px;
+	border: 1px solid var( --tk-hd-line );
+	border-radius: 10px;
+	background: var( --tk-hd-surface );
+	font-size: 15px;
+	font-weight: 500;
+	transition: border-color .2s, color .2s;
+}
+
+.tk-hd__chip:hover {
+	border-color: color-mix( in srgb, var( --tk-hd-accent ) 45%, var( --tk-hd-line ) );
+}
+
+.tk-hd__chip.is-active {
+	border-color: var( --tk-hd-accent );
+}
+
+.tk-hd__cat-img {
+	width: var( --tk-hd-cat-img );
+	height: var( --tk-hd-cat-img );
+	object-fit: contain;
+	flex: none;
+	display: block;
+}
+
+.tk-hd__cat-img.is-empty {
+	border-radius: 8px;
+	background: var( --tk-hd-soft );
+}
+
+.tk-hd__subs {
+	margin-top: 32px;
+}
+
+.tk-hd__mega .tk-hd__sub {
+	padding: 32px 40px;
+	border: 1px solid var( --tk-hd-line );
+	border-radius: 16px;
+	animation: tk-hd-fade .2s ease;
+}
+
+@keyframes tk-hd-fade {
+	from { opacity: 0; }
+}
+
+.tk-hd__all {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	margin-bottom: 28px;
+	color: var( --tk-hd-accent ) !important;
+	font-size: 16px;
+	font-weight: 700;
+}
+
+.tk-hd__all-icon {
+	font-size: 18px;
+}
+
+.tk-hd__groups {
+	display: grid;
+	grid-template-columns: repeat( var( --tk-hd-cols, 4 ), minmax( 0, 1fr ) );
+	column-gap: 48px;
+	row-gap: 32px;
+}
+
+.tk-hd__group-title {
+	display: block;
+	margin-bottom: 18px;
+	padding-inline-start: 10px;
+	border-inline-start: var( --tk-hd-bar-w, 4px ) solid var( --tk-hd-bar );
+	font-size: 16px;
+	font-weight: 700;
+	line-height: 1.3;
+	color: var( --tk-hd-text );
+}
+
+a.tk-hd__group-title:hover {
+	color: var( --tk-hd-accent );
+}
+
+.tk-hd__group-links {
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+	padding-inline-start: calc( var( --tk-hd-bar-w, 4px ) + 10px );
+}
+
+.tk-hd__group-link {
+	font-size: 14px;
+	color: var( --tk-hd-muted ) !important;
+	transition: color .2s;
+}
+
+.tk-hd__group-link:hover {
+	color: var( --tk-hd-accent ) !important;
+}
+
+/* ================= پنجرهٔ جستجو / پنل موبایل ================= */
+
+.tk-hd__dlg {
+	position: fixed;
+	inset: 0;
+	z-index: 99990;
+	display: flex;
+	justify-content: center;
+	align-items: flex-start;
+	padding: var( --tk-hd-dlg-top, 80px ) 16px 16px;
+	font-size: 15px;
+}
+
+.tk-hd__backdrop {
+	position: absolute;
+	inset: 0;
+	background: var( --tk-hd-overlay );
+	animation: tk-hd-fade .2s ease;
+}
+
+.tk-hd__dlg-box {
+	position: relative;
+	width: min( var( --tk-hd-dlg-w, 540px ), 100% );
+	max-height: calc( 100vh - var( --tk-hd-dlg-top, 80px ) - 16px );
+	overflow-y: auto;
+	overscroll-behavior: contain;
+	padding: 24px;
+	border-radius: 12px;
+	background: var( --tk-hd-surface );
+	box-shadow: 0 24px 64px rgba( 12, 9, 12, .16 );
+	animation: tk-hd-in .2s ease;
+}
+
+.tk-hd__dlg-head {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+}
+
+.tk-hd__dlg-title {
+	flex: 1;
+	font-size: 17px;
+	font-weight: 700;
+}
+
+.tk-hd__form {
+	flex: 1;
+	min-width: 0;
+	margin: 0;
+}
+
+.tk-hd__field--input {
+	width: 100%;
+	cursor: text;
+	color: var( --tk-hd-text );
+}
+
+.tk-hd__field--input:focus-within,
+.tk-hd__dlg.is-typing .tk-hd__field--input {
+	border-color: var( --tk-hd-focus, var( --tk-hd-accent ) );
+}
+
+.tk-hdp input.tk-hd__input {
+	flex: 1;
+	min-width: 0;
+	height: 100%;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	outline: 0;
+	background: transparent;
+	box-shadow: none;
+	font: inherit;
+	font-size: 15px;
+	color: var( --tk-hd-text );
+	-webkit-appearance: none;
+	appearance: none;
+}
+
+.tk-hd__input::placeholder {
+	color: var( --tk-hd-placeholder, #a59ca7 );
+	opacity: 1;
+}
+
+.tk-hd__input::-webkit-search-cancel-button,
+.tk-hd__input::-webkit-search-decoration {
+	-webkit-appearance: none;
+	display: none;
+}
+
+.tk-hd__dlg-x {
+	display: none !important;
+	width: 32px;
+	height: 32px;
+	flex: none;
+	align-items: center;
+	justify-content: center;
+	color: var( --tk-hd-muted ) !important;
+}
+
+.tk-hd__dlg-x svg {
+	width: 28px;
+	height: 28px;
+}
+
+.tk-hd__dlg-body {
+	display: flex;
+	flex-direction: column;
+	gap: 28px;
+	margin-top: 28px;
+}
+
+.tk-hd__dlg-body:empty,
+.tk-hd__dlg-body:not( :has( > :not( [hidden] ) ) ) {
+	margin-top: 0;
+}
+
+.tk-hd__sec-head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	margin-bottom: 16px;
+}
+
+.tk-hd__sec-title {
+	font-size: 15px;
+	color: var( --tk-hd-placeholder, #a59ca7 );
+}
+
+.tk-hd__clear {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	color: var( --tk-hd-danger ) !important;
+	font-size: 15px !important;
+	font-weight: 700 !important;
+}
+
+.tk-hd__clear-icon {
+	font-size: 22px;
+}
+
+/* سابقه */
+.tk-hd__recent-list {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+}
+
+.tk-hd__recent-item {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	min-height: 56px;
+	padding: 0 16px;
+	border: 1px solid var( --tk-hd-line );
+	border-radius: 10px;
+	background: var( --tk-hd-surface );
+}
+
+.tk-hd__recent-text {
+	flex: 1;
+	min-width: 0;
+	display: inline-flex !important;
+	align-items: center;
+	gap: 10px;
+	min-height: 54px;
+	text-align: start;
+	font-size: 15px;
+	font-weight: 500;
+}
+
+.tk-hd__recent-text > span:last-child {
+	overflow: hidden;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+
+.tk-hd__recent-icon {
+	font-size: 22px;
+}
+
+.tk-hd__recent-x {
+	display: inline-flex !important;
+	align-items: center;
+	justify-content: center;
+	width: 32px;
+	height: 32px;
+	flex: none;
+}
+
+.tk-hd__recent-x svg {
+	width: 22px;
+	height: 22px;
+}
+
+.tk-hd__more {
+	display: inline-flex !important;
+	align-items: center;
+	gap: 6px;
+	align-self: center;
+	margin: 16px auto 0;
+	width: max-content;
+	font-size: 15px !important;
+	font-weight: 500;
+}
+
+.tk-hd__recent {
+	display: flex;
+	flex-direction: column;
+}
+
+.tk-hd__more-icon {
+	font-size: 18px;
+}
+
+/* پرطرفدار */
+.tk-hd__tags {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 12px;
+}
+
+.tk-hd__tag {
+	display: inline-flex;
+	align-items: center;
+	padding: 14px 20px;
+	border: 1px solid var( --tk-hd-line );
+	border-radius: 10px;
+	font-size: 15px;
+	font-weight: 500;
+	transition: border-color .2s, color .2s;
+}
+
+.tk-hd__tag:hover {
+	border-color: var( --tk-hd-accent );
+	color: var( --tk-hd-accent ) !important;
+}
+
+/* بنر */
+.tk-hd__banner {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 16px;
+	min-height: 150px;
+	margin-top: 20px;
+	padding: 20px 28px;
+	border-radius: 12px;
+	background: color-mix( in srgb, var( --tk-hd-accent ) 6%, #fff );
+	overflow: hidden;
+}
+
+.tk-hd__banner-body {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 18px;
+}
+
+.tk-hd__banner-title {
+	font-size: 18px;
+	line-height: 1.8;
+	color: var( --tk-hd-text );
+}
+
+.tk-hd__banner-title strong {
+	font-weight: 800;
+}
+
+.tk-hd__banner-btn {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	padding: 8px 14px;
+	border-radius: 8px;
+	background: var( --tk-hd-surface );
+	font-size: 13px;
+	font-weight: 500;
+}
+
+.tk-hd__banner-btn .tk-icon {
+	font-size: 18px;
+	color: var( --tk-hd-bar );
+}
+
+.tk-hd__banner-img {
+	width: 50%;
+	max-height: 170px;
+	object-fit: contain;
+	flex: none;
+}
+
+/* در حال جستجو */
+.tk-hd__loading {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	min-height: 240px;
+}
+
+.tk-hd__spinner {
+	font-size: 32px;
+	color: var( --tk-hd-muted );
+	animation: tk-hd-spin 1s steps( 8 ) infinite;
+}
+
+@keyframes tk-hd-spin {
+	to { transform: rotate( 360deg ); }
+}
+
+/* نتیجه‌ها */
+.tk-hd__results {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	margin-inline: -24px !important;
+}
+
+.tk-hd__res {
+	display: grid;
+	grid-template-columns: 22px minmax( 0, 1fr );
+	column-gap: 10px;
+	row-gap: 2px;
+	padding: 10px 24px;
+	cursor: pointer;
+	transition: background-color .15s;
+}
+
+.tk-hd__res.is-active,
+.tk-hd__res:hover {
+	background: #f5f5f5;
+}
+
+.tk-hd__res-icon {
+	grid-row: span 2;
+	font-size: 20px;
+	color: var( --tk-hd-muted );
+	padding-top: 4px;
+}
+
+.tk-hd__res-name {
+	font-size: 17px;
+	font-weight: 600;
+	line-height: 1.6;
+	color: var( --tk-hd-text );
+}
+
+.tk-hd__res-cat {
+	font-size: 13px;
+	color: var( --tk-hd-muted );
+}
+
+.tk-hd__res-cat a {
+	margin-inline-start: 4px;
+	color: var( --tk-hd-accent ) !important;
+}
+
+/* بدون نتیجه */
+.tk-hd__empty {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 12px;
+	padding: 16px 0 8px;
+	text-align: center;
+}
+
+.tk-hd__empty-img {
+	display: block;
+	width: 220px;
+	max-width: 70%;
+	height: auto;
+	margin-bottom: 12px;
+}
+
+.tk-hd__empty-img svg {
+	width: 100%;
+	height: auto;
+	display: block;
+}
+
+.tk-hd__empty-title {
+	font-size: 18px;
+	font-weight: 700;
+}
+
+.tk-hd__empty-text {
+	max-width: 460px;
+	font-size: 14px;
+	line-height: 1.9;
+	color: var( --tk-hd-muted );
+}
+
+.tk-hd__empty-btn {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	margin-top: 16px;
+	padding: 16px 28px;
+	border: 1px solid var( --tk-hd-line );
+	border-radius: 12px;
+	font-size: 15px;
+	font-weight: 600;
+	transition: border-color .2s;
+}
+
+.tk-hd__empty-btn:hover {
+	border-color: var( --tk-hd-accent );
+}
+
+/* دسته‌ها (پنل موبایل) */
+.tk-hd__rows {
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+}
+
+.tk-hd__row {
+	display: flex !important;
+	align-items: center;
+	gap: 12px;
+	width: 100%;
+	min-height: 72px;
+	padding: 0 16px !important;
+	border: 1px solid var( --tk-hd-line ) !important;
+	border-radius: 10px;
+	background: var( --tk-hd-surface ) !important;
+	font-size: 15px;
+	font-weight: 500;
+	text-align: start;
+	transition: border-color .2s;
+}
+
+.tk-hd__row:hover,
+.tk-hd__row.is-active {
+	border-color: var( --tk-hd-accent ) !important;
+}
+
+.tk-hd__msubs .tk-hd__all {
+	margin-bottom: 20px;
+}
+
+.tk-hd__msubs .tk-hd__groups {
+	grid-template-columns: minmax( 0, 1fr );
+	row-gap: 24px;
+}
+
+.tk-hd__msubs .tk-hd__group-title {
+	margin-bottom: 14px;
+}
+
+/* ---------- حالت موبایل پنجره ---------- */
+
+.tk-hd__dlg.is-m {
+	padding: 0;
+}
+
+.tk-hd__dlg.is-m .tk-hd__backdrop {
+	display: none;
+}
+
+.tk-hd__dlg.is-m .tk-hd__dlg-box {
+	width: 100%;
+	height: 100%;
+	max-height: none;
+	border-radius: 0;
+	box-shadow: none;
+	padding: 24px 16px calc( var( --tk-hd-nav-space, 0px ) + 16px );
+	animation: tk-hd-fade .15s ease;
+}
+
+.tk-hd__dlg.is-m .tk-hd__dlg-x {
+	display: inline-flex !important;
+}
+
+.tk-hd__dlg.is-m .tk-hd__results {
+	margin-inline: -16px !important;
+}
+
+.tk-hd__dlg.is-m .tk-hd__res {
+	padding-inline: 16px;
+}
+
+.tk-hd__dlg.is-m .tk-hd__banner {
+	margin-top: 64px;
+}
+
+.tk-hd__dlg.is-m .tk-hd__tag {
+	padding: 12px 18px;
+	font-size: 14px;
+}
+
+.tk-hd__dlg.is-m .tk-hd__empty {
+	padding-top: 72px;
+}
+
+/* ---------- پنل پایین حساب (موبایل) ---------- */
+
+.tk-hd__sheet {
+	position: fixed;
+	inset: 0;
+	z-index: 99996;
+}
+
+.tk-hd__sheet-box {
+	position: absolute;
+	inset-inline: 0;
+	bottom: 0;
+	max-height: 85vh;
+	overflow-y: auto;
+	padding: 28px 20px calc( 28px + env( safe-area-inset-bottom, 0px ) );
+	border-radius: 20px 20px 0 0;
+	background: var( --tk-hd-surface );
+	animation: tk-hd-up .25s ease;
+}
+
+@keyframes tk-hd-up {
+	from { transform: translateY( 100% ); }
+}
+
+/* ---------- نوار پایین ---------- */
+
+.tk-hd__nav {
+	position: fixed;
+	z-index: 99989;
+	inset-inline: var( --tk-hd-nav-off, 16px );
+	bottom: calc( var( --tk-hd-nav-off, 16px ) + env( safe-area-inset-bottom, 0px ) );
+	display: none;
+	align-items: center;
+	height: var( --tk-hd-nav-h, 72px );
+	padding: 0 8px;
+	border-radius: 999px;
+	background: #0c090c;
+	box-shadow: 0 8px 32px rgba( 12, 9, 12, .2 );
+}
+
+.tk-hd__nav.is-over {
+	z-index: 99995;
+}
+
+.tk-hd__nav-item {
+	position: relative;
+	flex: 1;
+	display: inline-flex !important;
+	align-items: center;
+	justify-content: center;
+	height: 100%;
+	color: var( --tk-hd-nav-c, #79697b ) !important;
+	transition: color .2s;
+}
+
+.tk-hd__nav-item:hover,
+.tk-hd__nav-item.is-active,
+.tk-hd__nav-item[aria-expanded="true"] {
+	color: var( --tk-hd-nav-active, #fff ) !important;
+}
+
+.tk-hd__nav-icon {
+	font-size: var( --tk-hd-nav-icon, 28px );
+}
+
+.tk-hd__nav-sep {
+	flex: none;
+	width: 1px;
+	height: 22px;
+	background: var( --tk-hd-nav-sep, rgba( 255, 255, 255, .2 ) );
+}
+
+.tk-hd__nav-cart .tk-hd__count {
+	position: absolute;
+	top: calc( 50% - 26px );
+	inset-inline-start: 50%;
+	min-width: 24px;
+	height: 24px;
+	font-size: 12px;
+}
+
+/* ---------- نوار موبایل ---------- */
+
+.tk-hd__mrow {
+	display: grid;
+	grid-template-columns: 1fr auto 1fr;
+	align-items: center;
+	gap: 12px;
+}
+
+.tk-hd__mrow > :first-child {
+	justify-self: start;
+}
+
+.tk-hd__mrow .tk-hd__logo {
+	width: var( --tk-hd-logo, 130px );
+	justify-self: center;
+}
+
+.tk-hd__mend {
+	justify-self: end;
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+
+.tk-hd__slot {
+	width: var( --tk-hd-btn );
+	height: 1px;
+}
+
+/* ---------- قفل اسکرول ---------- */
+
+html.tk-hd-lock,
+html.tk-hd-lock body {
+	overflow: hidden !important;
+}
+
+@media ( prefers-reduced-motion: reduce ) {
+	.tk-hd *,
+	.tk-hdp * {
+		animation-duration: .01ms !important;
+		transition-duration: .01ms !important;
+	}
+}

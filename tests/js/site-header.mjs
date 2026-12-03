@@ -1,0 +1,376 @@
+/** تست رفتاری «هدر سایت» روی مارکاپ واقعی سرور:  node tests/js/site-header.mjs */
+import { execFileSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import assert from 'node:assert/strict';
+
+const require = createRequire( import.meta.url );
+const { JSDOM, VirtualConsole } = require( 'jsdom' );
+const quiet = new VirtualConsole();
+quiet.on( 'jsdomError', ( e ) => {
+	if ( ! String( e.message ).includes( 'navigation' ) ) {
+		console.error( e );
+	}
+} );
+const root = new URL( '../../', import.meta.url ).pathname;
+const js = readFileSync( root + 'assets/js/widgets/site-header.js', 'utf8' );
+
+function php( code ) {
+	return execFileSync( 'php', [ '-r', `
+		require '${ root }tests/bootstrap.php';
+		foreach ( glob( '${ root }tests/unit/*.php' ) as $f ) { require_once $f; }
+		wp_reset_test_state(); hd_terms(); ${ code }
+	` ], { encoding: 'utf8' } );
+}
+
+function markup( settings = {}, edit = true, user = false ) {
+	return php( `echo hd_render( json_decode( '${ JSON.stringify( settings ) }', true ), ${ edit ? 'true' : 'false' }, [ 'user' => ${ user ? 'hd_user()' : 'null' } ] );` );
+}
+
+const tick = ( ms = 0 ) => new Promise( ( r ) => setTimeout( r, ms ) );
+
+function setup( { settings = {}, edit = true, user = false, mobile = false, history = null, cfg = null, cart = null, items = [], cookie = '' } = {} ) {
+	const dom = new JSDOM( `<body><main id="page"></main>${ markup( settings, edit, user ) }</body>`, { runScripts: 'outside-only', url: 'https://shop.test/', virtualConsole: quiet } );
+	const w = dom.window;
+	w.matchMedia = ( q ) => ( { matches: mobile && q.includes( 'max-width' ), addEventListener() {} } );
+	w.Element.prototype.scrollIntoView = function () {};
+	w.fetches = [];
+	w.fetch = ( url ) => {
+		w.fetches.push( url );
+		return Promise.resolve( { ok: true, json: () => Promise.resolve( { items: typeof items === 'function' ? items( url ) : items } ) } );
+	};
+	w.go = [];
+	if ( history ) {
+		w.localStorage.setItem( 'tekto-search-history', JSON.stringify( history ) );
+	}
+	if ( cookie ) {
+		w.document.cookie = cookie;
+	}
+	if ( cart ) {
+		w.tektoCart = cart;
+	}
+	const el = w.document.querySelector( '.tk-hd' );
+	if ( cfg ) {
+		const c = JSON.parse( el.getAttribute( 'data-tk-hd' ) );
+		el.setAttribute( 'data-tk-hd', JSON.stringify( cfg( c ) ) );
+	}
+	w.eval( js );
+	w.tektoHeader.init();
+	return w;
+}
+
+/** jsdom رویداد اشاره‌گر ندارد */
+const ptr = ( w, type, pointerType ) => {
+	const e = new w.MouseEvent( type );
+	Object.defineProperty( e, 'pointerType', { value: pointerType } );
+	return e;
+};
+const q = ( w, s ) => w.document.querySelector( s );
+const visible = ( w ) => [ ...w.document.querySelectorAll( '.tk-hd__dlg [data-v]' ) ].filter( ( e ) => ! e.hidden ).map( ( e ) => e.getAttribute( 'data-v' ) );
+const type = ( w, text ) => {
+	const i = q( w, '.tk-hd__input' );
+	i.value = text;
+	i.dispatchEvent( new w.Event( 'input' ) );
+};
+
+let n = 0;
+const tests = [];
+const t = ( name, fn ) => tests.push( [ name, fn ] );
+
+t( 'layers move to body; re-init removes the old copies', () => {
+	const w = setup();
+	assert.equal( q( w, '.tk-hd__dlg' ).parentNode, w.document.body );
+	assert.equal( q( w, '.tk-hd__nav' ).parentNode, w.document.body );
+	// رندر دوبارهٔ ویرایشگر: ویجت تازه با همان شناسه
+	const fresh = w.document.createElement( 'div' );
+	fresh.innerHTML = markup();
+	fresh.querySelector( '.tk-hd' ).id = 'again';
+	w.document.body.appendChild( fresh );
+	w.tektoHeader.init( fresh );
+	assert.equal( w.document.querySelectorAll( '.tk-hd__dlg' ).length, 1 );
+	assert.equal( w.document.querySelectorAll( '.tk-hd__nav' ).length, 1 );
+} );
+
+t( 'mega menu: hover opens, chip hover switches groups, Escape closes', async () => {
+	const w = setup();
+	const btn = q( w, '[data-tk-hd-cats]' );
+	btn.dispatchEvent( ptr( w, 'pointerenter', 'mouse' ) );
+	await tick( 120 );
+	assert.equal( q( w, '.tk-hd__mega' ).hidden, false );
+	assert.equal( btn.getAttribute( 'aria-expanded' ), 'true' );
+	const chip = w.document.querySelectorAll( '.tk-hd__chip' )[ 1 ];
+	chip.dispatchEvent( ptr( w, 'pointerenter', 'mouse' ) );
+	await tick( 90 );
+	assert.ok( chip.classList.contains( 'is-active' ) );
+	assert.equal( q( w, '.tk-hd__mega .tk-hd__sub[data-cat="1"]' ).hidden, false );
+	assert.equal( q( w, '.tk-hd__mega .tk-hd__sub[data-cat="0"]' ).hidden, true );
+	w.document.dispatchEvent( new w.KeyboardEvent( 'keydown', { key: 'Escape' } ) );
+	assert.equal( q( w, '.tk-hd__mega' ).hidden, true );
+} );
+
+t( 'mega menu: touch on an inactive chip shows its groups instead of navigating', () => {
+	const w = setup( { settings: { cats_trigger: 'click' } } );
+	q( w, '[data-tk-hd-cats]' ).click();
+	assert.equal( q( w, '.tk-hd__mega' ).hidden, false );
+	const chip = w.document.querySelectorAll( '.tk-hd__chip' )[ 1 ];
+	const ev = new w.MouseEvent( 'click', { bubbles: true, cancelable: true } );
+	chip.dispatchEvent( ev );
+	assert.ok( ev.defaultPrevented );
+	assert.ok( chip.classList.contains( 'is-active' ) );
+	const again = new w.MouseEvent( 'click', { bubbles: true, cancelable: true } );
+	chip.dispatchEvent( again );
+	assert.ok( ! again.defaultPrevented, 'second tap follows the link' );
+	q( w, '#page' ).click();
+	assert.equal( q( w, '.tk-hd__mega' ).hidden, true, 'outside click closes' );
+} );
+
+t( 'search: idle shows popular + banner without history, recent with history', () => {
+	let w = setup( { edit: false } );
+	q( w, '.tk-hd__field--d' ).click();
+	assert.equal( q( w, '.tk-hd__dlg' ).hidden, false );
+	assert.ok( w.document.documentElement.classList.contains( 'tk-hd-lock' ) );
+	assert.deepEqual( visible( w ), [ 'popular', 'banner' ] );
+	w = setup( { edit: false, settings: {} , history: [ 'a', 'b', 'c', 'd', 'e', 'f', 'g' ] } );
+	q( w, '.tk-hd__field--d' ).click();
+	assert.deepEqual( visible( w ), [ 'recent' ] );
+	assert.equal( w.document.querySelectorAll( '.tk-hd__recent-item' ).length, 3 );
+	q( w, '[data-tk-hd-more]' ).click();
+	assert.equal( w.document.querySelectorAll( '.tk-hd__recent-item' ).length, 6 );
+	q( w, '[data-tk-hd-more]' ).click();
+	assert.equal( w.document.querySelectorAll( '.tk-hd__recent-item' ).length, 7 );
+	assert.equal( q( w, '[data-tk-hd-more]' ).hidden, true );
+	w.document.querySelectorAll( '.tk-hd__recent-x' )[ 1 ].click();
+	assert.deepEqual( JSON.parse( w.localStorage.getItem( 'tekto-search-history' ) ), [ 'a', 'c', 'd', 'e', 'f', 'g' ] );
+	q( w, '[data-tk-hd-clear]' ).click();
+	assert.deepEqual( visible( w ), [ 'popular', 'banner' ] );
+} );
+
+t( 'search: typing shows loader, then results with category; empty answer shows the empty state', async () => {
+	const w = setup( { edit: false, items: ( url ) => url.includes( 'zzz' ) ? [] : [ { id: 1, name: 'مولتی‌متر <b>', url: 'https://shop.test/p/1', cat: { name: 'ابزار', url: 'https://shop.test/c/1' } }, { id: 2, name: 'کلید', url: 'https://shop.test/p/2', cat: null } ] } );
+	q( w, '.tk-hd__field--d' ).click();
+	type( w, 'م' );
+	assert.deepEqual( visible( w ), [ 'popular', 'banner' ], 'below min chars' );
+	type( w, 'مولتی' );
+	assert.deepEqual( visible( w ), [ 'loading' ] );
+	assert.ok( q( w, '.tk-hd__dlg' ).classList.contains( 'is-typing' ) );
+	await tick( 300 );
+	assert.equal( w.fetches.length, 1 );
+	assert.ok( w.fetches[ 0 ].startsWith( 'https://shop.test/wp-json/tekto/v1/header-search?q=' + encodeURIComponent( 'مولتی' ) + '&n=6' ) );
+	assert.deepEqual( visible( w ), [ 'results' ] );
+	const rows = w.document.querySelectorAll( '.tk-hd__res' );
+	assert.equal( rows.length, 2 );
+	assert.equal( rows[ 0 ].querySelector( '.tk-hd__res-name' ).textContent, 'مولتی‌متر <b>' );
+	assert.equal( rows[ 0 ].querySelector( '.tk-hd__res-cat' ).textContent, 'در دستهابزار' );
+	assert.equal( rows[ 1 ].querySelector( '.tk-hd__res-cat' ), null );
+	assert.ok( rows[ 0 ].classList.contains( 'is-active' ) );
+	type( w, 'م' );
+	type( w, 'مولتی' );
+	assert.deepEqual( visible( w ), [ 'results' ], 'cached: no loader, no new request' );
+	assert.equal( w.fetches.length, 1 );
+	type( w, 'zzz' );
+	await tick( 300 );
+	assert.deepEqual( visible( w ), [ 'empty' ] );
+} );
+
+t( 'search: arrows move the active result; submit remembers the term', async () => {
+	const w = setup( { edit: false, items: [ { id: 1, name: 'A', url: 'https://shop.test/p/1', cat: null }, { id: 2, name: 'B', url: 'https://shop.test/p/2', cat: null } ] } );
+	q( w, '.tk-hd__field--d' ).click();
+	type( w, 'abc' );
+	await tick( 300 );
+	const input = q( w, '.tk-hd__input' );
+	input.dispatchEvent( new w.KeyboardEvent( 'keydown', { key: 'ArrowDown' } ) );
+	const rows = w.document.querySelectorAll( '.tk-hd__res' );
+	assert.ok( rows[ 1 ].classList.contains( 'is-active' ) );
+	assert.equal( input.getAttribute( 'aria-activedescendant' ), rows[ 1 ].id );
+	input.dispatchEvent( new w.KeyboardEvent( 'keydown', { key: 'ArrowDown' } ) );
+	assert.ok( rows[ 0 ].classList.contains( 'is-active' ), 'wraps around' );
+	type( w, '  لامپ   ال‌ای‌دی ' );
+	q( w, '[data-tk-hd-form]' ).dispatchEvent( new w.Event( 'submit', { cancelable: true } ) );
+	assert.deepEqual( JSON.parse( w.localStorage.getItem( 'tekto-search-history' ) ), [ 'لامپ ال‌ای‌دی' ] );
+} );
+
+t( 'cart: JS line markup equals the PHP line for the same data', () => {
+	const w = setup();
+	const header = q( w, '.tk-hd' ).tkHd;
+	const data = { key: 'k1', name: 'A <b> "q"', url: 'https://shop.test/p/1', image: 'https://shop.test/img-9-woocommerce_thumbnail.png', qty: 2, min: 1, max: 2, price: 1000, regular: 2000 };
+	const phpLine = php( `echo ( new Tekto_Core\\Widgets\\Site_Header\\Renderer( hd_cfg( [], [ 'edit' => true ] ) ) )->line( [ 'key' => 'k1', 'name' => 'A <b> "q"', 'url' => 'https://shop.test/p/1', 'image' => 9, 'qty' => 2, 'min' => 1, 'max' => 2, 'price' => 1000.0, 'regular' => 2000.0 ] );` );
+	const norm = ( html ) => {
+		const ul = w.document.createElement( 'ul' );
+		ul.innerHTML = html;
+		return ul.innerHTML;
+	};
+	assert.equal( norm( header.lineHtml( data ) ), norm( phpLine ) );
+	const one = { key: 'k2', name: 'B', url: '', image: 'https://shop.test/placeholder.png', qty: 1, min: 1, max: 0, price: 5, regular: 5 };
+	const phpOne = php( `echo ( new Tekto_Core\\Widgets\\Site_Header\\Renderer( hd_cfg( [], [ 'edit' => true ] ) ) )->line( [ 'key' => 'k2', 'name' => 'B', 'url' => '', 'image' => 0, 'qty' => 1, 'min' => 1, 'max' => 0, 'price' => 5.0, 'regular' => 5.0 ] );` );
+	assert.equal( norm( header.lineHtml( one ) ), norm( phpOne ) );
+} );
+
+function fakeStore() {
+	return {
+		api: '', calls: [], listeners: [], raw: null,
+		setup( c ) {
+			this.api = c.api;
+		},
+		on( fn ) {
+			this.listeners.push( fn );
+		},
+		refresh() {
+			this.calls.push( [ 'refresh' ] );
+		},
+		update( key, qty ) {
+			this.calls.push( [ 'update', key, qty ] );
+			return Promise.resolve();
+		},
+		remove( key ) {
+			this.calls.push( [ 'remove', key ] );
+			return Promise.resolve();
+		},
+		emit( raw ) {
+			this.raw = raw;
+			this.listeners.forEach( ( f ) => f() );
+		},
+	};
+}
+
+const storeCfg = ( c ) => {
+	c.cart.store = { api: 'https://shop.test/wp-json/wc/store/v1/', nonce: 'n' };
+	c.edit = false;
+	return c;
+};
+
+t( 'cart: live repaint from Store API (lines, count everywhere, pill, total, empty state)', () => {
+	const store = fakeStore();
+	const w = setup( { cart: store, cfg: storeCfg } );
+	assert.deepEqual( store.calls, [], 'same hash (empty) → no refresh' );
+	store.emit( {
+		items_count: 3,
+		items: [ { key: 'x', name: 'Drill &amp; Co', permalink: 'https://shop.test/p/x', images: [ { thumbnail: 'https://shop.test/x.jpg' } ], quantity: 3, quantity_limits: { minimum: 1, maximum: 9999 }, prices: { price: '150000', regular_price: '200000', currency_minor_unit: 2 } } ],
+		totals: { total_price: '450000', currency_minor_unit: 2 },
+	} );
+	const li = q( w, '.tk-hd__line' );
+	assert.equal( li.getAttribute( 'data-key' ), 'x' );
+	assert.equal( li.querySelector( '.tk-hd__line-name' ).textContent, 'Drill & Co' );
+	assert.equal( li.querySelector( '.tk-hd__now .tk-hd__amount' ).textContent, '۴.۵۰۰' );
+	assert.equal( li.querySelector( '.tk-hd__off' ).textContent, '%۲۵' );
+	assert.equal( li.getAttribute( 'data-max' ), '0', '9999 = no limit' );
+	assert.deepEqual( [ ...w.document.querySelectorAll( '[data-tk-hd-count]' ) ].map( ( e ) => e.textContent ), [ '۳', '۳' ] );
+	assert.equal( q( w, '[data-tk-hd-pill]' ).textContent, '۳ محصول' );
+	assert.equal( q( w, '[data-tk-hd-total] .tk-hd__amount' ).textContent, '۴.۵۰۰' );
+	store.emit( { items_count: 0, items: [], totals: { total_price: '0', currency_minor_unit: 2 } } );
+	assert.equal( q( w, '.tk-hd__cart-empty' ).hidden, false );
+	assert.equal( q( w, '.tk-hd__cart-foot' ).hidden, true );
+	assert.equal( q( w, '[data-tk-hd-pill]' ).hidden, true );
+} );
+
+t( 'cart: cached page (cookie hash differs) asks the store for the real cart', () => {
+	const store = fakeStore();
+	setup( { cart: store, cfg: storeCfg, cookie: 'woocommerce_cart_hash=abc' } );
+	assert.deepEqual( store.calls, [ [ 'refresh' ] ] );
+} );
+
+t( 'cart: + is optimistic then one debounced update; − at minimum removes', async () => {
+	const store = fakeStore();
+	const w = setup( { cart: store, cfg: storeCfg } );
+	const plus = () => q( w, '.tk-hd__line[data-key="s1"] .tk-hd__step--plus' ).click();
+	plus();
+	plus();
+	const li = q( w, '.tk-hd__line[data-key="s1"]' );
+	assert.equal( li.querySelector( '.tk-hd__qty-n' ).textContent, '۳' );
+	assert.equal( li.querySelector( '.tk-hd__step--minus' ).classList.contains( 'is-trash' ), false );
+	assert.equal( li.querySelector( '.tk-hd__now .tk-hd__amount' ).textContent, '۶.۶۷۲.۰۰۰' );
+	await tick( 450 );
+	assert.deepEqual( store.calls, [ [ 'update', 's1', 3 ] ] );
+	q( w, '.tk-hd__line[data-key="s2"] .tk-hd__step--minus' ).click();
+	assert.deepEqual( store.calls[ 1 ], [ 'remove', 's2' ] );
+	assert.ok( q( w, '.tk-hd__line[data-key="s2"]' ).classList.contains( 'is-busy' ) );
+} );
+
+t( 'cart & account dropdowns: hover opens with caret, click mode toggles, outside closes', async () => {
+	const w = setup( { settings: { account_open: 'click', editor_user: 'user' } } );
+	const cart = q( w, '.tk-hd__cart' );
+	cart.dispatchEvent( ptr( w, 'pointerenter', 'mouse' ) );
+	await tick( 100 );
+	assert.equal( q( w, '.tk-hd__cart-pop' ).hidden, false );
+	assert.equal( q( w, '[data-tk-hd-cart-btn]' ).getAttribute( 'aria-expanded' ), 'true' );
+	const acc = q( w, '[data-tk-hd-acc-btn]' );
+	const ev = new w.MouseEvent( 'click', { bubbles: true, cancelable: true } );
+	acc.dispatchEvent( ev );
+	assert.ok( ev.defaultPrevented );
+	assert.equal( q( w, '.tk-hd__acc-pop' ).hidden, false );
+	assert.equal( q( w, '.tk-hd__cart-pop' ).hidden, true, 'only one open' );
+	q( w, '#page' ).click();
+	assert.equal( q( w, '.tk-hd__acc-pop' ).hidden, true );
+} );
+
+t( 'cart hover mode: mouse click follows the link, touch opens the popup', () => {
+	const w = setup();
+	const btn = q( w, '[data-tk-hd-cart-btn]' );
+	const mouse = new w.MouseEvent( 'click', { bubbles: true, cancelable: true } );
+	btn.dispatchEvent( mouse );
+	assert.ok( ! mouse.defaultPrevented );
+	btn.dispatchEvent( ptr( w, 'pointerdown', 'touch' ) );
+	const touch = new w.MouseEvent( 'click', { bubbles: true, cancelable: true } );
+	btn.dispatchEvent( touch );
+	assert.ok( touch.defaultPrevented );
+	assert.equal( q( w, '.tk-hd__cart-pop' ).hidden, false );
+} );
+
+t( 'mobile: panel layout, categories → sub-categories, phone back goes back then closes', async () => {
+	const w = setup( { edit: false, mobile: true } );
+	assert.ok( q( w, '.tk-hd__dlg' ).classList.contains( 'is-m' ) );
+	q( w, '.tk-hd__menu-btn' ).click();
+	assert.deepEqual( visible( w ), [ 'cats' ] );
+	assert.ok( q( w, '.tk-hd__nav' ).classList.contains( 'is-over' ), 'bottom bar stays above the categories panel' );
+	q( w, 'button.tk-hd__row[data-cat="0"]' ).click();
+	assert.deepEqual( visible( w ), [ 'sub' ] );
+	assert.equal( q( w, '.tk-hd__msubs .tk-hd__sub[data-cat="0"]' ).hidden, false );
+	assert.equal( w.history.length, 3 );
+	w.history.back();
+	await tick( 30 );
+	assert.deepEqual( visible( w ), [ 'cats' ] );
+	w.history.back();
+	await tick( 30 );
+	assert.equal( q( w, '.tk-hd__dlg' ).hidden, true );
+	assert.ok( ! w.document.documentElement.classList.contains( 'tk-hd-lock' ) );
+	// باز کردن و بستن با ✕: تاریخچه برمی‌گردد
+	q( w, '.tk-hd__nav [data-tk-hd-open="cats"]' ).click();
+	q( w, '.tk-hd__dlg-x' ).click();
+	await tick( 30 );
+	assert.equal( q( w, '.tk-hd__dlg' ).hidden, true );
+} );
+
+t( 'mobile: account sheet opens for logged-in users and closes on backdrop', async () => {
+	const w = setup( { edit: false, mobile: true, user: true } );
+	const btn = q( w, '.tk-hd__muser' );
+	btn.click();
+	assert.equal( q( w, '.tk-hd__sheet' ).hidden, false );
+	assert.equal( btn.getAttribute( 'aria-expanded' ), 'true' );
+	q( w, '.tk-hd__sheet .tk-hd__backdrop' ).click();
+	await tick( 30 );
+	assert.equal( q( w, '.tk-hd__sheet' ).hidden, true );
+} );
+
+t( 'editor states open the matching layer with sample content', () => {
+	let w = setup( { settings: { editor_state: 'search_results' } } );
+	assert.deepEqual( visible( w ), [ 'results', 'recent' ] );
+	assert.equal( w.document.querySelectorAll( '.tk-hd__recent-item' ).length, 3 );
+	w = setup( { settings: { editor_state: 'search_empty' } } );
+	assert.deepEqual( visible( w ), [ 'empty' ] );
+	w = setup( { settings: { editor_state: 'search_loading' } } );
+	assert.deepEqual( visible( w ), [ 'loading' ] );
+	w = setup( { settings: { editor_state: 'mega' } } );
+	assert.equal( q( w, '.tk-hd__mega' ).hidden, false );
+	w = setup( { settings: { editor_state: 'account' } } );
+	assert.equal( q( w, '.tk-hd__acc-pop' ).hidden, false );
+	w = setup( { settings: { editor_state: 'm_sub' } } );
+	assert.deepEqual( visible( w ), [ 'sub' ] );
+	q( w, '#page' ).click();
+	assert.equal( q( w, '.tk-hd__dlg' ).hidden, false, 'preview stays open' );
+} );
+
+for ( const [ name, fn ] of tests ) {
+	await fn();
+	n++;
+	console.log( 'ok', name );
+}
+console.log( n + ' passed' );
