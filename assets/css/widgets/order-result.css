@@ -1,0 +1,780 @@
+/* ================= نتیجهٔ سفارش ================= */
+
+.tk-or {
+	--tk-or-ok: #00bc7d;
+	--tk-or-ok-soft: #ecfdf5;
+	--tk-or-fail: #fb2c36;
+	--tk-or-fail-soft: #fef2f2;
+	--tk-or-accent: #ff491a;
+	--tk-or-text: #0c090c;
+	--tk-or-muted: #79697b;
+	--tk-or-line: #ebe9eb;
+	--tk-or-soft: #fafafa;
+	--tk-or-page: #fff;
+	--tk-or-gap: 32px;
+	--tk-or-badge: 118px;
+	--tk-or-badge-icon: 70px;
+	--tk-or-ring: 16px;
+	--tk-or-img: 90px;
+	--tk-or-sep: #eeecee;
+	--tk-or-item-div: transparent;
+	--tk-or-btn-align: flex-end;
+	--tk-or-state: var(--tk-or-ok);
+	--tk-or-state-soft: var(--tk-or-ok-soft);
+	display: flex;
+	flex-direction: column;
+	gap: var(--tk-or-gap);
+	width: 100%;
+	margin-inline: auto;
+	color: var(--tk-or-text);
+	line-height: 1.6;
+}
+
+.tk-or.is-fail {
+	--tk-or-state: var(--tk-or-fail);
+	--tk-or-state-soft: var(--tk-or-fail-soft);
+}
+
+.tk-or.is-none,
+.tk-or.is-gate {
+	--tk-or-state: var(--tk-or-line);
+	--tk-or-state-soft: var(--tk-or-soft);
+}
+
+.tk-or *,
+.tk-or *::before,
+.tk-or *::after {
+	box-sizing: border-box;
+}
+
+.tk-or svg {
+	display: block;
+	width: 1em;
+	height: 1em;
+}
+
+.tk-or i {
+	display: inline-flex;
+	line-height: 1;
+}
+
+/* ---------- کادر نتیجه ---------- */
+
+.tk-or .tk-or__hero {
+	position: relative;
+	margin-top: calc(var(--tk-or-badge) / 2);
+	padding: calc(var(--tk-or-badge) / 2 + 36px) 24px 56px;
+	border: 1px solid var(--tk-or-state);
+	border-radius: 16px;
+	background: #fff;
+	text-align: center;
+}
+
+.tk-or .tk-or__hero:not(:has(.tk-or__badge)) {
+	margin-top: 0;
+	padding-top: 48px;
+}
+
+.tk-or .tk-or__badge {
+	position: absolute;
+	top: 0;
+	left: 50%;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: var(--tk-or-badge);
+	height: var(--tk-or-badge);
+	border-radius: 50%;
+	background: var(--tk-or-state-soft);
+	box-shadow: 0 0 0 var(--tk-or-ring) var(--tk-or-page);
+	transform: translate(-50%, -50%);
+}
+
+.tk-or.is-none .tk-or__badge,
+.tk-or.is-gate .tk-or__badge {
+	color: var(--tk-or-muted);
+}
+
+.tk-or .tk-or__badge-icon {
+	display: inline-flex;
+	color: var(--tk-or-state);
+	font-size: var(--tk-or-badge-icon);
+	line-height: 1;
+}
+
+.tk-or.is-none .tk-or__badge-icon,
+.tk-or.is-gate .tk-or__badge-icon {
+	color: var(--tk-or-muted);
+	font-size: calc(var(--tk-or-badge-icon) * .7);
+}
+
+.tk-or .tk-or__title {
+	margin: 0;
+	color: var(--tk-or-text);
+	font-size: 22px;
+	font-weight: 700;
+	line-height: 1.6;
+}
+
+.tk-or .tk-or__hl {
+	color: var(--tk-or-state);
+}
+
+.tk-or .tk-or__text {
+	max-width: 640px;
+	margin: 22px auto 0;
+	color: var(--tk-or-muted);
+	font-size: 16px;
+	line-height: 1.9;
+}
+
+/* ---------- خلاصه ---------- */
+
+.tk-or .tk-or__summary {
+	display: grid;
+	grid-auto-columns: minmax(0, 1fr);
+	grid-auto-flow: column;
+	margin: 0;
+	padding: 34px 0;
+	border: 1px solid var(--tk-or-line);
+	border-radius: 16px;
+	background: var(--tk-or-soft);
+}
+
+.tk-or .tk-or__stat {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+	min-width: 0;
+	padding: 0 clamp(16px, 3.5vw, 48px);
+}
+
+.tk-or .tk-or__stat + .tk-or__stat {
+	border-inline-start: 1px solid var(--tk-or-sep);
+}
+
+.tk-or .tk-or__stat:not(:first-child):not(:last-child) {
+	align-items: center;
+}
+
+.tk-or .tk-or__stat:last-child:not(:first-child) {
+	align-items: flex-end;
+}
+
+.tk-or .tk-or__stat-label {
+	margin: 0;
+	color: var(--tk-or-muted);
+	font-size: 16px;
+	font-weight: 400;
+}
+
+.tk-or .tk-or__stat-value {
+	display: inline-flex;
+	align-items: baseline;
+	gap: 6px;
+	margin: 0;
+	color: var(--tk-or-text);
+	font-size: 17px;
+	font-weight: 500;
+	white-space: nowrap;
+}
+
+.tk-or .tk-or__m {
+	display: none;
+}
+
+.tk-or .tk-or__amount {
+	color: var(--tk-or-text);
+	font-size: 17px;
+	font-weight: 700;
+}
+
+.tk-or .tk-or__currency {
+	color: var(--tk-or-muted);
+	font-size: 15px;
+	font-weight: 400;
+}
+
+/* ---------- اطلاعات درگاه ---------- */
+
+.tk-or .tk-or__extra {
+	padding: 20px 24px;
+	border: 1px solid var(--tk-or-line);
+	border-radius: 16px;
+	background: #fff;
+	color: var(--tk-or-text);
+	font-size: 15px;
+}
+
+.tk-or .tk-or__extra > :first-child {
+	margin-top: 0;
+}
+
+.tk-or .tk-or__extra > :last-child {
+	margin-bottom: 0;
+}
+
+.tk-or .tk-or__extra h2,
+.tk-or .tk-or__extra h3 {
+	margin: 0 0 12px;
+	font-size: 17px;
+}
+
+.tk-or .tk-or__extra ul {
+	margin: 0 0 12px;
+	padding: 0;
+	list-style: none;
+}
+
+/* ---------- بخش‌های جمع‌شونده ---------- */
+
+.tk-or .tk-or__fold-head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	width: 100%;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	border-radius: 0;
+	background: none;
+	color: inherit;
+	font: inherit;
+	text-align: start;
+	cursor: default;
+}
+
+.tk-or button.tk-or__fold-head {
+	cursor: pointer;
+}
+
+.tk-or button.tk-or__fold-head:hover,
+.tk-or button.tk-or__fold-head:focus {
+	background: none;
+	color: inherit;
+}
+
+.tk-or button.tk-or__fold-head:focus-visible {
+	outline: 2px solid var(--tk-or-accent);
+	outline-offset: 4px;
+	border-radius: 6px;
+}
+
+.tk-or .tk-or__fold-title {
+	color: var(--tk-or-text);
+	font-size: 20px;
+	font-weight: 600;
+	line-height: 1.5;
+}
+
+.tk-or .tk-or__chev {
+	display: inline-flex;
+	color: var(--tk-or-text);
+	font-size: 22px;
+	transition: transform .25s;
+}
+
+.tk-or .tk-or__fold-body {
+	margin-top: 28px;
+}
+
+/* حالت اولیه از تنظیمات (دسکتاپ/موبایل)؛ بعد از کلیک، is-open */
+.tk-or .tk-or__fold.is-foldable:not(.is-touched):not(.is-open-d) .tk-or__fold-body,
+.tk-or .tk-or__fold.is-touched:not(.is-open) .tk-or__fold-body {
+	display: none;
+}
+
+.tk-or .tk-or__fold.is-foldable:not(.is-touched).is-open-d .tk-or__chev,
+.tk-or .tk-or__fold.is-touched.is-open .tk-or__chev {
+	transform: rotate(180deg);
+}
+
+/* ---------- کالاها ---------- */
+
+.tk-or .tk-or__list {
+	display: flex;
+	flex-direction: column;
+	gap: 24px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.tk-or .tk-or__item {
+	display: grid;
+	grid-template-areas: "thumb info buy";
+	grid-template-columns: var(--tk-or-img) minmax(0, 1fr) auto;
+	align-items: center;
+	column-gap: 24px;
+	margin: 0;
+	padding: 0;
+}
+
+.tk-or .tk-or__item + .tk-or__item {
+	padding-top: 24px;
+	border-top: 1px solid var(--tk-or-item-div);
+}
+
+.tk-or .tk-or__item.no-thumb {
+	grid-template-areas: "info buy";
+	grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.tk-or .tk-or__thumb {
+	display: block;
+	grid-area: thumb;
+	width: var(--tk-or-img);
+	height: var(--tk-or-img);
+	overflow: hidden;
+	border-radius: 8px;
+}
+
+.tk-or .tk-or__thumb img {
+	display: block;
+	width: 100%;
+	height: 100%;
+	margin: 0;
+	object-fit: contain;
+}
+
+.tk-or .tk-or__info {
+	display: flex;
+	grid-area: info;
+	flex-direction: column;
+	gap: 12px;
+	min-width: 0;
+}
+
+.tk-or .tk-or__name {
+	color: var(--tk-or-text);
+	font-size: 17px;
+	font-weight: 600;
+	line-height: 1.7;
+	text-decoration: none;
+}
+
+.tk-or a.tk-or__name:hover {
+	color: var(--tk-or-accent);
+}
+
+.tk-or .tk-or__meta {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px 16px;
+	margin: 0;
+	padding: 0;
+	color: var(--tk-or-muted);
+	font-size: 15px;
+	list-style: none;
+}
+
+.tk-or .tk-or__meta li {
+	margin: 0;
+}
+
+.tk-or .tk-or__buy {
+	display: flex;
+	grid-area: buy;
+	flex-direction: column;
+	align-items: flex-end;
+	gap: 12px;
+	white-space: nowrap;
+}
+
+.tk-or .tk-or__qty {
+	font-size: 15px;
+}
+
+.tk-or .tk-or__qty-label {
+	color: var(--tk-or-muted);
+}
+
+.tk-or .tk-or__qty-value {
+	color: var(--tk-or-text);
+}
+
+.tk-or .tk-or__price {
+	display: inline-flex;
+	align-items: baseline;
+	gap: 6px;
+}
+
+/* ---------- ارسال ---------- */
+
+.tk-or .tk-or__ship {
+	padding: 30px;
+	border: 1px solid var(--tk-or-line);
+	border-radius: 16px;
+	background: var(--tk-or-soft);
+}
+
+.tk-or .tk-or__ship .tk-or__fold-body {
+	margin-top: 24px;
+}
+
+.tk-or .tk-or__addr {
+	display: flex;
+	flex-direction: column;
+	gap: 14px;
+	padding: 24px;
+	border-radius: 12px;
+	background: #fff;
+}
+
+.tk-or .tk-or__addr-name {
+	margin: 0;
+	color: var(--tk-or-text);
+	font-size: 17px;
+	font-weight: 500;
+}
+
+.tk-or .tk-or__addr-text {
+	margin: 0;
+	color: var(--tk-or-muted);
+	font-size: 16px;
+	line-height: 1.8;
+}
+
+.tk-or .tk-or__chips {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 14px;
+	margin: 6px 0 0;
+	padding: 0;
+	list-style: none;
+}
+
+.tk-or .tk-or__chip {
+	margin: 0;
+	padding: 8px 16px;
+	border-radius: 8px;
+	background: var(--tk-or-soft);
+	color: var(--tk-or-text);
+	font-size: 15px;
+	white-space: nowrap;
+}
+
+/* ---------- دکمه‌ها ---------- */
+
+.tk-or .tk-or__actions {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: var(--tk-or-btn-align);
+	gap: 20px;
+}
+
+.tk-or .tk-or__btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 10px;
+	flex: var(--tk-or-btn-grow, 0) 0 auto;
+	min-width: 216px;
+	min-height: 70px;
+	margin: 0;
+	padding: 0 28px;
+	border: 1px solid var(--tk-or-line);
+	border-radius: 8px;
+	background: #fff;
+	color: var(--tk-or-text);
+	font: inherit;
+	font-size: 18px;
+	font-weight: 500;
+	line-height: 1.4;
+	text-align: center;
+	text-decoration: none;
+	cursor: pointer;
+	touch-action: manipulation;
+	transition: background-color .2s, border-color .2s, color .2s, filter .2s, transform .15s;
+}
+
+.tk-or .tk-or__btn:hover,
+.tk-or .tk-or__btn:focus {
+	border-color: var(--tk-or-muted);
+	background: #fff;
+	color: var(--tk-or-text);
+}
+
+.tk-or .tk-or__btn--primary,
+.tk-or .tk-or__btn--primary:hover,
+.tk-or .tk-or__btn--primary:focus {
+	border-color: var(--tk-or-accent);
+	background: var(--tk-or-accent);
+	color: #fff;
+}
+
+.tk-or .tk-or__btn--primary:hover {
+	filter: brightness(.95);
+}
+
+.tk-or .tk-or__btn:active {
+	transform: scale(.98);
+}
+
+.tk-or .tk-or__btn:focus-visible {
+	outline: 2px solid var(--tk-or-text);
+	outline-offset: 2px;
+}
+
+.tk-or .tk-or__btn-icon {
+	display: inline-flex;
+	font-size: 22px;
+	line-height: 1;
+}
+
+
+/* ---------- ورود / تأیید ایمیل ---------- */
+
+.tk-or .tk-or__gate {
+	max-width: 440px;
+	margin: 24px auto 0;
+	text-align: start;
+}
+
+.tk-or .tk-or__gate form {
+	margin: 0;
+	padding: 0;
+	border: 0;
+}
+
+.tk-or .tk-or__gate .form-row {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	margin: 0 0 14px;
+}
+
+.tk-or .tk-or__gate input[type="text"],
+.tk-or .tk-or__gate input[type="email"],
+.tk-or .tk-or__gate input[type="password"] {
+	width: 100%;
+	min-height: 48px;
+	padding: 0 14px;
+	border: 1px solid var(--tk-or-line);
+	border-radius: 8px;
+	background: #fff;
+}
+
+.tk-or .tk-or__gate button[type="submit"],
+.tk-or .tk-or__gate .button {
+	min-height: 48px;
+	padding: 0 24px;
+	border: 0;
+	border-radius: 8px;
+	background: var(--tk-or-accent);
+	color: #fff;
+	font: inherit;
+	cursor: pointer;
+}
+
+.tk-or .tk-or__gate-note {
+	color: var(--tk-or-muted);
+	text-align: center;
+}
+
+/* راهنمای ویرایشگر */
+.tk-or__hint {
+	margin-bottom: 16px;
+}
+
+/* ---------- موبایل ---------- */
+
+@media (max-width: 767px) {
+	.tk-or {
+		--tk-or-gap: 24px;
+		--tk-or-badge: 100px;
+		--tk-or-badge-icon: 56px;
+		--tk-or-ring: 14px;
+		--tk-or-img: 96px;
+		--tk-or-btn-align: flex-end;
+	}
+
+	.tk-or .tk-or__hero {
+		padding: calc(var(--tk-or-badge) / 2 + 22px) 18px 40px;
+	}
+
+	.tk-or .tk-or__title {
+		font-size: 20px;
+	}
+
+	.tk-or .tk-or__text {
+		margin-top: 16px;
+		font-size: 15px;
+	}
+
+	.tk-or .tk-or__summary {
+		grid-auto-flow: row;
+		grid-template-columns: minmax(0, 1fr);
+		row-gap: 14px;
+		padding: 18px 20px;
+	}
+
+	.tk-or .tk-or__stat,
+	.tk-or .tk-or__stat:not(:first-child):not(:last-child),
+	.tk-or .tk-or__stat:last-child:not(:first-child) {
+		flex-direction: row;
+		align-items: baseline;
+		justify-content: space-between;
+		padding: 0;
+	}
+
+	.tk-or .tk-or__stat + .tk-or__stat {
+		border-inline-start: 0;
+	}
+
+	.tk-or .tk-or__stat-label {
+		font-size: 14px;
+	}
+
+	.tk-or .tk-or__stat-value,
+	.tk-or .tk-or__amount {
+		font-size: 15px;
+	}
+
+	.tk-or .tk-or__currency {
+		font-size: 14px;
+	}
+
+	.tk-or .tk-or__d {
+		display: none;
+	}
+
+	.tk-or .tk-or__m {
+		display: inline;
+	}
+
+	.tk-or .tk-or__fold-title {
+		font-size: 17px;
+	}
+
+	.tk-or .tk-or__chev {
+		color: var(--tk-or-muted);
+		font-size: 20px;
+	}
+
+	.tk-or .tk-or__fold-body {
+		margin-top: 18px;
+	}
+
+	.tk-or .tk-or__fold.is-foldable:not(.is-touched).is-open-d:not(.is-open-m) .tk-or__fold-body {
+		display: none;
+	}
+
+	.tk-or .tk-or__fold.is-foldable:not(.is-touched):not(.is-open-d).is-open-m .tk-or__fold-body {
+		display: block;
+	}
+
+	.tk-or .tk-or__fold.is-foldable:not(.is-touched).is-open-d:not(.is-open-m) .tk-or__chev {
+		transform: none;
+	}
+
+	.tk-or .tk-or__fold.is-foldable:not(.is-touched):not(.is-open-d).is-open-m .tk-or__chev {
+		transform: rotate(180deg);
+	}
+
+	.tk-or .tk-or__item {
+		grid-template-areas: "thumb info" "thumb buy";
+		grid-template-columns: var(--tk-or-img) minmax(0, 1fr);
+		align-items: start;
+		column-gap: 16px;
+		row-gap: 22px;
+	}
+
+	.tk-or .tk-or__item.no-thumb {
+		grid-template-areas: "info" "buy";
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.tk-or .tk-or__name {
+		font-size: 15px;
+	}
+
+	.tk-or .tk-or__meta {
+		font-size: 13px;
+	}
+
+	.tk-or .tk-or__buy {
+		flex-direction: row;
+		align-items: baseline;
+		justify-content: space-between;
+	}
+
+	.tk-or .tk-or__qty {
+		font-size: 14px;
+	}
+
+	.tk-or .tk-or__qty-value {
+		font-weight: 700;
+	}
+
+	.tk-or .tk-or__ship {
+		padding: 20px;
+	}
+
+	.tk-or .tk-or__addr {
+		gap: 10px;
+		padding: 18px;
+	}
+
+	.tk-or .tk-or__addr-name {
+		font-size: 15px;
+	}
+
+	.tk-or .tk-or__addr-text {
+		font-size: 13px;
+	}
+
+	.tk-or .tk-or__chips {
+		gap: 10px;
+		margin-top: 4px;
+	}
+
+	.tk-or .tk-or__chip {
+		padding: 6px 14px;
+		font-size: 13px;
+	}
+
+	.tk-or .tk-or__actions {
+		gap: 20px;
+	}
+
+	.tk-or .tk-or__btn {
+		flex: 1 1 0;
+		min-width: 0;
+		max-width: var(--tk-or-btn-max, 210px);
+		min-height: 64px;
+		padding: 0 16px;
+		font-size: 16px;
+	}
+}
+
+/* ---------- چاپ فاکتور ---------- */
+
+@media print {
+	body.tk-or-printing * {
+		visibility: hidden !important;
+	}
+
+	body.tk-or-printing .tk-or-print-target,
+	body.tk-or-printing .tk-or-print-target * {
+		visibility: visible !important;
+	}
+
+	body.tk-or-printing .tk-or-print-target {
+		position: absolute;
+		top: 0;
+		right: 0;
+		left: 0;
+		max-width: none;
+	}
+
+	body.tk-or-printing .tk-or-print-target .tk-or__actions,
+	body.tk-or-printing .tk-or-print-target .tk-or__chev {
+		display: none !important;
+	}
+
+	body.tk-or-printing .tk-or-print-target .tk-or__fold-body {
+		display: block !important;
+	}
+}

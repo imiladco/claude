@@ -11,6 +11,7 @@ use Tekto_Core\Products\Wishlist;
 use Tekto_Core\Support\Icons;
 use Tekto_Core\Support\Number_Formatter;
 use Tekto_Core\Widgets\Reviews\Style_Kit;
+use Tekto_Core\Widgets\Order_Result\Order_Result;
 use Tekto_Core\Widgets\Widget_Base;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -591,8 +592,16 @@ class Checkout extends Widget_Base {
 			return;
 		}
 
-		// صفحه‌های «پرداخت سفارش» و «سفارش دریافت شد» همان خروجی ووکامرس
-		if ( ! $edit && function_exists( 'is_wc_endpoint_url' ) && ( is_wc_endpoint_url( 'order-pay' ) || is_wc_endpoint_url( 'order-received' ) ) ) {
+		// «سفارش دریافت شد» بدون برگهٔ نتیجهٔ جدا: همان طرح نتیجهٔ سفارش با تنظیمات پیش‌فرض
+		if ( ! $edit && function_exists( 'is_wc_endpoint_url' ) && is_wc_endpoint_url( 'order-received' ) ) {
+			wp_enqueue_style( 'tekto-order-result' );
+			wp_enqueue_script( 'tekto-order-result' );
+			echo Order_Result::output( Order_Result::build_config( [ 'currency_text' => (string) ( $s['currency_text'] ?? '' ), 'digits' => (string) ( $s['digits'] ?? 'fa' ), 'thousand_separator' => (string) ( $s['thousand_separator'] ?? '.' ) ] ) ); // phpcs:ignore WordPress.Security.EscapeOutput -- built by Renderer.
+			return;
+		}
+
+		// «پرداخت سفارش» همان خروجی ووکامرس
+		if ( ! $edit && function_exists( 'is_wc_endpoint_url' ) && is_wc_endpoint_url( 'order-pay' ) ) {
 			echo '<div class="tk-co-endpoint woocommerce">' . \WC_Shortcodes::checkout( [] ) . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput -- WooCommerce output.
 			return;
 		}

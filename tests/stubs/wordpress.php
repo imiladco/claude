@@ -196,7 +196,7 @@ function wp_get_attachment_image_url( $id, $size ) { return 'https://shop.test/i
 function get_comments_link( $post ) { return get_permalink( $post ) . '#comments'; }
 function strip_shortcodes( $c ) { return preg_replace( '/\[[^\]]+\]/', '', $c ); }
 function wp_date( $format, $ts ) { return ( new DateTime( '@' . $ts ) )->setTimezone( wp_timezone() )->format( $format ); }
-function add_query_arg( $key, $value, $url ) { $u = remove_query_arg( [ $key ], $url ); return $u . ( false === strpos( $u, '?' ) ? '?' : '&' ) . rawurlencode( $key ) . '=' . rawurlencode( (string) $value ); }
+function add_query_arg( $key, $value = null, $url = null ) { if ( is_array( $key ) ) { $u = (string) $value; foreach ( $key as $k => $v ) { $u = add_query_arg( $k, $v, $u ); } return $u; } $u = remove_query_arg( [ $key ], $url ); return $u . ( false === strpos( $u, '?' ) ? '?' : '&' ) . rawurlencode( $key ) . '=' . rawurlencode( (string) $value ); }
 function remove_query_arg( $keys, $url ) { $p = explode( '?', $url, 2 ); if ( 2 > count( $p ) ) { return $url; } parse_str( $p[1], $q ); foreach ( (array) $keys as $k ) { unset( $q[ $k ] ); } return $p[0] . ( $q ? '?' . http_build_query( $q ) : '' ); }
 function is_taxonomy_viewable( $tax ) { return 'private_tax' !== $tax; }
 function set_url_scheme( $url ) { return $url; }
@@ -336,3 +336,7 @@ if ( ! function_exists( 'esc_textarea' ) ) {
 if ( ! function_exists( 'wp_generate_password' ) ) {
 	function wp_generate_password( $len = 12, $special = true, $extra = false ) { static $n = 0; $n++; return substr( str_pad( 'abc' . $n, $len, 'x' ), 0, $len ); }
 }
+
+function is_page( $id = null ) { return null !== $id && (int) $id === (int) ( $GLOBALS['wp_is_page'] ?? 0 ); }
+function has_action( $hook, $cb = false ) { foreach ( (array) ( $GLOBALS['wp_actions'][ $hook ] ?? [] ) as $c ) { if ( $c === $cb ) { return 10; } } return false; }
+function remove_action( $hook, $cb, $prio = 10 ) { $GLOBALS['wp_actions'][ $hook ] = array_values( array_filter( (array) ( $GLOBALS['wp_actions'][ $hook ] ?? [] ), function ( $c ) use ( $cb ) { return $c !== $cb; } ) ); return true; }

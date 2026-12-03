@@ -53,6 +53,7 @@ final class Assets {
 		'tekto-product-specs'  => 'assets/css/widgets/product-specs.css',
 		'tekto-product-brand'  => 'assets/css/widgets/product-brand.css',
 		'tekto-checkout'       => 'assets/css/widgets/checkout.css',
+		'tekto-order-result'   => 'assets/css/widgets/order-result.css',
 	];
 
 	/** هندل => [مسیر نسبی, وابستگی‌ها] */
@@ -88,6 +89,7 @@ final class Assets {
 		'tekto-list-toggles'   => [ 'assets/js/widgets/list-toggles.js', [ 'tekto-loop' ] ],
 		'tekto-list-sort'      => [ 'assets/js/widgets/list-sort.js', [ 'tekto-loop' ] ],
 		'tekto-checkout'       => [ 'assets/js/widgets/checkout.js', [ 'jquery', 'tekto-cart-store' ] ],
+		'tekto-order-result'   => [ 'assets/js/widgets/order-result.js', [] ],
 		'tekto-list-mobile-bar' => [ 'assets/js/widgets/list-mobile-bar.js', [ 'tekto-loop', 'tekto-product-filter', 'tekto-price-filter', 'tekto-list-sort' ] ],
 	];
 

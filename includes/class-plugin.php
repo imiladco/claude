@@ -60,6 +60,7 @@ final class Plugin {
 			Suggest\Meta_Box::hook();
 			Checkout\Flow::hook();
 			Checkout\Flow::set_fragments( [ Widgets\Checkout\Renderer::class, 'fragments' ] );
+			Checkout\Result::hook();
 		}
 	}
 
