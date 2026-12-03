@@ -88,7 +88,7 @@ test( 'cart page: empty and error editor states; nothing in the cart on the site
 function cp_fake_store( array $ids ): void {
 	$GLOBALS['cp_store'] = $ids;
 	if ( ! class_exists( '\\Jet_Engine\\Modules\\Data_Stores\\Module' ) ) {
-		eval( 'namespace Jet_Engine\\Modules\\Data_Stores; class Module { public $stores; private static $i; public static function instance() { if ( ! self::$i ) { self::$i = new self(); self::$i->stores = new class() { public function get_store( $slug ) { return "wishlist" === $slug ? new class() { public function get_type() { return new class() { public function get( $s ) { return $GLOBALS["cp_store"]; } public function remove( $s, $id ) { $GLOBALS["cp_store"] = array_values( array_diff( $GLOBALS["cp_store"], [ $id ] ) ); } }; } } : null; } }; } return self::$i; } }' );
+		eval( 'namespace Jet_Engine\\Modules\\Data_Stores; class Module { public $stores; private static $i; public static function instance() { if ( ! self::$i ) { self::$i = new self(); self::$i->stores = new class() { public function get_store( $slug ) { return "wishlist" === $slug ? new class() { public function get_type() { return new class() { public function get( $s ) { return $GLOBALS["cp_store"]; } public function remove( $s, $id ) { $GLOBALS["cp_store"] = array_values( array_diff( $GLOBALS["cp_store"], [ $id ] ) ); } public function add_to_store( $s, $id ) { $GLOBALS["cp_store"][] = $id; } }; } } : null; } }; } return self::$i; } }' );
 	}
 	jet_engine()->modules = new class() { public function is_module_active( $m ) { return 'data-stores' === $m; } };
 }
@@ -167,4 +167,29 @@ test( 'cart page wishlist: «user meta» store (database) → guests see a login
 	T::contains( 'data-id="992"', $html );
 	$GLOBALS['wp_current_user'] = new WP_User();
 	\Jet_Engine\Modules\Data_Stores\Module::instance()->stores = $stores;
+} );
+
+test( 'wishlist sync: guest cookie list moves to the account on login; logged-in adds/removes kept in the database across devices', function () {
+	cp_fake_store( [ 11, 12 ] ); // کوکی این مرورگر
+	\Tekto_Core\Products\Wishlist::set_sync( 'wishlist', true );
+	T::eq( [ 'wishlist' ], \Tekto_Core\Products\Wishlist::synced() );
+
+	\Tekto_Core\Products\Wishlist::on_login( 'u', new WP_User( 7 ) );
+	T::eq( [ 11, 12 ], get_user_meta( 7, 'tekto_wishlist_wishlist', true ) );
+
+	$GLOBALS['wp_current_user'] = new WP_User( 7 );
+	\Tekto_Core\Products\Wishlist::on_add( 13, 'wishlist' );
+	\Tekto_Core\Products\Wishlist::on_remove( 11, 'wishlist' );
+	T::eq( [ 12, 13 ], get_user_meta( 7, 'tekto_wishlist_wishlist', true ) );
+
+	// دستگاه دیگر: کوکی فقط 11 (حذف‌شده) و 99 (تازه بدون هوک)
+	cp_fake_store( [ 11, 99 ] );
+	\Tekto_Core\Products\Wishlist::reconcile();
+	T::eq( [ 12, 13, 99 ], get_user_meta( 7, 'tekto_wishlist_wishlist', true ), 'new add learned, removed one not re-added' );
+	sort( $GLOBALS['cp_store'] );
+	T::eq( [ 12, 13, 99 ], $GLOBALS['cp_store'], 'cookie now mirrors the account (11 removed, 12/13 added)' );
+
+	\Tekto_Core\Products\Wishlist::set_sync( 'wishlist', false );
+	T::eq( [], \Tekto_Core\Products\Wishlist::synced() );
+	$GLOBALS['wp_current_user'] = new WP_User();
 } );

@@ -82,6 +82,7 @@ errors_text
 section_wish
 wish
 wish_store
+wish_sync
 wish_anchor
 wish_title
 wish_icon_type

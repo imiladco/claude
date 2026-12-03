@@ -309,3 +309,6 @@ function maybe_unserialize( $v ) { return is_string( $v ) && false !== ( $u = @u
 function wp_kses_post( $h ) { return strip_tags( (string) $h, '<p><br><strong><b><em><i><a><ul><ol><li><span>' ); }
 function get_comments_number( $p = 0 ) { $id = is_object( $p ) ? $p->ID : (int) $p; return count( array_filter( $GLOBALS['wp_comments'] ?? [], function ( $c ) use ( $id ) { return (int) $c->comment_post_ID === $id && '1' === (string) $c->comment_approved; } ) ); }
 function get_post_time( $format = 'U', $gmt = false, $post = null ) { $p = get_post( $post ); return $p && ! empty( $p->post_date_gmt ) ? strtotime( $p->post_date_gmt . ' UTC' ) : 0; }
+function get_user_meta( $u, $k = '', $single = false ) { return $GLOBALS['wp_user_meta'][ (int) $u ][ $k ] ?? ''; }
+function update_user_meta( $u, $k, $v ) { $GLOBALS['wp_user_meta'][ (int) $u ][ $k ] = $v; return true; }
+function wp_doing_cron() { return false; }

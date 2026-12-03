@@ -16,8 +16,142 @@ final class Wishlist {
 
 	public const NAMESPACE = 'tekto/v1';
 
+	/** نامک‌هایی که با حساب کاربری همگام می‌شوند (ویجت صفحهٔ سبد ثبتشان می‌کند) */
+	public const OPTION_STORES = 'tekto_wishlist_sync';
+
+	/** متای کاربر: لیست (به ترتیب افزودن) و حذف‌شده‌ها (برای همگامی دستگاه‌ها) */
+	public const META = 'tekto_wishlist_';
+
 	public static function hook(): void {
 		add_action( 'rest_api_init', [ self::class, 'routes' ] );
+		// همگامی با دیتابیس: مهمان = کوکی جت‌انجین؛ واردشده = همان + متای کاربر
+		add_action( 'jet-engine/data-stores/after-add-to-store', [ self::class, 'on_add' ], 10, 2 );
+		add_action( 'jet-engine/data-stores/after-remove-from-store', [ self::class, 'on_remove' ], 10, 2 );
+		add_action( 'wp_login', [ self::class, 'on_login' ], 10, 2 );
+		add_action( 'init', [ self::class, 'reconcile' ], 30 );
+	}
+
+	/* ---------------- همگامی با حساب کاربری ---------------- */
+
+	public static function synced(): array {
+		return array_values( array_filter( array_map( 'sanitize_key', (array) get_option( self::OPTION_STORES, [] ) ) ) );
+	}
+
+	/** ویجت: این نامک با حساب کاربری همگام شود (یا نشود) */
+	public static function set_sync( string $slug, bool $on ): void {
+		$list = self::synced();
+		$has  = in_array( $slug, $list, true );
+		if ( $on && ! $has ) {
+			$list[] = $slug;
+		} elseif ( ! $on && $has ) {
+			$list = array_values( array_diff( $list, [ $slug ] ) );
+		} else {
+			return;
+		}
+		update_option( self::OPTION_STORES, $list, true );
+	}
+
+	private static function meta( int $user, string $slug ): array {
+		return array_values( array_filter( array_map( 'absint', (array) get_user_meta( $user, self::META . $slug, true ) ) ) );
+	}
+
+	private static function removed( int $user, string $slug ): array {
+		return array_map( 'intval', (array) get_user_meta( $user, self::META . $slug . '_removed', true ) );
+	}
+
+	private static function save( int $user, string $slug, array $ids, array $removed ): void {
+		update_user_meta( $user, self::META . $slug, array_slice( array_values( array_unique( array_map( 'absint', $ids ) ) ), -500 ) );
+		arsort( $removed );
+		update_user_meta( $user, self::META . $slug . '_removed', array_slice( $removed, 0, 300, true ) );
+	}
+
+	public static function on_add( $id, $slug ): void {
+		$id   = absint( $id );
+		$slug = sanitize_key( (string) $slug );
+		$user = get_current_user_id();
+		if ( ! $user || ! $id || ! in_array( $slug, self::synced(), true ) ) {
+			return;
+		}
+		$ids     = array_values( array_diff( self::meta( $user, $slug ), [ $id ] ) );
+		$ids[]   = $id;
+		$removed = self::removed( $user, $slug );
+		unset( $removed[ $id ] );
+		self::save( $user, $slug, $ids, $removed );
+	}
+
+	public static function on_remove( $id, $slug ): void {
+		$id   = absint( $id );
+		$slug = sanitize_key( (string) $slug );
+		$user = get_current_user_id();
+		if ( ! $user || ! $id || ! in_array( $slug, self::synced(), true ) ) {
+			return;
+		}
+		$removed        = self::removed( $user, $slug );
+		$removed[ $id ] = time();
+		self::save( $user, $slug, array_values( array_diff( self::meta( $user, $slug ), [ $id ] ) ), $removed );
+	}
+
+	/** ورود: لیست مهمان (کوکی) به حساب اضافه شود */
+	public static function on_login( $login, $user ): void {
+		$uid = is_object( $user ) && isset( $user->ID ) ? (int) $user->ID : 0;
+		if ( ! $uid ) {
+			return;
+		}
+		foreach ( self::synced() as $slug ) {
+			$type = self::type( $slug );
+			if ( ! $type || ! method_exists( $type, 'get' ) || 'ok' !== self::status( $slug ) ) {
+				continue;
+			}
+			$cookie  = array_map( 'absint', (array) $type->get( $slug ) );
+			$removed = self::removed( $uid, $slug );
+			foreach ( $cookie as $id ) {
+				unset( $removed[ $id ] ); // در همین مرورگر دوباره افزوده شده
+			}
+			self::save( $uid, $slug, array_merge( self::meta( $uid, $slug ), $cookie ), $removed );
+		}
+	}
+
+	/**
+	 * هر بازدید کاربر واردشده: کوکی ← دیتابیس (دستگاه دیگر)، و دیتابیس ← کوکی
+	 * (افزودنی که هوک جت‌انجین نگرفته). حذف‌شده‌ها در دستگاه دیگر از کوکی برداشته می‌شوند.
+	 */
+	public static function reconcile(): void {
+		$user = get_current_user_id();
+		if ( ! $user || headers_sent() || wp_doing_cron() || ( defined( 'REST_REQUEST' ) && REST_REQUEST ) ) {
+			return;
+		}
+		foreach ( self::synced() as $slug ) {
+			$type = self::type( $slug );
+			if ( ! $type || ! method_exists( $type, 'get' ) || 'ok' !== self::status( $slug ) ) {
+				continue;
+			}
+			try {
+				$cookie  = array_map( 'absint', (array) $type->get( $slug ) );
+				$db      = self::meta( $user, $slug );
+				$removed = self::removed( $user, $slug );
+				$changed = false;
+				foreach ( $cookie as $id ) {
+					if ( isset( $removed[ $id ] ) ) {
+						if ( method_exists( $type, 'remove' ) ) {
+							$type->remove( $slug, $id ); // در دستگاه دیگری حذف شده
+						}
+					} elseif ( ! in_array( $id, $db, true ) ) {
+						$db[]    = $id;
+						$changed = true;
+					}
+				}
+				foreach ( $db as $id ) {
+					if ( ! in_array( $id, $cookie, true ) && method_exists( $type, 'add_to_store' ) ) {
+						$type->add_to_store( $slug, $id ); // از دستگاه دیگر
+					}
+				}
+				if ( $changed ) {
+					self::save( $user, $slug, $db, $removed );
+				}
+			} catch ( \Throwable $e ) {
+				continue;
+			}
+		}
 	}
 
 	public static function routes(): void {
@@ -86,6 +220,14 @@ final class Wishlist {
 		} catch ( \Throwable $e ) {
 			return [];
 		}
+		$user = get_current_user_id();
+		if ( $user && in_array( $slug, self::synced(), true ) ) {
+			$removed = self::removed( $user, $slug );
+			$raw     = array_merge( array_values( array_filter( array_map( 'absint', $raw ), static function ( $id ) use ( $removed ) {
+				return ! isset( $removed[ $id ] );
+			} ) ), self::meta( $user, $slug ) );
+			$raw     = array_values( array_unique( $raw ) );
+		}
 		$ids = [];
 		foreach ( array_reverse( $raw ) as $id ) {
 			$id = absint( $id );
@@ -123,7 +265,8 @@ final class Wishlist {
 		if ( '' === $slug || ! $id ) {
 			return new \WP_Error( 'bad_request', __( 'درخواست نامعتبر است.', 'tekto-core' ), [ 'status' => 400 ] );
 		}
-		if ( ! self::remove( $slug, $id ) ) {
+		self::on_remove( $id, $slug ); // دیتابیس حساب (اگر همگام است)
+		if ( ! self::remove( $slug, $id ) && ! get_current_user_id() ) {
 			return new \WP_Error( 'unavailable', __( 'لیست علاقه‌مندی در دسترس نیست.', 'tekto-core' ), [ 'status' => 400 ] );
 		}
 		$response = rest_ensure_response( [ 'ok' => true, 'ids' => self::ids( $slug ) ] );

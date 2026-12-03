@@ -317,7 +317,8 @@
 		window.fetch( this.cfg.wishRest, {
 			method: 'POST',
 			credentials: 'same-origin',
-			headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+			// X-WP-Nonce: کاربر واردشده در REST هم شناخته شود (حذف از دیتابیس حسابش)
+			headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'X-WP-Nonce': this.cfg.restNonce || '' },
 			body: JSON.stringify( { store: this.wishCfg.store, id: Number( card.getAttribute( 'data-id' ) ), nonce: this.cfg.wishNonce } ),
 		} ).then( function ( res ) {
 			return res.json().catch( function () {
