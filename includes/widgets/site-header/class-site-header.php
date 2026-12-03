@@ -166,6 +166,8 @@ class Site_Header extends Widget_Base {
 				'p_title'     => $t( 'popular_title', __( 'جستجو های پرطرفدار', 'tekto-core' ) ),
 				'popular'     => $popular,
 				'p_always'    => $yes( 'popular_always', '' ),
+				'rotate'      => [],
+				'rotate_ms'   => $int( 'search_rotate_ms', 3200, 1500, 10000 ),
 				'banner'      => $yes( 'banner' ) && '' !== trim( $t( 'banner_title' ) . self::media( $s['banner_image'] ?? null ) ) ? [
 					'image' => self::media( $s['banner_image'] ?? null ),
 					'title' => $t( 'banner_title' ),
@@ -181,6 +183,16 @@ class Site_Header extends Widget_Base {
 					'url'   => self::url( $s['empty_link'] ?? null ) ?: $shop,
 				],
 			];
+		}
+
+		if ( $search && $yes( 'search_rotate' ) && $search['popular'] ) {
+			$format = $t( 'search_rotate_text', __( 'جستجو برای «{term}»', 'tekto-core' ) );
+			$format = false !== strpos( $format, '{term}' ) ? $format : '{term}';
+			$list   = [ $search['placeholder'] ];
+			foreach ( $search['popular'] as $p ) {
+				$list[] = str_replace( '{term}', $p['text'], $format );
+			}
+			$search['rotate'] = array_values( array_unique( array_filter( $list, 'strlen' ) ) );
 		}
 
 		/* قالب‌بندی عدد */
@@ -300,6 +312,7 @@ class Site_Header extends Widget_Base {
 			'cart'    => $cart,
 			'account' => $account,
 			'fmt'     => $fmt,
+			'motion'  => $yes( 'motion' ),
 			'mobile'  => [
 				'menu'      => $yes( 'm_menu' ) && $cats && $cats['mobile'],
 				'menu_icon' => self::icon( $s, 'm_menu_icon', 'menu' ),
@@ -307,6 +320,7 @@ class Site_Header extends Widget_Base {
 				'cart'      => $yes( 'm_cart', '' ) && $cart,
 				'search'    => $yes( 'm_search' ) && $search,
 				'nav'       => $nav,
+				'autohide'  => $nav && $yes( 'nav_autohide' ),
 			],
 		];
 	}
@@ -336,6 +350,8 @@ class Site_Header extends Widget_Base {
 			'state' => $c['state'],
 			'edit'  => $c['edit'],
 			'fmt'   => $c['fmt'],
+			'motion' => $c['motion'],
+			'nav'   => [ 'autohide' => $c['mobile']['autohide'] ],
 			'texts' => [
 				'error' => __( 'خطا در جستجو؛ دوباره تلاش کنید.', 'tekto-core' ),
 			],
@@ -355,6 +371,8 @@ class Site_Header extends Widget_Base {
 				'page'    => $s['h_page'],
 				'max'     => $s['h_max'],
 				'always'  => $s['p_always'],
+				'rotate'  => $s['rotate'],
+				'rotate_ms' => $s['rotate_ms'],
 				'sample'  => $c['edit'] ? Search::sample() : [],
 				'icons'   => [ 'history' => Icons::design( 'history' ), 'x' => Icons::design( 'x' ), 'search' => Icons::design( 'search' ) ],
 				'labels'  => [ 'remove' => __( 'حذف از جستجوهای اخیر', 'tekto-core' ) ],

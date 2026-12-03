@@ -1,6 +1,7 @@
 section_layout
 bp
 editor_state
+motion
 editor_user
 section_logo
 logo
@@ -28,6 +29,9 @@ cats_mobile
 section_search
 search
 search_placeholder
+search_rotate
+search_rotate_text
+search_rotate_ms
 search_min
 search_count
 search_in
@@ -100,6 +104,7 @@ m_cart
 m_search
 nav_h
 nav
+nav_autohide
 nav_home
 nav_home_label
 nav_cats

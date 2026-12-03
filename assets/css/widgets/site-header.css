@@ -226,14 +226,6 @@
 	line-height: 1;
 }
 
-.tk-hd__count.is-bump {
-	animation: tk-hd-bump .4s ease;
-}
-
-@keyframes tk-hd-bump {
-	40% { transform: scale( 1.25 ); }
-}
-
 /* ---------- دسته‌بندی کالاها ---------- */
 
 .tk-hd__cats-btn {
@@ -351,7 +343,6 @@
 	border: 1px solid var( --tk-hd-line );
 	border-radius: 16px;
 	box-shadow: 0 16px 48px rgba( 12, 9, 12, .08 );
-	animation: tk-hd-in .18s ease;
 }
 
 .tk-hd__pop {
@@ -392,10 +383,6 @@
 	border-inline-end: 1px solid var( --tk-hd-line );
 	border-start-start-radius: 0;
 	border-start-end-radius: 4px;
-}
-
-@keyframes tk-hd-in {
-	from { opacity: 0; transform: translateY( -6px ); }
 }
 
 /* ---------- سبد کوچک ---------- */
@@ -453,10 +440,6 @@
 
 .tk-hd__line.is-busy {
 	opacity: .6;
-}
-
-.tk-hd__line.is-leaving {
-	opacity: 0;
 }
 
 .tk-hd__thumb {
@@ -779,7 +762,6 @@ a.tk-hd__line-name:hover {
 	padding: 32px 40px;
 	border: 1px solid var( --tk-hd-line );
 	border-radius: 16px;
-	animation: tk-hd-fade .2s ease;
 }
 
 @keyframes tk-hd-fade {
@@ -856,7 +838,6 @@ a.tk-hd__group-title:hover {
 	position: absolute;
 	inset: 0;
 	background: var( --tk-hd-overlay );
-	animation: tk-hd-fade .2s ease;
 }
 
 .tk-hd__dlg-box {
@@ -869,7 +850,6 @@ a.tk-hd__group-title:hover {
 	border-radius: 12px;
 	background: var( --tk-hd-surface );
 	box-shadow: 0 24px 64px rgba( 12, 9, 12, .16 );
-	animation: tk-hd-in .2s ease;
 }
 
 .tk-hd__dlg-head {
@@ -1309,7 +1289,6 @@ a.tk-hd__group-title:hover {
 	border-radius: 0;
 	box-shadow: none;
 	padding: 24px 16px calc( var( --tk-hd-nav-space, 0px ) + 16px );
-	animation: tk-hd-fade .15s ease;
 }
 
 .tk-hd__dlg.is-m .tk-hd__dlg-x {
@@ -1354,11 +1333,6 @@ a.tk-hd__group-title:hover {
 	padding: 28px 20px calc( 28px + env( safe-area-inset-bottom, 0px ) );
 	border-radius: 20px 20px 0 0;
 	background: var( --tk-hd-surface );
-	animation: tk-hd-up .25s ease;
-}
-
-@keyframes tk-hd-up {
-	from { transform: translateY( 100% ); }
 }
 
 /* ---------- نوار پایین ---------- */
@@ -1455,10 +1429,877 @@ html.tk-hd-lock body {
 	overflow: hidden !important;
 }
 
+/* =====================================================================
+   حرکت
+   همهٔ لایه‌ها ورود و خروج دارند (is-in / is-out)؛ مدت خروج از
+   --tk-hd-out خوانده می‌شود تا اسکریپت درست همان لحظه hidden کند.
+   ===================================================================== */
+
+.tk-hd,
+.tk-hdp {
+	--tk-hd-ease: cubic-bezier( .22, 1, .36, 1 );
+	--tk-hd-ease-in: cubic-bezier( .4, 0, 1, 1 );
+	--tk-hd-spring: cubic-bezier( .34, 1.56, .64, 1 );
+	--tk-hd-sheet-ease: cubic-bezier( .32, .72, 0, 1 );
+	--tk-hd-out: 180ms;
+}
+
+.tk-hd__btn,
+.tk-hd__field,
+.tk-hd__step,
+.tk-hd__go,
+.tk-hd__tag,
+.tk-hd__chip,
+.tk-hd__row,
+.tk-hd__nav-item,
+.tk-hd__recent-text,
+.tk-hd__cats-btn {
+	-webkit-tap-highlight-color: transparent;
+}
+
+@keyframes tk-hd-fade {
+	from { opacity: 0; }
+}
+
+@keyframes tk-hd-rise {
+	from { opacity: 0; transform: translateY( 10px ); }
+}
+
+@keyframes tk-hd-pop {
+	from { opacity: 0; transform: scale( .6 ); }
+}
+
+/* ---------- دکمه‌ها: لمس و فشار ---------- */
+
+.tk-hd__btn {
+	transition: border-color .2s, background-color .2s, color .2s, transform .35s var( --tk-hd-spring ), box-shadow .3s;
+}
+
+.tk-hd__btn:active,
+.tk-hd__step:active:not( :disabled ),
+.tk-hd__go:active {
+	transform: scale( .94 );
+	transition-duration: .08s;
+}
+
+.tk-hd__btn-icon,
+.tk-hd__nav-icon {
+	transition: transform .4s var( --tk-hd-spring );
+}
+
+.tk-hd__btn:hover .tk-hd__btn-icon {
+	transform: translateY( -1px ) scale( 1.06 );
+}
+
+/* شمارندهٔ سبد: جهش فنری */
+.tk-hd__count {
+	transition: background-color .3s;
+}
+
+.tk-hd__count.is-bump {
+	animation: tk-hd-bump .6s var( --tk-hd-ease );
+}
+
+@keyframes tk-hd-bump {
+	0% { transform: scale( 1 ); }
+	30% { transform: scale( 1.4 ); }
+	55% { transform: scale( .88 ); }
+	75% { transform: scale( 1.08 ); }
+	100% { transform: scale( 1 ); }
+}
+
+/* کالای تازه در سبد: آیکون تکان می‌خورد و حلقه‌ای پخش می‌شود */
+.is-added .tk-hd__btn-icon,
+.is-added .tk-hd__nav-icon {
+	animation: tk-hd-wiggle .8s var( --tk-hd-ease );
+}
+
+@keyframes tk-hd-wiggle {
+	15% { transform: translateY( -4px ) rotate( -14deg ); }
+	35% { transform: translateY( -2px ) rotate( 10deg ); }
+	55% { transform: rotate( -6deg ); }
+	75% { transform: rotate( 3deg ); }
+}
+
+.tk-hd__cart-btn.is-added::after,
+.tk-hd__mcart.is-added::after {
+	content: "";
+	position: absolute;
+	inset: -1px;
+	border-radius: inherit;
+	pointer-events: none;
+	animation: tk-hd-ring .9s ease-out;
+}
+
+@keyframes tk-hd-ring {
+	from { box-shadow: 0 0 0 0 color-mix( in srgb, var( --tk-hd-ok ) 45%, transparent ); }
+	to { box-shadow: 0 0 0 12px transparent; }
+}
+
+/* ---------- دکمهٔ دسته‌بندی ---------- */
+
+.tk-hd__cats-icon {
+	transition: transform .5s var( --tk-hd-spring ), color .25s;
+}
+
+.tk-hd__cats-btn:hover .tk-hd__cats-icon,
+.tk-hd__cats-btn[aria-expanded="true"] .tk-hd__cats-icon {
+	color: var( --tk-hd-accent );
+	transform: rotate( 90deg );
+}
+
+.tk-hd__chev {
+	transition: transform .45s var( --tk-hd-spring ), color .25s;
+}
+
+.tk-hd__cats-btn::after {
+	transition: transform .4s var( --tk-hd-ease );
+}
+
+/* ---------- فیلد هدر و متن چرخشی ---------- */
+
+.tk-hd__field {
+	transition: border-color .25s, box-shadow .3s, background-color .25s;
+}
+
+.tk-hd__field:hover {
+	box-shadow: 0 6px 20px -12px rgba( 12, 9, 12, .25 );
+}
+
+.tk-hd__field .tk-hd__field-icon {
+	transition: transform .45s var( --tk-hd-spring );
+}
+
+.tk-hd__field:hover .tk-hd__field-icon {
+	transform: scale( 1.12 ) rotate( -10deg );
+}
+
+.tk-hd .tk-hd__field-text {
+	position: relative;
+	display: block;
+	flex: 1;
+	min-width: 0;
+	height: 1.7em;
+	line-height: 1.7em;
+	overflow: hidden;
+}
+
+.tk-hd__ph {
+	position: absolute;
+	inset: 0;
+	overflow: hidden;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+
+.tk-hd__ph.is-enter {
+	animation: tk-hd-ph-in .6s var( --tk-hd-ease ) both;
+}
+
+.tk-hd__ph.is-leave {
+	animation: tk-hd-ph-out .45s var( --tk-hd-ease-in ) both;
+}
+
+@keyframes tk-hd-ph-in {
+	from { opacity: 0; transform: translateY( 90% ); filter: blur( 3px ); }
+}
+
+@keyframes tk-hd-ph-out {
+	to { opacity: 0; transform: translateY( -90% ); filter: blur( 3px ); }
+}
+
+/* ---------- لایه‌های کشویی و مگامنو ---------- */
+
+.tk-hd__pop,
+.tk-hd__mega {
+	opacity: 0;
+	transform: translateY( 12px ) scale( .96 );
+	transform-origin: var( --tk-hd-ox, 50% ) 0;
+	transition: opacity .22s var( --tk-hd-ease ), transform .42s var( --tk-hd-ease );
+}
+
+.tk-hd__mega {
+	transform: translateY( 14px ) scale( .99 );
+}
+
+.tk-hd__pop.is-in,
+.tk-hd__mega.is-in {
+	opacity: 1;
+	transform: none;
+}
+
+.tk-hd__pop.is-out,
+.tk-hd__mega.is-out {
+	transform: translateY( 6px ) scale( .985 );
+	transition-duration: var( --tk-hd-out );
+	transition-timing-function: var( --tk-hd-ease-in );
+	pointer-events: none;
+}
+
+/* مگامنو: چیپ‌ها و گروه‌ها پله‌ای */
+.tk-hd__mega.is-in .tk-hd__chips > li {
+	animation: tk-hd-rise .5s var( --tk-hd-ease ) both;
+	animation-delay: calc( var( --i, 0 ) * 22ms + 50ms );
+}
+
+.tk-hd__sub:not( [hidden] ) .tk-hd__all {
+	animation: tk-hd-slide .45s var( --tk-hd-ease ) both;
+}
+
+@keyframes tk-hd-slide {
+	from { opacity: 0; transform: translateX( 14px ); }
+}
+
+/* سریع؛ تا جابه‌جایی بین دسته‌ها با هاور کُند حس نشود (کل ورود ≈ ۰٫۴ ثانیه) */
+.tk-hd__sub:not( [hidden] ) .tk-hd__group {
+	animation: tk-hd-rise .36s var( --tk-hd-ease ) both;
+	animation-delay: calc( var( --i, 0 ) * 30ms );
+}
+
+.tk-hd__sub:not( [hidden] ) .tk-hd__group-links > li {
+	animation: tk-hd-fade .3s ease both;
+	animation-delay: calc( var( --i, 0 ) * 30ms + 70ms );
+}
+
+.tk-hd__chip {
+	transition: border-color .25s, color .25s, box-shadow .35s, transform .4s var( --tk-hd-spring );
+}
+
+.tk-hd__chip:hover {
+	transform: translateY( -2px );
+}
+
+.tk-hd__chip.is-active {
+	box-shadow: 0 0 0 4px color-mix( in srgb, var( --tk-hd-accent ) 9%, transparent ), 0 10px 24px -14px color-mix( in srgb, var( --tk-hd-accent ) 60%, transparent );
+}
+
+.tk-hd__cat-img {
+	transition: transform .5s var( --tk-hd-spring );
+}
+
+.tk-hd__chip:hover .tk-hd__cat-img,
+.tk-hd__chip.is-active .tk-hd__cat-img,
+.tk-hd__row:hover .tk-hd__cat-img {
+	transform: scale( 1.12 ) rotate( -5deg );
+}
+
+.tk-hd__group-link {
+	display: inline-block;
+	transition: color .2s, transform .3s var( --tk-hd-ease );
+}
+
+.tk-hd__group-link:hover {
+	transform: translateX( -4px );
+}
+
+.tk-hd__group-title {
+	transition: color .2s, border-color .3s;
+}
+
+.tk-hd__group:hover .tk-hd__group-title {
+	border-inline-start-color: var( --tk-hd-accent );
+}
+
+.tk-hd__all-icon,
+.tk-hd__menu-chev,
+.tk-hd__empty-btn .tk-icon {
+	transition: transform .35s var( --tk-hd-spring );
+}
+
+.tk-hd__all:hover .tk-hd__all-icon,
+.tk-hd__menu-user:hover .tk-hd__menu-chev,
+.tk-hd__empty-btn:hover .tk-icon {
+	transform: translateX( -5px );
+}
+
+/* ---------- سبد کوچک ---------- */
+
+.tk-hd__line {
+	transition: height var( --tk-hd-out ) var( --tk-hd-ease ), opacity .2s, transform .3s var( --tk-hd-ease-in ), padding var( --tk-hd-out ) var( --tk-hd-ease ), background-color .4s;
+}
+
+.tk-hd__line.is-leaving {
+	opacity: 0;
+	transform: translateX( -32px );
+	padding-block: 0;
+	overflow: hidden;
+	border-bottom-color: transparent;
+}
+
+.tk-hd__line.is-new {
+	animation: tk-hd-line-in .6s var( --tk-hd-ease ) both;
+}
+
+@keyframes tk-hd-line-in {
+	from { opacity: 0; transform: translateY( -10px ); }
+}
+
+.tk-hd__thumb img {
+	transition: transform .5s var( --tk-hd-ease );
+}
+
+.tk-hd__line:hover .tk-hd__thumb img {
+	transform: scale( 1.07 );
+}
+
+.tk-hd__step {
+	transition: border-color .2s, color .2s, transform .35s var( --tk-hd-spring ), opacity .2s;
+}
+
+.tk-hd__step.is-trash svg {
+	animation: tk-hd-pop .4s var( --tk-hd-spring );
+}
+
+.tk-hd__step.is-trash:hover svg {
+	animation: tk-hd-shake .5s ease;
+}
+
+@keyframes tk-hd-shake {
+	20% { transform: rotate( -12deg ); }
+	40% { transform: rotate( 10deg ); }
+	60% { transform: rotate( -6deg ); }
+	80% { transform: rotate( 3deg ); }
+}
+
+.tk-hd__qty-n {
+	overflow: hidden;
+}
+
+.tk-hd__roll {
+	display: inline-block;
+}
+
+.tk-hd__roll.is-up {
+	animation: tk-hd-roll-up .38s var( --tk-hd-ease );
+}
+
+.tk-hd__roll.is-down {
+	animation: tk-hd-roll-down .38s var( --tk-hd-ease );
+}
+
+@keyframes tk-hd-roll-up {
+	from { opacity: 0; transform: translateY( 80% ); }
+}
+
+@keyframes tk-hd-roll-down {
+	from { opacity: 0; transform: translateY( -80% ); }
+}
+
+.tk-hd__line-price.is-flash .tk-hd__now {
+	animation: tk-hd-flash .7s var( --tk-hd-ease );
+}
+
+@keyframes tk-hd-flash {
+	0% { transform: scale( 1.08 ); color: var( --tk-hd-ok ); }
+}
+
+.tk-hd__cart-pop [data-tk-hd-total] {
+	display: inline-block;
+	font-variant-numeric: tabular-nums;
+}
+
+.tk-hd__cart-pop.is-syncing [data-tk-hd-total] {
+	animation: tk-hd-breathe 1.1s ease-in-out infinite;
+}
+
+@keyframes tk-hd-breathe {
+	50% { opacity: .5; }
+}
+
+.tk-hd__go {
+	position: relative;
+	overflow: hidden;
+	isolation: isolate;
+	transition: filter .2s, transform .35s var( --tk-hd-spring ), box-shadow .35s;
+}
+
+.tk-hd__go::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	z-index: -1;
+	background: linear-gradient( 105deg, transparent 30%, rgba( 255, 255, 255, .38 ) 50%, transparent 70% );
+	transform: translateX( 110% );
+	transition: transform .8s var( --tk-hd-ease );
+}
+
+.tk-hd__go:hover {
+	transform: translateY( -2px );
+	box-shadow: 0 14px 28px -14px color-mix( in srgb, var( --tk-hd-ok ) 75%, transparent );
+}
+
+.tk-hd__go:hover::after {
+	transform: translateX( -110% );
+}
+
+.tk-hd__cart-pop.is-in .tk-hd__cart-empty:not( [hidden] ) > * {
+	animation: tk-hd-rise .5s var( --tk-hd-ease ) both;
+}
+
+.tk-hd__cart-pop.is-in .tk-hd__cart-empty:not( [hidden] ) > :nth-child( 2 ) {
+	animation-delay: 60ms;
+}
+
+.tk-hd__cart-pop.is-in .tk-hd__cart-empty:not( [hidden] ) > :nth-child( 3 ) {
+	animation-delay: 120ms;
+}
+
+/* ---------- منوی حساب (کشویی و پنل پایین) ---------- */
+
+.tk-hd__acc-pop.is-in .tk-hd__menu-user,
+.tk-hd__acc-pop.is-in .tk-hd__menu-list > li,
+.tk-hd__sheet.is-in .tk-hd__menu-user,
+.tk-hd__sheet.is-in .tk-hd__menu-list > li {
+	animation: tk-hd-rise .45s var( --tk-hd-ease ) both;
+	animation-delay: calc( var( --i, 0 ) * 45ms + 40ms );
+}
+
+.tk-hd__sheet.is-in .tk-hd__menu-user,
+.tk-hd__sheet.is-in .tk-hd__menu-list > li {
+	animation-delay: calc( var( --i, 0 ) * 50ms + 140ms );
+}
+
+.tk-hd__menu-user {
+	transition: border-color .25s, background-color .25s;
+}
+
+.tk-hd__menu-user:hover {
+	border-color: color-mix( in srgb, var( --tk-hd-accent ) 40%, var( --tk-hd-line ) );
+}
+
+.tk-hd__menu-icon {
+	transition: transform .4s var( --tk-hd-spring ), color .2s;
+}
+
+.tk-hd__menu-item:hover .tk-hd__menu-icon {
+	color: var( --tk-hd-accent );
+	transform: scale( 1.15 ) rotate( -6deg );
+}
+
+.tk-hd__menu-item--logout:hover .tk-hd__menu-icon {
+	color: var( --tk-hd-danger );
+	transform: translateX( -4px );
+}
+
+.tk-hd__acc-trigger .tk-hd__acc-icon {
+	transition: background-color .2s, transform .35s var( --tk-hd-spring );
+}
+
+.tk-hd__acc-trigger:hover .tk-hd__acc-icon {
+	background: var( --tk-hd-soft );
+}
+
+/* ---------- پنجرهٔ جستجو ---------- */
+
+.tk-hd__dlg .tk-hd__backdrop {
+	opacity: 0;
+	transition: opacity .35s ease, backdrop-filter .35s ease, -webkit-backdrop-filter .35s ease;
+}
+
+.tk-hd__dlg.is-in .tk-hd__backdrop {
+	opacity: 1;
+	-webkit-backdrop-filter: blur( 4px );
+	backdrop-filter: blur( 4px );
+}
+
+.tk-hd__dlg-box {
+	opacity: 0;
+	transform: translateY( -16px ) scale( .97 );
+	transition: opacity .28s var( --tk-hd-ease ), transform .5s var( --tk-hd-ease );
+}
+
+.tk-hd__dlg.is-m:not( .is-in ) .tk-hd__dlg-box {
+	transform: translateY( 20px );
+}
+
+.tk-hd__dlg.is-in .tk-hd__dlg-box {
+	opacity: 1;
+	transform: none;
+}
+
+.tk-hd__dlg.is-out .tk-hd__backdrop,
+.tk-hd__dlg.is-out .tk-hd__dlg-box {
+	transition-duration: var( --tk-hd-out );
+	transition-timing-function: var( --tk-hd-ease-in );
+}
+
+/* هر بخش هنگام آمدن؛ در پنل موبایل جلو/عقب رفتن هم جهت دارد */
+.tk-hd__dlg.is-in [data-v]:not( [hidden] ) {
+	animation: tk-hd-rise .38s var( --tk-hd-ease ) both;
+}
+
+.tk-hd__dlg[data-dir="fwd"] [data-v]:not( [hidden] ) {
+	animation-name: tk-hd-fwd;
+}
+
+.tk-hd__dlg[data-dir="back"] [data-v]:not( [hidden] ) {
+	animation-name: tk-hd-back;
+}
+
+@keyframes tk-hd-fwd {
+	from { opacity: 0; transform: translateX( -32px ); }
+}
+
+@keyframes tk-hd-back {
+	from { opacity: 0; transform: translateX( 32px ); }
+}
+
+.tk-hd__dlg-x {
+	transition: transform .4s var( --tk-hd-spring ), color .2s;
+}
+
+.tk-hd__dlg-x:hover {
+	transform: rotate( 90deg );
+}
+
+.tk-hdp .tk-hd__field--input {
+	position: relative;
+	transition: border-color .25s, box-shadow .3s;
+}
+
+.tk-hdp .tk-hd__field--input:focus-within {
+	box-shadow: 0 0 0 4px color-mix( in srgb, var( --tk-hd-focus, var( --tk-hd-accent ) ) 10%, transparent );
+}
+
+.tk-hd__submit {
+	transition: transform .4s var( --tk-hd-spring );
+}
+
+.tk-hd__submit:hover {
+	transform: scale( 1.12 );
+}
+
+/* نوار پیشرفت باریک زیر فیلد هنگام جستجو */
+.tk-hd__progress {
+	position: absolute;
+	inset-inline: 12px;
+	bottom: -1px;
+	height: 2px;
+	overflow: hidden;
+	border-radius: 2px;
+	opacity: 0;
+	pointer-events: none;
+	transition: opacity .25s;
+}
+
+.tk-hd__progress::before {
+	content: "";
+	position: absolute;
+	top: 0;
+	bottom: 0;
+	width: 40%;
+	background: linear-gradient( 90deg, transparent, var( --tk-hd-focus, var( --tk-hd-accent ) ), transparent );
+	animation: tk-hd-indet 1.1s ease-in-out infinite;
+}
+
+.tk-hd__dlg.is-busy .tk-hd__progress,
+.tk-hd__dlg[data-view="loading"] .tk-hd__progress {
+	opacity: 1;
+}
+
+@keyframes tk-hd-indet {
+	from { inset-inline-start: -40%; }
+	to { inset-inline-start: 100%; }
+}
+
+.tk-hd__results {
+	transition: opacity .25s;
+}
+
+.tk-hd__dlg.is-busy .tk-hd__results {
+	opacity: .45;
+}
+
+/* نتیجه‌ها: ورود پله‌ای، نشانگر فعال و هایلایت عبارت */
+.tk-hd__res {
+	position: relative;
+	animation: tk-hd-rise .34s var( --tk-hd-ease ) both;
+	animation-delay: calc( var( --i, 0 ) * 30ms );
+}
+
+.tk-hd__res::before {
+	content: "";
+	position: absolute;
+	inset-block: 10px;
+	inset-inline-start: 0;
+	width: 3px;
+	border-start-end-radius: 3px;
+	border-end-end-radius: 3px;
+	background: var( --tk-hd-accent );
+	transform: scaleY( 0 );
+	transition: transform .3s var( --tk-hd-spring );
+}
+
+.tk-hd__res.is-active::before {
+	transform: scaleY( 1 );
+}
+
+.tk-hd__res-icon {
+	transition: color .2s, transform .35s var( --tk-hd-spring );
+}
+
+.tk-hd__res.is-active .tk-hd__res-icon,
+.tk-hd__res:hover .tk-hd__res-icon {
+	color: var( --tk-hd-accent );
+	transform: scale( 1.1 );
+}
+
+.tk-hd__res-name mark {
+	padding: 0;
+	color: inherit;
+	background: linear-gradient( transparent 60%, color-mix( in srgb, var( --tk-hd-accent ) 20%, transparent ) 0 );
+	border-radius: 2px;
+}
+
+/* سابقه */
+.tk-hd__recent:not( [hidden] ) .tk-hd__recent-item {
+	animation: tk-hd-rise .4s var( --tk-hd-ease ) both;
+	animation-delay: calc( var( --i, 0 ) * 40ms );
+}
+
+.tk-hd__recent-item {
+	transition: height var( --tk-hd-out ) var( --tk-hd-ease ), opacity .2s, transform .3s var( --tk-hd-ease-in ), border-color .25s, margin var( --tk-hd-out ) var( --tk-hd-ease ), min-height var( --tk-hd-out );
+}
+
+.tk-hd__recent-item:hover {
+	border-color: color-mix( in srgb, var( --tk-hd-accent ) 35%, var( --tk-hd-line ) );
+}
+
+.tk-hd__recent-item.is-leaving {
+	opacity: 0;
+	transform: translateX( -28px );
+	min-height: 0;
+	margin-bottom: -12px;
+	overflow: hidden;
+	border-color: transparent;
+}
+
+.tk-hd__recent-icon {
+	transition: transform .5s var( --tk-hd-ease );
+}
+
+.tk-hd__recent-item:hover .tk-hd__recent-icon {
+	transform: rotate( -360deg );
+}
+
+.tk-hd__recent-x {
+	transition: transform .35s var( --tk-hd-spring ), color .2s;
+}
+
+.tk-hd__recent-x:hover {
+	color: var( --tk-hd-danger );
+	transform: rotate( 90deg );
+}
+
+.tk-hd__clear:hover .tk-hd__clear-icon {
+	animation: tk-hd-shake .5s ease;
+}
+
+.tk-hd__more-icon {
+	transition: transform .35s var( --tk-hd-spring );
+}
+
+.tk-hd__more:hover .tk-hd__more-icon {
+	transform: translateY( 3px );
+}
+
+/* پرطرفدار و بنر */
+.tk-hd__popular:not( [hidden] ) .tk-hd__tags > li {
+	animation: tk-hd-rise .4s var( --tk-hd-ease ) both;
+	animation-delay: calc( var( --i, 0 ) * 35ms + 40ms );
+}
+
+.tk-hd__tag {
+	transition: border-color .25s, color .25s, transform .35s var( --tk-hd-spring ), box-shadow .3s;
+}
+
+.tk-hd__tag:hover {
+	transform: translateY( -2px );
+	box-shadow: 0 8px 18px -12px color-mix( in srgb, var( --tk-hd-accent ) 70%, transparent );
+}
+
+.tk-hd__banner:not( [hidden] ) .tk-hd__banner-img {
+	animation: tk-hd-float-in .8s var( --tk-hd-spring ) .15s both;
+}
+
+@keyframes tk-hd-float-in {
+	from { opacity: 0; transform: translateX( -20px ) scale( .85 ) rotate( -8deg ); }
+}
+
+.tk-hd__banner-img,
+.tk-hd__banner-btn,
+.tk-hd__banner-btn .tk-icon {
+	transition: transform .5s var( --tk-hd-spring ), box-shadow .3s;
+}
+
+.tk-hd__banner:hover .tk-hd__banner-img {
+	transform: scale( 1.06 ) rotate( -3deg );
+}
+
+.tk-hd__banner:hover .tk-hd__banner-btn {
+	transform: translateX( -3px );
+	box-shadow: 0 6px 16px -10px rgba( 12, 9, 12, .35 );
+}
+
+.tk-hd__banner:hover .tk-hd__banner-btn .tk-icon {
+	animation: tk-hd-wiggle .7s var( --tk-hd-ease );
+}
+
+/* بدون نتیجه: تصویر شناور */
+.tk-hd__empty:not( [hidden] ) .tk-hd__empty-img {
+	animation: tk-hd-pop .6s var( --tk-hd-spring ) both, tk-hd-float 4s ease-in-out .6s infinite;
+}
+
+@keyframes tk-hd-float {
+	50% { transform: translateY( -7px ); }
+}
+
+.tk-hd__empty:not( [hidden] ) > :not( .tk-hd__empty-img ) {
+	animation: tk-hd-rise .45s var( --tk-hd-ease ) both;
+	animation-delay: 140ms;
+}
+
+/* دسته‌ها (پنل موبایل) */
+.tk-hd__rows:not( [hidden] ) > li {
+	animation: tk-hd-rise .42s var( --tk-hd-ease ) both;
+	animation-delay: calc( var( --i, 0 ) * 30ms );
+}
+
+.tk-hd__row {
+	transition: border-color .2s, transform .3s var( --tk-hd-spring );
+}
+
+.tk-hd__row:active {
+	transform: scale( .98 );
+	transition-duration: .08s;
+}
+
+/* ---------- پنل پایین حساب ---------- */
+
+.tk-hd__sheet {
+	--tk-hd-out: 260ms;
+}
+
+.tk-hd__sheet .tk-hd__backdrop {
+	position: absolute;
+	inset: 0;
+	background: var( --tk-hd-overlay );
+	opacity: 0;
+	transition: opacity .4s ease;
+}
+
+.tk-hd__sheet.is-in .tk-hd__backdrop {
+	opacity: calc( 1 - var( --tk-hd-drag, 0 ) );
+}
+
+.tk-hd__sheet-box {
+	transform: translateY( 100% );
+	transition: transform .55s var( --tk-hd-sheet-ease );
+	touch-action: pan-y;
+}
+
+.tk-hd__sheet.is-in .tk-hd__sheet-box {
+	transform: none;
+}
+
+.tk-hd__sheet.is-out .tk-hd__backdrop,
+.tk-hd__sheet.is-out .tk-hd__sheet-box {
+	transition-duration: var( --tk-hd-out );
+	transition-timing-function: var( --tk-hd-ease-in );
+}
+
+.tk-hd__sheet-box.is-drag,
+.tk-hd__sheet.is-dragging .tk-hd__backdrop {
+	transition: none !important;
+}
+
+.tk-hd__grip {
+	display: block;
+	width: 40px;
+	height: 4px;
+	margin: -14px auto 16px;
+	border-radius: 4px;
+	background: var( --tk-hd-line );
+}
+
+/* ---------- نوار پایین ---------- */
+
+.tk-hd__nav {
+	transition: transform .5s var( --tk-hd-ease ), opacity .3s;
+	animation: tk-hd-nav-in .7s var( --tk-hd-ease ) .2s backwards;
+}
+
+.tk-hd__nav.is-away {
+	transform: translateY( calc( 100% + 48px ) );
+	opacity: 0;
+}
+
+@keyframes tk-hd-nav-in {
+	from { opacity: 0; transform: translateY( calc( 100% + 48px ) ); }
+}
+
+.tk-hd__nav-item {
+	transition: color .25s, transform .35s var( --tk-hd-spring );
+}
+
+.tk-hd__nav-item:active {
+	transform: scale( .86 );
+	transition-duration: .08s;
+}
+
+.tk-hd__nav-item.is-active .tk-hd__nav-icon,
+.tk-hd__nav-item[aria-expanded="true"] .tk-hd__nav-icon {
+	transform: translateY( -3px );
+}
+
+.tk-hd__nav-item::after {
+	content: "";
+	position: absolute;
+	bottom: 13px;
+	inset-inline-start: calc( 50% - 2px );
+	width: 4px;
+	height: 4px;
+	border-radius: 50%;
+	background: currentColor;
+	transform: scale( 0 );
+	transition: transform .4s var( --tk-hd-spring );
+}
+
+.tk-hd__nav-item.is-active::after,
+.tk-hd__nav-item[aria-expanded="true"]::after {
+	transform: scale( 1 );
+}
+
+/* ---------- بی‌حرکت: گزینهٔ ویجت یا «کاهش حرکت» دستگاه ---------- */
+
+.tk-hd--still,
+.tk-hd--still * {
+	--tk-hd-out: 0ms !important;
+	animation: none !important;
+	transition: none !important;
+}
+
+.tk-hd--still .tk-hd__spinner {
+	animation: tk-hd-spin 1s steps( 8 ) infinite !important;
+}
+
+.tk-hd--still .tk-hd__progress::before {
+	animation: tk-hd-indet 1.1s ease-in-out infinite !important;
+}
+
 @media ( prefers-reduced-motion: reduce ) {
+	.tk-hd,
+	.tk-hdp,
 	.tk-hd *,
 	.tk-hdp * {
+		--tk-hd-out: 0ms !important;
 		animation-duration: .01ms !important;
+		animation-iteration-count: 1 !important;
 		transition-duration: .01ms !important;
+		scroll-behavior: auto !important;
+	}
+
+	.tk-hd__spinner {
+		animation: tk-hd-spin 1.6s steps( 8 ) infinite !important;
 	}
 }

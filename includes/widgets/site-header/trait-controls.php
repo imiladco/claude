@@ -61,6 +61,10 @@ trait Controls {
 			],
 			'description' => esc_html__( 'فقط برای استایل‌دادن؛ در سایت همه بسته‌اند. حالت‌های موبایل را در نمای موبایل ویرایشگر ببینید.', 'tekto-core' ),
 		] );
+		$this->add_control( 'motion', $sw( esc_html__( 'انیمیشن‌ها', 'tekto-core' ), 'yes', [
+			'separator'   => 'before',
+			'description' => esc_html__( 'باز و بسته شدن نرم لایه‌ها، ورود پله‌ای آیتم‌ها و ریزحرکت‌ها. برای کاربرانی که «کاهش حرکت» را در دستگاه روشن کرده‌اند همیشه خاموش است.', 'tekto-core' ),
+		] ) );
 		$this->add_control( 'editor_user', [ 'label' => esc_html__( 'کاربر در ویرایشگر', 'tekto-core' ), 'type' => Controls_Manager::SELECT, 'default' => 'guest', 'options' => [ 'guest' => esc_html__( 'مهمان', 'tekto-core' ), 'user' => esc_html__( 'واردشده', 'tekto-core' ) ] ] );
 		$this->end_controls_section();
 
@@ -99,6 +103,9 @@ trait Controls {
 		$this->add_control( 'search', $sw( esc_html__( 'نمایش', 'tekto-core' ) ) );
 		$s = [ 'search' => 'yes' ];
 		$this->add_control( 'search_placeholder', $text( esc_html__( 'متن راهنما', 'tekto-core' ), esc_html__( 'دنبال چه محصولی می گردی؟', 'tekto-core' ), [ 'condition' => $s ] ) );
+		$this->add_control( 'search_rotate', $sw( esc_html__( 'چرخش متن راهنما', 'tekto-core' ), 'yes', [ 'condition' => $s, 'description' => esc_html__( 'متن فیلد هدر بین متن راهنما و جستجوهای پرطرفدار جابه‌جا می‌شود.', 'tekto-core' ) ] ) );
+		$this->add_control( 'search_rotate_text', $text( esc_html__( 'قالب متن چرخشی', 'tekto-core' ), esc_html__( 'جستجو برای «{term}»', 'tekto-core' ), [ 'condition' => $s + [ 'search_rotate' => 'yes' ], 'description' => esc_html__( '{term} = عبارت پرطرفدار', 'tekto-core' ) ] ) );
+		$this->add_control( 'search_rotate_ms', $num( esc_html__( 'فاصلهٔ چرخش (میلی‌ثانیه)', 'tekto-core' ), 3200, 1500, 10000, [ 'condition' => $s + [ 'search_rotate' => 'yes' ], 'step' => 100 ] ) );
 		$this->add_control( 'search_min', $num( esc_html__( 'شروع جستجو از چند حرف', 'tekto-core' ), 2, 1, 5, [ 'condition' => $s ] ) );
 		$this->add_control( 'search_count', $num( esc_html__( 'تعداد پیشنهاد', 'tekto-core' ), 6, 1, 12, [ 'condition' => $s ] ) );
 		$this->add_control( 'search_in', $text( esc_html__( 'پیشوند دسته', 'tekto-core' ), esc_html__( 'در دسته', 'tekto-core' ), [ 'condition' => $s ] ) );
@@ -216,6 +223,7 @@ trait Controls {
 		$this->add_control( 'nav_h', [ 'label' => esc_html__( 'نوار پایین', 'tekto-core' ), 'type' => Controls_Manager::HEADING, 'separator' => 'before' ] );
 		$this->add_control( 'nav', $sw( esc_html__( 'نمایش', 'tekto-core' ), 'yes', [ 'description' => esc_html__( 'ثابت پایین صفحه در چیدمان موبایل.', 'tekto-core' ) ] ) );
 		$n = [ 'nav' => 'yes' ];
+		$this->add_control( 'nav_autohide', $sw( esc_html__( 'پنهان شدن هنگام اسکرول به پایین', 'tekto-core' ), 'yes', [ 'condition' => $n, 'description' => esc_html__( 'با اسکرول به بالا دوباره ظاهر می‌شود.', 'tekto-core' ) ] ) );
 		foreach ( [
 			'home'    => [ esc_html__( 'خانه', 'tekto-core' ), esc_html__( 'صفحهٔ اصلی', 'tekto-core' ) ],
 			'cats'    => [ esc_html__( 'دسته‌بندی', 'tekto-core' ), esc_html__( 'دسته‌بندی کالاها', 'tekto-core' ) ],

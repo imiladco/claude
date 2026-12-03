@@ -29,9 +29,12 @@ function markup( settings = {}, edit = true, user = false ) {
 
 const tick = ( ms = 0 ) => new Promise( ( r ) => setTimeout( r, ms ) );
 
-function setup( { settings = {}, edit = true, user = false, mobile = false, history = null, cfg = null, cart = null, items = [], cookie = '' } = {} ) {
-	const dom = new JSDOM( `<body><main id="page"></main>${ markup( settings, edit, user ) }</body>`, { runScripts: 'outside-only', url: 'https://shop.test/', virtualConsole: quiet } );
+const windows = [];
+
+function setup( { settings = {}, edit = true, user = false, mobile = false, history = null, cfg = null, cart = null, items = [], cookie = '', css = '' } = {} ) {
+	const dom = new JSDOM( `<head><style>${ css }</style></head><body><main id="page"></main>${ markup( settings, edit, user ) }</body>`, { runScripts: 'outside-only', url: 'https://shop.test/', virtualConsole: quiet } );
 	const w = dom.window;
+	windows.push( w );
 	w.matchMedia = ( q ) => ( { matches: mobile && q.includes( 'max-width' ), addEventListener() {} } );
 	w.Element.prototype.scrollIntoView = function () {};
 	w.fetches = [];
@@ -271,18 +274,31 @@ t( 'cart: cached page (cookie hash differs) asks the store for the real cart', (
 t( 'cart: + is optimistic then one debounced update; − at minimum removes', async () => {
 	const store = fakeStore();
 	const w = setup( { cart: store, cfg: storeCfg } );
+	const btn0 = q( w, '.tk-hd__line[data-key="s1"] .tk-hd__step--plus' );
 	const plus = () => q( w, '.tk-hd__line[data-key="s1"] .tk-hd__step--plus' ).click();
 	plus();
 	plus();
 	const li = q( w, '.tk-hd__line[data-key="s1"]' );
 	assert.equal( li.querySelector( '.tk-hd__qty-n' ).textContent, '۳' );
+	assert.ok( li.querySelector( '.tk-hd__qty-n .tk-hd__roll.is-up' ), 'number rolls up' );
+	assert.equal( li.querySelector( '.tk-hd__step--plus' ), btn0, 'same button element (patched in place, focus stays)' );
 	assert.equal( li.querySelector( '.tk-hd__step--minus' ).classList.contains( 'is-trash' ), false );
 	assert.equal( li.querySelector( '.tk-hd__now .tk-hd__amount' ).textContent, '۶.۶۷۲.۰۰۰' );
+	const fa = ( el ) => Number( el.textContent.replace( /[۰-۹]/g, ( d ) => '۰۱۲۳۴۵۶۷۸۹'.indexOf( d ) ).replace( /\D/g, '' ) );
+	const total = () => Number( q( w, '[data-tk-hd-total]' ).getAttribute( 'data-val' ) );
+	const t0 = total();
+	const c0 = fa( q( w, '[data-tk-hd-count]' ) );
+	assert.ok( q( w, '.tk-hd__cart-pop' ).classList.contains( 'is-syncing' ), 'syncing while the update is pending' );
 	await tick( 450 );
 	assert.deepEqual( store.calls, [ [ 'update', 's1', 3 ] ] );
+	const s2 = q( w, '.tk-hd__line[data-key="s2"]' );
+	const s2qty = Number( s2.getAttribute( 'data-qty' ) );
+	const s2price = Number( s2.getAttribute( 'data-price' ) );
 	q( w, '.tk-hd__line[data-key="s2"] .tk-hd__step--minus' ).click();
 	assert.deepEqual( store.calls[ 1 ], [ 'remove', 's2' ] );
-	assert.ok( q( w, '.tk-hd__line[data-key="s2"]' ).classList.contains( 'is-busy' ) );
+	assert.equal( q( w, '.tk-hd__line[data-key="s2"]' ), null, 'removed at once (optimistic)' );
+	assert.equal( total(), t0 - s2qty * s2price, 'total follows before the server answers' );
+	assert.equal( fa( q( w, '[data-tk-hd-count]' ) ), c0 - s2qty, 'badge follows too' );
 } );
 
 t( 'cart & account dropdowns: hover opens with caret, click mode toggles, outside closes', async () => {
@@ -368,9 +384,86 @@ t( 'editor states open the matching layer with sample content', () => {
 	assert.equal( q( w, '.tk-hd__dlg' ).hidden, false, 'preview stays open' );
 } );
 
+t( 'motion: layers leave with an exit animation, then hide; reopening mid-exit cancels it', async () => {
+	const w = setup( { css: '.tk-hd__mega { --tk-hd-out: 60ms; }' } );
+	const mega = q( w, '.tk-hd__mega' );
+	const btn = q( w, '[data-tk-hd-cats]' );
+	btn.click();
+	assert.equal( mega.hidden, false );
+	assert.ok( mega.classList.contains( 'is-in' ) );
+	btn.click();
+	assert.equal( mega.hidden, false, 'still visible while leaving' );
+	assert.ok( mega.classList.contains( 'is-out' ) );
+	btn.click();
+	await tick( 90 );
+	assert.equal( mega.hidden, false, 'reopened during the exit stays open' );
+	assert.ok( ! mega.classList.contains( 'is-out' ) );
+	btn.click();
+	await tick( 90 );
+	assert.equal( mega.hidden, true );
+	assert.ok( ! mega.classList.contains( 'is-out' ) );
+} );
+
+t( 'motion: removing a recent search collapses the row first, then rewrites history', async () => {
+	const w = setup( { css: '.tk-hd__recent-item { --tk-hd-out: 40ms; }', history: [ 'الف', 'ب', 'ج' ] } );
+	q( w, '[data-tk-hd-open="search"]' ).click();
+	const x = q( w, '.tk-hd__recent-x' );
+	x.click();
+	assert.ok( x.closest( '.tk-hd__recent-item' ).classList.contains( 'is-leaving' ) );
+	assert.equal( JSON.parse( w.localStorage.getItem( 'tekto-search-history' ) ).length, 3, 'not yet' );
+	await tick( 160 );
+	assert.deepEqual( JSON.parse( w.localStorage.getItem( 'tekto-search-history' ) ), [ 'ب', 'ج' ] );
+	assert.equal( w.document.querySelectorAll( '.tk-hd__recent-item' ).length, 2 );
+} );
+
+t( 'search: matched words are highlighted (ی/ي and ک/ك are the same letter)', async () => {
+	const w = setup( { edit: false, items: [ { id: 1, name: 'مولتي‌متر ديجيتال', url: '/p1', cat: null } ] } );
+	q( w, '[data-tk-hd-open="search"]' ).click();
+	type( w, 'مولتی دیجیتال' );
+	await tick( 300 );
+	const marks = [ ...w.document.querySelectorAll( '.tk-hd__res-name mark' ) ].map( ( m ) => m.textContent );
+	assert.deepEqual( marks, [ 'مولتي', 'ديجيتال' ] );
+	// تایپ بیشتر: نتیجه‌های قبلی کم‌رنگ می‌مانند (بدون پرش به لودینگ)
+	type( w, 'مولتی دیجیتال م' );
+	assert.ok( q( w, '.tk-hd__dlg' ).classList.contains( 'is-busy' ) );
+	assert.deepEqual( visible( w ).slice( 0, 1 ), [ 'results' ] );
+} );
+
+t( 'search field: the header text rotates through popular terms, pauses on hover', async () => {
+	const w = setup( { edit: false, settings: { search_rotate_ms: 1500 } } );
+	Object.defineProperty( w.document, 'hidden', { value: false, configurable: true } ); // jsdom = پس‌زمینه
+	const f = q( w, '.tk-hd__field--d .tk-hd__field-text' );
+	assert.equal( f.parentNode.getAttribute( 'aria-label' ), 'دنبال چه محصولی می گردی؟', 'stable accessible name' );
+	f.parentNode.dispatchEvent( new w.MouseEvent( 'pointerenter' ) );
+	await tick( 1600 );
+	assert.equal( f.querySelectorAll( '.tk-hd__ph' ).length, 1, 'paused while hovered' );
+	f.parentNode.dispatchEvent( new w.MouseEvent( 'pointerleave' ) );
+	await tick( 1550 );
+	assert.match( f.textContent, /^جستجو برای «.+»$/ );
+	const off = setup( { edit: false, settings: { motion: '' } } );
+	assert.ok( q( off, '.tk-hd' ).classList.contains( 'tk-hd--still' ) );
+	assert.ok( q( off, '.tk-hd__dlg' ).classList.contains( 'tk-hd--still' ), 'portal layers too' );
+} );
+
+t( 'mobile nav: hides on scroll down, returns on scroll up', async () => {
+	const w = setup( { edit: false, mobile: true } );
+	const nav = q( w, '.tk-hd__nav' );
+	Object.defineProperty( w.document.documentElement, 'scrollHeight', { value: 5000, configurable: true } );
+	const scroll = async ( y ) => {
+		w.pageYOffset = y;
+		w.dispatchEvent( new w.Event( 'scroll' ) );
+		await tick( 30 );
+	};
+	await scroll( 400 );
+	assert.ok( nav.classList.contains( 'is-away' ) );
+	await scroll( 300 );
+	assert.ok( ! nav.classList.contains( 'is-away' ) );
+} );
+
 for ( const [ name, fn ] of tests ) {
 	await fn();
 	n++;
 	console.log( 'ok', name );
 }
+windows.forEach( ( w ) => w.close() );
 console.log( n + ' passed' );

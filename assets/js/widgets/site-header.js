@@ -44,6 +44,103 @@
 		Array.prototype.forEach.call( list || [], fn );
 	}
 
+	/* ---------- حرکت ---------- */
+
+	var REDUCED = window.matchMedia ? window.matchMedia( '(prefers-reduced-motion: reduce)' ) : { matches: false };
+	var raf = window.requestAnimationFrame ? window.requestAnimationFrame.bind( window ) : function ( fn ) {
+		return setTimeout( function () {
+			fn( Date.now() );
+		}, 16 );
+	};
+	var caf = window.cancelAnimationFrame ? window.cancelAnimationFrame.bind( window ) : clearTimeout;
+
+	/** مدت انیمیشن خروج از CSS (--tk-hd-out)؛ صفر = بی‌حرکت (کاهش حرکت، خاموش، تست) */
+	function outMs( el ) {
+		var v = el ? window.getComputedStyle( el ).getPropertyValue( '--tk-hd-out' ) : '';
+		return parseFloat( v ) || 0;
+	}
+
+	/** باز است و در حال بسته شدن نیست */
+	function isOpen( el ) {
+		return !! el && ! el.hidden && ! el.classList.contains( 'is-out' );
+	}
+
+	/**
+	 * باز/بسته کردن لایه با ورود و خروج نرم: is-in حالت باز، is-out در حال
+	 * خروج؛ hidden فقط وقتی خروج تمام شد (تا display:none وسط انیمیشن نپرد).
+	 */
+	function reveal( el, on, after ) {
+		if ( ! el ) {
+			return;
+		}
+		clearTimeout( el.tkOut );
+		if ( on ) {
+			el.classList.remove( 'is-out' );
+			if ( el.hidden ) {
+				el.hidden = false;
+				void el.offsetWidth; // eslint-disable-line no-void
+			}
+			el.classList.add( 'is-in' );
+			return;
+		}
+		if ( el.hidden ) {
+			return;
+		}
+		el.classList.remove( 'is-in' );
+		var done = function () {
+			el.hidden = true;
+			el.classList.remove( 'is-out' );
+			if ( after ) {
+				after();
+			}
+		};
+		var ms = outMs( el );
+		if ( ! ms ) {
+			done();
+			return;
+		}
+		el.classList.add( 'is-out' );
+		el.tkOut = setTimeout( done, ms );
+	}
+
+	/** جمع شدن نرم یک سطر فهرست و بعد حذف */
+	function collapse( el, done ) {
+		var ms = outMs( el );
+		if ( ! ms ) {
+			done();
+			return;
+		}
+		el.style.height = el.offsetHeight + 'px';
+		void el.offsetWidth; // eslint-disable-line no-void
+		el.classList.add( 'is-leaving' );
+		el.style.height = '0px';
+		setTimeout( done, ms + 80 );
+	}
+
+	/** بخش‌های مطابق عبارت جستجو داخل <mark> (ی/ي و ک/ك یکی) */
+	function highlight( text, q ) {
+		var words = String( q || '' ).split( /[\s\u200c]+/ ).filter( function ( w ) {
+			return w.length > 1;
+		} ).map( function ( w ) {
+			return w.replace( /[.*+?^${}()|[\]\\]/g, '\\$&' ).replace( /[یيى]/g, '[یيى]' ).replace( /[کك]/g, '[کك]' );
+		} );
+		if ( ! words.length ) {
+			return esc( text );
+		}
+		words.sort( function ( a, b ) {
+			return b.length - a.length;
+		} );
+		return String( text ).split( new RegExp( '(' + words.join( '|' ) + ')', 'gi' ) ).map( function ( part, i ) {
+			return i % 2 ? '<mark>' + esc( part ) + '</mark>' : esc( part );
+		} ).join( '' );
+	}
+
+	function make( html ) {
+		var t = document.createElement( 'ul' );
+		t.innerHTML = html;
+		return t.firstChild;
+	}
+
 	/* ---------- سابقهٔ جستجو (فقط روی همین دستگاه) ---------- */
 
 	var History = {
@@ -101,6 +198,8 @@
 		this.bindDialog();
 		this.bindSheet();
 		this.bindCart();
+		this.bindRotate();
+		this.bindNav();
 
 		document.addEventListener( 'keydown', function ( e ) {
 			if ( e.key === 'Escape' ) {
@@ -205,9 +304,9 @@
 	};
 
 	Header.prototype.escape = function () {
-		if ( this.sheet && ! this.sheet.hidden ) {
+		if ( isOpen( this.sheet ) ) {
 			this.closeSheet();
-		} else if ( this.dlg && ! this.dlg.hidden ) {
+		} else if ( isOpen( this.dlg ) ) {
 			this.closeDialog();
 		} else if ( this.openDrop ) {
 			var t = this.openDrop.querySelector( '[aria-expanded]' );
@@ -233,6 +332,8 @@
 		// inset-inline-end در راست‌به‌چپ = چپ
 		var v = fromStart === rtl ? p.right - center - 8 : center - p.left - 8;
 		pop.style.setProperty( '--tk-hd-caret', Math.max( 8, Math.round( v ) ) + 'px' );
+		// بزرگ شدن لایه از زیر همان دکمه
+		pop.style.setProperty( '--tk-hd-ox', Math.round( center - p.left ) + 'px' );
 	}
 
 	/* ================= مگامنو ================= */
@@ -279,14 +380,21 @@
 			}
 		} );
 
+		// مسیر نشانگر: اگر به سمت پنل زیرین می‌رود، از روی چیپ‌ها رد شود نه انتخاب
+		this.mega.addEventListener( 'pointermove', function ( e ) {
+			var p = self.ptr;
+			self.ptr = { x: e.clientX, y: e.clientY, dx: p ? e.clientX - p.x : 0, dy: p ? e.clientY - p.y : 0 };
+		} );
 		each( this.mega.querySelectorAll( '.tk-hd__chip' ), function ( chip ) {
 			var i = chip.getAttribute( 'data-cat' );
 			chip.addEventListener( 'pointerenter', function ( e ) {
 				if ( e.pointerType === 'mouse' ) {
+					var p = self.ptr || {};
+					var aiming = p.dy > 1 && p.dy >= Math.abs( p.dx ) * 0.7;
 					clearTimeout( self.chipT );
 					self.chipT = setTimeout( function () {
 						self.activate( i );
-					}, 60 );
+					}, aiming ? 200 : 60 );
 				}
 			} );
 			chip.addEventListener( 'pointerleave', function () {
@@ -309,6 +417,10 @@
 		if ( ! this.mega ) {
 			return;
 		}
+		var cur = this.mega.querySelector( '.tk-hd__chip.is-active' );
+		if ( cur && cur.getAttribute( 'data-cat' ) === String( i ) ) {
+			return; // انیمیشن ورود دوباره از اول شروع نشود
+		}
 		each( this.mega.querySelectorAll( '.tk-hd__chip' ), function ( c ) {
 			c.classList.toggle( 'is-active', c.getAttribute( 'data-cat' ) === String( i ) );
 		} );
@@ -323,7 +435,7 @@
 		}
 		this.closeDrop();
 		this.megaOpen = true;
-		this.mega.hidden = false;
+		reveal( this.mega, true );
 		this.catsBtn.setAttribute( 'aria-expanded', 'true' );
 		caret( this.mega, this.catsBtn.querySelector( '.tk-hd__cats-label' ) || this.catsBtn, true );
 	};
@@ -333,7 +445,7 @@
 			return;
 		}
 		this.megaOpen = false;
-		this.mega.hidden = true;
+		reveal( this.mega, false );
 		this.catsBtn.setAttribute( 'aria-expanded', 'false' );
 	};
 
@@ -404,7 +516,7 @@
 		this.closeDrop();
 		this.closeMega();
 		var pop = drop.querySelector( '.tk-hd__pop' );
-		pop.hidden = false;
+		reveal( pop, true );
 		this.openDrop = drop;
 		each( drop.querySelectorAll( '[aria-expanded]' ), function ( el ) {
 			el.setAttribute( 'aria-expanded', 'true' );
@@ -418,7 +530,7 @@
 			return;
 		}
 		this.openDrop = null;
-		drop.querySelector( '.tk-hd__pop' ).hidden = true;
+		reveal( drop.querySelector( '.tk-hd__pop' ), false );
 		each( drop.querySelectorAll( '[aria-expanded]' ), function ( el ) {
 			el.setAttribute( 'aria-expanded', 'false' );
 		} );
@@ -437,7 +549,7 @@
 			el.addEventListener( 'click', function ( e ) {
 				e.preventDefault();
 				var mode = el.getAttribute( 'data-tk-hd-open' );
-				if ( d && ! d.hidden && self.base === mode && mode === 'cats' ) {
+				if ( isOpen( d ) && self.base === mode && mode === 'cats' ) {
 					self.closeDialog(); // دکمهٔ دسته‌بندی نوار پایین دوباره = بستن
 					return;
 				}
@@ -493,19 +605,46 @@
 				var x = e.target.closest( '.tk-hd__recent-x' );
 				var t = e.target.closest( '.tk-hd__recent-text' );
 				if ( x ) {
-					var list = History.read();
-					list.splice( +x.getAttribute( 'data-i' ), 1 );
-					History.write( list );
-					self.renderRecent( false );
-					self.idleOrKeep();
+					var li = x.closest( '.tk-hd__recent-item' );
+					if ( li.tkGone ) {
+						return;
+					}
+					li.tkGone = true;
+					var at = +x.getAttribute( 'data-i' );
+					var gone = History.read()[ at ];
+					collapse( li, function () {
+						var list = History.read();
+						var k = list.indexOf( gone );
+						if ( k > -1 ) {
+							list.splice( k, 1 );
+							History.write( list );
+						}
+						self.renderRecent( false );
+						self.idleOrKeep();
+					} );
 				} else if ( t ) {
 					self.input.value = t.getAttribute( 'data-q' );
 					self.onInput( true );
 					self.input.focus();
 				} else if ( e.target.closest( '[data-tk-hd-clear]' ) ) {
-					History.write( [] );
-					self.renderRecent( false );
-					self.idleOrKeep();
+					var items = self.recentList.querySelectorAll( '.tk-hd__recent-item' );
+					var left = items.length;
+					var finish = function () {
+						History.write( [] );
+						self.renderRecent( false );
+						self.idleOrKeep();
+					};
+					if ( ! left ) {
+						finish();
+					}
+					each( items, function ( item, n ) {
+						item.style.transitionDelay = ( n * 40 ) + 'ms';
+						collapse( item, function () {
+							if ( --left === 0 ) {
+								finish();
+							}
+						} );
+					} );
 				} else if ( e.target.closest( '[data-tk-hd-more]' ) ) {
 					self.renderRecent( true );
 				}
@@ -550,6 +689,8 @@
 	/** فقط بخش‌های نام‌برده دیده شوند */
 	Header.prototype.show = function ( views ) {
 		this.view = views[ 0 ] || '';
+		this.dlg.classList.remove( 'is-busy' );
+		this.dlg.setAttribute( 'data-view', views.join( ' ' ) );
 		each( this.dlg.querySelectorAll( '[data-v]' ), function ( el ) {
 			el.hidden = views.indexOf( el.getAttribute( 'data-v' ) ) < 0;
 		} );
@@ -566,12 +707,13 @@
 		this.closeDrop();
 		this.closeMega();
 		this.closeSheet( true );
-		var wasOpen = ! d.hidden;
+		var wasOpen = isOpen( d );
 		this.base = mode;
 		d.setAttribute( 'data-mode', mode );
+		d.removeAttribute( 'data-dir' );
 		if ( ! wasOpen ) {
 			this.lastFocus = opener || document.activeElement;
-			d.hidden = false;
+			reveal( d, true );
 			this.lock( true );
 			this.push();
 		}
@@ -601,13 +743,13 @@
 
 	Header.prototype.closeDialog = function ( silent ) {
 		var d = this.dlg;
-		if ( ! d || d.hidden ) {
+		if ( ! isOpen( d ) ) {
 			return;
 		}
 		if ( ! silent && this.unwind() ) {
 			return; // بستن پس از برگشت تاریخچه (onPop)
 		}
-		d.hidden = true;
+		reveal( d, false );
 		this.lock( false );
 		clearTimeout( this.searchT );
 		if ( this.abort ) {
@@ -632,6 +774,7 @@
 		each( box.querySelectorAll( '.tk-hd__sub' ), function ( s ) {
 			s.hidden = s.getAttribute( 'data-cat' ) !== String( i );
 		} );
+		this.dlg.setAttribute( 'data-dir', 'fwd' );
 		this.show( [ 'sub' ] );
 		this.dlg.querySelector( '.tk-hd__dlg-box' ).scrollTop = 0;
 		this.push();
@@ -673,10 +816,11 @@
 			return;
 		}
 		this.depth--;
-		if ( this.sheet && ! this.sheet.hidden ) {
+		if ( isOpen( this.sheet ) ) {
 			this.closeSheet( true );
-		} else if ( this.dlg && ! this.dlg.hidden ) {
+		} else if ( isOpen( this.dlg ) ) {
 			if ( this.view === 'sub' ) {
+				this.dlg.setAttribute( 'data-dir', 'back' );
 				this.show( [ 'cats' ] );
 			} else {
 				this.closeDialog( true );
@@ -710,7 +854,12 @@
 			this.results( this.cache[ q ], q );
 			return;
 		}
-		this.show( [ 'loading' ] );
+		if ( this.view === 'results' ) {
+			// نتیجه‌های قبلی کم‌رنگ می‌مانند تا پنجره نپرد؛ نوار پیشرفت زیر فیلد
+			this.dlg.classList.add( 'is-busy' );
+		} else {
+			this.show( [ 'loading' ] );
+		}
 		this.searchT = setTimeout( function () {
 			self.fetch( q );
 		}, now ? 0 : 250 );
@@ -746,6 +895,7 @@
 					return;
 				}
 				if ( self.term() === q && self.resList ) {
+					self.resList.tkIds = '';
 					self.resList.innerHTML = '<li class="tk-hd__res-error" role="alert">' + esc( ( self.cfg.texts || {} ).error ) + '</li>';
 					self.show( [ 'results' ] );
 				}
@@ -760,12 +910,28 @@
 		}
 		var icon = ( this.s.icons || {} ).search || '';
 		var base = this.dlg.id || 'tk-hd';
-		this.resList.innerHTML = items.map( function ( it, i ) {
+		var html = items.map( function ( it, i ) {
 			var cat = it.cat && it.cat.name ? '<span class="tk-hd__res-cat">' + esc( self.s.in ) + ( it.cat.url ? '<a href="' + esc( it.cat.url ) + '">' + esc( it.cat.name ) + '</a>' : ' <span>' + esc( it.cat.name ) + '</span>' ) + '</span>' : '';
-			return '<li class="tk-hd__res' + ( i === 0 ? ' is-active' : '' ) + '" id="' + esc( base ) + '-o' + i + '" role="option" aria-selected="' + ( i === 0 ? 'true' : 'false' ) + '" data-url="' + esc( it.url ) + '">'
+			return '<li class="tk-hd__res' + ( i === 0 ? ' is-active' : '' ) + '" id="' + esc( base ) + '-o' + i + '" role="option" aria-selected="' + ( i === 0 ? 'true' : 'false' ) + '" data-url="' + esc( it.url ) + '" style="--i:' + i + '">'
 				+ '<span class="tk-icon tk-hd__res-icon" aria-hidden="true">' + icon + '</span>'
-				+ '<a class="tk-hd__res-name" href="' + esc( it.url ) + '">' + esc( it.name ) + '</a>' + cat + '</li>';
+				+ '<a class="tk-hd__res-name" href="' + esc( it.url ) + '">' + highlight( it.name, q ) + '</a>' + cat + '</li>';
 		} ).join( '' );
+		// همان فهرست؟ دوباره نساز تا ورود پله‌ای بی‌دلیل تکرار نشود
+		var ids = items.map( function ( it ) {
+			return it.url;
+		} ).join( '|' );
+		if ( this.resList.tkIds === ids && this.view === 'results' ) {
+			each( this.resList.querySelectorAll( '.tk-hd__res-name' ), function ( a, i ) {
+				a.innerHTML = highlight( items[ i ].name, q );
+			} );
+		} else {
+			this.resList.innerHTML = html;
+			this.resList.tkIds = ids;
+		}
+		each( this.resList.querySelectorAll( '.tk-hd__res' ), function ( r, i ) {
+			r.classList.toggle( 'is-active', i === 0 );
+			r.setAttribute( 'aria-selected', i === 0 ? 'true' : 'false' );
+		} );
 		this.active = 0;
 		this.input.setAttribute( 'aria-activedescendant', base + '-o0' );
 		var views = [ 'results' ];
@@ -832,10 +998,14 @@
 		this.shown = more ? this.shown + page : Math.max( page, Math.min( this.shown || page, list.length ) );
 		var icons = this.s.icons || {};
 		var label = ( this.s.labels || {} ).remove || '';
-		this.recentList.innerHTML = list.slice( 0, this.shown ).map( function ( q, i ) {
-			return '<li class="tk-hd__recent-item"><button type="button" class="tk-hd__recent-text" data-q="' + esc( q ) + '"><span class="tk-icon tk-hd__recent-icon" aria-hidden="true">' + ( icons.history || '' ) + '</span><span>' + esc( q ) + '</span></button>'
+		var html = list.slice( 0, this.shown ).map( function ( q, i ) {
+			return '<li class="tk-hd__recent-item" style="--i:' + i + '"><button type="button" class="tk-hd__recent-text" data-q="' + esc( q ) + '"><span class="tk-icon tk-hd__recent-icon" aria-hidden="true">' + ( icons.history || '' ) + '</span><span>' + esc( q ) + '</span></button>'
 				+ '<button type="button" class="tk-hd__recent-x" data-i="' + i + '" aria-label="' + esc( label ) + '">' + ( icons.x || '' ) + '</button></li>';
 		} ).join( '' );
+		if ( this.recentList.tkHtml !== html ) {
+			this.recentList.innerHTML = html;
+			this.recentList.tkHtml = html;
+		}
 		var btn = this.dlg.querySelector( '[data-tk-hd-more]' );
 		if ( btn ) {
 			btn.hidden = list.length <= this.shown;
@@ -883,15 +1053,65 @@
 				self.closeSheet();
 			} );
 		} );
+		this.bindSwipe();
+	};
+
+	/** کشیدن پنل به پایین = بستن (با دنبال کردن انگشت و پرتاب) */
+	Header.prototype.bindSwipe = function () {
+		var self = this;
+		var box = this.sheet.querySelector( '.tk-hd__sheet-box' );
+		if ( ! box ) {
+			return;
+		}
+		var y0 = null;
+		var dy = 0;
+		var t0 = 0;
+		box.addEventListener( 'touchstart', function ( e ) {
+			y0 = box.scrollTop > 0 || e.touches.length > 1 ? null : e.touches[ 0 ].clientY;
+			dy = 0;
+			t0 = Date.now();
+		}, { passive: true } );
+		box.addEventListener( 'touchmove', function ( e ) {
+			if ( y0 === null ) {
+				return;
+			}
+			var d = e.touches[ 0 ].clientY - y0;
+			// بالا کشیدن: کمی مقاومت، پایین: یک‌به‌یک
+			dy = d > 0 ? d : d / 6;
+			box.classList.add( 'is-drag' );
+			self.sheet.classList.add( 'is-dragging' );
+			box.style.transform = 'translateY(' + dy + 'px)';
+			self.sheet.style.setProperty( '--tk-hd-drag', String( Math.max( 0, Math.min( 1, dy / ( box.offsetHeight || 1 ) ) ) ) );
+		}, { passive: true } );
+		var end = function () {
+			if ( y0 === null ) {
+				return;
+			}
+			y0 = null;
+			box.classList.remove( 'is-drag' );
+			self.sheet.classList.remove( 'is-dragging' );
+			var fling = dy > 30 && dy / Math.max( 1, Date.now() - t0 ) > 0.45;
+			var far = dy > ( box.offsetHeight || 1 ) * 0.28;
+			self.sheet.style.removeProperty( '--tk-hd-drag' );
+			if ( fling || far ) {
+				box.style.transform = 'translateY(100%)';
+				self.closeSheet();
+			} else {
+				box.style.transform = '';
+			}
+			dy = 0;
+		};
+		box.addEventListener( 'touchend', end );
+		box.addEventListener( 'touchcancel', end );
 	};
 
 	Header.prototype.openSheet = function ( opener ) {
-		if ( ! this.sheet || ! this.sheet.hidden ) {
+		if ( ! this.sheet || isOpen( this.sheet ) ) {
 			return;
 		}
 		this.closeDialog( true );
 		this.sheetOpener = opener;
-		this.sheet.hidden = false;
+		reveal( this.sheet, true );
 		this.lock( true );
 		this.push();
 		if ( opener ) {
@@ -904,13 +1124,18 @@
 	};
 
 	Header.prototype.closeSheet = function ( silent ) {
-		if ( ! this.sheet || this.sheet.hidden ) {
+		if ( ! isOpen( this.sheet ) ) {
 			return;
 		}
 		if ( ! silent && this.unwind() ) {
 			return;
 		}
-		this.sheet.hidden = true;
+		var box = this.sheet.querySelector( '.tk-hd__sheet-box' );
+		reveal( this.sheet, false, function () {
+			if ( box ) {
+				box.style.transform = '';
+			}
+		} );
 		this.lock( false );
 		if ( this.sheetOpener ) {
 			this.sheetOpener.setAttribute( 'aria-expanded', 'false' );
@@ -1014,9 +1239,19 @@
 		return list;
 	};
 
+	Header.prototype.cartButtons = function () {
+		var list = Array.prototype.slice.call( this.root.querySelectorAll( '.tk-hd__cart-btn, .tk-hd__mcart' ) );
+		if ( this.nav ) {
+			list = list.concat( Array.prototype.slice.call( this.nav.querySelectorAll( '.tk-hd__nav-cart' ) ) );
+		}
+		return list;
+	};
+
 	Header.prototype.paintCount = function ( n ) {
 		var self = this;
 		var text = this.n( n );
+		var prev = this.lastCount;
+		this.lastCount = n;
 		this.counters().forEach( function ( el ) {
 			if ( el.textContent !== text ) {
 				el.textContent = text;
@@ -1026,9 +1261,121 @@
 			}
 			el.hidden = ! n && ! self.cfg.cart.zero;
 		} );
+		// کالای تازه (از هر جای سایت): آیکون سبد تکان می‌خورد
+		if ( typeof prev === 'number' && n > prev ) {
+			this.cartButtons().forEach( function ( b ) {
+				b.classList.remove( 'is-added' );
+				void b.offsetWidth; // eslint-disable-line no-void
+				b.classList.add( 'is-added' );
+			} );
+		}
 	};
 
-	/** کل سبد کوچک از دادهٔ سرور */
+	Header.prototype.paintPill = function ( n ) {
+		var pill = this.root.querySelector( '.tk-hd__cart-pop [data-tk-hd-pill]' );
+		if ( pill ) {
+			pill.textContent = String( this.cfg.cart.pill || '' ).replace( '{n}', this.n( n ) );
+		}
+	};
+
+	Header.prototype.paintEmpty = function ( empty ) {
+		var pop = this.root.querySelector( '.tk-hd__cart-pop' );
+		if ( ! pop ) {
+			return;
+		}
+		pop.classList.toggle( 'is-empty', empty );
+		pop.querySelector( '.tk-hd__cart-empty' ).hidden = ! empty;
+		pop.querySelector( '.tk-hd__cart-foot' ).hidden = empty;
+		var pill = pop.querySelector( '[data-tk-hd-pill]' );
+		if ( pill ) {
+			pill.hidden = empty;
+		}
+	};
+
+	/** شمارش نرم مبلغ از عدد قبلی به عدد تازه */
+	Header.prototype.tween = function ( el, to ) {
+		var self = this;
+		var from = parseFloat( el.getAttribute( 'data-val' ) );
+		el.setAttribute( 'data-val', String( to ) );
+		caf( el.tkRaf );
+		if ( isNaN( from ) || from === to || ! outMs( el ) ) {
+			el.innerHTML = this.money( to );
+			return;
+		}
+		var t0 = null;
+		var dur = 520;
+		var tick = function ( t ) {
+			if ( t0 === null ) {
+				t0 = t;
+			}
+			var k = Math.min( 1, ( t - t0 ) / dur );
+			var e = 1 - Math.pow( 1 - k, 4 );
+			el.innerHTML = self.money( k < 1 ? from + ( to - from ) * e : to );
+			if ( k < 1 ) {
+				el.tkRaf = raf( tick );
+			}
+		};
+		el.tkRaf = raf( tick );
+	};
+
+	/** تغییر خوش‌بینانهٔ جمع و شمارنده تا پاسخ سرور (که بعد اصلاحش می‌کند) */
+	Header.prototype.nudge = function ( money, items ) {
+		var pop = this.root.querySelector( '.tk-hd__cart-pop' );
+		var tot = pop && pop.querySelector( '[data-tk-hd-total]' );
+		var cur = tot ? parseFloat( tot.getAttribute( 'data-val' ) ) : NaN;
+		if ( ! isNaN( cur ) ) {
+			this.tween( tot, Math.max( 0, cur + money ) );
+		}
+		if ( typeof this.lastCount === 'number' && items ) {
+			var n = Math.max( 0, this.lastCount + items );
+			this.paintCount( n );
+			this.paintPill( n );
+		}
+	};
+
+	Header.prototype.syncing = function () {
+		var pop = this.root.querySelector( '.tk-hd__cart-pop' );
+		if ( pop ) {
+			pop.classList.toggle( 'is-syncing', Object.keys( this.pending ).length > 0 || this.removing > 0 );
+		}
+	};
+
+	/** به‌روزرسانی درجای سطر (فوکوس و عنصرها می‌مانند؛ عدد می‌غلتد) */
+	Header.prototype.patchLine = function ( li, d, dir ) {
+		var fresh = make( this.lineHtml( d ) );
+		[ 'data-qty', 'data-min', 'data-max', 'data-price', 'data-regular' ].forEach( function ( a ) {
+			li.setAttribute( a, fresh.getAttribute( a ) );
+		} );
+		[ '.tk-hd__step--plus', '.tk-hd__step--minus' ].forEach( function ( sel ) {
+			var a = li.querySelector( sel );
+			var b = fresh.querySelector( sel );
+			a.className = b.className;
+			a.disabled = b.disabled;
+			a.setAttribute( 'aria-label', b.getAttribute( 'aria-label' ) );
+			if ( a.innerHTML !== b.innerHTML ) {
+				a.innerHTML = b.innerHTML;
+			}
+		} );
+		var n = li.querySelector( '.tk-hd__qty-n' );
+		var text = this.n( d.qty );
+		if ( n.textContent !== text ) {
+			n.innerHTML = dir ? '<span class="tk-hd__roll ' + ( dir > 0 ? 'is-up' : 'is-down' ) + '">' + esc( text ) + '</span>' : esc( text );
+		}
+		var price = li.querySelector( '.tk-hd__line-price' );
+		var np = fresh.querySelector( '.tk-hd__line-price' );
+		if ( price.innerHTML !== np.innerHTML ) {
+			price.innerHTML = np.innerHTML;
+			price.classList.remove( 'is-flash' );
+			void price.offsetWidth; // eslint-disable-line no-void
+			price.classList.add( 'is-flash' );
+		}
+		li.tkHtml = this.lineHtml( d );
+	};
+
+	/**
+	 * کل سبد کوچک از دادهٔ سرور — با کلید سطرها: سطر بی‌تغییر دست نمی‌خورد،
+	 * سطر تازه نرم وارد و سطر حذف‌شده نرم جمع می‌شود.
+	 */
 	Header.prototype.paintCart = function ( view ) {
 		var self = this;
 		this.paintCount( view.count );
@@ -1036,24 +1383,79 @@
 		if ( ! pop ) {
 			return;
 		}
-		var keep = {};
-		each( pop.querySelectorAll( '.tk-hd__line' ), function ( li ) {
-			keep[ li.getAttribute( 'data-key' ) ] = li;
+		var ul = pop.querySelector( '.tk-hd__lines' );
+		var animate = isOpen( pop ) && outMs( pop ) > 0;
+		var old = {};
+		each( ul.querySelectorAll( '.tk-hd__line' ), function ( li ) {
+			if ( ! li.classList.contains( 'is-leaving' ) ) {
+				old[ li.getAttribute( 'data-key' ) ] = li;
+			}
 		} );
-		pop.querySelector( '.tk-hd__lines' ).innerHTML = view.lines.map( function ( l ) {
+		var order = Object.keys( old );
+		var keys = view.lines.map( function ( l ) {
+			return String( l.key );
+		} );
+		var kept = keys.filter( function ( k ) {
+			return old[ k ];
+		} );
+		var sameOrder = order.filter( function ( k ) {
+			return keys.indexOf( k ) > -1;
+		} ).join( '\n' ) === kept.join( '\n' );
+
+		// حذف‌شده‌ها
+		order.forEach( function ( k ) {
+			if ( keys.indexOf( k ) < 0 ) {
+				var li = old[ k ];
+				delete old[ k ];
+				if ( animate ) {
+					collapse( li, function () {
+						if ( li.parentNode ) {
+							li.parentNode.removeChild( li );
+						}
+					} );
+				} else {
+					li.parentNode.removeChild( li );
+				}
+			}
+		} );
+
+		var prev = null;
+		view.lines.forEach( function ( l ) {
 			var p = self.pending[ l.key ];
-			return self.lineHtml( p !== undefined ? Object.assign( {}, l, { qty: p } ) : l );
-		} ).join( '' );
-		var empty = ! view.lines.length;
-		pop.classList.toggle( 'is-empty', empty );
-		pop.querySelector( '.tk-hd__cart-empty' ).hidden = ! empty;
-		pop.querySelector( '.tk-hd__cart-foot' ).hidden = empty;
-		var pill = pop.querySelector( '[data-tk-hd-pill]' );
-		if ( pill ) {
-			pill.hidden = empty;
-			pill.textContent = String( this.cfg.cart.pill || '' ).replace( '{n}', this.n( view.count ) );
-		}
-		pop.querySelector( '[data-tk-hd-total]' ).innerHTML = this.money( view.total );
+			var data = p !== undefined ? Object.assign( {}, l, { qty: p } ) : l;
+			var html = self.lineHtml( data );
+			var li = old[ l.key ];
+			if ( li ) {
+				if ( li.tkHtml !== html ) {
+					if ( li.contains( document.activeElement ) ) {
+						var was = parseInt( li.getAttribute( 'data-qty' ), 10 ) || 0;
+						self.patchLine( li, data, data.qty === was ? 0 : ( data.qty > was ? 1 : -1 ) );
+					} else {
+						var fresh = make( html );
+						fresh.tkHtml = html;
+						li.parentNode.replaceChild( fresh, li );
+						li = fresh;
+					}
+				}
+			} else {
+				li = make( html );
+				li.tkHtml = html;
+				if ( animate ) {
+					li.classList.add( 'is-new' );
+				}
+				if ( sameOrder ) {
+					ul.insertBefore( li, prev ? prev.nextSibling : ul.firstChild );
+				}
+			}
+			if ( ! sameOrder ) {
+				ul.appendChild( li );
+			}
+			prev = li;
+		} );
+
+		this.paintEmpty( ! view.lines.length );
+		this.paintPill( view.count );
+		this.tween( pop.querySelector( '[data-tk-hd-total]' ), view.total );
 	};
 
 	Header.prototype.bindCart = function () {
@@ -1062,6 +1464,8 @@
 		if ( ! k ) {
 			return;
 		}
+		var badge = this.root.querySelector( '[data-tk-hd-count]' );
+		this.lastCount = badge ? parseInt( badge.getAttribute( 'data-n' ), 10 ) || 0 : undefined;
 		var store = window.tektoCart;
 		this.store = store;
 		if ( store && k.store && k.store.api ) {
@@ -1122,16 +1526,14 @@
 			return;
 		}
 		this.pending[ d.key ] = next;
-		// خوش‌بینانه: همان سطر با تعداد تازه
-		var tmp = document.createElement( 'ul' );
-		tmp.innerHTML = this.lineHtml( Object.assign( d, { qty: next } ) );
-		var fresh = tmp.firstChild;
-		li.parentNode.replaceChild( fresh, li );
-		fresh.querySelector( dir > 0 ? '.tk-hd__step--plus' : '.tk-hd__step--minus' ).focus( { preventScroll: true } );
+		// خوش‌بینانه: همان سطر درجا، جمع و شمارنده هم‌زمان
+		this.patchLine( li, Object.assign( {}, d, { qty: next } ), dir );
+		this.nudge( dir * d.price, this.cfg.cart.mode === 'lines' ? 0 : dir );
 		if ( this.cfg.edit || ! this.store || ! this.store.api ) {
 			delete this.pending[ d.key ];
 			return;
 		}
+		this.syncing();
 		clearTimeout( this.timers[ d.key ] );
 		this.timers[ d.key ] = setTimeout( function () {
 			var want = self.pending[ d.key ];
@@ -1139,8 +1541,10 @@
 				if ( self.pending[ d.key ] === want ) {
 					delete self.pending[ d.key ];
 				}
+				self.syncing();
 			}, function () {
 				delete self.pending[ d.key ];
+				self.syncing();
 				if ( self.store.raw ) {
 					self.paintCart( self.fromStore( self.store.raw ) );
 				}
@@ -1150,18 +1554,123 @@
 
 	Header.prototype.removeLine = function ( li, d ) {
 		var self = this;
-		li.classList.add( 'is-busy' );
-		if ( this.cfg.edit || ! this.store || ! this.store.api ) {
-			li.parentNode.removeChild( li );
+		if ( li.tkGone ) {
 			return;
 		}
+		li.tkGone = true;
 		delete this.pending[ d.key ];
-		this.store.remove( d.key ).then( null, function () {
-			li.classList.remove( 'is-busy' );
+		clearTimeout( this.timers[ d.key ] );
+		this.nudge( -d.price * d.qty, this.cfg.cart.mode === 'lines' ? -1 : -d.qty );
+		var ul = li.parentNode;
+		collapse( li, function () {
+			if ( li.parentNode ) {
+				li.parentNode.removeChild( li );
+			}
+			if ( ul && ! ul.querySelector( '.tk-hd__line:not(.is-leaving)' ) ) {
+				self.paintEmpty( true );
+			}
+		} );
+		if ( this.cfg.edit || ! this.store || ! this.store.api ) {
+			return;
+		}
+		this.removing = ( this.removing || 0 ) + 1;
+		this.syncing();
+		var settle = function () {
+			self.removing--;
+			self.syncing();
+		};
+		this.store.remove( d.key ).then( settle, function () {
+			settle();
 			if ( self.store.raw ) {
 				self.paintCart( self.fromStore( self.store.raw ) );
 			}
 		} );
+	};
+
+	/* ================= متن چرخشی فیلد هدر ================= */
+
+	Header.prototype.bindRotate = function () {
+		var self = this;
+		var s = this.cfg.search || {};
+		var list = s.rotate || [];
+		var fields = this.root.querySelectorAll( '.tk-hd__field-text' );
+		if ( list.length < 2 || ! fields.length || this.cfg.edit || REDUCED.matches || ! this.cfg.motion ) {
+			return;
+		}
+		var i = 0;
+		var hover = false;
+		each( fields, function ( f ) {
+			var btn = f.parentNode;
+			btn.setAttribute( 'aria-label', list[ 0 ] );
+			btn.addEventListener( 'pointerenter', function () {
+				hover = true;
+			} );
+			btn.addEventListener( 'pointerleave', function () {
+				hover = false;
+			} );
+		} );
+		this.rotateT = setInterval( function () {
+			if ( hover || document.hidden || isOpen( self.dlg ) ) {
+				return;
+			}
+			i = ( i + 1 ) % list.length;
+			each( fields, function ( f ) {
+				self.swapText( f, list[ i ], !! f.offsetParent );
+			} );
+		}, s.rotate_ms || 3200 );
+	};
+
+	Header.prototype.swapText = function ( f, text, animate ) {
+		if ( ! animate ) {
+			f.innerHTML = '<span class="tk-hd__ph">' + esc( text ) + '</span>';
+			return;
+		}
+		each( f.querySelectorAll( '.tk-hd__ph.is-leave' ), function ( x ) {
+			x.parentNode.removeChild( x );
+		} );
+		var old = f.querySelector( '.tk-hd__ph' );
+		var n = document.createElement( 'span' );
+		n.className = 'tk-hd__ph is-enter';
+		n.textContent = text;
+		f.appendChild( n );
+		if ( old ) {
+			old.classList.add( 'is-leave' );
+			setTimeout( function () {
+				if ( old.parentNode ) {
+					old.parentNode.removeChild( old );
+				}
+			}, 600 );
+		}
+	};
+
+	/* ================= نوار پایین: پنهان با اسکرول به پایین ================= */
+
+	Header.prototype.bindNav = function () {
+		var self = this;
+		if ( ! this.nav || ! ( this.cfg.nav || {} ).autohide || this.cfg.edit ) {
+			return;
+		}
+		var last = window.pageYOffset || 0;
+		var busy = false;
+		window.addEventListener( 'scroll', function () {
+			if ( busy ) {
+				return;
+			}
+			busy = true;
+			raf( function () {
+				busy = false;
+				var y = window.pageYOffset || 0;
+				var dy = y - last;
+				if ( Math.abs( dy ) < 8 ) {
+					return;
+				}
+				last = y;
+				var doc = document.documentElement;
+				var end = window.innerHeight + y >= doc.scrollHeight - 24;
+				var away = dy > 0 && y > 120 && ! end && ! doc.classList.contains( 'tk-hd-lock' );
+				self.nav.classList.toggle( 'is-away', away );
+			} );
+		}, { passive: true } );
 	};
 
 	/* ================= حالت‌های ویرایشگر ================= */

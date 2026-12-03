@@ -269,15 +269,15 @@ test( 'markup: cart lines with old price, discount badge, trash at minimum, plus
 
 test( 'markup: editor cart sample, count badge and pill; empty state; link mode without popup', function () {
 	$html = hd_render( [], true );
-	T::contains( '<span class="tk-hd__count" data-tk-hd-count>۲</span>', $html );
+	T::contains( '<span class="tk-hd__count" data-tk-hd-count data-n="2">۲</span>', $html );
 	T::contains( '<span class="tk-hd__pill" data-tk-hd-pill>۲ محصول</span>', $html );
 	T::contains( 'مولتی‌متر دیجیتال حرفه‌ای UNI-T', $html );
 	T::contains( '<a class="tk-hd__go" href="https://shop.test/checkout/">تکمیل خرید</a>', $html );
 	$empty = hd_render( [ 'editor_state' => 'cart_empty' ], true );
 	T::contains( '<div class="tk-hd__cart-foot" hidden>', $empty );
 	T::contains( '<div class="tk-hd__cart-empty">', $empty );
-	T::contains( '<span class="tk-hd__count" data-tk-hd-count>۰</span>', $empty );
-	T::contains( 'data-tk-hd-count hidden>', hd_render( [ 'editor_state' => 'cart_empty', 'cart_zero' => '' ], true ) );
+	T::contains( '<span class="tk-hd__count" data-tk-hd-count data-n="0">۰</span>', $empty );
+	T::contains( 'data-tk-hd-count data-n="0" hidden>', hd_render( [ 'editor_state' => 'cart_empty', 'cart_zero' => '' ], true ) );
 	$link = hd_render( [ 'cart_open' => 'link' ] );
 	T::not_contains( 'tk-hd__cart-pop', $link );
 	T::contains( 'data-open="link"', $link );
@@ -327,3 +327,29 @@ test( 'markup: client config carries search API, store endpoints only on site, b
 	T::eq( 2, count( Site_Header::client( hd_cfg( [], [ 'edit' => true ] ) )['search']['sample'] ) );
 	T::eq( [], $c['search']['sample'] );
 } );
+
+test( 'motion: rotating field text, still mode, stagger indices, progress bar and total value', function () {
+	hd_terms();
+	$c = hd_cfg( [] );
+	T::eq( true, $c['motion'] );
+	T::eq( 'دنبال چه محصولی می گردی؟', $c['search']['rotate'][0], 'placeholder first' );
+	T::eq( 'جستجو برای «مولتی‌متر دیجیتال»', $c['search']['rotate'][1] ?? '' );
+	T::eq( [], hd_cfg( [ 'search_rotate' => '' ] )['search']['rotate'] );
+	T::eq( '{t} ✓', str_replace( 'مولتی‌متر دیجیتال', '{t}', hd_cfg( [ 'search_rotate_text' => '{term} ✓' ] )['search']['rotate'][1] ) );
+	T::eq( 'مولتی‌متر دیجیتال', hd_cfg( [ 'search_rotate_text' => 'بدون جای‌خالی' ] )['search']['rotate'][1], 'format without {term} falls back to the term' );
+	T::eq( 1500, hd_cfg( [ 'search_rotate_ms' => 10 ] )['search']['rotate_ms'] );
+	T::eq( true, $c['mobile']['autohide'] );
+	T::eq( false, hd_cfg( [ 'nav' => '' ] )['mobile']['autohide'] );
+
+	$html = hd_render( [], true );
+	T::contains( '<span class="tk-hd__field-text"><span class="tk-hd__ph">', $html );
+	T::contains( '<span class="tk-hd__progress" aria-hidden="true"></span>', $html );
+	T::contains( '<li style="--i:1"><a class="tk-hd__chip', $html );
+	T::contains( 'class="tk-hd__group" style="--i:0"', $html );
+	T::contains( 'data-tk-hd-total data-val="', $html );
+	T::not_contains( 'tk-hd--still', $html );
+	$still = hd_render( [ 'motion' => '' ], true );
+	T::contains( 'class="tk-hd tk-hd--bp-tablet tk-hd--has-nav tk-hd--still"', $still );
+	T::contains( 'tk-hd__dlg tk-hdp tk-hdp-abc tk-hd--still', $still );
+} );
+

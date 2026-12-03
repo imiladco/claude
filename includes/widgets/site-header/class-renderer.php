@@ -96,7 +96,12 @@ final class Renderer {
 	}
 
 	private function portal(): string {
-		return 'tk-hdp tk-hdp-' . sanitize_html_class( (string) $this->c['id'] );
+		return 'tk-hdp tk-hdp-' . sanitize_html_class( (string) $this->c['id'] ) . ( empty( $this->c['motion'] ) ? ' tk-hd--still' : '' );
+	}
+
+	/** اندیس ورود پله‌ای (CSS: --i) */
+	private static function i( int $i ): string {
+		return ' style="--i:' . $i . '"';
 	}
 
 	/* ================= کل ================= */
@@ -106,6 +111,9 @@ final class Renderer {
 		$classes = [ 'tk-hd', 'tk-hd--bp-' . $c['bp'] ];
 		if ( $c['mobile']['nav'] ) {
 			$classes[] = 'tk-hd--has-nav';
+		}
+		if ( empty( $c['motion'] ) ) {
+			$classes[] = 'tk-hd--still';
 		}
 		$json = wp_json_encode( Site_Header::client( $c ) );
 
@@ -191,7 +199,7 @@ final class Renderer {
 		$s = $this->c['search'];
 
 		return '<button type="button" class="tk-hd__field tk-hd__field--' . esc_attr( $where ) . '" aria-haspopup="dialog" aria-controls="' . esc_attr( $this->uid ) . '-dlg" data-tk-hd-open="search">'
-			. '<span class="tk-hd__field-text">' . esc_html( $s['placeholder'] ) . '</span>'
+			. '<span class="tk-hd__field-text"><span class="tk-hd__ph">' . esc_html( $s['placeholder'] ) . '</span></span>'
 			. self::ic( self::svg( 'search' ), 'tk-hd__field-icon' )
 			. '</button>';
 	}
@@ -208,7 +216,7 @@ final class Renderer {
 		$subs  = '';
 		foreach ( $items as $i => $it ) {
 			$active = max( 0, $this->cur ) === $i;
-			$chips .= '<li><a class="tk-hd__chip' . ( $active ? ' is-active' : '' ) . '" href="' . esc_url( $it['url'] ?: '#' ) . '" data-cat="' . (int) $i . '">'
+			$chips .= '<li' . self::i( $i ) . '><a class="tk-hd__chip' . ( $active ? ' is-active' : '' ) . '" href="' . esc_url( $it['url'] ?: '#' ) . '" data-cat="' . (int) $i . '">'
 				. $this->cat_img( $it )
 				. '<span class="tk-hd__chip-name">' . esc_html( $it['name'] ) . '</span></a></li>';
 			$subs  .= $this->sub( $it, $i, ! $active );
@@ -241,13 +249,13 @@ final class Renderer {
 		}
 		if ( $it['groups'] ) {
 			$html .= '<div class="tk-hd__groups">';
-			foreach ( $it['groups'] as $g ) {
+			foreach ( array_values( $it['groups'] ) as $gi => $g ) {
 				$title = '' !== (string) $g['url'] ? '<a class="tk-hd__group-title" href="' . esc_url( $g['url'] ) . '">' . esc_html( $g['name'] ) . '</a>' : '<span class="tk-hd__group-title">' . esc_html( $g['name'] ) . '</span>';
 				$links = '';
 				foreach ( $g['links'] as $l ) {
 					$links .= '<li><a class="tk-hd__group-link" href="' . esc_url( $l['url'] ?: '#' ) . '">' . esc_html( $l['name'] ) . '</a></li>';
 				}
-				$html .= '<div class="tk-hd__group">' . $title . ( '' !== $links ? '<ul class="tk-hd__group-links">' . $links . '</ul>' : '' ) . '</div>';
+				$html .= '<div class="tk-hd__group"' . self::i( $gi ) . '>' . $title . ( '' !== $links ? '<ul class="tk-hd__group-links">' . $links . '</ul>' : '' ) . '</div>';
 			}
 			$html .= '</div>';
 		}
@@ -265,7 +273,7 @@ final class Renderer {
 		$k = $this->c['cart'];
 		$n = $this->count( $k['view'] );
 
-		return '<span class="tk-hd__count" data-tk-hd-count' . ( ! $n && ! $k['zero'] ? ' hidden' : '' ) . '>' . esc_html( $this->n( $n ) ) . '</span>';
+		return '<span class="tk-hd__count" data-tk-hd-count data-n="' . (int) $n . '"' . ( ! $n && ! $k['zero'] ? ' hidden' : '' ) . '>' . esc_html( $this->n( $n ) ) . '</span>';
 	}
 
 	private function cart(): string {
@@ -302,7 +310,7 @@ final class Renderer {
 			. ( '' !== trim( $k['empty_btn'] ) ? '<a class="tk-hd__shop" href="' . esc_url( $k['shop'] ) . '">' . esc_html( $k['empty_btn'] ) . '</a>' : '' )
 			. '</div>'
 			. '<div class="tk-hd__cart-foot"' . ( $empty ? ' hidden' : '' ) . '>'
-			. '<div class="tk-hd__total"><span class="tk-hd__total-label">' . esc_html( $k['total'] ) . '</span><span class="tk-hd__total-value" data-tk-hd-total>' . $this->money( (float) $view['totals']['total'] ) . '</span></div>'
+			. '<div class="tk-hd__total"><span class="tk-hd__total-label">' . esc_html( $k['total'] ) . '</span><span class="tk-hd__total-value" data-tk-hd-total data-val="' . esc_attr( self::num( (float) $view['totals']['total'] ) ) . '">' . $this->money( (float) $view['totals']['total'] ) . '</span></div>'
 			. ( '' !== trim( $k['btn'] ) ? '<a class="tk-hd__go" href="' . esc_url( $k['btn_url'] ) . '">' . esc_html( $k['btn'] ) . '</a>' : '' )
 			. '</div>'
 			. '</div>';
@@ -380,11 +388,12 @@ final class Renderer {
 			$html .= '<a class="tk-hd__menu-user" href="' . esc_url( $a['dash'] ) . '"><span class="tk-hd__menu-name">' . esc_html( $a['name'] ) . '</span>' . self::ic( self::svg( 'chevron-left' ), 'tk-hd__menu-chev' ) . '</a>';
 		}
 		$items = '';
+		$n     = $a['head'] ? 1 : 0;
 		foreach ( $a['items'] as $it ) {
-			$items .= '<li><a class="tk-hd__menu-item" href="' . esc_url( $it['url'] ?: '#' ) . '">' . self::ic( $it['icon'], 'tk-hd__menu-icon' ) . '<span>' . esc_html( $it['text'] ) . '</span></a></li>';
+			$items .= '<li' . self::i( $n++ ) . '><a class="tk-hd__menu-item" href="' . esc_url( $it['url'] ?: '#' ) . '">' . self::ic( $it['icon'], 'tk-hd__menu-icon' ) . '<span>' . esc_html( $it['text'] ) . '</span></a></li>';
 		}
 		if ( $a['logout'] ) {
-			$items .= '<li><a class="tk-hd__menu-item tk-hd__menu-item--logout" href="' . esc_url( $a['logout']['url'] ) . '">' . self::ic( self::svg( 'logout' ), 'tk-hd__menu-icon' ) . '<span>' . esc_html( $a['logout']['text'] ) . '</span></a></li>';
+			$items .= '<li' . self::i( $n ) . '><a class="tk-hd__menu-item tk-hd__menu-item--logout" href="' . esc_url( $a['logout']['url'] ) . '">' . self::ic( self::svg( 'logout' ), 'tk-hd__menu-icon' ) . '<span>' . esc_html( $a['logout']['text'] ) . '</span></a></li>';
 		}
 		if ( '' !== $items ) {
 			$html .= '<ul class="tk-hd__menu-list">' . $items . '</ul>';
@@ -449,6 +458,7 @@ final class Renderer {
 				. '<label class="tk-hd__field tk-hd__field--input">'
 				. '<span class="screen-reader-text">' . esc_html( $s['placeholder'] ) . '</span>'
 				. '<input class="tk-hd__input" type="search" name="' . esc_attr( self::query_name( $s['url'] ) ) . '" placeholder="' . esc_attr( $s['placeholder'] ) . '" autocomplete="off" enterkeyhint="search" maxlength="80" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="' . esc_attr( $id ) . '-res">'
+				. '<span class="tk-hd__progress" aria-hidden="true"></span>'
 				. '<button type="submit" class="tk-hd__field-icon tk-hd__submit" aria-label="' . esc_attr__( 'جستجو', 'tekto-core' ) . '">' . self::svg( 'search' ) . '</button>'
 				. '</label>'
 				. self::hidden_args( $s['url'] )
@@ -473,9 +483,9 @@ final class Renderer {
 			}
 			if ( $s['popular'] ) {
 				$tags = '';
-				foreach ( $s['popular'] as $p ) {
+				foreach ( $s['popular'] as $pi => $p ) {
 					$url   = '' !== $p['url'] ? $p['url'] : str_replace( '{q}', rawurlencode( $p['text'] ), $s['url'] );
-					$tags .= '<li><a class="tk-hd__tag" href="' . esc_url( $url ) . '" data-term="' . esc_attr( $p['text'] ) . '">' . esc_html( $p['text'] ) . '</a></li>';
+					$tags .= '<li' . self::i( (int) $pi ) . '><a class="tk-hd__tag" href="' . esc_url( $url ) . '" data-term="' . esc_attr( $p['text'] ) . '">' . esc_html( $p['text'] ) . '</a></li>';
 				}
 				$html .= '<section class="tk-hd__v tk-hd__popular" data-v="popular" hidden><div class="tk-hd__sec-head"><span class="tk-hd__sec-title">' . esc_html( $s['p_title'] ) . '</span></div><ul class="tk-hd__tags">' . $tags . '</ul></section>';
 			}
@@ -503,7 +513,7 @@ final class Renderer {
 			$subs = '';
 			foreach ( $k['items'] as $i => $it ) {
 				$inner = $this->cat_img( $it ) . '<span class="tk-hd__row-name">' . esc_html( $it['name'] ) . '</span>';
-				$rows .= '<li>' . ( $it['groups']
+				$rows .= '<li' . self::i( (int) $i ) . '>' . ( $it['groups']
 					? '<button type="button" class="tk-hd__row' . ( $this->cur === $i ? ' is-active' : '' ) . '" data-cat="' . (int) $i . '">' . $inner . '</button>'
 					: '<a class="tk-hd__row' . ( $this->cur === $i ? ' is-active' : '' ) . '" href="' . esc_url( $it['url'] ?: '#' ) . '">' . $inner . '</a>' ) . '</li>';
 				if ( $it['groups'] ) {
@@ -554,7 +564,7 @@ final class Renderer {
 
 		return '<div class="tk-hd__sheet ' . esc_attr( $this->portal() ) . '" id="' . esc_attr( $this->uid ) . '-sheet" role="dialog" aria-modal="true" aria-label="' . esc_attr( $a['label'] ) . '" hidden>'
 			. '<div class="tk-hd__backdrop" data-tk-hd-close></div>'
-			. '<div class="tk-hd__sheet-box">' . $this->menu() . '</div>'
+			. '<div class="tk-hd__sheet-box"><span class="tk-hd__grip" aria-hidden="true"></span>' . $this->menu() . '</div>'
 			. '</div>';
 	}
 
