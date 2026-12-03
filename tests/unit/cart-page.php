@@ -59,7 +59,8 @@ test( 'cart page: design markup in the editor — items, prices, qty with trash 
 	T::contains( '<span class="tk-cart__row-text">مجموع قیمت کالا ها (۲)</span></dt><dd class="tk-cart__row-value" data-row="regular"><span class="tk-cart__amount">۴.۹۱۶.۰۰۰</span>', $html );
 	T::contains( 'data-row="savings"><span class="tk-cart__amount">۴۶۸.۰۰۰</span>', $html );
 	T::contains( 'data-row="total"><span class="tk-cart__amount">۴.۴۴۸.۰۰۰</span>', $html );
-	T::contains( '<a class="tk-cart__checkout" href="https://shop.test/checkout/">ثبت سفارش</a>', $html );
+	T::contains( '<a class="tk-cart__checkout" href="https://shop.test/checkout/"><span class="tk-cart__checkout-text">ثبت سفارش</span></a>', $html );
+	T::contains( '<div class="tk-cart__col"><section class="tk-cart__main"', $html );
 	T::contains( 'مبلغ سفارش هنوز پرداخت نشده', $html );
 	T::contains( '<span class="tk-cart__bar-count-text">جمع ۲ کالا</span>', $html );
 	T::contains( 'tk-cart__row--coupon" hidden', $html );
@@ -81,4 +82,61 @@ test( 'cart page: empty and error editor states; nothing in the cart on the site
 
 	$GLOBALS['wc_cart'] = [];
 	T::contains( 'tk-cart is-empty', cp_render() );
+} );
+
+/** Data Store جت‌انجین ساختگی (همان API: get_store → get_type → get / remove) */
+function cp_fake_store( array $ids ): void {
+	$GLOBALS['cp_store'] = $ids;
+	if ( ! class_exists( '\\Jet_Engine\\Modules\\Data_Stores\\Module' ) ) {
+		eval( 'namespace Jet_Engine\\Modules\\Data_Stores; class Module { public $stores; private static $i; public static function instance() { if ( ! self::$i ) { self::$i = new self(); self::$i->stores = new class() { public function get_store( $slug ) { return "wishlist" === $slug ? new class() { public function get_type() { return new class() { public function get( $s ) { return $GLOBALS["cp_store"]; } public function remove( $s, $id ) { $GLOBALS["cp_store"] = array_values( array_diff( $GLOBALS["cp_store"], [ $id ] ) ); } }; } } : null; } }; } return self::$i; } }' );
+	}
+	jet_engine()->modules = new class() { public function is_module_active( $m ) { return 'data-stores' === $m; } };
+}
+
+test( 'cart page wishlist: products from the JetEngine data store, sorted, design header, corner badge = count', function () {
+	cp_fake_store( [ 992, 993, 994 ] );
+	new WP_Post( 992, 'product', [ 'post_date_gmt' => '2026-01-01 00:00:00' ] );
+	new WP_Post( 993, 'product', [ 'post_date_gmt' => '2026-03-01 00:00:00' ] );
+	new WP_Post( 994, 'product', [ 'post_date_gmt' => '2026-02-01 00:00:00' ] );
+	new WC_Product( 992, [ 'type' => 'simple', 'name' => 'الف', 'price' => '300', 'regular' => '300' ] );
+	new WC_Product( 993, [ 'type' => 'simple', 'name' => 'ب', 'price' => '100', 'regular' => '200', 'sale' => '100' ] );
+	new WC_Product( 994, [ 'type' => 'simple', 'name' => 'پ', 'price' => '200', 'regular' => '200', 'in_stock' => false ] );
+	$GLOBALS['wc_cart'] = [];
+	$html = cp_render( [ 'wish_sort' => 'cheap' ] );
+	T::contains( '<section class="tk-cart__wish" id="wishlist" data-wish="{&quot;store&quot;:&quot;wishlist&quot;,&quot;sort&quot;:&quot;cheap&quot;}"', $html );
+	T::contains( '<span>علاقه مندی ها</span></h2><span class="tk-cart__wish-count" data-format="{n} کالا">۳ کالا</span>', $html );
+	T::contains( 'class="tk-cart__sort is-active" role="tab" aria-selected="true" data-sort="cheap">ارزان ترین</button>', $html );
+	T::true( strpos( $html, 'data-id="993"' ) < strpos( $html, 'data-id="994"' ) && strpos( $html, 'data-id="994"' ) < strpos( $html, 'data-id="992"' ), 'cheapest first' );
+	T::contains( 'data-id="993" data-price="100" data-date="', $html );
+	T::contains( 'data-sale="50"', $html );
+	T::contains( 'tk-cart__card is-oos', $html );
+	T::contains( '<span class="tk-cart__card-oos">ناموجود</span>', $html );
+	T::contains( '<span class="tk-cart__corner-badge" data-auto>۳</span>', $html );
+	T::contains( 'tk-cart__sort-sheet', $html );
+	$html = cp_render( [ 'wish_sort' => 'newest' ] );
+	T::true( strpos( $html, 'data-id="993"' ) < strpos( $html, 'data-id="994"' ) && strpos( $html, 'data-id="994"' ) < strpos( $html, 'data-id="992"' ), 'newest first' );
+
+	$r = \Tekto_Core\Products\Wishlist::rest_remove( new WP_REST_Request( [ 'store' => 'wishlist', 'id' => 993, 'nonce' => 'nonce-tekto_wishlist' ] ) );
+	T::eq( [ 994, 992 ], $r->data['ids'] );
+	T::eq( 'bad_nonce', \Tekto_Core\Products\Wishlist::rest_remove( new WP_REST_Request( [ 'store' => 'wishlist', 'id' => 992, 'nonce' => 'x' ] ) )->get_error_code() );
+
+	cp_fake_store( [] );
+	$html = cp_render();
+	T::contains( 'tk-cart__wish is-empty', $html );
+	T::contains( '<p class="tk-cart__wish-empty">', $html );
+	T::not_contains( 'tk-cart__wish', cp_render( [ 'wish_hide_empty' => 'yes' ] ) );
+	T::not_contains( 'tk-cart__wish', cp_render( [ 'wish' => '' ] ) );
+} );
+
+test( 'cart page options: parts off, unit price, title count, continue link, savings percent, undo editor state', function () {
+	$html = cp_render( [ 'show_image' => '', 'show_variation' => '', 'show_badge' => '', 'title_count' => 'yes', 'continue' => 'yes', 'savings_percent' => 'yes', 'trash_mode' => 'minus', 'bar_total' => '' ], true );
+	T::contains( 'tk-cart__item no-thumb', $html );
+	T::not_contains( 'tk-cart__meta', $html );
+	T::not_contains( '<div class="tk-cart__old-group"><span class="tk-cart__badge">', $html );
+	T::contains( '<span class="tk-cart__title-count">۲</span>', $html );
+	T::contains( '<a class="tk-cart__continue"', $html );
+	T::contains( '<span class="tk-cart__save-pct">۱۰٪</span>', $html );
+	T::not_contains( 'tk-cart__step--minus is-trash', $html );
+	T::not_contains( 'tk-cart__bar-total', $html );
+	T::contains( 'class="tk-cart__undo" role="status"', cp_render( [ 'editor_state' => 'undo' ], true ) );
 } );

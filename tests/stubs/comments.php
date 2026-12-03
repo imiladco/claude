@@ -206,3 +206,4 @@ function is_taxonomy_hierarchical( $tax ) { return in_array( $tax, [ 'product_ca
 function wp_list_pluck( $list, $field ) { return array_map( function ( $x ) use ( $field ) { return is_object( $x ) ? $x->$field : $x[ $field ]; }, (array) $list ); }
 function get_term_by( $f, $v, $tax ) { foreach ( $GLOBALS['wp_term_data'] ?? [] as $t ) { if ( ( $t->$f ?? null ) == $v && ( ! isset( $t->taxonomy ) || $t->taxonomy === $tax ) ) { return $t; } } return false; }
 function sanitize_title( $t ) { return strtolower( (string) $t ); }
+function wp_verify_nonce( $n, $a = -1 ) { return 'nonce-' . $a === $n ? 1 : false; }

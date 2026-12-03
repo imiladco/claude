@@ -42,6 +42,7 @@ final class Icons {
 		'folder'       => '<path d="M5 4h4l3 3h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2"/>',
 		'calendar'     => '<path d="M4 7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7z"/><path d="M16 3v4"/><path d="M8 3v4"/><path d="M4 11h16"/>',
 		'user'         => '<path d="M8 7a4 4 0 1 0 8 0a4 4 0 0 0-8 0"/><path d="M6 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"/>',
+		'bookmark'     => '<path d="M18 7v14l-6-4l-6 4V7a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4z"/>',
 		'list-heart'   => '<path d="M4 6h11"/><path d="M4 12h8"/><path d="M4 18h5"/><path d="M17.5 20.5l-2.9-2.8a1.9 1.9 0 0 1 2.9-2.4a1.9 1.9 0 0 1 2.9 2.4z"/>',
 		'coin'         => '<path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0-18 0"/><path d="M14.8 9a2 2 0 0 0-1.8-1h-2a2 2 0 1 0 0 4h2a2 2 0 1 1 0 4h-2a2 2 0 0 1-1.8-1"/><path d="M12 7v10"/>',
 		'cart'         => '<path d="M4 19a2 2 0 1 0 4 0a2 2 0 1 0-4 0"/><path d="M15 19a2 2 0 1 0 4 0a2 2 0 1 0-4 0"/><path d="M17 17H6V3H4"/><path d="M6 5l14 1l-1 7H6"/>',

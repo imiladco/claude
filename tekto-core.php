@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Tekto Core
  * Description:       ویجت‌های اختصاصی المنتور تکتو، سازگار با ووکامرس و جت‌انجین.
- * Version:           0.43.0
+ * Version:           0.44.0
  * Author:            Tekto
  * Text Domain:       tekto-core
  * Domain Path:       /languages
@@ -17,7 +17,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'TEKTO_CORE_VERSION', '0.43.0' );
+define( 'TEKTO_CORE_VERSION', '0.44.0' );
 define( 'TEKTO_CORE_FILE', __FILE__ );
 define( 'TEKTO_CORE_PATH', plugin_dir_path( __FILE__ ) );
 define( 'TEKTO_CORE_URL', plugin_dir_url( __FILE__ ) );

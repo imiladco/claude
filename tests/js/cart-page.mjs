@@ -33,6 +33,9 @@ function api( w ) {
 		const path = url.replace( /^.*store\/v1\//, '' );
 		const body = init.body ? JSON.parse( init.body ) : null;
 		calls.push( { path, body } );
+		if ( url.includes( 'wishlist/remove' ) ) {
+			return { ok: true, status: 200, headers: { get: () => null }, json: async () => ( { ok: true, ids: [] } ) };
+		}
 		if ( path === 'cart/update-item' ) {
 			cart.items.find( ( i ) => i.key === body.key ).quantity = body.quantity;
 		} else if ( path === 'cart/remove-item' ) {
@@ -108,6 +111,28 @@ const tests = {
 		assert.equal( t.q( '.tk-cart__empty' ).hidden, false );
 		assert.equal( t.q( '.tk-cart__summary' ).hidden, true );
 		assert.equal( t.q( '.tk-cart__bar' ).hidden, true );
+	},
+
+	async 'wishlist: sort tabs reorder cards; mobile sheet radio; remove updates count and corner badge'() {
+		const t = setup();
+		const ids = () => t.qa( '.tk-cart__card' ).map( ( c ) => c.getAttribute( 'data-order' ) );
+		t.q( '.tk-cart__sort[data-sort="sale"]' ).click();
+		assert.equal( t.q( '.tk-cart__sort[data-sort="sale"]' ).getAttribute( 'aria-selected' ), 'true' );
+		assert.deepEqual( ids(), [ '0', '1', '2' ], 'sale ones first (stable)' );
+		t.q( '.tk-cart__sort[data-sort="newest"]' ).click();
+		assert.deepEqual( ids(), [ '0', '1', '2' ] );
+		t.q( '.tk-cart__sort-btn' ).click();
+		assert.equal( t.q( '.tk-cart__sort-sheet' ).hidden, false );
+		t.q( '.tk-cart__sort-opt[data-sort="cheap"]' ).click();
+		assert.equal( t.q( '.tk-cart__sort-sheet' ).hidden, true, 'sheet closes after choosing' );
+		assert.ok( t.q( '.tk-cart__sort[data-sort="cheap"]' ).classList.contains( 'is-active' ), 'tabs follow the sheet' );
+		t.qa( '.tk-cart__card-remove' )[ 0 ].click();
+		await tick( 20 );
+		assert.deepEqual( t.server.calls.map( ( c ) => c.body ), [ { store: 'wishlist', id: 0, nonce: 'nonce-tekto_wishlist' } ], 'only the wishlist endpoint, cart untouched' );
+		assert.equal( t.q( '.tk-cart__wish-count' ).textContent, '۲ کالا' );
+		assert.equal( t.q( '.tk-cart__corner-badge' ).textContent, '۲' );
+		await tick( 350 );
+		assert.equal( t.qa( '.tk-cart__card' ).length, 2 );
 	},
 
 	async 'typing a quantity: clamp to stock, 0 removes'() {

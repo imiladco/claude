@@ -54,6 +54,7 @@ final class Plugin {
 			Products\Sale_Deadline::hook();
 			Products\Product_State::hook();
 			Products\Visual_Attributes::hook();
+			Products\Wishlist::hook();
 			Suggest\Finder::hook();
 			Suggest\Box::hook();
 			Suggest\Meta_Box::hook();

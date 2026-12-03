@@ -79,7 +79,184 @@
 		}
 		this.bind();
 		this.barPad();
+		this.wish = root.querySelector( '.tk-cart__wish' );
+		if ( this.wish ) {
+			this.bindWish();
+		}
 	}
+
+	/* ---------- علاقه‌مندی‌ها (Data Store جت‌انجین) ---------- */
+
+	Page.prototype.bindWish = function () {
+		var self = this;
+		var wish = this.wish;
+		var sheet = wish.querySelector( '.tk-cart__sort-sheet' );
+		this.wishCfg = json( wish.getAttribute( 'data-wish' ), {} );
+
+		wish.addEventListener( 'click', function ( e ) {
+			var t = e.target;
+			var tab = t.closest( '.tk-cart__sort, .tk-cart__sort-opt' );
+			if ( tab ) {
+				self.sortWish( tab.getAttribute( 'data-sort' ) );
+				if ( sheet && ! sheet.hidden ) {
+					self.sortSheet( false );
+				}
+				return;
+			}
+			if ( t.closest( '.tk-cart__sort-btn' ) ) {
+				self.sortSheet( true );
+				return;
+			}
+			if ( sheet && ( t === sheet || t.closest( '.tk-cart__sort-close' ) ) ) {
+				self.sortSheet( false );
+				return;
+			}
+			var rm = t.closest( '.tk-cart__card-remove' );
+			if ( rm ) {
+				self.removeWish( rm.closest( '.tk-cart__card' ), rm );
+			}
+		} );
+		wish.addEventListener( 'keydown', function ( e ) {
+			if ( e.key === 'Escape' && sheet && ! sheet.hidden ) {
+				self.sortSheet( false );
+			}
+			// تب‌ها: پیکان‌ها
+			var tab = e.target.closest && e.target.closest( '.tk-cart__sort' );
+			if ( tab && ( e.key === 'ArrowLeft' || e.key === 'ArrowRight' ) ) {
+				var tabs = Array.prototype.slice.call( wish.querySelectorAll( '.tk-cart__sort' ) );
+				var rtl = !! wish.closest( '[dir="rtl"]' ) || window.getComputedStyle( wish ).direction === 'rtl';
+				var i = tabs.indexOf( tab ) + ( ( e.key === 'ArrowLeft' ) === rtl ? 1 : -1 );
+				var next = tabs[ ( i + tabs.length ) % tabs.length ];
+				next.focus();
+				self.sortWish( next.getAttribute( 'data-sort' ) );
+				e.preventDefault();
+			}
+		} );
+	};
+
+	Page.prototype.sortSheet = function ( open ) {
+		var sheet = this.wish.querySelector( '.tk-cart__sort-sheet' );
+		if ( ! sheet ) {
+			return;
+		}
+		sheet.hidden = ! open;
+		document.documentElement.style.overflow = open ? 'hidden' : '';
+		var btn = this.wish.querySelector( '.tk-cart__sort-btn' );
+		if ( open ) {
+			var act = sheet.querySelector( '.tk-cart__sort-opt.is-active' ) || sheet.querySelector( '.tk-cart__sort-close' );
+			if ( act ) {
+				act.focus();
+			}
+		} else if ( btn ) {
+			btn.focus();
+		}
+	};
+
+	/** مرتب‌سازی کارت‌ها (همان قاعدهٔ Cart_Page::sort_cards) */
+	Page.prototype.sortWish = function ( key ) {
+		var track = this.wish.querySelector( '.tk-cart__wish-track' );
+		if ( ! track || ! key ) {
+			return;
+		}
+		var num = function ( el, a ) {
+			return Number( el.getAttribute( 'data-' + a ) ) || 0;
+		};
+		var cards = Array.prototype.slice.call( track.querySelectorAll( '.tk-cart__card' ) );
+		cards.sort( function ( a, b ) {
+			var by = function ( x, y ) {
+				return x === y ? num( a, 'order' ) - num( b, 'order' ) : x - y;
+			};
+			switch ( key ) {
+				case 'sale':
+					return by( num( b, 'sale' ), num( a, 'sale' ) );
+				case 'newest':
+					return by( num( b, 'date' ), num( a, 'date' ) );
+				case 'cheap':
+					return by( num( a, 'price' ), num( b, 'price' ) );
+				case 'expensive':
+					return by( num( b, 'price' ), num( a, 'price' ) );
+				default:
+					return num( a, 'order' ) - num( b, 'order' );
+			}
+		} );
+		cards.forEach( function ( c ) {
+			track.appendChild( c );
+		} );
+		track.scrollLeft = 0;
+		this.wishCfg.sort = key;
+		Array.prototype.forEach.call( this.wish.querySelectorAll( '[data-sort]' ), function ( b ) {
+			var on = b.getAttribute( 'data-sort' ) === key;
+			b.classList.toggle( 'is-active', on );
+			b.setAttribute( b.getAttribute( 'role' ) === 'tab' ? 'aria-selected' : 'aria-checked', on ? 'true' : 'false' );
+		} );
+	};
+
+	Page.prototype.paintWishCount = function () {
+		var wish = this.wish;
+		var n = wish.querySelectorAll( '.tk-cart__card:not(.is-leaving)' ).length;
+		var count = wish.querySelector( '.tk-cart__wish-count' );
+		if ( count ) {
+			count.textContent = String( count.getAttribute( 'data-format' ) || '' ).replace( '{n}', this.n( n ) );
+		}
+		var badge = this.root.querySelector( '.tk-cart__corner-badge[data-auto]' );
+		if ( badge ) {
+			badge.textContent = this.n( n );
+		}
+		var empty = ! n;
+		wish.classList.toggle( 'is-empty', empty );
+		[ '.tk-cart__wish-track', '.tk-cart__sorts', '.tk-cart__sort-btn' ].forEach( function ( sel ) {
+			var el = wish.querySelector( sel );
+			if ( el ) {
+				el.hidden = empty;
+			}
+		} );
+		var msg = wish.querySelector( '.tk-cart__wish-empty' );
+		if ( msg ) {
+			msg.hidden = ! empty;
+		}
+	};
+
+	Page.prototype.removeWish = function ( card, btn ) {
+		var self = this;
+		if ( ! card || card.classList.contains( 'is-leaving' ) ) {
+			return;
+		}
+		var gone = function () {
+			card.classList.add( 'is-leaving' );
+			self.paintWishCount();
+			setTimeout( function () {
+				if ( card.parentNode ) {
+					card.parentNode.removeChild( card );
+				}
+			}, 300 );
+		};
+		if ( this.cfg.editor ) {
+			gone();
+			return;
+		}
+		btn.classList.add( 'is-busy' );
+		window.fetch( this.cfg.wishRest, {
+			method: 'POST',
+			credentials: 'same-origin',
+			headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+			body: JSON.stringify( { store: this.wishCfg.store, id: Number( card.getAttribute( 'data-id' ) ), nonce: this.cfg.wishNonce } ),
+		} ).then( function ( res ) {
+			return res.json().catch( function () {
+				return {};
+			} ).then( function ( data ) {
+				if ( ! res.ok ) {
+					throw new Error( data.message || '' );
+				}
+				return data;
+			} );
+		} ).then( function () {
+			gone();
+			document.dispatchEvent( new CustomEvent( 'tekto:wishlist', { detail: { removed: Number( card.getAttribute( 'data-id' ) ) } } ) );
+		}, function ( err ) {
+			btn.classList.remove( 'is-busy' );
+			self.flashError( ( err && err.message ) || self.cfg.wishError );
+		} );
+	};
 
 	/* ---------- سطرها ---------- */
 
@@ -145,7 +322,7 @@
 			oldGroup.querySelector( '.tk-cart__badge' ).textContent = String( this.cfg.badge || '%{percent}' ).replace( '{percent}', this.n( pct ) );
 		}
 		var atMin = q - ( d.step || 1 ) < ( d.min || 1 );
-		r.minus.classList.toggle( 'is-trash', atMin );
+		r.minus.classList.toggle( 'is-trash', atMin && this.cfg.trash !== false );
 		r.minus.setAttribute( 'aria-label', r.minus.getAttribute( atMin ? 'data-label-trash' : 'data-label-minus' ) || '' );
 		r.plus.disabled = !! d.max && q + ( d.step || 1 ) > d.max;
 	};
@@ -218,6 +395,15 @@
 		set( 'fees', t.fees, ! this.cfg.extra || t.fees <= 0 );
 		set( 'savings', t.savings, ! this.cfg.savings || t.savings <= 0 );
 		set( 'total', t.total );
+		var pct = this.root.querySelector( '.tk-cart__save-pct' );
+		if ( pct ) {
+			pct.textContent = this.n( t.regular > 0 ? Math.round( t.savings / t.regular * 100 ) : 0 ) + '٪';
+		}
+		var tc = this.root.querySelector( '.tk-cart__title-count' );
+		if ( tc ) {
+			tc.textContent = this.n( t.count );
+			tc.hidden = ! t.count;
+		}
 		var barTotal = this.root.querySelector( '.tk-cart__bar-total .tk-cart__amount' );
 		setText( barTotal, this.fmt( t.total ) );
 		var barCount = this.root.querySelector( '.tk-cart__bar-count-text' );
