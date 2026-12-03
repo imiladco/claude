@@ -353,3 +353,37 @@ test( 'motion: rotating field text, still mode, stagger indices, progress bar an
 	T::contains( 'tk-hd__dlg tk-hdp tk-hdp-abc tk-hd--still', $still );
 } );
 
+test( 'banner from an Elementor template: published only, never the site kit, editor hint, no loops', function () {
+	hd_terms();
+	$GLOBALS['wp_posts'][ 901 ] = (object) [ 'ID' => 901, 'post_type' => 'elementor_library', 'post_status' => 'publish', 'post_title' => 'بنر جستجو' ];
+	$GLOBALS['wp_posts'][ 902 ] = (object) [ 'ID' => 902, 'post_type' => 'elementor_library', 'post_status' => 'draft', 'post_title' => 'پیش‌نویس' ];
+	$GLOBALS['wp_posts'][ 903 ] = (object) [ 'ID' => 903, 'post_type' => 'elementor_library', 'post_status' => 'publish', 'post_title' => 'Kit' ];
+	$GLOBALS['wp_meta'][ 903 ]['_elementor_template_type'] = 'kit';
+	$GLOBALS['wp_meta'][ 901 ]['_elementor_template_type'] = 'container';
+	$GLOBALS['jet_current'] = null;
+
+	T::true( Site_Header::template_ok( 901 ) );
+	T::false( Site_Header::template_ok( 902 ), 'draft' );
+	T::false( Site_Header::template_ok( 903 ), 'kit' );
+	T::false( Site_Header::template_ok( 1 ), 'not a template' );
+
+	$tpl = [ 'banner_source' => 'template', 'banner_template' => '901' ];
+	T::eq( [ 'template' => 901 ], hd_cfg( $tpl )['search']['banner'] );
+	T::eq( null, hd_cfg( [ 'banner_source' => 'template', 'banner_template' => '902' ] )['search']['banner'], 'invalid on the site = no banner (not the design fallback)' );
+	T::eq( [ 'template' => 0 ], hd_cfg( [ 'banner_source' => 'template' ], [ 'edit' => true ] )['search']['banner'], 'editor keeps a hint' );
+	T::eq( null, hd_cfg( $tpl + [ 'banner' => '' ] )['search']['banner'] );
+
+	$html = hd_render( $tpl );
+	T::contains( '<div class="tk-hd__v tk-hd__banner tk-hd__banner--tpl" data-v="banner" data-tpl="901" hidden><div class="elementor elementor-901">', $html );
+	T::not_contains( 'tk-hd__banner-title', $html );
+	T::contains( 'tk-hd__tpl-hint', hd_render( [ 'banner_source' => 'template' ], true ) );
+	T::not_contains( 'tk-hd__banner', hd_render( [ 'banner_source' => 'template' ] ) );
+
+	$labels = ( new ReflectionMethod( Site_Header::class, 'template_options' ) );
+	$labels->setAccessible( true );
+	$opts = $labels->invoke( null );
+	T::eq( 'بنر جستجو (container)', $opts['901'] ?? '' );
+	T::false( isset( $opts['902'] ) || isset( $opts['903'] ) );
+	unset( $GLOBALS['wp_posts'][ 901 ], $GLOBALS['wp_posts'][ 902 ], $GLOBALS['wp_posts'][ 903 ] );
+} );
+

@@ -489,7 +489,9 @@ final class Renderer {
 				}
 				$html .= '<section class="tk-hd__v tk-hd__popular" data-v="popular" hidden><div class="tk-hd__sec-head"><span class="tk-hd__sec-title">' . esc_html( $s['p_title'] ) . '</span></div><ul class="tk-hd__tags">' . $tags . '</ul></section>';
 			}
-			if ( $s['banner'] ) {
+			if ( $s['banner'] && isset( $s['banner']['template'] ) ) {
+				$html .= $this->banner_template( (int) $s['banner']['template'] );
+			} elseif ( $s['banner'] ) {
 				$b     = $s['banner'];
 				$tag   = '' !== $b['url'] ? 'a' : 'div';
 				$html .= '<' . $tag . ' class="tk-hd__v tk-hd__banner" data-v="banner"' . ( 'a' === $tag ? ' href="' . esc_url( $b['url'] ) . '"' : '' ) . ' hidden>'
@@ -525,6 +527,20 @@ final class Renderer {
 		}
 
 		return $html . '</div></div></div>';
+	}
+
+	/** بنر از قالب المنتور (در ویرایشگر با CSS درون‌خطی؛ بدون قالب = راهنما) */
+	private function banner_template( int $id ): string {
+		$edit  = ! empty( $this->c['edit'] );
+		$inner = $id ? Site_Header::template_html( $id, $edit ) : '';
+		if ( '' === trim( $inner ) ) {
+			if ( ! $edit ) {
+				return '';
+			}
+			$inner = '<p class="tk-hd__tpl-hint">' . esc_html( $id ? __( 'قالب انتخاب‌شده خالی است.', 'tekto-core' ) : __( 'از تنظیمات «جستجو ← بنر» یک قالب المنتور انتخاب کنید.', 'tekto-core' ) ) . '</p>';
+		}
+
+		return '<div class="tk-hd__v tk-hd__banner tk-hd__banner--tpl" data-v="banner" data-tpl="' . (int) $id . '" hidden>' . $inner . '</div>';
 	}
 
 	/** نام فیلد جستجو از قالب نشانی (keyword، s، q…) */

@@ -151,6 +151,9 @@ function get_posts( $args ) {
 	if ( 'post' === ( $args['post_type'] ?? '' ) ) {
 		return array_values( array_filter( $GLOBALS['wp_posts'], function ( $p ) { return 'post' === $p->post_type; } ) );
 	}
+	if ( 'elementor_library' === ( $args['post_type'] ?? '' ) ) {
+		return array_values( array_filter( $GLOBALS['wp_posts'], function ( $p ) { return 'elementor_library' === $p->post_type && 'publish' === ( $p->post_status ?? 'publish' ); } ) );
+	}
 	if ( 'jet-engine' === ( $args['post_type'] ?? '' ) ) {
 		return array_values( array_filter( $GLOBALS['wp_posts'], function ( $p ) { return 'jet-engine' === $p->post_type; } ) );
 	}

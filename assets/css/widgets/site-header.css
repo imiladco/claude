@@ -1113,6 +1113,26 @@ a.tk-hd__group-title:hover {
 	flex: none;
 }
 
+/* بنر از قالب المنتور: قاب طرح آماده برداشته می‌شود؛ ظاهر کاملاً با قالب */
+.tk-hdp .tk-hd__banner.tk-hd__banner--tpl {
+	display: block;
+	min-height: 0;
+	padding: 0;
+	border-radius: 0;
+	background: none;
+	overflow: visible;
+}
+
+
+.tk-hd__tpl-hint {
+	padding: 28px 20px;
+	border: 1px dashed var( --tk-hd-line );
+	border-radius: 12px;
+	color: var( --tk-hd-muted );
+	font-size: 14px;
+	text-align: center;
+}
+
 /* در حال جستجو */
 .tk-hd__loading {
 	display: flex;

@@ -140,7 +140,23 @@ trait Controls {
 
 		$this->add_control( 'banner_h', [ 'label' => esc_html__( 'بنر', 'tekto-core' ), 'type' => Controls_Manager::HEADING, 'separator' => 'before', 'condition' => $s ] );
 		$this->add_control( 'banner', $sw( esc_html__( 'نمایش', 'tekto-core' ), 'yes', [ 'condition' => $s ] ) );
-		$b = $s + [ 'banner' => 'yes' ];
+		$this->add_control( 'banner_source', [
+			'label'     => esc_html__( 'محتوای بنر', 'tekto-core' ),
+			'type'      => Controls_Manager::SELECT,
+			'default'   => 'design',
+			'options'   => [ 'design' => esc_html__( 'طرح آماده', 'tekto-core' ), 'template' => esc_html__( 'قالب المنتور', 'tekto-core' ) ],
+			'condition' => $s + [ 'banner' => 'yes' ],
+		] );
+		$this->add_control( 'banner_template', [
+			'label'       => esc_html__( 'قالب', 'tekto-core' ),
+			'type'        => Controls_Manager::SELECT2,
+			'options'     => self::template_options(),
+			'default'     => '',
+			'label_block' => true,
+			'condition'   => $s + [ 'banner' => 'yes', 'banner_source' => 'template' ],
+			'description' => esc_html__( 'از «قالب‌ها ← قالب‌های ذخیره‌شده» یک قالب (بخش یا کانتینر) بسازید. عرض بنر همان عرض پنجرهٔ جستجوست: ۵۴۰ پیکسل دسکتاپ و تمام‌عرض در موبایل. ویجت‌های پویا (اسلایدر، شمارش معکوس و…) هم کار می‌کنند.', 'tekto-core' ),
+		] );
+		$b = $s + [ 'banner' => 'yes', 'banner_source' => 'design' ];
 		$this->add_control( 'banner_image', [ 'label' => esc_html__( 'تصویر', 'tekto-core' ), 'type' => Controls_Manager::MEDIA, 'condition' => $b ] );
 		$this->add_control( 'banner_title', [ 'label' => esc_html__( 'متن', 'tekto-core' ), 'type' => Controls_Manager::TEXTAREA, 'rows' => 2, 'default' => esc_html__( '{ابزار حرفه‌ای}، برای اجرای بی‌نقص هر پروژه', 'tekto-core' ), 'description' => esc_html__( 'متن داخل { } پررنگ می‌شود.', 'tekto-core' ), 'condition' => $b ] );
 		$this->add_control( 'banner_btn', $text( esc_html__( 'دکمه', 'tekto-core' ), esc_html__( 'خرید کن!', 'tekto-core' ), [ 'condition' => $b ] ) );
@@ -237,6 +253,30 @@ trait Controls {
 	}
 
 	/** فهرست‌های وردپرس برای انتخاب */
+	/** قالب‌های ذخیره‌شدهٔ المنتور (به‌جز کیت سایت) */
+	private static function template_options(): array {
+		$out = [ '' => esc_html__( '— انتخاب قالب —', 'tekto-core' ) ];
+		if ( ! function_exists( 'get_posts' ) ) {
+			return $out;
+		}
+		$posts = get_posts( [
+			'post_type'      => 'elementor_library',
+			'post_status'    => 'publish',
+			'posts_per_page' => 300,
+			'orderby'        => 'title',
+			'order'          => 'ASC',
+		] );
+		foreach ( (array) $posts as $p ) {
+			if ( ! is_object( $p ) || ! Site_Header::template_ok( (int) $p->ID ) ) {
+				continue;
+			}
+			$type = (string) get_post_meta( (int) $p->ID, '_elementor_template_type', true );
+			$out[ (string) $p->ID ] = ( '' !== (string) $p->post_title ? (string) $p->post_title : '#' . $p->ID ) . ( '' !== $type ? ' (' . $type . ')' : '' );
+		}
+
+		return $out;
+	}
+
 	private static function menu_options(): array {
 		$out = [ '' => esc_html__( '— انتخاب —', 'tekto-core' ) ];
 		if ( function_exists( 'wp_get_nav_menus' ) ) {

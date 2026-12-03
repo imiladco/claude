@@ -50,6 +50,8 @@ popular
 popular_always
 banner_h
 banner
+banner_source
+banner_template
 banner_image
 banner_title
 banner_btn

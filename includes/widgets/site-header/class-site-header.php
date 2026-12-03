@@ -144,6 +144,13 @@ class Site_Header extends Widget_Base {
 			} else {
 				$tpl = add_query_arg( [ \Tekto_Core\Integrations\List_Search::PARAM => '{q}' ], $shop );
 			}
+			// بنر از قالب المنتور: فقط قالب منتشرشده؛ در ویرایشگر بدون انتخاب = راهنما
+			$btpl = null;
+			if ( $yes( 'banner' ) && 'template' === $t( 'banner_source', 'design' ) ) {
+				$id   = (int) $t( 'banner_template' );
+				$btpl = self::template_ok( $id ) ? [ 'template' => $id ] : ( $edit ? [ 'template' => 0 ] : null );
+				$btpl = $btpl ?: false; // false = حالت قالب ولی قالب معتبر نیست → بدون بنر
+			}
 			$popular = [];
 			foreach ( (array) ( $s['popular'] ?? [] ) as $row ) {
 				$text = trim( (string) ( $row['text'] ?? '' ) );
@@ -168,13 +175,13 @@ class Site_Header extends Widget_Base {
 				'p_always'    => $yes( 'popular_always', '' ),
 				'rotate'      => [],
 				'rotate_ms'   => $int( 'search_rotate_ms', 3200, 1500, 10000 ),
-				'banner'      => $yes( 'banner' ) && '' !== trim( $t( 'banner_title' ) . self::media( $s['banner_image'] ?? null ) ) ? [
+				'banner'      => null !== $btpl ? ( $btpl ?: null ) : ( $yes( 'banner' ) && '' !== trim( $t( 'banner_title' ) . self::media( $s['banner_image'] ?? null ) ) ? [
 					'image' => self::media( $s['banner_image'] ?? null ),
 					'title' => $t( 'banner_title' ),
 					'btn'   => $t( 'banner_btn' ),
 					'icon'  => self::icon( $s, 'banner_icon', 'store' ),
 					'url'   => self::url( $s['banner_link'] ?? null ),
-				] : null,
+				] : null ),
 				'empty'       => [
 					'image' => self::media( $s['empty_image'] ?? null ),
 					'title' => $t( 'empty_title' ),
@@ -323,6 +330,35 @@ class Site_Header extends Widget_Base {
 				'autohide'  => $nav && $yes( 'nav_autohide' ),
 			],
 		];
+	}
+
+	/** قالب ذخیره‌شدهٔ منتشرشدهٔ المنتور (نه کیت سایت) */
+	public static function template_ok( int $id ): bool {
+		if ( $id <= 0 || ! function_exists( 'get_post' ) ) {
+			return false;
+		}
+		$p = get_post( $id );
+		if ( ! is_object( $p ) || 'elementor_library' !== ( $p->post_type ?? '' ) || 'publish' !== ( $p->post_status ?? 'publish' ) ) {
+			return false;
+		}
+
+		return 'kit' !== (string) get_post_meta( $id, '_elementor_template_type', true );
+	}
+
+	/** محتوای قالب؛ با جلوگیری از حلقه (قالبی که خودش همین هدر را دارد) */
+	public static function template_html( int $id, bool $with_css ): string {
+		static $stack = [];
+		if ( ! $id || isset( $stack[ $id ] ) || ! class_exists( '\Elementor\Plugin' ) || empty( \Elementor\Plugin::$instance->frontend ) ) {
+			return '';
+		}
+		$stack[ $id ] = true;
+		try {
+			$html = (string) \Elementor\Plugin::$instance->frontend->get_builder_content_for_display( $id, $with_css );
+		} finally {
+			unset( $stack[ $id ] );
+		}
+
+		return $html;
 	}
 
 	/** نشانی تصویر کنترل MEDIA (رشتهٔ خالی = تنظیم نشده) */

@@ -697,6 +697,14 @@
 		if ( this.input ) {
 			this.input.setAttribute( 'aria-expanded', views.indexOf( 'results' ) > -1 ? 'true' : 'false' );
 		}
+		// بنر قالب المنتور: اسلایدر و… که پنهان ساخته شده‌اند، اولین نمایش اندازه را دوباره بگیرند
+		var tpl = views.indexOf( 'banner' ) > -1 && ! this.tplKick && this.dlg.querySelector( '.tk-hd__banner--tpl' );
+		if ( tpl ) {
+			this.tplKick = true;
+			setTimeout( function () {
+				window.dispatchEvent( new window.Event( 'resize' ) );
+			}, 60 );
+		}
 	};
 
 	Header.prototype.openDialog = function ( mode, opener ) {
