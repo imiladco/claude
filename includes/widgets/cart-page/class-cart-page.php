@@ -248,8 +248,12 @@ class Cart_Page extends Widget_Base {
 			'options'        => [ 'card' => esc_html__( 'کارت در صفحه', 'tekto-core' ), 'bar' => esc_html__( 'نوار پایین صفحه + کشو (طرح موبایل)', 'tekto-core' ) ],
 			'prefix_class'   => 'tk-cart-sum%s-',
 		] );
-		$this->add_control( 'sticky', $sw( esc_html__( 'کارت جزییات هنگام اسکرول بچسبد', 'tekto-core' ), 'yes', [ 'prefix_class' => 'tk-cart-sticky-' ] ) );
-		$this->add_control( 'sticky_top', [ 'label' => esc_html__( 'فاصله از بالا (px)', 'tekto-core' ), 'type' => Controls_Manager::NUMBER, 'default' => 24, 'selectors' => [ '{{WRAPPER}} .tk-cart' => '--tk-cart-sticky-top: {{VALUE}}px;' ], 'condition' => [ 'sticky' => 'yes' ] ] );
+		$this->add_control( 'sticky_h', [ 'label' => esc_html__( 'چسبیدن جزییات پرداخت هنگام اسکرول', 'tekto-core' ), 'type' => Controls_Manager::HEADING, 'separator' => 'before' ] );
+		$this->add_control( 'sticky', $sw( esc_html__( 'فعال', 'tekto-core' ), 'yes', [ 'prefix_class' => 'tk-cart-sticky-', 'description' => esc_html__( 'در چیدمان «کنار هم»: کارت جزییات کنار کالاها همراه اسکرول می‌آید و دکمهٔ ثبت سفارش همیشه دم دست است.', 'tekto-core' ) ] ) );
+		$st = [ 'sticky' => 'yes' ];
+		$this->add_control( 'sticky_header', $sw( esc_html__( 'زیر هدر چسبان قرار بگیرد (تشخیص خودکار)', 'tekto-core' ), 'yes', [ 'condition' => $st ] ) );
+		$this->add_control( 'sticky_top', [ 'label' => esc_html__( 'فاصلهٔ اضافه از بالا (px)', 'tekto-core' ), 'type' => Controls_Manager::NUMBER, 'default' => 24, 'min' => 0, 'max' => 200, 'condition' => $st ] );
+		$this->add_control( 'sticky_bottom', [ 'label' => esc_html__( 'فاصله از پایین صفحه (px)', 'tekto-core' ), 'type' => Controls_Manager::NUMBER, 'default' => 24, 'min' => 0, 'max' => 200, 'condition' => $st, 'description' => esc_html__( 'وقتی کارت از صفحه بلندتر است، از پایین می‌چسبد تا دکمهٔ ثبت سفارش دیده شود.', 'tekto-core' ) ] );
 		$this->add_control( 'bar_count', $text( esc_html__( 'متن نوار موبایل', 'tekto-core' ), esc_html__( 'جمع {n} کالا', 'tekto-core' ), [ 'separator' => 'before' ] ) );
 		$this->add_control( 'bar_total', $sw( esc_html__( 'مبلغ در نوار موبایل', 'tekto-core' ) ) );
 		$this->end_controls_section();
@@ -733,6 +737,11 @@ class Cart_Page extends Widget_Base {
 			'offline'  => __( 'اتصال اینترنت برقرار نیست؛ دوباره تلاش کنید.', 'tekto-core' ),
 			'timeout'  => __( 'پاسخی از سرور نرسید؛ دوباره تلاش کنید.', 'tekto-core' ),
 			'trash'    => $o['trash'],
+			'sticky'   => 'yes' === ( $s['sticky'] ?? 'yes' ) ? [
+				'header' => 'yes' === ( $s['sticky_header'] ?? 'yes' ),
+				'top'    => max( 0, (int) ( $s['sticky_top'] ?? 24 ) ),
+				'bottom' => max( 0, (int) ( $s['sticky_bottom'] ?? 24 ) ),
+			] : null,
 			'parts'    => $o['parts'],
 			'wishRest' => esc_url_raw( rest_url( Wishlist::NAMESPACE . '/wishlist/remove' ) ),
 			'wishNonce' => wp_create_nonce( 'tekto_wishlist' ),

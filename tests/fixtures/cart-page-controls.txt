@@ -111,8 +111,11 @@ section_layout
 layout
 summary_side
 summary_mode
+sticky_h
 sticky
+sticky_header
 sticky_top
+sticky_bottom
 bar_count
 bar_total
 st_layout

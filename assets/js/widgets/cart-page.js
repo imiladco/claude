@@ -79,11 +79,89 @@
 		}
 		this.bind();
 		this.barPad();
+		this.sticky();
 		this.wish = root.querySelector( '.tk-cart__wish' );
 		if ( this.wish ) {
 			this.bindWish();
 		}
 	}
+
+	/* ---------- چسبیدن جزییات پرداخت ---------- */
+
+	/**
+	 * کارت جزییات کنار کالاها می‌چسبد:
+	 * - زیر هدر چسبان و منوی بخش‌ها (تشخیص خودکار) + فاصلهٔ اضافه
+	 * - کارت بلندتر از صفحه: از پایین بچسبد تا دکمهٔ ثبت سفارش دیده شود
+	 * - قالبی که با overflow جلوی position: sticky را می‌گیرد: همان رفتار با
+	 *   جابه‌جایی (transform) در محدودهٔ ستون
+	 * - زیر هم (ستون باریک) یا حالت نوار: کاری نمی‌کند
+	 */
+	Page.prototype.sticky = function () {
+		var self = this;
+		var cfg = this.cfg.sticky;
+		var sum = this.summary;
+		if ( ! cfg || ! sum || this.cfg.editor ) {
+			return;
+		}
+		var broken = false;
+		for ( var n = sum.parentElement; n && n !== document.body; n = n.parentElement ) {
+			var cs = window.getComputedStyle( n );
+			if ( /(auto|scroll|hidden|clip)/.test( cs.overflow + cs.overflowY ) ) {
+				broken = true;
+				break;
+			}
+		}
+		var ticking = false;
+		var run = function () {
+			ticking = false;
+			var col = self.root.querySelector( '.tk-cart__col' );
+			// کنار هم = افقی روی هم نیفتاده‌اند (offsetTop عنصر چسبان با اسکرول عوض می‌شود)
+			var sr = sum.getBoundingClientRect();
+			var cr = col ? col.getBoundingClientRect() : null;
+			var beside = cr && ! sum.hidden && self.mode() !== 'bar' && ( sr.right <= cr.left + 1 || sr.left >= cr.right - 1 );
+			var css = window.getComputedStyle( sum ).position;
+			if ( ! beside || ( css !== 'sticky' && ! broken ) ) {
+				sum.style.top = '';
+				sum.style.transform = '';
+				return;
+			}
+			var top = ( cfg.header && window.tektoJump ? window.tektoJump.topSpace() : 0 ) + cfg.top;
+			var h = sum.offsetHeight;
+			if ( top + h + cfg.bottom > window.innerHeight ) {
+				top = window.innerHeight - h - cfg.bottom; // بلند: از پایین
+			}
+			if ( ! broken ) {
+				sum.style.top = Math.round( top ) + 'px';
+				return;
+			}
+			// جایگزین: جابه‌جایی در محدودهٔ ستون
+			var prev = sum.style.transform;
+			sum.style.transform = '';
+			var natural = sum.getBoundingClientRect().top;
+			var box = self.root.getBoundingClientRect();
+			var shift = Math.max( 0, Math.min( top - natural, box.bottom - natural - h ) );
+			sum.style.transform = shift ? 'translateY(' + Math.round( shift ) + 'px)' : '';
+			if ( prev === sum.style.transform ) {
+				return;
+			}
+		};
+		var on = function () {
+			if ( ! ticking ) {
+				ticking = true;
+				window.requestAnimationFrame( run );
+			}
+		};
+		if ( broken ) {
+			sum.style.position = 'relative';
+			sum.style.willChange = 'transform';
+		}
+		window.addEventListener( 'scroll', on, { passive: true } );
+		window.addEventListener( 'resize', on );
+		if ( window.ResizeObserver ) {
+			new window.ResizeObserver( on ).observe( sum );
+		}
+		on();
+	};
 
 	/* ---------- علاقه‌مندی‌ها (Data Store جت‌انجین) ---------- */
 

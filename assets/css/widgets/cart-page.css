@@ -792,7 +792,7 @@
 .tk-cart-layout-stack .tk-cart { display: flex; flex-direction: column; }
 .tk-cart-layout-stack .tk-cart .tk-cart__col,
 .tk-cart-layout-stack .tk-cart .tk-cart__summary { flex: none; }
-.tk-cart-sticky-yes.tk-cart-layout-side .tk-cart .tk-cart__summary { position: sticky; top: var(--tk-cart-sticky-top, 24px); }
+.tk-cart-sticky-yes.tk-cart-layout-side .tk-cart .tk-cart__summary { position: sticky; top: var(--tk-cart-sticky-top, 24px); transition: top .25s ease; }
 .tk-cart-layout-stack .tk-cart .tk-cart__summary { position: relative; top: auto; }
 .tk-cart-sum-card .tk-cart { --tk-cart-mode: card; }
 .tk-cart-sum-card .tk-cart .tk-cart__bar,
@@ -849,7 +849,7 @@
 	.tk-cart-layout-tablet-stack .tk-cart { display: flex; flex-direction: column; }
 	.tk-cart-layout-tablet-stack .tk-cart .tk-cart__col,
 	.tk-cart-layout-tablet-stack .tk-cart .tk-cart__summary { flex: none; }
-	.tk-cart-sticky-yes.tk-cart-layout-tablet-side .tk-cart .tk-cart__summary { position: sticky; top: var(--tk-cart-sticky-top, 24px); }
+	.tk-cart-sticky-yes.tk-cart-layout-tablet-side .tk-cart .tk-cart__summary { position: sticky; top: var(--tk-cart-sticky-top, 24px); transition: top .25s ease; }
 	.tk-cart-layout-tablet-stack .tk-cart .tk-cart__summary { position: relative; top: auto; }
 	.tk-cart-sum-tablet-card .tk-cart { --tk-cart-mode: card; }
 	.tk-cart-sum-tablet-card .tk-cart .tk-cart__bar,
@@ -907,7 +907,7 @@
 	.tk-cart-layout-mobile-stack .tk-cart { display: flex; flex-direction: column; }
 	.tk-cart-layout-mobile-stack .tk-cart .tk-cart__col,
 	.tk-cart-layout-mobile-stack .tk-cart .tk-cart__summary { flex: none; }
-	.tk-cart-sticky-yes.tk-cart-layout-mobile-side .tk-cart .tk-cart__summary { position: sticky; top: var(--tk-cart-sticky-top, 24px); }
+	.tk-cart-sticky-yes.tk-cart-layout-mobile-side .tk-cart .tk-cart__summary { position: sticky; top: var(--tk-cart-sticky-top, 24px); transition: top .25s ease; }
 	.tk-cart-layout-mobile-stack .tk-cart .tk-cart__summary { position: relative; top: auto; }
 	.tk-cart-sum-mobile-card .tk-cart { --tk-cart-mode: card; }
 	.tk-cart-sum-mobile-card .tk-cart .tk-cart__bar,
