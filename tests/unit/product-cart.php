@@ -123,11 +123,12 @@ test( 'product cart: nothing found → nothing on the site, sample in the editor
 
 test( 'product cart: early escape script on the site only, no «&» (wptexturize-safe), excluded from optimisers; switch off = none', function () {
 	pc_simple();
+	$m = [ 'product_source' => 'manual', 'product_id' => '960' ];
 	$js = \Tekto_Core\Widgets\Product_Cart\Product_Cart::escape_script();
 	T::false( strpos( $js, '&' ) !== false, 'no ampersand' );
 	T::contains( 'data-no-optimize="1" data-no-defer="1" data-cfasync="false" nowprocket', $js );
-	T::contains( $js, pc_render() );
-	T::true( pc_cfg( pc_render() )['escape'] );
-	T::not_contains( 'nowprocket', pc_render( [ 'bar_escape' => '' ] ) );
-	T::not_contains( 'nowprocket', pc_render( [], true ) );
+	T::contains( $js, pc_render( $m ) );
+	T::true( pc_cfg( pc_render( $m ) )['escape'] );
+	T::not_contains( 'nowprocket', pc_render( $m + [ 'bar_escape' => '' ] ) );
+	T::not_contains( 'nowprocket', pc_render( $m, true ) );
 } );
