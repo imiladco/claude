@@ -333,8 +333,8 @@ class Cart_Page extends Widget_Base {
 		$this->kit_section( 'st_price', esc_html__( 'قیمت و بج', 'tekto-core' ) );
 		$this->kit_typo( 'st_now_typo', $w . ' .tk-cart__now .tk-cart__amount, ' . $card . '-now .tk-cart__amount', esc_html__( 'قیمت', 'tekto-core' ) );
 		$this->kit_color( 'st_now_c', esc_html__( 'رنگ قیمت', 'tekto-core' ), $w . ' .tk-cart__now .tk-cart__amount, ' . $card . '-now .tk-cart__amount' );
-		$this->kit_typo( 'st_cur_typo', $w . ' .tk-cart__currency', esc_html__( 'واحد پول', 'tekto-core' ) );
-		$this->kit_color( 'st_cur_c', esc_html__( 'رنگ واحد پول', 'tekto-core' ), $w . ' .tk-cart__currency' );
+		$this->kit_typo( 'st_cur_typo', $w . ' .tk-cart__now .tk-cart__currency, ' . $card . '-now .tk-cart__currency', esc_html__( 'تومانِ قیمت کالاها', 'tekto-core' ) );
+		$this->kit_color( 'st_cur_c', esc_html__( 'رنگ تومانِ قیمت کالاها', 'tekto-core' ), $w . ' .tk-cart__now .tk-cart__currency, ' . $card . '-now .tk-cart__currency' );
 		$this->kit_typo( 'st_old_typo', $w . ' .tk-cart__old', esc_html__( 'قیمت پیش از تخفیف', 'tekto-core' ) );
 		$this->kit_color( 'st_old_c', esc_html__( 'رنگ قیمت پیش از تخفیف', 'tekto-core' ), $w . ' .tk-cart__old' );
 		$this->kit_slider( 'st_price_gap', esc_html__( 'فاصلهٔ خط‌های قیمت', 'tekto-core' ), $w . ' .tk-cart__price', 'gap', 0, 24 );
@@ -390,13 +390,37 @@ class Cart_Page extends Widget_Base {
 		$this->kit_color( 'st_rows_sep_c', esc_html__( 'رنگ خط بالای مجموع', 'tekto-core' ), $w . ' .tk-cart__row--total', 'border-top-color' );
 		$this->kit_dims( 'st_rows_sep_pad', esc_html__( 'فاصله از خط', 'tekto-core' ), $w . ' .tk-cart__row--total', 'padding', [ 'px' ] );
 		$this->kit_typo( 'st_row_label_typo', $w . ' .tk-cart__row-label', esc_html__( 'برچسب ردیف', 'tekto-core' ) );
-		$this->kit_color( 'st_row_label_c', esc_html__( 'رنگ برچسب', 'tekto-core' ), $w . ' .tk-cart__row-label' );
+		$this->kit_color( 'st_row_label_c', esc_html__( 'رنگ برچسب', 'tekto-core' ), $w . ' .tk-cart__row:not(.tk-cart__row--savings) .tk-cart__row-label' );
 		$this->kit_typo( 'st_row_value_typo', $w . ' .tk-cart__row-value .tk-cart__amount', esc_html__( 'مبلغ ردیف', 'tekto-core' ) );
-		$this->kit_color( 'st_row_value_c', esc_html__( 'رنگ مبلغ', 'tekto-core' ), $w . ' .tk-cart__row-value .tk-cart__amount' );
+		$this->kit_color( 'st_row_value_c', esc_html__( 'رنگ مبلغ', 'tekto-core' ), $w . ' .tk-cart__row:not(.tk-cart__row--savings) .tk-cart__row-value .tk-cart__amount' );
+		$this->kit_typo( 'st_row_cur_typo', $w . ' .tk-cart__row-value .tk-cart__currency', esc_html__( 'تومانِ ردیف‌ها', 'tekto-core' ) );
+		$this->kit_color( 'st_row_cur_c', esc_html__( 'رنگ تومانِ ردیف‌ها', 'tekto-core' ), $w . ' .tk-cart__row:not(.tk-cart__row--savings) .tk-cart__row-value .tk-cart__currency' );
+		$this->kit_slider( 'st_row_cur_gap', esc_html__( 'فاصلهٔ مبلغ و تومان', 'tekto-core' ), $w . ' .tk-cart__row-value', 'column-gap', 0, 24 );
 		$this->kit_typo( 'st_total_typo', $w . ' .tk-cart__row--total .tk-cart__row-label, ' . $w . ' .tk-cart__row--total .tk-cart__amount', esc_html__( 'ردیف مجموع', 'tekto-core' ) );
 		$this->kit_color( 'st_total_c', esc_html__( 'رنگ ردیف مجموع', 'tekto-core' ), $w . ' .tk-cart__row--total .tk-cart__amount' );
-		$this->kit_color( 'st_savings_c', esc_html__( 'رنگ ردیف سود', 'tekto-core' ), $w, '--tk-cart-save' );
-		$this->kit_slider( 'st_savings_icon', esc_html__( 'اندازهٔ آیکون سود', 'tekto-core' ), $w . ' .tk-cart__row-icon', 'font-size', 10, 40 );
+		$this->kit_typo( 'st_total_cur_typo', $w . ' .tk-cart__row--total .tk-cart__currency', esc_html__( 'تومانِ مجموع', 'tekto-core' ) );
+		$this->kit_color( 'st_total_cur_c', esc_html__( 'رنگ تومانِ مجموع', 'tekto-core' ), $w . ' .tk-cart__row--total .tk-cart__currency' );
+		$this->kit_heading( 'st_savings_h', esc_html__( 'ردیف سود خرید', 'tekto-core' ) );
+		// مستقیم روی همهٔ اجزا (قوی‌تر از رنگ عمومی برچسب و مبلغ ردیف‌ها)
+		$sv = $w . ' .tk-cart__rows .tk-cart__row--savings';
+		$this->add_control( 'st_savings_c', [
+			'label'     => esc_html__( 'رنگ کل ردیف (متن، مبلغ، تومان، آیکون)', 'tekto-core' ),
+			'type'      => Controls_Manager::COLOR,
+			'selectors' => [
+				$w => '--tk-cart-save: {{VALUE}};',
+				$sv . ' .tk-cart__row-label, ' . $sv . ' .tk-cart__row-icon, ' . $sv . ' .tk-cart__amount, ' . $sv . ' .tk-cart__currency' => 'color: {{VALUE}};',
+			],
+		] );
+		$this->kit_color( 'st_savings_label_c', esc_html__( 'رنگ متن', 'tekto-core' ), $w . ' .tk-cart__rows .tk-cart__row--savings .tk-cart__row-label, ' . $w . ' .tk-cart__rows .tk-cart__row--savings .tk-cart__row-text' );
+		$this->kit_color( 'st_savings_amount_c', esc_html__( 'رنگ مبلغ', 'tekto-core' ), $w . ' .tk-cart__rows .tk-cart__row--savings .tk-cart__row-value .tk-cart__amount' );
+		$this->kit_color( 'st_savings_cur_c', esc_html__( 'رنگ تومان', 'tekto-core' ), $w . ' .tk-cart__rows .tk-cart__row--savings .tk-cart__row-value .tk-cart__currency' );
+		$this->kit_color( 'st_savings_icon_c', esc_html__( 'رنگ آیکون', 'tekto-core' ), $w . ' .tk-cart__rows .tk-cart__row--savings .tk-cart__row-icon' );
+		$this->kit_slider( 'st_savings_icon', esc_html__( 'اندازهٔ آیکون', 'tekto-core' ), $w . ' .tk-cart__row-icon', 'font-size', 10, 40 );
+		$this->kit_typo( 'st_savings_label_typo', $w . ' .tk-cart__rows .tk-cart__row--savings .tk-cart__row-text', esc_html__( 'متن', 'tekto-core' ) );
+		$this->kit_typo( 'st_savings_amount_typo', $w . ' .tk-cart__rows .tk-cart__row--savings .tk-cart__row-value .tk-cart__amount', esc_html__( 'مبلغ', 'tekto-core' ) );
+		$this->kit_typo( 'st_savings_cur_typo', $w . ' .tk-cart__rows .tk-cart__row--savings .tk-cart__row-value .tk-cart__currency', esc_html__( 'تومان', 'tekto-core' ) );
+		$this->kit_color( 'st_savings_pct_bg', esc_html__( 'پس‌زمینهٔ درصد سود', 'tekto-core' ), $w . ' .tk-cart__save-pct', 'background-color', [ 'condition' => [ 'savings_percent' => 'yes' ] ] );
+		$this->kit_color( 'st_savings_pct_c', esc_html__( 'رنگ درصد سود', 'tekto-core' ), $w . ' .tk-cart__save-pct', 'color', [ 'condition' => [ 'savings_percent' => 'yes' ] ] );
 		$this->kit_heading( 'st_note_h', esc_html__( 'یادداشت', 'tekto-core' ) );
 		$this->kit_typo( 'st_note_typo', $w . ' .tk-cart__note' );
 		$this->kit_color( 'st_note_c', esc_html__( 'رنگ', 'tekto-core' ), $w . ' .tk-cart__note' );
@@ -497,6 +521,9 @@ class Cart_Page extends Widget_Base {
 		$this->kit_typo( 'st_bar_count_typo', $w . ' .tk-cart__bar-count', esc_html__( '«جمع n کالا»', 'tekto-core' ) );
 		$this->kit_color( 'st_bar_count_c', esc_html__( 'رنگ «جمع n کالا»', 'tekto-core' ), $w . ' .tk-cart__bar-count' );
 		$this->kit_typo( 'st_bar_total_typo', $w . ' .tk-cart__bar-total .tk-cart__amount', esc_html__( 'مبلغ نوار', 'tekto-core' ) );
+		$this->kit_color( 'st_bar_total_c', esc_html__( 'رنگ مبلغ نوار', 'tekto-core' ), $w . ' .tk-cart__bar-total .tk-cart__amount' );
+		$this->kit_typo( 'st_bar_cur_typo', $w . ' .tk-cart__bar-total .tk-cart__currency', esc_html__( 'تومانِ نوار', 'tekto-core' ) );
+		$this->kit_color( 'st_bar_cur_c', esc_html__( 'رنگ تومانِ نوار', 'tekto-core' ), $w . ' .tk-cart__bar-total .tk-cart__currency' );
 		$this->kit_heading( 'st_sheet_h', esc_html__( 'کشوها (جزییات پرداخت، مرتب‌سازی)', 'tekto-core' ) );
 		$this->kit_color( 'st_sheet_bg', esc_html__( 'پس‌زمینه', 'tekto-core' ), $w, '--tk-cart-sheet-bg' );
 		$this->kit_dims( 'st_sheet_r', esc_html__( 'گردی بالا', 'tekto-core' ), $w, '--tk-cart-sheet-r', [ 'px' ] );

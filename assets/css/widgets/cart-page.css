@@ -616,9 +616,11 @@
 	font-weight: 800;
 }
 
-.tk-cart .tk-cart__row--savings .tk-cart__row-label,
-.tk-cart .tk-cart__row--savings .tk-cart__row-value .tk-cart__amount,
-.tk-cart .tk-cart__row--savings .tk-cart__currency,
+/* ردیف سود: قوی‌تر از رنگ عمومی برچسب/مبلغ ردیف‌ها (کنترل‌های تب استایل) */
+.tk-cart .tk-cart__rows .tk-cart__row--savings .tk-cart__row-label,
+.tk-cart .tk-cart__rows .tk-cart__row--savings .tk-cart__row-icon,
+.tk-cart .tk-cart__rows .tk-cart__row--savings .tk-cart__row-value .tk-cart__amount,
+.tk-cart .tk-cart__rows .tk-cart__row--savings .tk-cart__currency,
 .tk-cart .tk-cart__row--coupon .tk-cart__row-value .tk-cart__amount {
 	color: var(--tk-cart-save);
 }
