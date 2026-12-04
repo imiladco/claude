@@ -487,6 +487,16 @@ test( 'banner from an Elementor template: published only, never the site kit, ed
 	$html = hd_render( $tpl );
 	T::contains( '<div class="tk-hd__v tk-hd__banner tk-hd__banner--tpl" data-v="banner" data-tpl="901" hidden><div class="elementor elementor-901">', $html );
 	T::not_contains( 'tk-hd__banner-title', $html );
+
+	// ویجت‌های اتمی: قالب باید مسیر استایل پست (ثبت پست + صف استایل) را بگیرد، به همین ترتیب
+	$GLOBALS['hd_atomic'] = [];
+	add_action( 'elementor/post/render', function ( $id ) { $GLOBALS['hd_atomic'][] = 'render:' . $id . ':' . count( $GLOBALS['el_rendered'] ?? [] ); } );
+	add_action( 'elementor/frontend/after_enqueue_post_styles', function () { $GLOBALS['hd_atomic'][] = 'enqueue:' . count( $GLOBALS['el_rendered'] ?? [] ); } );
+	$n = count( $GLOBALS['el_rendered'] ?? [] );
+	\Tekto_Core\Widgets\Site_Header\Site_Header::template_html( 901, false );
+	T::eq( [ 'render:901:' . $n, 'enqueue:' . ( $n + 1 ) ], $GLOBALS['hd_atomic'], 'atomic styles: post registered before render, styles enqueued after' );
+	unset( $GLOBALS['wp_actions']['elementor/post/render'], $GLOBALS['wp_actions']['elementor/frontend/after_enqueue_post_styles'] );
+
 	T::contains( 'tk-hd__tpl-hint', hd_render( [ 'banner_source' => 'template' ], true ) );
 	T::not_contains( 'tk-hd__banner', hd_render( [ 'banner_source' => 'template' ] ) );
 

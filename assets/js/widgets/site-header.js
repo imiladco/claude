@@ -715,9 +715,12 @@
 	 */
 	function bodyType( el ) {
 		var cs = window.getComputedStyle( document.body );
-		[ 'font-family', 'font-size', 'font-weight', 'line-height', 'letter-spacing', 'color', 'direction', 'text-align' ].forEach( function ( k ) {
+		[ 'font-family', 'font-size', 'font-weight', 'letter-spacing', 'color', 'direction', 'text-align' ].forEach( function ( k ) {
 			el.style.setProperty( k, cs.getPropertyValue( k ) );
 		} );
+		// ارتفاع خط به‌صورت نسبت (بدون واحد) تا مثل صفحه با اندازهٔ فونت هر المان مقیاس شود، نه یک px ثابت
+		var lh = parseFloat( cs.lineHeight ), fs = parseFloat( cs.fontSize );
+		el.style.setProperty( 'line-height', lh && fs ? String( Math.round( lh / fs * 1000 ) / 1000 ) : 'normal' );
 	}
 
 	Header.prototype.show = function ( views ) {

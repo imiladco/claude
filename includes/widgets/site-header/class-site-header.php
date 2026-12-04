@@ -409,10 +409,31 @@ class Site_Header extends Widget_Base {
 			return '';
 		}
 		$stack[ $id ] = true;
+		$styles = function_exists( 'wp_styles' ) ? wp_styles() : null;
+		$before = $styles ? (array) $styles->queue : [];
 		try {
+			/*
+			 * استایل ویجت‌های اتمی (المنتور ۴)، کلاس‌های سراسری و فونت‌هایشان فقط
+			 * برای پست‌هایی ساخته و صف می‌شوند که elementor/post/render گرفته‌اند
+			 * و بعدش after_enqueue_post_styles اجرا شده — مثل خود صفحه در head.
+			 * قالبی که داخل هدر رندر می‌شود هیچ‌کدام را نمی‌گیرد؛ همین مسیر را
+			 * برایش اجرا می‌کنیم.
+			 */
+			do_action( 'elementor/post/render', $id );
 			$html = (string) \Elementor\Plugin::$instance->frontend->get_builder_content_for_display( $id, $with_css );
+			do_action( 'elementor/frontend/after_enqueue_post_styles' );
 		} finally {
 			unset( $stack[ $id ] );
+		}
+
+		// استایل‌های تازه همین‌جا چاپ می‌شوند (head گذشته و رندر ایجکسی ادیتور فوتر ندارد)
+		if ( $styles && '' !== trim( $html ) ) {
+			$new = array_values( array_diff( (array) $styles->queue, $before ) );
+			if ( $new ) {
+				ob_start();
+				$styles->do_items( $new );
+				$html = (string) ob_get_clean() . $html;
+			}
 		}
 
 		return $html;

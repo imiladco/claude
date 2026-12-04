@@ -485,7 +485,7 @@ t( 'template banner: gets the page body typography, not the header one', async (
 	await tick( 20 );
 	assert.equal( tpl.hidden, false );
 	assert.equal( tpl.style.fontSize, '22px' );
-	assert.equal( tpl.style.lineHeight, '31px' );
+	assert.equal( tpl.style.lineHeight, '1.409' );
 	assert.equal( tpl.style.color, 'rgb(1, 2, 3)' );
 } );
 
