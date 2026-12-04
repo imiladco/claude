@@ -32,11 +32,53 @@
 	display: none !important;
 }
 
-/* فونت و رنگ با ویژگی پایین تا کلاس‌های هر دکمه (که بعدتر می‌آیند) برنده شوند */
+/*
+ * مقاوم در برابر قالب: قالب‌ها (مثل Hello) برای button:hover پس‌زمینه و رنگ
+ * می‌گذارند و برای a:hover رنگ. رنگ و پس‌زمینهٔ دکمه‌ها و رنگ هاور لینک‌ها
+ * فقط از متغیرها خوانده می‌شود (با ویژگی بالا و :not(#…))؛ کلاس هر بخش و
+ * کنترل‌های تب استایل همین متغیرها را عوض می‌کنند:
+ *   --tk-hd-b-bg / --tk-hd-b-c  پس‌زمینه و رنگ دکمه
+ *   --tk-hd-a-c / --tk-hd-a-hc  رنگ لینک و رنگ هاور لینک
+ */
+/*
+ * توکن‌های سراسری: «گردی پایه» (--tk-hd-r) همهٔ گردی‌ها را به نسبت طرح
+ * تغییر می‌دهد؛ کنترل هر بخش هنوز می‌تواند جداگانه بازنویسی کند.
+ */
+.tk-hd,
+.tk-hdp {
+	--tk-hd-r-xxs: calc( var( --tk-hd-r, 12px ) * .5 );
+	--tk-hd-r-xs: calc( var( --tk-hd-r, 12px ) * .667 );
+	--tk-hd-r-s: calc( var( --tk-hd-r, 12px ) * .833 );
+	--tk-hd-r-m: var( --tk-hd-r, 12px );
+	--tk-hd-r-l: calc( var( --tk-hd-r, 12px ) * 1.333 );
+	--tk-hd-r-xl: calc( var( --tk-hd-r, 12px ) * 1.667 );
+}
+
+.tk-hd .tk-icon svg[stroke="currentColor"],
+.tk-hdp .tk-icon svg[stroke="currentColor"] {
+	stroke-width: var( --tk-hd-stroke, 2 );
+}
+
 .tk-hd :where(button),
 .tk-hdp :where(button) {
+	--tk-hd-b-bg: transparent;
+	--tk-hd-b-c: currentColor;
 	font: inherit;
-	color: inherit;
+}
+
+.tk-hd button:not(#tk-hd-x),
+.tk-hdp button:not(#tk-hd-x),
+.tk-hd button:is(:hover, :focus, :active):not(#tk-hd-x),
+.tk-hdp button:is(:hover, :focus, :active):not(#tk-hd-x) {
+	background-color: var( --tk-hd-b-bg );
+	color: var( --tk-hd-b-c );
+	text-decoration: none;
+}
+
+.tk-hd a:is(:hover, :focus, :active):not(#tk-hd-x),
+.tk-hdp a:is(:hover, :focus, :active):not(#tk-hd-x) {
+	color: var( --tk-hd-a-hc, var( --tk-hd-a-c, currentColor ) );
+	text-decoration: none;
 }
 
 .tk-hd button,
@@ -53,9 +95,31 @@
 	min-height: 0;
 }
 
-.tk-hd a,
-.tk-hdp a {
-	color: inherit;
+/*
+ * ریست دکمه (.tk-hd button، ویژگی 0,1,1) کلاس تنها (0,1,0) را می‌برد؛
+ * اندازه‌هایی که ریست صفر می‌کند برای دکمه‌ها با button.کلاس (هم‌وزن و
+ * بعدتر) برگردانده می‌شوند — پایین‌تر از selectorهای کنترل‌های المنتور.
+ */
+button.tk-hd__cats-btn {
+	padding: 10px 0;
+}
+
+button.tk-hd__recent-text {
+	min-height: 54px;
+}
+
+button.tk-hd__more {
+	margin: 16px auto 0;
+}
+
+button.tk-hd__row {
+	min-height: 72px;
+}
+
+/* رنگ لینک فقط از --tk-hd-a-c (تعریف‌نشده = ارث از والد)؛ قالب به آن دست نمی‌زند */
+.tk-hd a:not(#tk-hd-x),
+.tk-hdp a:not(#tk-hd-x) {
+	color: var( --tk-hd-a-c );
 	text-decoration: none;
 }
 
@@ -81,10 +145,7 @@
 }
 
 .tk-hd .tk-icon svg,
-.tk-hdp .tk-icon svg,
-.tk-hd__step svg,
-.tk-hd__dlg-x svg,
-.tk-hd__submit svg {
+.tk-hdp .tk-icon svg {
 	width: 100%;
 	height: 100%;
 	display: block;
@@ -185,21 +246,24 @@
 	flex: none;
 	min-width: var( --tk-hd-btn );
 	height: var( --tk-hd-btn );
-	border: 1px solid var( --tk-hd-line );
-	border-radius: 12px;
-	background: var( --tk-hd-surface );
-	color: var( --tk-hd-text );
+	border: var( --tk-hd-bw, 1px ) solid var( --tk-hd-line );
+	border-radius: var( --tk-hd-r-m );
+	--tk-hd-b-bg: var( --tk-hd-surface );
+	--tk-hd-b-c: var( --tk-hd-text );
+	--tk-hd-a-c: var( --tk-hd-b-c );
+	background-color: var( --tk-hd-b-bg );
+	color: var( --tk-hd-b-c );
 	transition: border-color .2s, background-color .2s, color .2s;
 }
 
 .tk-hd button.tk-hd__btn {
-	border: 1px solid var( --tk-hd-line );
-	background: var( --tk-hd-surface );
+	border: var( --tk-hd-bw, 1px ) solid var( --tk-hd-line );
 }
 
 .tk-hd__btn:hover,
-.tk-hd__btn[aria-expanded="true"] {
-	background: var( --tk-hd-soft );
+.tk-hd__btn[aria-expanded="true"],
+.tk-hd__acc-trigger:hover .tk-hd__acc-icon {
+	--tk-hd-b-bg: var( --tk-hd-soft );
 }
 
 .tk-hd__btn-icon {
@@ -218,7 +282,7 @@
 	min-width: 26px;
 	height: 26px;
 	padding: 0 6px;
-	border-radius: 6px;
+	border-radius: var( --tk-hd-r-xxs );
 	background: var( --tk-hd-ok );
 	color: #fff;
 	font-size: 13px;
@@ -237,7 +301,7 @@
 	font-size: 16px;
 	font-weight: 700;
 	white-space: nowrap;
-	color: var( --tk-hd-text );
+	--tk-hd-b-c: var( --tk-hd-text );
 }
 
 .tk-hd__cats-icon {
@@ -246,24 +310,24 @@
 }
 
 .tk-hd__chev {
-	font-size: 18px;
-	color: var( --tk-hd-muted );
+	font-size: var( --tk-hd-chev-s, 18px );
+	color: var( --tk-hd-chev-c, var( --tk-hd-muted ) );
 	transition: transform .2s;
 }
 
 .tk-hd__cats-btn[aria-expanded="true"] .tk-hd__chev {
 	transform: rotate( 180deg );
-	color: var( --tk-hd-accent );
+	color: var( --tk-hd-chev-ac, var( --tk-hd-accent ) );
 }
 
 .tk-hd__cats-btn::after {
 	content: "";
 	position: absolute;
-	bottom: -6px;
+	bottom: calc( -1 * var( --tk-hd-ul-off, 6px ) );
 	inset-inline-start: 50%;
-	width: 48px;
-	height: 2px;
-	border-radius: 2px;
+	width: var( --tk-hd-ul-w, 48px );
+	height: var( --tk-hd-ul-h, 2px );
+	border-radius: var( --tk-hd-ul-h, 2px );
 	background: var( --tk-hd-underline, var( --tk-hd-accent ) );
 	transform: translateX( 50% ) scaleX( 0 );
 	transition: transform .2s;
@@ -284,10 +348,12 @@
 	max-width: 100%;
 	height: var( --tk-hd-field );
 	padding: 0 20px;
-	border: 1px solid var( --tk-hd-line );
-	border-radius: 12px;
-	background: var( --tk-hd-surface );
-	color: var( --tk-hd-placeholder, #a59ca7 );
+	border: var( --tk-hd-bw, 1px ) solid var( --tk-hd-line );
+	border-radius: var( --tk-hd-r-m );
+	--tk-hd-b-bg: var( --tk-hd-surface );
+	--tk-hd-b-c: var( --tk-hd-placeholder, #a59ca7 );
+	background-color: var( --tk-hd-b-bg );
+	color: var( --tk-hd-b-c );
 	font-size: 15px;
 	text-align: start;
 	transition: border-color .2s;
@@ -295,8 +361,7 @@
 
 .tk-hd button.tk-hd__field {
 	padding: 0 20px;
-	border: 1px solid var( --tk-hd-line );
-	background: var( --tk-hd-surface );
+	border: var( --tk-hd-bw, 1px ) solid var( --tk-hd-line );
 }
 
 .tk-hd__field:hover {
@@ -313,7 +378,8 @@
 	font-size: 24px;
 	width: 24px;
 	height: 24px;
-	color: var( --tk-hd-text );
+	--tk-hd-b-c: var( --tk-hd-field-ic, var( --tk-hd-text ) );
+	color: var( --tk-hd-field-ic, var( --tk-hd-text ) );
 	flex: none;
 }
 
@@ -325,7 +391,7 @@
 .tk-hd .tk-hd__field--m,
 .tk-hdp.is-m .tk-hd__field--input {
 	width: 100%;
-	background: var( --tk-hd-field-mbg, var( --tk-hd-soft ) );
+	--tk-hd-b-bg: var( --tk-hd-field-mbg, var( --tk-hd-soft ) );
 }
 
 /* ---------- لایه‌های کشویی (سبد، حساب) ---------- */
@@ -339,10 +405,10 @@
 	position: absolute;
 	top: calc( 100% + var( --tk-hd-drop, 14px ) );
 	z-index: 60;
-	background: var( --tk-hd-surface );
-	border: 1px solid var( --tk-hd-line );
-	border-radius: 16px;
-	box-shadow: 0 16px 48px rgba( 12, 9, 12, .08 );
+	background: var( --tk-hd-pop-bg, var( --tk-hd-surface ) );
+	border: var( --tk-hd-pop-bw, var( --tk-hd-bw, 1px ) ) solid var( --tk-hd-pop-bc, var( --tk-hd-line ) );
+	border-radius: var( --tk-hd-pop-r, var( --tk-hd-r-l ) );
+	box-shadow: var( --tk-hd-pop-sh, 0 16px 48px rgba( 12, 9, 12, .08 ) );
 }
 
 .tk-hd__pop {
@@ -362,27 +428,53 @@
 }
 
 .tk-hd__caret {
+	--tk-hd-caret-bw: var( --tk-hd-pop-bw, var( --tk-hd-bw, 1px ) );
 	position: absolute;
-	top: -9px;
-	inset-inline-end: var( --tk-hd-caret, 20px );
-	width: 16px;
-	height: 16px;
-	background: inherit;
-	border-top: 1px solid var( --tk-hd-line );
-	border-inline-start: 1px solid var( --tk-hd-line );
-	border-start-start-radius: 4px;
-	transform: rotate( -45deg );
+	/* پایین برآمدگی روی وسط کادر لایه */
+	top: calc( -1 * var( --tk-hd-caret-h, 13px ) - var( --tk-hd-caret-bw ) / 2 );
+	left: calc( var( --tk-hd-caret-x, 50% ) - var( --tk-hd-caret-w, 28px ) / 2 );
+	width: var( --tk-hd-caret-w, 28px );
+	height: var( --tk-hd-caret-h, 13px );
 	pointer-events: none;
+	line-height: 0;
 }
 
-.tk-hd__mega .tk-hd__caret {
-	inset-inline-end: auto;
-	inset-inline-start: var( --tk-hd-caret, 120px );
-	transform: rotate( 45deg );
-	border-inline-start: 0;
-	border-inline-end: 1px solid var( --tk-hd-line );
-	border-start-start-radius: 0;
-	border-start-end-radius: 4px;
+/* پیش از اندازه‌گیری جاوااسکریپت: نزدیک لبهٔ سمت دکمه */
+.tk-hd__pop .tk-hd__caret {
+	left: calc( var( --tk-hd-caret-x, calc( 100% - 40px ) ) - var( --tk-hd-caret-w, 28px ) / 2 );
+}
+
+.tk-hd[dir="rtl"] .tk-hd__pop .tk-hd__caret,
+[dir="rtl"] .tk-hd .tk-hd__pop .tk-hd__caret {
+	left: calc( var( --tk-hd-caret-x, 40px ) - var( --tk-hd-caret-w, 28px ) / 2 );
+}
+
+.tk-hd__caret svg {
+	display: block;
+	width: 100%;
+	height: 100%;
+	overflow: visible;
+}
+
+.tk-hd__caret-fill {
+	fill: var( --tk-hd-pop-bg, var( --tk-hd-surface ) );
+}
+
+.tk-hd__caret-line {
+	fill: none;
+	stroke: var( --tk-hd-pop-bc, var( --tk-hd-line ) );
+	stroke-width: var( --tk-hd-caret-bw );
+	stroke-linejoin: round;
+}
+
+/* پوشاندن نیمهٔ پایینی کادر لایه زیر پایهٔ برآمدگی */
+.tk-hd__caret::after {
+	content: "";
+	position: absolute;
+	inset-inline: calc( var( --tk-hd-caret-bw ) * 1.5 );
+	top: 100%;
+	height: var( --tk-hd-caret-bw );
+	background: var( --tk-hd-pop-bg, var( --tk-hd-surface ) );
 }
 
 /* ---------- سبد کوچک ---------- */
@@ -407,7 +499,7 @@
 
 .tk-hd__pill {
 	padding: 6px 12px;
-	border-radius: 8px;
+	border-radius: var( --tk-hd-r-xs );
 	background: #eff6ff;
 	color: #2b7fff;
 	font-size: 14px;
@@ -430,7 +522,7 @@
 	column-gap: 16px;
 	row-gap: 14px;
 	padding: 20px 0;
-	border-bottom: 1px dashed var( --tk-hd-divider, var( --tk-hd-line ) );
+	border-bottom: var( --tk-hd-bw, 1px ) dashed var( --tk-hd-divider, var( --tk-hd-line ) );
 	transition: opacity .2s;
 }
 
@@ -447,7 +539,7 @@
 	display: block;
 	width: var( --tk-hd-thumb, 80px );
 	aspect-ratio: 1;
-	border-radius: 10px;
+	border-radius: var( --tk-hd-r-s );
 	overflow: hidden;
 }
 
@@ -463,15 +555,13 @@
 	font-size: 16px;
 	font-weight: 700;
 	line-height: 1.6;
-	color: var( --tk-hd-text );
+	--tk-hd-a-c: var( --tk-hd-text );
+	--tk-hd-a-hc: var( --tk-hd-accent );
+	color: var( --tk-hd-a-c );
 	overflow: hidden;
 	display: -webkit-box;
 	-webkit-line-clamp: 2;
 	-webkit-box-orient: vertical;
-}
-
-a.tk-hd__line-name:hover {
-	color: var( --tk-hd-accent );
 }
 
 .tk-hd__qty {
@@ -488,20 +578,20 @@ a.tk-hd__line-name:hover {
 	justify-content: center;
 	width: var( --tk-hd-step, 40px );
 	height: var( --tk-hd-step, 40px );
-	border: 1px solid var( --tk-hd-line ) !important;
-	border-radius: 8px;
-	background: var( --tk-hd-surface ) !important;
+	border: var( --tk-hd-bw, 1px ) solid var( --tk-hd-step-bc, var( --tk-hd-line ) ) !important;
+	border-radius: var( --tk-hd-r-xs );
+	--tk-hd-b-bg: var( --tk-hd-surface );
+	background-color: var( --tk-hd-b-bg );
 	font-size: 16px;
 	font-weight: 600;
 }
 
-.tk-hd__step svg {
-	width: 22px;
-	height: 22px;
+.tk-hd__step-icon {
+	font-size: 22px;
 }
 
 .tk-hd__step:hover:not( :disabled ) {
-	border-color: var( --tk-hd-muted ) !important;
+	--tk-hd-step-bc: var( --tk-hd-step-hbc, var( --tk-hd-muted ) );
 }
 
 .tk-hd__step:disabled {
@@ -510,7 +600,7 @@ a.tk-hd__line-name:hover {
 }
 
 .tk-hd__step.is-trash {
-	color: var( --tk-hd-danger );
+	--tk-hd-b-c: var( --tk-hd-danger );
 }
 
 .tk-hd__line-price {
@@ -535,7 +625,7 @@ a.tk-hd__line-name:hover {
 
 .tk-hd__off {
 	padding: 3px 8px;
-	border-radius: 6px;
+	border-radius: var( --tk-hd-r-xxs );
 	background: var( --tk-hd-danger );
 	color: #fff;
 	font-size: 12px;
@@ -589,9 +679,10 @@ a.tk-hd__line-name:hover {
 	min-width: 200px;
 	min-height: 60px;
 	padding: 0 24px;
-	border-radius: 12px;
+	border-radius: var( --tk-hd-r-m );
 	background: var( --tk-hd-ok );
-	color: #fff !important;
+	--tk-hd-a-c: #fff;
+	color: var( --tk-hd-a-c );
 	font-size: 18px;
 	font-weight: 700;
 	transition: filter .2s, background-color .2s;
@@ -621,7 +712,8 @@ a.tk-hd__line-name:hover {
 }
 
 .tk-hd__shop {
-	color: var( --tk-hd-accent ) !important;
+	--tk-hd-a-c: var( --tk-hd-accent );
+	color: var( --tk-hd-a-c );
 	font-weight: 700;
 }
 
@@ -667,8 +759,8 @@ a.tk-hd__line-name:hover {
 	gap: 12px;
 	padding: 16px 20px;
 	margin-bottom: 8px;
-	border: 1px solid var( --tk-hd-line );
-	border-radius: 12px;
+	border: var( --tk-hd-bw, 1px ) solid var( --tk-hd-line );
+	border-radius: var( --tk-hd-r-m );
 	font-size: 16px;
 	font-weight: 700;
 }
@@ -678,7 +770,7 @@ a.tk-hd__line-name:hover {
 }
 
 .tk-hd__menu-list li + li {
-	border-top: 1px dashed var( --tk-hd-menu-div, var( --tk-hd-line ) );
+	border-top: var( --tk-hd-bw, 1px ) dashed var( --tk-hd-menu-div, var( --tk-hd-line ) );
 }
 
 .tk-hd__menu-item {
@@ -691,8 +783,8 @@ a.tk-hd__line-name:hover {
 	transition: color .2s;
 }
 
-.tk-hd__menu-item:hover {
-	color: var( --tk-hd-accent );
+.tk-hd__menu-item {
+	--tk-hd-a-hc: var( --tk-hd-accent );
 }
 
 .tk-hd__menu-icon {
@@ -700,9 +792,14 @@ a.tk-hd__line-name:hover {
 	color: var( --tk-hd-muted );
 }
 
-.tk-hd__menu-item--logout,
+.tk-hd__menu-item--logout {
+	--tk-hd-a-c: var( --tk-hd-danger );
+	--tk-hd-a-hc: var( --tk-hd-danger );
+	color: var( --tk-hd-a-c );
+}
+
 .tk-hd__menu-item--logout .tk-hd__menu-icon {
-	color: var( --tk-hd-danger );
+	color: inherit;
 }
 
 /* ---------- مگامنو ---------- */
@@ -711,7 +808,7 @@ a.tk-hd__line-name:hover {
 	inset-inline: 0;
 	z-index: 55;
 	padding: 32px;
-	border-radius: 20px;
+	border-radius: var( --tk-hd-pop-r, var( --tk-hd-r-xl ) );
 }
 
 .tk-hd__chips {
@@ -725,8 +822,8 @@ a.tk-hd__line-name:hover {
 	align-items: center;
 	gap: 12px;
 	padding: 12px 20px;
-	border: 1px solid var( --tk-hd-line );
-	border-radius: 10px;
+	border: var( --tk-hd-bw, 1px ) solid var( --tk-hd-line );
+	border-radius: var( --tk-hd-r-s );
 	background: var( --tk-hd-surface );
 	font-size: 15px;
 	font-weight: 500;
@@ -750,7 +847,7 @@ a.tk-hd__line-name:hover {
 }
 
 .tk-hd__cat-img.is-empty {
-	border-radius: 8px;
+	border-radius: var( --tk-hd-r-xs );
 	background: var( --tk-hd-soft );
 }
 
@@ -760,8 +857,8 @@ a.tk-hd__line-name:hover {
 
 .tk-hd__mega .tk-hd__sub {
 	padding: 32px 40px;
-	border: 1px solid var( --tk-hd-line );
-	border-radius: 16px;
+	border: var( --tk-hd-bw, 1px ) solid var( --tk-hd-line );
+	border-radius: var( --tk-hd-r-l );
 }
 
 @keyframes tk-hd-fade {
@@ -773,7 +870,8 @@ a.tk-hd__line-name:hover {
 	align-items: center;
 	gap: 6px;
 	margin-bottom: 28px;
-	color: var( --tk-hd-accent ) !important;
+	--tk-hd-a-c: var( --tk-hd-accent );
+	color: var( --tk-hd-a-c );
 	font-size: 16px;
 	font-weight: 700;
 }
@@ -797,11 +895,9 @@ a.tk-hd__line-name:hover {
 	font-size: 16px;
 	font-weight: 700;
 	line-height: 1.3;
-	color: var( --tk-hd-text );
-}
-
-a.tk-hd__group-title:hover {
-	color: var( --tk-hd-accent );
+	--tk-hd-a-c: var( --tk-hd-text );
+	--tk-hd-a-hc: var( --tk-hd-accent );
+	color: var( --tk-hd-a-c );
 }
 
 .tk-hd__group-links {
@@ -813,12 +909,10 @@ a.tk-hd__group-title:hover {
 
 .tk-hd__group-link {
 	font-size: 14px;
-	color: var( --tk-hd-muted ) !important;
+	--tk-hd-a-c: var( --tk-hd-muted );
+	--tk-hd-a-hc: var( --tk-hd-accent );
+	color: var( --tk-hd-a-c );
 	transition: color .2s;
-}
-
-.tk-hd__group-link:hover {
-	color: var( --tk-hd-accent ) !important;
 }
 
 /* ================= پنجرهٔ جستجو / پنل موبایل ================= */
@@ -838,6 +932,8 @@ a.tk-hd__group-title:hover {
 	position: absolute;
 	inset: 0;
 	background: var( --tk-hd-overlay );
+	-webkit-backdrop-filter: blur( var( --tk-hd-blur, 0px ) );
+	backdrop-filter: blur( var( --tk-hd-blur, 0px ) );
 }
 
 .tk-hd__dlg-box {
@@ -847,9 +943,9 @@ a.tk-hd__group-title:hover {
 	overflow-y: auto;
 	overscroll-behavior: contain;
 	padding: 24px;
-	border-radius: 12px;
-	background: var( --tk-hd-surface );
-	box-shadow: 0 24px 64px rgba( 12, 9, 12, .16 );
+	border-radius: var( --tk-hd-pop-r, var( --tk-hd-r-m ) );
+	background: var( --tk-hd-pop-bg, var( --tk-hd-surface ) );
+	box-shadow: var( --tk-hd-pop-sh, 0 24px 64px rgba( 12, 9, 12, .16 ) );
 }
 
 .tk-hd__dlg-head {
@@ -873,7 +969,7 @@ a.tk-hd__group-title:hover {
 .tk-hd__field--input {
 	width: 100%;
 	cursor: text;
-	color: var( --tk-hd-text );
+	--tk-hd-b-c: var( --tk-hd-text );
 }
 
 .tk-hd__field--input:focus-within,
@@ -916,12 +1012,11 @@ a.tk-hd__group-title:hover {
 	flex: none;
 	align-items: center;
 	justify-content: center;
-	color: var( --tk-hd-muted ) !important;
+	--tk-hd-b-c: var( --tk-hd-muted );
 }
 
-.tk-hd__dlg-x svg {
-	width: 28px;
-	height: 28px;
+.tk-hd__dlg-x .tk-hd__x-icon {
+	font-size: 28px;
 }
 
 .tk-hd__dlg-body {
@@ -953,9 +1048,9 @@ a.tk-hd__group-title:hover {
 	display: inline-flex;
 	align-items: center;
 	gap: 6px;
-	color: var( --tk-hd-danger ) !important;
-	font-size: 15px !important;
-	font-weight: 700 !important;
+	--tk-hd-b-c: var( --tk-hd-danger );
+	font-size: 15px;
+	font-weight: 700;
 }
 
 .tk-hd__clear-icon {
@@ -975,8 +1070,8 @@ a.tk-hd__group-title:hover {
 	gap: 8px;
 	min-height: 56px;
 	padding: 0 16px;
-	border: 1px solid var( --tk-hd-line );
-	border-radius: 10px;
+	border: var( --tk-hd-bw, 1px ) solid var( --tk-hd-line );
+	border-radius: var( --tk-hd-r-s );
 	background: var( --tk-hd-surface );
 }
 
@@ -1011,9 +1106,8 @@ a.tk-hd__group-title:hover {
 	flex: none;
 }
 
-.tk-hd__recent-x svg {
-	width: 22px;
-	height: 22px;
+.tk-hd__recent-x .tk-hd__x-icon {
+	font-size: 22px;
 }
 
 .tk-hd__more {
@@ -1023,7 +1117,7 @@ a.tk-hd__group-title:hover {
 	align-self: center;
 	margin: 16px auto 0;
 	width: max-content;
-	font-size: 15px !important;
+	font-size: 15px;
 	font-weight: 500;
 }
 
@@ -1047,8 +1141,8 @@ a.tk-hd__group-title:hover {
 	display: inline-flex;
 	align-items: center;
 	padding: 14px 20px;
-	border: 1px solid var( --tk-hd-line );
-	border-radius: 10px;
+	border: var( --tk-hd-bw, 1px ) solid var( --tk-hd-line );
+	border-radius: var( --tk-hd-r-s );
 	font-size: 15px;
 	font-weight: 500;
 	transition: border-color .2s, color .2s;
@@ -1056,7 +1150,10 @@ a.tk-hd__group-title:hover {
 
 .tk-hd__tag:hover {
 	border-color: var( --tk-hd-accent );
-	color: var( --tk-hd-accent ) !important;
+}
+
+.tk-hd__tag {
+	--tk-hd-a-hc: var( --tk-hd-accent );
 }
 
 /* بنر */
@@ -1066,9 +1163,9 @@ a.tk-hd__group-title:hover {
 	justify-content: space-between;
 	gap: 16px;
 	min-height: 150px;
-	margin-top: 20px;
+	margin-top: var( --tk-hd-ban-mt, 20px );
 	padding: 20px 28px;
-	border-radius: 12px;
+	border-radius: var( --tk-hd-r-m );
 	background: color-mix( in srgb, var( --tk-hd-accent ) 6%, #fff );
 	overflow: hidden;
 }
@@ -1095,7 +1192,7 @@ a.tk-hd__group-title:hover {
 	align-items: center;
 	gap: 8px;
 	padding: 8px 14px;
-	border-radius: 8px;
+	border-radius: var( --tk-hd-r-xs );
 	background: var( --tk-hd-surface );
 	font-size: 13px;
 	font-weight: 500;
@@ -1126,7 +1223,7 @@ a.tk-hd__group-title:hover {
 
 .tk-hd__tpl-hint {
 	padding: 28px 20px;
-	border: 1px dashed var( --tk-hd-line );
+	border: var( --tk-hd-bw, 1px ) dashed var( --tk-hd-line );
 	border-radius: 12px;
 	color: var( --tk-hd-muted );
 	font-size: 14px;
@@ -1185,7 +1282,8 @@ a.tk-hd__group-title:hover {
 	font-size: 17px;
 	font-weight: 600;
 	line-height: 1.6;
-	color: var( --tk-hd-text );
+	--tk-hd-a-c: var( --tk-hd-text );
+	color: var( --tk-hd-a-c );
 }
 
 .tk-hd__res-cat {
@@ -1195,7 +1293,8 @@ a.tk-hd__group-title:hover {
 
 .tk-hd__res-cat a {
 	margin-inline-start: 4px;
-	color: var( --tk-hd-accent ) !important;
+	--tk-hd-a-c: var( --tk-hd-accent );
+	color: var( --tk-hd-a-c );
 }
 
 /* بدون نتیجه */
@@ -1240,8 +1339,8 @@ a.tk-hd__group-title:hover {
 	gap: 8px;
 	margin-top: 16px;
 	padding: 16px 28px;
-	border: 1px solid var( --tk-hd-line );
-	border-radius: 12px;
+	border: var( --tk-hd-bw, 1px ) solid var( --tk-hd-line );
+	border-radius: var( --tk-hd-r-m );
 	font-size: 15px;
 	font-weight: 600;
 	transition: border-color .2s;
@@ -1264,10 +1363,11 @@ a.tk-hd__group-title:hover {
 	gap: 12px;
 	width: 100%;
 	min-height: 72px;
-	padding: 0 16px !important;
-	border: 1px solid var( --tk-hd-line ) !important;
-	border-radius: 10px;
-	background: var( --tk-hd-surface ) !important;
+	padding: var( --tk-hd-row-p, 0 16px ) !important;
+	border: var( --tk-hd-bw, 1px ) solid var( --tk-hd-row-bc, var( --tk-hd-line ) ) !important;
+	border-radius: var( --tk-hd-r-s );
+	--tk-hd-b-bg: var( --tk-hd-surface );
+	background-color: var( --tk-hd-b-bg );
 	font-size: 15px;
 	font-weight: 500;
 	text-align: start;
@@ -1276,7 +1376,7 @@ a.tk-hd__group-title:hover {
 
 .tk-hd__row:hover,
 .tk-hd__row.is-active {
-	border-color: var( --tk-hd-accent ) !important;
+	--tk-hd-row-bc: var( --tk-hd-row-hbc, var( --tk-hd-accent ) );
 }
 
 .tk-hd__msubs .tk-hd__all {
@@ -1324,7 +1424,7 @@ a.tk-hd__group-title:hover {
 }
 
 .tk-hd__dlg.is-m .tk-hd__banner {
-	margin-top: 64px;
+	margin-top: var( --tk-hd-ban-mt-m, 64px );
 }
 
 .tk-hd__dlg.is-m .tk-hd__tag {
@@ -1351,8 +1451,8 @@ a.tk-hd__group-title:hover {
 	max-height: 85vh;
 	overflow-y: auto;
 	padding: 28px 20px calc( 28px + env( safe-area-inset-bottom, 0px ) );
-	border-radius: 20px 20px 0 0;
-	background: var( --tk-hd-surface );
+	border-radius: var( --tk-hd-pop-r, var( --tk-hd-r-xl ) ) var( --tk-hd-pop-r, var( --tk-hd-r-xl ) ) 0 0;
+	background: var( --tk-hd-pop-bg, var( --tk-hd-surface ) );
 }
 
 /* ---------- نوار پایین ---------- */
@@ -1382,14 +1482,18 @@ a.tk-hd__group-title:hover {
 	align-items: center;
 	justify-content: center;
 	height: 100%;
-	color: var( --tk-hd-nav-c, #79697b ) !important;
+	--tk-hd-a-c: var( --tk-hd-nav-c, #79697b );
+	--tk-hd-a-hc: var( --tk-hd-nav-active, #fff );
+	--tk-hd-b-c: var( --tk-hd-a-c );
+	color: var( --tk-hd-a-c );
 	transition: color .2s;
 }
 
 .tk-hd__nav-item:hover,
 .tk-hd__nav-item.is-active,
 .tk-hd__nav-item[aria-expanded="true"] {
-	color: var( --tk-hd-nav-active, #fff ) !important;
+	--tk-hd-a-c: var( --tk-hd-nav-active, #fff );
+	--tk-hd-b-c: var( --tk-hd-nav-active, #fff );
 }
 
 .tk-hd__nav-icon {
@@ -1628,6 +1732,42 @@ html.tk-hd-lock body {
 	to { opacity: 0; transform: translateY( -90% ); filter: blur( 3px ); }
 }
 
+.tk-hd__ph.is-enter.is-back {
+	animation-name: tk-hd-ph-in-back;
+}
+
+.tk-hd__ph.is-leave.is-back {
+	animation-name: tk-hd-ph-out-back;
+}
+
+@keyframes tk-hd-ph-in-back {
+	from { opacity: 0; transform: translateY( -90% ); filter: blur( 3px ); }
+}
+
+@keyframes tk-hd-ph-out-back {
+	to { opacity: 0; transform: translateY( 90% ); filter: blur( 3px ); }
+}
+
+/* متن هاور «برای جستجو کلیک کنید» */
+.tk-hd__ph.is-hint {
+	color: var( --tk-hd-hint, var( --tk-hd-text ) );
+	font-weight: var( --tk-hd-hint-w, 500 );
+}
+
+/* ورود برآمدگی لبهٔ اشاره‌گر کمی بعد از خود لایه */
+.tk-hd__pop.is-in .tk-hd__caret,
+.tk-hd__mega.is-in .tk-hd__caret {
+	animation: tk-hd-caret .5s var( --tk-hd-spring ) .07s both;
+}
+
+.tk-hd__caret {
+	transform-origin: 50% 100%;
+}
+
+@keyframes tk-hd-caret {
+	from { opacity: 0; transform: translateY( 4px ) scaleY( .3 ); }
+}
+
 /* ---------- لایه‌های کشویی و مگامنو ---------- */
 
 .tk-hd__pop,
@@ -1766,11 +1906,11 @@ html.tk-hd-lock body {
 	transition: border-color .2s, color .2s, transform .35s var( --tk-hd-spring ), opacity .2s;
 }
 
-.tk-hd__step.is-trash svg {
+.tk-hd__step.is-trash .tk-icon {
 	animation: tk-hd-pop .4s var( --tk-hd-spring );
 }
 
-.tk-hd__step.is-trash:hover svg {
+.tk-hd__step.is-trash:hover .tk-icon {
 	animation: tk-hd-shake .5s ease;
 }
 
@@ -1905,10 +2045,6 @@ html.tk-hd-lock body {
 	transition: background-color .2s, transform .35s var( --tk-hd-spring );
 }
 
-.tk-hd__acc-trigger:hover .tk-hd__acc-icon {
-	background: var( --tk-hd-soft );
-}
-
 /* ---------- پنجرهٔ جستجو ---------- */
 
 .tk-hd__dlg .tk-hd__backdrop {
@@ -2008,7 +2144,7 @@ html.tk-hd-lock body {
 	top: 0;
 	bottom: 0;
 	width: 40%;
-	background: linear-gradient( 90deg, transparent, var( --tk-hd-focus, var( --tk-hd-accent ) ), transparent );
+	background: linear-gradient( 90deg, transparent, var( --tk-hd-progress, var( --tk-hd-focus, var( --tk-hd-accent ) ) ), transparent );
 	animation: tk-hd-indet 1.1s ease-in-out infinite;
 }
 
@@ -2045,7 +2181,7 @@ html.tk-hd-lock body {
 	width: 3px;
 	border-start-end-radius: 3px;
 	border-end-end-radius: 3px;
-	background: var( --tk-hd-accent );
+	background: var( --tk-hd-res-bar, var( --tk-hd-accent ) );
 	transform: scaleY( 0 );
 	transition: transform .3s var( --tk-hd-spring );
 }
@@ -2067,7 +2203,7 @@ html.tk-hd-lock body {
 .tk-hd__res-name mark {
 	padding: 0;
 	color: inherit;
-	background: linear-gradient( transparent 60%, color-mix( in srgb, var( --tk-hd-accent ) 20%, transparent ) 0 );
+	background: linear-gradient( transparent 60%, var( --tk-hd-mark, color-mix( in srgb, var( --tk-hd-accent ) 20%, transparent ) ) 0 );
 	border-radius: 2px;
 }
 
@@ -2107,7 +2243,7 @@ html.tk-hd-lock body {
 }
 
 .tk-hd__recent-x:hover {
-	color: var( --tk-hd-danger );
+	--tk-hd-b-c: var( --tk-hd-danger );
 	transform: rotate( 90deg );
 }
 
@@ -2239,7 +2375,7 @@ html.tk-hd-lock body {
 	height: 4px;
 	margin: -14px auto 16px;
 	border-radius: 4px;
-	background: var( --tk-hd-line );
+	background: var( --tk-hd-grip, var( --tk-hd-line ) );
 }
 
 /* ---------- نوار پایین ---------- */
@@ -2280,7 +2416,7 @@ html.tk-hd-lock body {
 	width: 4px;
 	height: 4px;
 	border-radius: 50%;
-	background: currentColor;
+	background: var( --tk-hd-nav-dot, currentColor );
 	transform: scale( 0 );
 	transition: transform .4s var( --tk-hd-spring );
 }

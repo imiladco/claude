@@ -58,6 +58,57 @@ class Site_Header extends Widget_Base {
 		return Icons::inner( Icons::type( $s[ $id . '_type' ] ?? Icons::DESIGN ), is_array( $s[ $id ] ?? null ) ? $s[ $id ] : [], $design );
 	}
 
+	/**
+	 * آیکون‌های رابط هدر (بخش «آیکون‌ها»).
+	 * کلید => [آیکون طرح، گروه کنترل، «بدون آیکون» مجاز است؟]
+	 * طرح خالی یعنی «همان آیکون اصلی» (سبد / حساب).
+	 */
+	public const UI_ICONS = [
+		'search'      => [ 'search', 'general', false ],
+		'chev'        => [ 'chevron-down', 'general', true ],
+		'arrow'       => [ 'chevron-left', 'general', true ],
+		'close'       => [ 'x', 'general', false ],
+		'loader'      => [ 'loader', 'search', false ],
+		'history'     => [ 'history', 'search', true ],
+		'remove'      => [ 'x', 'search', false ],
+		'clear'       => [ 'trash', 'search', true ],
+		'result'      => [ 'search', 'search', true ],
+		'plus'        => [ 'plus', 'cart', false ],
+		'minus'       => [ 'minus', 'cart', false ],
+		'trash'       => [ 'trash', 'cart', false ],
+		'cart_empty'  => [ '', 'cart', true ],
+		'logout'      => [ 'logout', 'account', true ],
+		'nav_home'    => [ 'home', 'nav', false ],
+		'nav_cats'    => [ 'apps', 'nav', false ],
+		'nav_cart'    => [ '', 'nav', false ],
+		'nav_account' => [ '', 'nav', false ],
+	];
+
+	/**
+	 * @param array<string,string> $main آیکون اصلی برای کلیدهای «همان آیکون اصلی»
+	 * @return array<string,string> کلید => HTML داخلی آیکون (رشتهٔ خالی = بدون آیکون)
+	 */
+	private static function ui_icons( array $s, array $main ): array {
+		$out = [];
+		foreach ( self::UI_ICONS as $k => [ $design, , $none ] ) {
+			$id   = 'ic_' . $k;
+			$type = Icons::type( $s[ $id . '_type' ] ?? Icons::DESIGN );
+			if ( ! $none && Icons::NONE === $type ) {
+				$type = Icons::DESIGN;
+			}
+			$html = '' === $design && Icons::DESIGN === $type
+				? ( $main[ $k ] ?? '' )
+				: Icons::inner( $type, is_array( $s[ $id ] ?? null ) ? $s[ $id ] : [], $design );
+			// آیکون ضروری که دلخواهِ خالی گرفته به طرح برمی‌گردد
+			if ( '' === $html && ! $none ) {
+				$html = '' !== $design ? Icons::design( $design ) : ( $main[ $k ] ?? '' );
+			}
+			$out[ $k ] = $html;
+		}
+
+		return $out;
+	}
+
 	private static function url( $link ): string {
 		return is_array( $link ) ? trim( (string) ( $link['url'] ?? '' ) ) : '';
 	}
@@ -174,6 +225,7 @@ class Site_Header extends Widget_Base {
 				'popular'     => $popular,
 				'p_always'    => $yes( 'popular_always', '' ),
 				'rotate'      => [],
+				'hint'        => trim( $t( 'search_hint', __( 'برای جستجو کلیک کنید', 'tekto-core' ) ) ),
 				'rotate_ms'   => $int( 'search_rotate_ms', 3200, 1500, 10000 ),
 				'banner'      => null !== $btpl ? ( $btpl ?: null ) : ( $yes( 'banner' ) && '' !== trim( $t( 'banner_title' ) . self::media( $s['banner_image'] ?? null ) ) ? [
 					'image' => self::media( $s['banner_image'] ?? null ),
@@ -320,6 +372,11 @@ class Site_Header extends Widget_Base {
 			'account' => $account,
 			'fmt'     => $fmt,
 			'motion'  => $yes( 'motion' ),
+			'icons'   => self::ui_icons( $s, [
+				'cart_empty'  => $cart ? $cart['icon'] : '',
+				'nav_cart'    => $cart ? ( $cart['icon'] ?: Icons::design( 'store' ) ) : '',
+				'nav_account' => $account ? ( $account['icon'] ?: Icons::design( 'user' ) ) : '',
+			] ),
 			'mobile'  => [
 				'menu'      => $yes( 'm_menu' ) && $cats && $cats['mobile'],
 				'menu_icon' => self::icon( $s, 'm_menu_icon', 'menu' ),
@@ -408,9 +465,10 @@ class Site_Header extends Widget_Base {
 				'max'     => $s['h_max'],
 				'always'  => $s['p_always'],
 				'rotate'  => $s['rotate'],
+				'hint'    => $s['hint'],
 				'rotate_ms' => $s['rotate_ms'],
 				'sample'  => $c['edit'] ? Search::sample() : [],
-				'icons'   => [ 'history' => Icons::design( 'history' ), 'x' => Icons::design( 'x' ), 'search' => Icons::design( 'search' ) ],
+				'icons'   => [ 'history' => $c['icons']['history'], 'x' => $c['icons']['remove'], 'search' => $c['icons']['result'] ],
 				'labels'  => [ 'remove' => __( 'حذف از جستجوهای اخیر', 'tekto-core' ) ],
 			];
 		}
@@ -427,7 +485,7 @@ class Site_Header extends Widget_Base {
 				'hash'  => $k['hash'],
 				'store' => $c['edit'] ? [] : Cart_Lines::endpoints(),
 				'ph'    => function_exists( 'wc_placeholder_img_src' ) ? (string) wc_placeholder_img_src( 'woocommerce_gallery_thumbnail' ) : '',
-				'icons' => [ 'plus' => Icons::design( 'plus' ), 'minus' => Icons::design( 'minus' ), 'trash' => Icons::design( 'trash' ) ],
+				'icons' => [ 'plus' => $c['icons']['plus'], 'minus' => $c['icons']['minus'], 'trash' => $c['icons']['trash'] ],
 				'labels' => Renderer::step_labels(),
 			];
 		}

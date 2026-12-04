@@ -135,18 +135,26 @@ trait Style_Kit {
 	 * @param array<string,array{0:string,1:string}> $states کلید => [برچسب، selector]
 	 * @param string[] $props از color|bg|border|icon|shadow
 	 */
-	private function kit_states( string $p, array $states, array $props = [ 'color', 'bg', 'border' ], string $icon_sel = '' ): void {
+	private function kit_states( string $p, array $states, array $props = [ 'color', 'bg', 'border' ], string $icon_sel = '', array $css_map = [] ): void {
 		$labels = [
 			'color'  => esc_html__( 'رنگ متن', 'tekto-core' ),
 			'bg'     => esc_html__( 'پس‌زمینه', 'tekto-core' ),
 			'border' => esc_html__( 'رنگ حاشیه', 'tekto-core' ),
 			'icon'   => esc_html__( 'رنگ آیکون', 'tekto-core' ),
 		];
-		$css = [ 'color' => 'color', 'bg' => 'background-color', 'border' => 'border-color' ];
+		// $css_map: ویژگی دلخواه برای هر مورد (مثلاً متغیر CSS به‌جای color)؛
+		// کلید حالت با آرایه یعنی نگاشت جدا برای همان حالت
+		$base = [ 'color' => 'color', 'bg' => 'background-color', 'border' => 'border-color' ];
+		foreach ( $css_map as $k => $v ) {
+			if ( is_string( $v ) ) {
+				$base[ $k ] = $v;
+			}
+		}
 
 		$this->start_controls_tabs( $p . '_tabs' );
 		foreach ( $states as $state => [ $label, $selector ] ) {
 			$this->start_controls_tab( $p . '_tab_' . $state, [ 'label' => $label ] );
+			$css = isset( $css_map[ $state ] ) && is_array( $css_map[ $state ] ) ? $css_map[ $state ] + $base : $base;
 			foreach ( $props as $prop ) {
 				if ( 'shadow' === $prop ) {
 					$this->kit_shadow( $p . '_shadow_' . $state, $selector );
@@ -154,7 +162,7 @@ trait Style_Kit {
 					$parts = array_map( static function ( $one ) use ( $icon_sel ) {
 						return str_replace( '%s', trim( $one ), $icon_sel );
 					}, explode( ',', $selector ) );
-					$this->kit_color( $p . '_icon_' . $state, $labels['icon'], implode( ', ', $parts ) );
+					$this->kit_color( $p . '_icon_' . $state, $labels['icon'], implode( ', ', $parts ), $css['icon'] ?? 'color' );
 				} else {
 					$this->kit_color( $p . '_' . $prop . '_' . $state, $labels[ $prop ], $selector, $css[ $prop ] );
 				}

@@ -17,6 +17,11 @@
 		}
 	}
 
+	/** همان خروجی Icons::wrap در PHP (رشتهٔ خالی = بدون آیکون) */
+	function icn( inner, cls ) {
+		return inner ? '<span class="tk-icon ' + cls + '" aria-hidden="true">' + inner + '</span>' : '';
+	}
+
 	function esc( s ) {
 		return String( s === undefined || s === null ? '' : s ).replace( /[&<>"']/g, function ( c ) {
 			return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' }[ c ];
@@ -320,18 +325,35 @@
 		}
 	};
 
-	/** فلش کوچک لایه زیر وسط دکمه */
-	function caret( pop, target, fromStart ) {
+	/**
+	 * لبهٔ اشاره‌گر (برآمدگی) لایه دقیقاً زیر وسط دکمه.
+	 * --tk-hd-caret-x: فاصلهٔ افقی وسط دکمه از لبهٔ چپ لایه؛ محدود به
+	 * بخش صاف لبهٔ بالا تا روی گردی گوشه‌ها نیفتد.
+	 */
+	function caret( pop, target ) {
+		// اندازه‌گیری بدون ترنسفرم ورود (لایه در لحظهٔ باز شدن کوچک‌شده است)؛
+		// transition هم موقتاً خاموش تا خودِ none متحرک نشود و برگرداندنش
+		// انیمیشن تازه‌ای راه نیندازد
+		var tr = pop.style.transform;
+		var tn = pop.style.transition;
+		pop.style.transition = 'none';
+		pop.style.transform = 'none';
 		var p = pop.getBoundingClientRect();
+		pop.style.transform = tr;
+		void pop.offsetWidth;
+		pop.style.transition = tn;
 		var b = target.getBoundingClientRect();
 		if ( ! p.width || ! b.width ) {
 			return;
 		}
 		var center = b.left + b.width / 2;
-		var rtl = window.getComputedStyle( pop ).direction !== 'ltr';
-		// inset-inline-end در راست‌به‌چپ = چپ
-		var v = fromStart === rtl ? p.right - center - 8 : center - p.left - 8;
-		pop.style.setProperty( '--tk-hd-caret', Math.max( 8, Math.round( v ) ) + 'px' );
+		var el = pop.querySelector( '.tk-hd__caret' );
+		var cs = window.getComputedStyle( pop );
+		var half = ( el && el.offsetWidth ? el.offsetWidth : 28 ) / 2;
+		var edge = half + ( parseFloat( cs.borderTopLeftRadius ) || 0 ) * 0.5;
+		var x = center - p.left;
+		x = Math.max( edge, Math.min( p.width - edge, x ) );
+		pop.style.setProperty( '--tk-hd-caret-x', Math.round( x ) + 'px' );
 		// بزرگ شدن لایه از زیر همان دکمه
 		pop.style.setProperty( '--tk-hd-ox', Math.round( center - p.left ) + 'px' );
 	}
@@ -437,7 +459,7 @@
 		this.megaOpen = true;
 		reveal( this.mega, true );
 		this.catsBtn.setAttribute( 'aria-expanded', 'true' );
-		caret( this.mega, this.catsBtn.querySelector( '.tk-hd__cats-label' ) || this.catsBtn, true );
+		caret( this.mega, this.catsBtn.querySelector( '.tk-hd__cats-label' ) || this.catsBtn );
 	};
 
 	Header.prototype.closeMega = function () {
@@ -521,7 +543,7 @@
 		each( drop.querySelectorAll( '[aria-expanded]' ), function ( el ) {
 			el.setAttribute( 'aria-expanded', 'true' );
 		} );
-		caret( pop, drop.querySelector( '.tk-hd__btn' ) || drop, false );
+		caret( pop, drop.querySelector( '.tk-hd__btn' ) || drop );
 	};
 
 	Header.prototype.closeDrop = function () {
@@ -921,7 +943,7 @@
 		var html = items.map( function ( it, i ) {
 			var cat = it.cat && it.cat.name ? '<span class="tk-hd__res-cat">' + esc( self.s.in ) + ( it.cat.url ? '<a href="' + esc( it.cat.url ) + '">' + esc( it.cat.name ) + '</a>' : ' <span>' + esc( it.cat.name ) + '</span>' ) + '</span>' : '';
 			return '<li class="tk-hd__res' + ( i === 0 ? ' is-active' : '' ) + '" id="' + esc( base ) + '-o' + i + '" role="option" aria-selected="' + ( i === 0 ? 'true' : 'false' ) + '" data-url="' + esc( it.url ) + '" style="--i:' + i + '">'
-				+ '<span class="tk-icon tk-hd__res-icon" aria-hidden="true">' + icon + '</span>'
+				+ icn( icon, 'tk-hd__res-icon' )
 				+ '<a class="tk-hd__res-name" href="' + esc( it.url ) + '">' + highlight( it.name, q ) + '</a>' + cat + '</li>';
 		} ).join( '' );
 		// همان فهرست؟ دوباره نساز تا ورود پله‌ای بی‌دلیل تکرار نشود
@@ -1007,8 +1029,8 @@
 		var icons = this.s.icons || {};
 		var label = ( this.s.labels || {} ).remove || '';
 		var html = list.slice( 0, this.shown ).map( function ( q, i ) {
-			return '<li class="tk-hd__recent-item" style="--i:' + i + '"><button type="button" class="tk-hd__recent-text" data-q="' + esc( q ) + '"><span class="tk-icon tk-hd__recent-icon" aria-hidden="true">' + ( icons.history || '' ) + '</span><span>' + esc( q ) + '</span></button>'
-				+ '<button type="button" class="tk-hd__recent-x" data-i="' + i + '" aria-label="' + esc( label ) + '">' + ( icons.x || '' ) + '</button></li>';
+			return '<li class="tk-hd__recent-item" style="--i:' + i + '"><button type="button" class="tk-hd__recent-text" data-q="' + esc( q ) + '">' + icn( icons.history, 'tk-hd__recent-icon' ) + '<span>' + esc( q ) + '</span></button>'
+				+ '<button type="button" class="tk-hd__recent-x" data-i="' + i + '" aria-label="' + esc( label ) + '">' + icn( icons.x, 'tk-hd__x-icon' ) + '</button></li>';
 		} ).join( '' );
 		if ( this.recentList.tkHtml !== html ) {
 			this.recentList.innerHTML = html;
@@ -1197,9 +1219,9 @@
 		return '<li class="tk-hd__line" data-key="' + esc( l.key ) + '" data-qty="' + qty + '" data-min="' + min + '" data-max="' + max + '" data-price="' + l.price + '" data-regular="' + regular + '">'
 			+ thumb + name
 			+ '<div class="tk-hd__qty">'
-			+ '<button type="button" class="tk-hd__step tk-hd__step--plus" aria-label="' + esc( lb.plus ) + '"' + ( max > 0 && qty + 1 > max ? ' disabled' : '' ) + '>' + ( ic.plus || '' ) + '</button>'
+			+ '<button type="button" class="tk-hd__step tk-hd__step--plus" aria-label="' + esc( lb.plus ) + '"' + ( max > 0 && qty + 1 > max ? ' disabled' : '' ) + '>' + icn( ic.plus, 'tk-hd__step-icon' ) + '</button>'
 			+ '<span class="tk-hd__qty-n">' + esc( this.n( qty ) ) + '</span>'
-			+ '<button type="button" class="tk-hd__step tk-hd__step--minus' + ( trash ? ' is-trash' : '' ) + '" aria-label="' + esc( trash ? lb.trash : lb.minus ) + '">' + ( trash ? ic.trash : ic.minus ) + '</button>'
+			+ '<button type="button" class="tk-hd__step tk-hd__step--minus' + ( trash ? ' is-trash' : '' ) + '" aria-label="' + esc( trash ? lb.trash : lb.minus ) + '">' + icn( trash ? ic.trash : ic.minus, 'tk-hd__step-icon' ) + '</button>'
 			+ '</div>'
 			+ '<div class="tk-hd__line-price">' + was + '<div class="tk-hd__now">' + this.money( l.price * mul ) + '</div></div>'
 			+ '</li>';
@@ -1597,40 +1619,92 @@
 
 	/* ================= متن چرخشی فیلد هدر ================= */
 
+	/**
+	 * متن فیلد هدر: چرخش بین متن راهنما و عبارت‌های پرطرفدار، و جایگزینی
+	 * با «برای جستجو کلیک کنید» هنگام نگه داشتن نشانگر یا فوکوس (با همان
+	 * انیمیشن غلتیدن؛ برگشت به سمت مخالف).
+	 */
 	Header.prototype.bindRotate = function () {
 		var self = this;
 		var s = this.cfg.search || {};
 		var list = s.rotate || [];
+		var hint = s.hint || '';
 		var fields = this.root.querySelectorAll( '.tk-hd__field-text' );
-		if ( list.length < 2 || ! fields.length || this.cfg.edit || REDUCED.matches || ! this.cfg.motion ) {
+		var rotate = list.length > 1 && ! REDUCED.matches && this.cfg.motion;
+		if ( ! fields.length || this.cfg.edit || ( ! rotate && ! hint ) ) {
 			return;
 		}
 		var i = 0;
-		var hover = false;
 		each( fields, function ( f ) {
 			var btn = f.parentNode;
-			btn.setAttribute( 'aria-label', list[ 0 ] );
-			btn.addEventListener( 'pointerenter', function () {
-				hover = true;
-			} );
+			var base = f.textContent;
+			var on = false;
+			var cur = function () {
+				return rotate ? list[ i ] : base;
+			};
+			var enter = function () {
+				if ( on || ! hint ) {
+					on = true;
+					return;
+				}
+				on = true;
+				self.swapText( f, hint, self.cfg.motion && ! REDUCED.matches, false, true );
+			};
+			var leave = function () {
+				if ( ! on || btn.matches( ':hover' ) || document.activeElement === btn ) {
+					return;
+				}
+				on = false;
+				if ( hint ) {
+					self.swapText( f, cur(), self.cfg.motion && ! REDUCED.matches, true );
+				}
+			};
+			f.tkHover = function () {
+				return on;
+			};
+			if ( rotate ) {
+				btn.setAttribute( 'aria-label', list[ 0 ] );
+			}
+			btn.addEventListener( 'pointerenter', enter );
+			btn.addEventListener( 'focus', enter );
 			btn.addEventListener( 'pointerleave', function () {
-				hover = false;
+				// :hover در لحظهٔ pointerleave هنوز ممکن است برقرار باشد
+				setTimeout( leave, 0 );
+			} );
+			btn.addEventListener( 'blur', function () {
+				setTimeout( leave, 0 );
 			} );
 		} );
+		if ( ! rotate ) {
+			return;
+		}
 		this.rotateT = setInterval( function () {
-			if ( hover || document.hidden || isOpen( self.dlg ) ) {
+			if ( document.hidden || isOpen( self.dlg ) ) {
+				return;
+			}
+			var busy = false;
+			each( fields, function ( f ) {
+				busy = busy || f.tkHover();
+			} );
+			if ( busy ) {
 				return;
 			}
 			i = ( i + 1 ) % list.length;
 			each( fields, function ( f ) {
+				f.parentNode.setAttribute( 'aria-label', list[ i ] );
 				self.swapText( f, list[ i ], !! f.offsetParent );
 			} );
 		}, s.rotate_ms || 3200 );
 	};
 
-	Header.prototype.swapText = function ( f, text, animate ) {
+	/**
+	 * @param {boolean} back  غلتیدن رو به پایین (برگشت)
+	 * @param {boolean} isHint متن راهنمای هاور (رنگ جدا)
+	 */
+	Header.prototype.swapText = function ( f, text, animate, back, isHint ) {
+		var cls = 'tk-hd__ph' + ( isHint ? ' is-hint' : '' );
 		if ( ! animate ) {
-			f.innerHTML = '<span class="tk-hd__ph">' + esc( text ) + '</span>';
+			f.innerHTML = '<span class="' + cls + '">' + esc( text ) + '</span>';
 			return;
 		}
 		each( f.querySelectorAll( '.tk-hd__ph.is-leave' ), function ( x ) {
@@ -1638,11 +1712,11 @@
 		} );
 		var old = f.querySelector( '.tk-hd__ph' );
 		var n = document.createElement( 'span' );
-		n.className = 'tk-hd__ph is-enter';
+		n.className = cls + ' is-enter' + ( back ? ' is-back' : '' );
 		n.textContent = text;
 		f.appendChild( n );
 		if ( old ) {
-			old.classList.add( 'is-leave' );
+			old.className = old.className.replace( / ?is-(enter|back)/g, '' ) + ' is-leave' + ( back ? ' is-back' : '' );
 			setTimeout( function () {
 				if ( old.parentNode ) {
 					old.parentNode.removeChild( old );

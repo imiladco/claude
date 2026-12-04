@@ -62,6 +62,44 @@ test( 'site header controls: balanced, unique, match fixture', function () {
 	check_controls( new Site_Header(), 'site-header-controls.txt', [] );
 } );
 
+test( 'site header style selectors: every part is scoped to this widget (wrapper or its portal)', function () {
+	$w = new Site_Header();
+	$m = new ReflectionMethod( $w, 'register_controls' );
+	$m->setAccessible( true );
+	$m->invoke( $w );
+	$bad = [];
+	$n   = 0;
+	foreach ( $w->log as [ $kind, $id, $args ] ) {
+		$sels = array_keys( $args['selectors'] ?? [] );
+		if ( isset( $args['selector'] ) ) {
+			$sels[] = $args['selector'];
+		}
+		foreach ( $args['fields_options'] ?? [] as $fo ) {
+			$sels = array_merge( $sels, array_keys( $fo['selectors'] ?? [] ) );
+		}
+		foreach ( $sels as $sel ) {
+			// ریشهٔ خالی کنار بخش‌های دیگر = پسوندی که فقط به جزء آخر چسبیده
+			$parts = array_map( 'trim', explode( ',', $sel ) );
+			$roots = array_intersect( $parts, [ '{{WRAPPER}} .tk-hd', '.tk-hdp-{{ID}}' ] );
+			if ( $roots && count( $roots ) !== count( $parts ) ) {
+				$bad[] = $id . ': suffix glued to the last part only → ' . $sel;
+			}
+			foreach ( $parts as $part ) {
+				$n++;
+				$part = trim( $part );
+				if ( '{{SELECTOR}}' !== $part && 0 !== strpos( $part, '{{WRAPPER}} .tk-hd' ) && 0 !== strpos( $part, '.tk-hdp-{{ID}}' ) ) {
+					$bad[] = $id . ': ' . $part;
+				}
+			}
+		}
+	}
+	T::true( $n > 300, 'many selectors checked' );
+	T::eq( [], $bad );
+	$x = new ReflectionMethod( Site_Header::class, 'sx' );
+	$x->setAccessible( true );
+	T::eq( 'A .x:hover, B .x:hover', $x->invoke( null, 'A .x, B .x', ':hover' ) );
+} );
+
 /* ---------------- دسته‌ها ---------------- */
 
 test( 'categories: one query builds level 1/2/3, skips uncategorized and empty, image from term', function () {
@@ -351,6 +389,54 @@ test( 'motion: rotating field text, still mode, stagger indices, progress bar an
 	$still = hd_render( [ 'motion' => '' ], true );
 	T::contains( 'class="tk-hd tk-hd--bp-tablet tk-hd--has-nav tk-hd--still"', $still );
 	T::contains( 'tk-hd__dlg tk-hdp tk-hdp-abc tk-hd--still', $still );
+} );
+
+test( 'icons section: every UI icon configurable, required ones never vanish, nav follows header icons', function () {
+	hd_terms();
+	$c = hd_cfg( [] );
+	T::eq( array_keys( Site_Header::UI_ICONS ), array_keys( $c['icons'] ) );
+	T::contains( '<svg', $c['icons']['close'] );
+	T::eq( $c['cart']['icon'], $c['icons']['nav_cart'], 'nav cart = header cart icon' );
+	T::eq( $c['cart']['icon'], $c['icons']['cart_empty'] );
+	T::eq( $c['account']['icon'], $c['icons']['nav_account'] );
+
+	$x = hd_cfg( [
+		'ic_chev_type'      => 'none',
+		'ic_close_type'     => 'none',
+		'ic_plus_type'      => 'custom',
+		'ic_plus'           => [ 'value' => '' ],
+		'ic_trash_type'     => 'custom',
+		'ic_trash'          => [ 'value' => 'fas fa-bin', 'library' => 'fa-solid' ],
+		'ic_nav_cart_type'  => 'custom',
+		'ic_nav_cart'       => [ 'value' => 'fas fa-bag', 'library' => 'fa-solid' ],
+		'cart_icon_type'    => 'custom',
+		'cart_icon'         => [ 'value' => 'fas fa-basket', 'library' => 'fa-solid' ],
+	] );
+	T::eq( '', $x['icons']['chev'], 'optional icon can be removed' );
+	T::contains( '<svg', $x['icons']['close'], 'required icon ignores «none»' );
+	T::contains( '<svg', $x['icons']['plus'], 'empty custom falls back to the design' );
+	T::contains( 'fa-bin', $x['icons']['trash'] );
+	T::contains( 'fa-bag', $x['icons']['nav_cart'] );
+	T::contains( 'fa-basket', $x['icons']['cart_empty'], 'empty cart follows the header cart icon' );
+
+	$cl = Site_Header::client( $x );
+	T::contains( 'fa-bin', $cl['cart']['icons']['trash'] );
+	T::eq( $x['icons']['remove'], $cl['search']['icons']['x'] );
+
+	$html = hd_render( [ 'ic_chev_type' => 'none', 'ic_trash_type' => 'custom', 'ic_trash' => [ 'value' => 'fas fa-bin', 'library' => 'fa-solid' ] ], true );
+	T::not_contains( 'tk-hd__chev', $html );
+	T::contains( '<span class="tk-icon tk-hd__x-icon" aria-hidden="true">', $html );
+	T::contains( '<span class="tk-icon tk-hd__submit-icon" aria-hidden="true">', $html );
+	T::contains( '<span class="tk-icon tk-hd__step-icon" aria-hidden="true"><i class="fas fa-bin"', $html );
+} );
+
+test( 'design caret and hover text: SVG bump in every hover layer, hint text to the client', function () {
+	hd_terms();
+	$html = hd_render( [], false, [ 'user' => hd_user() ] );
+	T::eq( 3, substr_count( $html, '<span class="tk-hd__caret" aria-hidden="true"><svg viewBox="0 0 490 276" preserveAspectRatio="none"' ), 'mega, cart, account' );
+	T::contains( 'class="tk-hd__caret-line" d="M0 276L175 23C200-8 290-8 315 23L490 276" vector-effect="non-scaling-stroke"', $html );
+	T::eq( 'برای جستجو کلیک کنید', Site_Header::client( hd_cfg() )['search']['hint'] );
+	T::eq( '', Site_Header::client( hd_cfg( [ 'search_hint' => '  ' ] ) )['search']['hint'] );
 } );
 
 test( 'banner from an Elementor template: published only, never the site kit, editor hint, no loops', function () {

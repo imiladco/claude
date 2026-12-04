@@ -24,6 +24,7 @@ class Controls_Manager {
 	const MEDIA       = 'media';
 	const TEXTAREA    = 'textarea';
 	const WYSIWYG     = 'wysiwyg';
+	const FONT        = 'font';
 }
 
 class Repeater {

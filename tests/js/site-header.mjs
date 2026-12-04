@@ -445,6 +445,33 @@ t( 'search field: the header text rotates through popular terms, pauses on hover
 	assert.ok( q( off, '.tk-hd__dlg' ).classList.contains( 'tk-hd--still' ), 'portal layers too' );
 } );
 
+t( 'search field: hover / focus swaps the text for the click hint, then rolls back', async () => {
+	const w = setup( { edit: false, settings: { search_rotate: '' } } );
+	const f = q( w, '.tk-hd__field--d .tk-hd__field-text' );
+	const btn = f.parentNode;
+	const base = f.textContent;
+	btn.dispatchEvent( new w.MouseEvent( 'pointerenter' ) );
+	const hint = f.querySelector( '.tk-hd__ph.is-hint' );
+	assert.ok( hint && hint.classList.contains( 'is-enter' ), 'hint rolls in' );
+	assert.equal( hint.textContent, 'برای جستجو کلیک کنید' );
+	assert.ok( f.querySelector( '.tk-hd__ph.is-leave' ), 'old text rolls out' );
+	await tick( 650 );
+	assert.equal( f.textContent, 'برای جستجو کلیک کنید' );
+	btn.dispatchEvent( new w.MouseEvent( 'pointerleave' ) );
+	await tick( 10 );
+	const back = f.querySelector( '.tk-hd__ph.is-enter' );
+	assert.ok( back.classList.contains( 'is-back' ), 'returns in the opposite direction' );
+	assert.equal( back.textContent, base );
+	await tick( 650 );
+	assert.equal( f.textContent, base );
+	btn.focus();
+	assert.equal( f.querySelector( '.tk-hd__ph:not(.is-leave)' ).textContent, 'برای جستجو کلیک کنید', 'keyboard focus too' );
+	const none = setup( { edit: false, settings: { search_rotate: '', search_hint: '' } } );
+	const g = q( none, '.tk-hd__field--d .tk-hd__field-text' );
+	g.parentNode.dispatchEvent( new none.MouseEvent( 'pointerenter' ) );
+	assert.equal( g.querySelectorAll( '.tk-hd__ph' ).length, 1, 'empty hint = no swap' );
+} );
+
 t( 'mobile nav: hides on scroll down, returns on scroll up', async () => {
 	const w = setup( { edit: false, mobile: true } );
 	const nav = q( w, '.tk-hd__nav' );

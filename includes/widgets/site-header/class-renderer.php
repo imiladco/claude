@@ -74,6 +74,23 @@ final class Renderer {
 		return Icons::wrap( $inner, $class );
 	}
 
+	/**
+	 * لبهٔ اشاره‌گر لایه‌های بازشو طبق طرح: برآمدگی نرم با دو شیب صاف و سر گرد.
+	 * پر (همرنگ لایه) و خط دور (همرنگ کادر) جدا تا لبهٔ پایین باز بماند و
+	 * به کادر لایه بچسبد.
+	 */
+	private static function caret(): string {
+		return '<span class="tk-hd__caret" aria-hidden="true"><svg viewBox="0 0 490 276" preserveAspectRatio="none" focusable="false">'
+			. '<path class="tk-hd__caret-fill" d="M0 276L175 23C200-8 290-8 315 23L490 276Z"/>'
+			. '<path class="tk-hd__caret-line" d="M0 276L175 23C200-8 290-8 315 23L490 276" vector-effect="non-scaling-stroke"/>'
+			. '</svg></span>';
+	}
+
+	/** آیکون رابط از بخش «آیکون‌ها» (رشتهٔ خالی اگر «بدون آیکون») */
+	private function ui( string $key, string $class = '' ): string {
+		return self::ic( (string) ( $this->c['icons'][ $key ] ?? '' ), $class );
+	}
+
 	private function n( $v ): string {
 		return $this->fmt->digits( (string) $v );
 	}
@@ -190,7 +207,7 @@ final class Renderer {
 		return '<button type="button" class="tk-hd__cats-btn" aria-expanded="false" aria-controls="' . esc_attr( $this->uid ) . '-mega" data-tk-hd-cats>'
 			. self::ic( $k['icon'], 'tk-hd__cats-icon' )
 			. '<span class="tk-hd__cats-label">' . esc_html( $k['label'] ) . '</span>'
-			. self::ic( self::svg( 'chevron-down' ), 'tk-hd__chev' )
+			. $this->ui( 'chev', 'tk-hd__chev' )
 			. '</button>';
 	}
 
@@ -200,7 +217,7 @@ final class Renderer {
 
 		return '<button type="button" class="tk-hd__field tk-hd__field--' . esc_attr( $where ) . '" aria-haspopup="dialog" aria-controls="' . esc_attr( $this->uid ) . '-dlg" data-tk-hd-open="search">'
 			. '<span class="tk-hd__field-text"><span class="tk-hd__ph">' . esc_html( $s['placeholder'] ) . '</span></span>'
-			. self::ic( self::svg( 'search' ), 'tk-hd__field-icon' )
+			. $this->ui( 'search', 'tk-hd__field-icon' )
 			. '</button>';
 	}
 
@@ -223,7 +240,7 @@ final class Renderer {
 		}
 
 		return '<div class="tk-hd__mega" id="' . esc_attr( $this->uid ) . '-mega" hidden>'
-			. '<span class="tk-hd__caret" aria-hidden="true"></span>'
+			. self::caret()
 			. '<ul class="tk-hd__chips">' . $chips . '</ul>'
 			. '<div class="tk-hd__subs">' . $subs . '</div>'
 			. '</div>';
@@ -245,7 +262,7 @@ final class Renderer {
 		$all    = (string) $this->c['cats']['all'];
 		$html   = '<div class="tk-hd__sub" data-cat="' . (int) $i . '"' . ( $hidden ? ' hidden' : '' ) . '>';
 		if ( '' !== trim( $all ) && '' !== (string) $it['url'] ) {
-			$html .= '<a class="tk-hd__all" href="' . esc_url( $it['url'] ) . '">' . esc_html( str_replace( '{name}', $it['name'], $all ) ) . self::ic( self::svg( 'chevron-left' ), 'tk-hd__all-icon' ) . '</a>';
+			$html .= '<a class="tk-hd__all" href="' . esc_url( $it['url'] ) . '">' . esc_html( str_replace( '{name}', $it['name'], $all ) ) . $this->ui( 'arrow', 'tk-hd__all-icon' ) . '</a>';
 		}
 		if ( $it['groups'] ) {
 			$html .= '<div class="tk-hd__groups">';
@@ -301,11 +318,11 @@ final class Renderer {
 		$pill  = '' !== trim( $k['pill'] ) ? '<span class="tk-hd__pill" data-tk-hd-pill' . ( $empty ? ' hidden' : '' ) . '>' . esc_html( str_replace( '{n}', $this->n( $n ), $k['pill'] ) ) . '</span>' : '';
 
 		return '<div class="tk-hd__pop tk-hd__cart-pop' . ( $empty ? ' is-empty' : '' ) . '" id="' . esc_attr( $this->uid ) . '-cart" data-hash="' . esc_attr( $k['hash'] ) . '" hidden>'
-			. '<span class="tk-hd__caret" aria-hidden="true"></span>'
+			. self::caret()
 			. '<div class="tk-hd__cart-head"><span class="tk-hd__cart-title">' . esc_html( $k['title'] ) . '</span>' . $pill . '</div>'
 			. '<ul class="tk-hd__lines" aria-live="polite">' . $lines . '</ul>'
 			. '<div class="tk-hd__cart-empty"' . ( $empty ? '' : ' hidden' ) . '>'
-			. self::ic( $k['icon'], 'tk-hd__cart-empty-icon' )
+			. $this->ui( 'cart_empty', 'tk-hd__cart-empty-icon' )
 			. '<p class="tk-hd__cart-empty-text">' . esc_html( $k['empty'] ) . '</p>'
 			. ( '' !== trim( $k['empty_btn'] ) ? '<a class="tk-hd__shop" href="' . esc_url( $k['shop'] ) . '">' . esc_html( $k['empty_btn'] ) . '</a>' : '' )
 			. '</div>'
@@ -349,9 +366,9 @@ final class Renderer {
 		return '<li class="tk-hd__line" data-key="' . esc_attr( $l['key'] ) . '" data-qty="' . $qty . '" data-min="' . max( 1, (int) $l['min'] ) . '" data-max="' . $max . '" data-price="' . esc_attr( self::num( $price ) ) . '" data-regular="' . esc_attr( self::num( $regular ) ) . '">'
 			. $thumb . $name
 			. '<div class="tk-hd__qty">'
-			. '<button type="button" class="tk-hd__step tk-hd__step--plus" aria-label="' . esc_attr( $labels['plus'] ) . '"' . ( $max > 0 && $qty + 1 > $max ? ' disabled' : '' ) . '>' . self::svg( 'plus' ) . '</button>'
+			. '<button type="button" class="tk-hd__step tk-hd__step--plus" aria-label="' . esc_attr( $labels['plus'] ) . '"' . ( $max > 0 && $qty + 1 > $max ? ' disabled' : '' ) . '>' . $this->ui( 'plus', 'tk-hd__step-icon' ) . '</button>'
 			. '<span class="tk-hd__qty-n">' . esc_html( $this->n( $qty ) ) . '</span>'
-			. '<button type="button" class="tk-hd__step tk-hd__step--minus' . ( $trash ? ' is-trash' : '' ) . '" aria-label="' . esc_attr( $trash ? $labels['trash'] : $labels['minus'] ) . '">' . self::svg( $trash ? 'trash' : 'minus' ) . '</button>'
+			. '<button type="button" class="tk-hd__step tk-hd__step--minus' . ( $trash ? ' is-trash' : '' ) . '" aria-label="' . esc_attr( $trash ? $labels['trash'] : $labels['minus'] ) . '">' . $this->ui( $trash ? 'trash' : 'minus', 'tk-hd__step-icon' ) . '</button>'
 			. '</div>'
 			. '<div class="tk-hd__line-price">' . $was . '<div class="tk-hd__now">' . $this->money( $price * $mul ) . '</div></div>'
 			. '</li>';
@@ -374,7 +391,7 @@ final class Renderer {
 		$html  = '<div class="tk-hd__acc tk-hd__drop' . ( $a['logged'] ? ' is-logged' : '' ) . '" data-open="' . esc_attr( $menu ? $a['open'] : 'link' ) . '">'
 			. '<a class="tk-hd__acc-trigger" href="' . esc_url( $href ) . '"' . $attrs . ' data-tk-hd-acc-btn>' . $icon . $text . '</a>';
 		if ( $menu ) {
-			$html .= '<div class="tk-hd__pop tk-hd__acc-pop" id="' . esc_attr( $this->uid ) . '-acc" hidden><span class="tk-hd__caret" aria-hidden="true"></span>' . $this->menu() . '</div>';
+			$html .= '<div class="tk-hd__pop tk-hd__acc-pop" id="' . esc_attr( $this->uid ) . '-acc" hidden>' . self::caret() . $this->menu() . '</div>';
 		}
 
 		return $html . '</div>';
@@ -385,7 +402,7 @@ final class Renderer {
 		$a    = $this->c['account'];
 		$html = '<div class="tk-hd__menu">';
 		if ( $a['head'] ) {
-			$html .= '<a class="tk-hd__menu-user" href="' . esc_url( $a['dash'] ) . '"><span class="tk-hd__menu-name">' . esc_html( $a['name'] ) . '</span>' . self::ic( self::svg( 'chevron-left' ), 'tk-hd__menu-chev' ) . '</a>';
+			$html .= '<a class="tk-hd__menu-user" href="' . esc_url( $a['dash'] ) . '"><span class="tk-hd__menu-name">' . esc_html( $a['name'] ) . '</span>' . $this->ui( 'arrow', 'tk-hd__menu-chev' ) . '</a>';
 		}
 		$items = '';
 		$n     = $a['head'] ? 1 : 0;
@@ -393,7 +410,7 @@ final class Renderer {
 			$items .= '<li' . self::i( $n++ ) . '><a class="tk-hd__menu-item" href="' . esc_url( $it['url'] ?: '#' ) . '">' . self::ic( $it['icon'], 'tk-hd__menu-icon' ) . '<span>' . esc_html( $it['text'] ) . '</span></a></li>';
 		}
 		if ( $a['logout'] ) {
-			$items .= '<li' . self::i( $n ) . '><a class="tk-hd__menu-item tk-hd__menu-item--logout" href="' . esc_url( $a['logout']['url'] ) . '">' . self::ic( self::svg( 'logout' ), 'tk-hd__menu-icon' ) . '<span>' . esc_html( $a['logout']['text'] ) . '</span></a></li>';
+			$items .= '<li' . self::i( $n ) . '><a class="tk-hd__menu-item tk-hd__menu-item--logout" href="' . esc_url( $a['logout']['url'] ) . '">' . $this->ui( 'logout', 'tk-hd__menu-icon' ) . '<span>' . esc_html( $a['logout']['text'] ) . '</span></a></li>';
 		}
 		if ( '' !== $items ) {
 			$html .= '<ul class="tk-hd__menu-list">' . $items . '</ul>';
@@ -459,26 +476,26 @@ final class Renderer {
 				. '<span class="screen-reader-text">' . esc_html( $s['placeholder'] ) . '</span>'
 				. '<input class="tk-hd__input" type="search" name="' . esc_attr( self::query_name( $s['url'] ) ) . '" placeholder="' . esc_attr( $s['placeholder'] ) . '" autocomplete="off" enterkeyhint="search" maxlength="80" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="' . esc_attr( $id ) . '-res">'
 				. '<span class="tk-hd__progress" aria-hidden="true"></span>'
-				. '<button type="submit" class="tk-hd__field-icon tk-hd__submit" aria-label="' . esc_attr__( 'جستجو', 'tekto-core' ) . '">' . self::svg( 'search' ) . '</button>'
+				. '<button type="submit" class="tk-hd__field-icon tk-hd__submit" aria-label="' . esc_attr__( 'جستجو', 'tekto-core' ) . '">' . $this->ui( 'search', 'tk-hd__submit-icon' ) . '</button>'
 				. '</label>'
 				. self::hidden_args( $s['url'] )
 				. '</form>';
 		} else {
 			$html .= '<span class="tk-hd__dlg-title">' . esc_html( $k['label'] ) . '</span>';
 		}
-		$html .= '<button type="button" class="tk-hd__dlg-x" aria-label="' . esc_attr__( 'بستن', 'tekto-core' ) . '" data-tk-hd-close>' . self::svg( 'x' ) . '</button>'
+		$html .= '<button type="button" class="tk-hd__dlg-x" aria-label="' . esc_attr__( 'بستن', 'tekto-core' ) . '" data-tk-hd-close>' . $this->ui( 'close', 'tk-hd__x-icon' ) . '</button>'
 			. '</div>'
 			. '<div class="tk-hd__dlg-body">';
 
 		if ( $s ) {
 			$html .= '<ul class="tk-hd__v tk-hd__results" id="' . esc_attr( $id ) . '-res" role="listbox" aria-label="' . esc_attr__( 'پیشنهادها', 'tekto-core' ) . '" data-v="results" hidden></ul>';
-			$html .= '<div class="tk-hd__v tk-hd__loading" data-v="loading" role="status" hidden>' . self::ic( self::svg( 'loader' ), 'tk-hd__spinner' ) . '<span class="screen-reader-text">' . esc_html__( 'در حال جستجو…', 'tekto-core' ) . '</span></div>';
+			$html .= '<div class="tk-hd__v tk-hd__loading" data-v="loading" role="status" hidden>' . $this->ui( 'loader', 'tk-hd__spinner' ) . '<span class="screen-reader-text">' . esc_html__( 'در حال جستجو…', 'tekto-core' ) . '</span></div>';
 			if ( $s['history'] ) {
 				$html .= '<section class="tk-hd__v tk-hd__recent" data-v="recent" hidden>'
 					. '<div class="tk-hd__sec-head"><span class="tk-hd__sec-title">' . esc_html( $s['h_title'] ) . '</span>'
-					. ( '' !== trim( $s['h_clear'] ) ? '<button type="button" class="tk-hd__clear" data-tk-hd-clear>' . self::ic( self::svg( 'trash' ), 'tk-hd__clear-icon' ) . '<span>' . esc_html( $s['h_clear'] ) . '</span></button>' : '' )
+					. ( '' !== trim( $s['h_clear'] ) ? '<button type="button" class="tk-hd__clear" data-tk-hd-clear>' . $this->ui( 'clear', 'tk-hd__clear-icon' ) . '<span>' . esc_html( $s['h_clear'] ) . '</span></button>' : '' )
 					. '</div><ul class="tk-hd__recent-list"></ul>'
-					. '<button type="button" class="tk-hd__more" data-tk-hd-more hidden><span>' . esc_html( $s['h_more'] ) . '</span>' . self::ic( self::svg( 'chevron-down' ), 'tk-hd__more-icon' ) . '</button>'
+					. '<button type="button" class="tk-hd__more" data-tk-hd-more hidden><span>' . esc_html( $s['h_more'] ) . '</span>' . $this->ui( 'chev', 'tk-hd__more-icon' ) . '</button>'
 					. '</section>';
 			}
 			if ( $s['popular'] ) {
@@ -506,7 +523,7 @@ final class Renderer {
 			$html .= '<div class="tk-hd__v tk-hd__empty" data-v="empty" hidden>' . $img
 				. ( '' !== trim( $e['title'] ) ? '<p class="tk-hd__empty-title">' . esc_html( $e['title'] ) . '</p>' : '' )
 				. ( '' !== trim( $e['text'] ) ? '<p class="tk-hd__empty-text">' . esc_html( $e['text'] ) . '</p>' : '' )
-				. ( '' !== trim( $e['btn'] ) ? '<a class="tk-hd__empty-btn" href="' . esc_url( $e['url'] ) . '">' . esc_html( $e['btn'] ) . self::ic( self::svg( 'chevron-left' ) ) . '</a>' : '' )
+				. ( '' !== trim( $e['btn'] ) ? '<a class="tk-hd__empty-btn" href="' . esc_url( $e['url'] ) . '">' . esc_html( $e['btn'] ) . $this->ui( 'arrow' ) . '</a>' : '' )
 				. '</div>';
 		}
 
@@ -597,18 +614,18 @@ final class Renderer {
 			switch ( $k ) {
 				case 'home':
 					$active  = function_exists( 'is_front_page' ) && is_front_page();
-					$items[] = '<a class="tk-hd__nav-item' . ( $active ? ' is-active' : '' ) . '" href="' . esc_url( $c['home'] ) . '" aria-label="' . esc_attr( $label ) . '"' . ( $active ? ' aria-current="page"' : '' ) . '>' . self::ic( self::svg( 'home' ), 'tk-hd__nav-icon' ) . '</a>';
+					$items[] = '<a class="tk-hd__nav-item' . ( $active ? ' is-active' : '' ) . '" href="' . esc_url( $c['home'] ) . '" aria-label="' . esc_attr( $label ) . '"' . ( $active ? ' aria-current="page"' : '' ) . '>' . $this->ui( 'nav_home', 'tk-hd__nav-icon' ) . '</a>';
 					break;
 				case 'cats':
-					$items[] = '<button type="button" class="tk-hd__nav-item" aria-label="' . esc_attr( $label ) . '" aria-haspopup="dialog" aria-controls="' . esc_attr( $this->uid ) . '-dlg" data-tk-hd-open="cats">' . self::ic( self::svg( 'apps' ), 'tk-hd__nav-icon' ) . '</button>';
+					$items[] = '<button type="button" class="tk-hd__nav-item" aria-label="' . esc_attr( $label ) . '" aria-haspopup="dialog" aria-controls="' . esc_attr( $this->uid ) . '-dlg" data-tk-hd-open="cats">' . $this->ui( 'nav_cats', 'tk-hd__nav-icon' ) . '</button>';
 					break;
 				case 'cart':
 					$active  = function_exists( 'is_cart' ) && is_cart();
-					$items[] = '<a class="tk-hd__nav-item tk-hd__nav-cart' . ( $active ? ' is-active' : '' ) . '" href="' . esc_url( $c['cart']['url'] ) . '" aria-label="' . esc_attr( $label ) . '">' . self::ic( $c['cart']['icon'], 'tk-hd__nav-icon' ) . $this->count_badge() . '</a>';
+					$items[] = '<a class="tk-hd__nav-item tk-hd__nav-cart' . ( $active ? ' is-active' : '' ) . '" href="' . esc_url( $c['cart']['url'] ) . '" aria-label="' . esc_attr( $label ) . '">' . $this->ui( 'nav_cart', 'tk-hd__nav-icon' ) . $this->count_badge() . '</a>';
 					break;
 				case 'account':
 					$active  = function_exists( 'is_account_page' ) && is_account_page();
-					$items[] = $this->user_button( 'tk-hd__nav-item' . ( $active ? ' is-active' : '' ), self::ic( $c['account']['icon'], 'tk-hd__nav-icon' ), $label );
+					$items[] = $this->user_button( 'tk-hd__nav-item' . ( $active ? ' is-active' : '' ), $this->ui( 'nav_account', 'tk-hd__nav-icon' ), $label );
 					break;
 			}
 		}

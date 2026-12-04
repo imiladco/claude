@@ -15,8 +15,12 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 trait Controls {
 
-	private function icon_control( string $id, string $label, string $design_label, array $condition = [], string $default = Icons::DESIGN ): void {
-		$this->add_control( $id . '_type', [ 'label' => $label, 'type' => Controls_Manager::SELECT, 'default' => $default, 'options' => [ Icons::DESIGN => $design_label, Icons::CUSTOM => esc_html__( 'دلخواه', 'tekto-core' ), Icons::NONE => esc_html__( 'بدون آیکون', 'tekto-core' ) ], 'condition' => $condition ] );
+	private function icon_control( string $id, string $label, string $design_label, array $condition = [], string $default = Icons::DESIGN, bool $none = true ): void {
+		$opts = [ Icons::DESIGN => $design_label, Icons::CUSTOM => esc_html__( 'دلخواه', 'tekto-core' ) ];
+		if ( $none ) {
+			$opts[ Icons::NONE ] = esc_html__( 'بدون آیکون', 'tekto-core' );
+		}
+		$this->add_control( $id . '_type', [ 'label' => $label, 'type' => Controls_Manager::SELECT, 'default' => $default, 'options' => $opts, 'condition' => $condition ] );
 		$this->add_control( $id, [ 'label' => esc_html__( 'انتخاب آیکون', 'tekto-core' ), 'type' => Controls_Manager::ICONS, 'skin' => 'inline', 'label_block' => false, 'condition' => $condition + [ $id . '_type' => Icons::CUSTOM ] ] );
 	}
 
@@ -103,6 +107,7 @@ trait Controls {
 		$this->add_control( 'search', $sw( esc_html__( 'نمایش', 'tekto-core' ) ) );
 		$s = [ 'search' => 'yes' ];
 		$this->add_control( 'search_placeholder', $text( esc_html__( 'متن راهنما', 'tekto-core' ), esc_html__( 'دنبال چه محصولی می گردی؟', 'tekto-core' ), [ 'condition' => $s ] ) );
+		$this->add_control( 'search_hint', $text( esc_html__( 'متن هنگام نگه داشتن نشانگر', 'tekto-core' ), esc_html__( 'برای جستجو کلیک کنید', 'tekto-core' ), [ 'condition' => $s, 'description' => esc_html__( 'با نگه داشتن نشانگر یا فوکوس روی فیلد هدر، متن فعلی با انیمیشن جایش را به این می‌دهد. خالی = بدون تغییر.', 'tekto-core' ) ] ) );
 		$this->add_control( 'search_rotate', $sw( esc_html__( 'چرخش متن راهنما', 'tekto-core' ), 'yes', [ 'condition' => $s, 'description' => esc_html__( 'متن فیلد هدر بین متن راهنما و جستجوهای پرطرفدار جابه‌جا می‌شود.', 'tekto-core' ) ] ) );
 		$this->add_control( 'search_rotate_text', $text( esc_html__( 'قالب متن چرخشی', 'tekto-core' ), esc_html__( 'جستجو برای «{term}»', 'tekto-core' ), [ 'condition' => $s + [ 'search_rotate' => 'yes' ], 'description' => esc_html__( '{term} = عبارت پرطرفدار', 'tekto-core' ) ] ) );
 		$this->add_control( 'search_rotate_ms', $num( esc_html__( 'فاصلهٔ چرخش (میلی‌ثانیه)', 'tekto-core' ), 3200, 1500, 10000, [ 'condition' => $s + [ 'search_rotate' => 'yes' ], 'step' => 100 ] ) );
@@ -250,9 +255,52 @@ trait Controls {
 			$this->add_control( 'nav_' . $key . '_label', $text( esc_html__( 'نام (برای صفحه‌خوان)', 'tekto-core' ), $aria, [ 'condition' => $n + [ 'nav_' . $key => 'yes' ] ] ) );
 		}
 		$this->end_controls_section();
+
+		$this->icons_section();
 	}
 
-	/** فهرست‌های وردپرس برای انتخاب */
+	/** بخش «آیکون‌ها»: همهٔ آیکون‌های رابط، گروه‌بندی‌شده */
+	private function icons_section(): void {
+		$this->start_controls_section( 'section_icons', [ 'label' => esc_html__( 'آیکون‌ها', 'tekto-core' ) ] );
+		$this->add_control( 'ic_note', [ 'type' => Controls_Manager::RAW_HTML, 'raw' => esc_html__( 'آیکون‌های اصلی (دسته‌ها، سبد، حساب، همبرگری، دکمهٔ بنر) در بخش خودشان هستند. آیکون‌های ضروری گزینهٔ «بدون آیکون» ندارند؛ «دلخواه» خالی به آیکون طرح برمی‌گردد.', 'tekto-core' ), 'content_classes' => 'elementor-descriptor' ] );
+		$groups = [
+			'general' => esc_html__( 'عمومی', 'tekto-core' ),
+			'search'  => esc_html__( 'جستجو', 'tekto-core' ),
+			'cart'    => esc_html__( 'سبد خرید', 'tekto-core' ),
+			'account' => esc_html__( 'حساب کاربری', 'tekto-core' ),
+			'nav'     => esc_html__( 'نوار پایین موبایل', 'tekto-core' ),
+		];
+		$names  = [
+			'search'      => esc_html__( 'ذره‌بین جستجو', 'tekto-core' ),
+			'chev'        => esc_html__( 'فلش بازشو (دسته‌ها، بیشتر)', 'tekto-core' ),
+			'arrow'       => esc_html__( 'فلش لینک‌ها', 'tekto-core' ),
+			'close'       => esc_html__( 'بستن', 'tekto-core' ),
+			'loader'      => esc_html__( 'در حال جستجو', 'tekto-core' ),
+			'history'     => esc_html__( 'جستجوی اخیر', 'tekto-core' ),
+			'remove'      => esc_html__( 'حذف جستجوی اخیر', 'tekto-core' ),
+			'clear'       => esc_html__( 'پاک کردن همه', 'tekto-core' ),
+			'result'      => esc_html__( 'کنار هر نتیجه', 'tekto-core' ),
+			'plus'        => esc_html__( 'افزایش تعداد', 'tekto-core' ),
+			'minus'       => esc_html__( 'کاهش تعداد', 'tekto-core' ),
+			'trash'       => esc_html__( 'حذف از سبد', 'tekto-core' ),
+			'cart_empty'  => esc_html__( 'سبد خالی', 'tekto-core' ),
+			'logout'      => esc_html__( 'خروج', 'tekto-core' ),
+			'nav_home'    => esc_html__( 'خانه', 'tekto-core' ),
+			'nav_cats'    => esc_html__( 'دسته‌بندی', 'tekto-core' ),
+			'nav_cart'    => esc_html__( 'سبد خرید', 'tekto-core' ),
+			'nav_account' => esc_html__( 'حساب کاربری', 'tekto-core' ),
+		];
+		$last = '';
+		foreach ( Site_Header::UI_ICONS as $k => [ $design, $group, $none ] ) {
+			if ( $group !== $last ) {
+				$this->add_control( 'ic_h_' . $group, [ 'label' => $groups[ $group ], 'type' => Controls_Manager::HEADING, 'separator' => 'before' ] );
+				$last = $group;
+			}
+			$this->icon_control( 'ic_' . $k, $names[ $k ], '' === $design ? esc_html__( 'همان آیکون اصلی', 'tekto-core' ) : esc_html__( 'طرح', 'tekto-core' ), [], Icons::DESIGN, $none );
+		}
+		$this->end_controls_section();
+	}
+
 	/** قالب‌های ذخیره‌شدهٔ المنتور (به‌جز کیت سایت) */
 	private static function template_options(): array {
 		$out = [ '' => esc_html__( '— انتخاب قالب —', 'tekto-core' ) ];
@@ -277,6 +325,7 @@ trait Controls {
 		return $out;
 	}
 
+	/** فهرست‌های وردپرس برای انتخاب */
 	private static function menu_options(): array {
 		$out = [ '' => esc_html__( '— انتخاب —', 'tekto-core' ) ];
 		if ( function_exists( 'wp_get_nav_menus' ) ) {
