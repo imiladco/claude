@@ -100,6 +100,31 @@ test( 'site header style selectors: every part is scoped to this widget (wrapper
 	T::eq( 'A .x:hover, B .x:hover', $x->invoke( null, 'A .x, B .x', ':hover' ) );
 } );
 
+test( 'css: generic header rules never reach Elementor template content, without raising specificity', function () {
+	$css = file_get_contents( dirname( __DIR__, 2 ) . '/assets/css/widgets/site-header.css' );
+	$css = preg_replace( '~/\*.*?\*/~s', '', $css );
+	preg_match_all( '~([^{}]+)\{~', $css, $m );
+	$bad = [];
+	$n   = 0;
+	foreach ( $m[1] as $sel ) {
+		foreach ( preg_split( '~,(?![^(]*\))~', $sel ) as $part ) {
+			$part = trim( $part );
+			// ریشه + عنصر عمومی / .tk-icon / شبه‌کلاس (نه کلاس‌های خود هدر)
+			if ( preg_match( '~^\.tk-hdp? (:where\()?(a|button|ul|ol|li|p|img|svg|input|\*|\.tk-icon|:)~', $part ) && ! preg_match( '~^\.tk-hdp? (button|input)\.tk-hd__~', $part ) ) {
+				$n++;
+				if ( false === strpos( $part, ':where(:not(.tk-hd__banner--tpl *))' ) ) {
+					$bad[] = $part;
+				}
+			}
+			if ( false !== strpos( $part, 'banner--tpl *' ) && false === strpos( $part, ':where(:not(.tk-hd__banner--tpl *))' ) ) {
+				$bad[] = 'specificity: ' . $part;
+			}
+		}
+	}
+	T::true( $n >= 20, 'generic rules found: ' . $n );
+	T::eq( [], $bad );
+} );
+
 /* ---------------- دسته‌ها ---------------- */
 
 test( 'categories: one query builds level 1/2/3, skips uncategorized and empty, image from term', function () {

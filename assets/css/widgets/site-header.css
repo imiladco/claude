@@ -21,8 +21,8 @@
 	direction: rtl;
 }
 
-.tk-hd *,
-.tk-hdp * {
+.tk-hd *:where(:not(.tk-hd__banner--tpl *)),
+.tk-hdp *:where(:not(.tk-hd__banner--tpl *)) {
 	box-sizing: border-box;
 }
 
@@ -54,35 +54,35 @@
 	--tk-hd-r-xl: calc( var( --tk-hd-r, 12px ) * 1.667 );
 }
 
-.tk-hd .tk-icon svg[stroke="currentColor"],
-.tk-hdp .tk-icon svg[stroke="currentColor"] {
+.tk-hd .tk-icon svg[stroke="currentColor"]:where(:not(.tk-hd__banner--tpl *)),
+.tk-hdp .tk-icon svg[stroke="currentColor"]:where(:not(.tk-hd__banner--tpl *)) {
 	stroke-width: var( --tk-hd-stroke, 2 );
 }
 
-.tk-hd :where(button),
-.tk-hdp :where(button) {
+.tk-hd :where(button):where(:not(.tk-hd__banner--tpl *)),
+.tk-hdp :where(button):where(:not(.tk-hd__banner--tpl *)) {
 	--tk-hd-b-bg: transparent;
 	--tk-hd-b-c: currentColor;
 	font: inherit;
 }
 
-.tk-hd button:not(#tk-hd-x),
-.tk-hdp button:not(#tk-hd-x),
-.tk-hd button:is(:hover, :focus, :active):not(#tk-hd-x),
-.tk-hdp button:is(:hover, :focus, :active):not(#tk-hd-x) {
+.tk-hd button:not(#tk-hd-x):where(:not(.tk-hd__banner--tpl *)),
+.tk-hdp button:not(#tk-hd-x):where(:not(.tk-hd__banner--tpl *)),
+.tk-hd button:is(:hover, :focus, :active):not(#tk-hd-x):where(:not(.tk-hd__banner--tpl *)),
+.tk-hdp button:is(:hover, :focus, :active):not(#tk-hd-x):where(:not(.tk-hd__banner--tpl *)) {
 	background-color: var( --tk-hd-b-bg );
 	color: var( --tk-hd-b-c );
 	text-decoration: none;
 }
 
-.tk-hd a:is(:hover, :focus, :active):not(#tk-hd-x),
-.tk-hdp a:is(:hover, :focus, :active):not(#tk-hd-x) {
+.tk-hd a:is(:hover, :focus, :active):not(#tk-hd-x):where(:not(.tk-hd__banner--tpl *)),
+.tk-hdp a:is(:hover, :focus, :active):not(#tk-hd-x):where(:not(.tk-hd__banner--tpl *)) {
 	color: var( --tk-hd-a-hc, var( --tk-hd-a-c, currentColor ) );
 	text-decoration: none;
 }
 
-.tk-hd button,
-.tk-hdp button {
+.tk-hd button:where(:not(.tk-hd__banner--tpl *)),
+.tk-hdp button:where(:not(.tk-hd__banner--tpl *)) {
 	background: none;
 	border: 0;
 	margin: 0;
@@ -117,26 +117,26 @@ button.tk-hd__row {
 }
 
 /* رنگ لینک فقط از --tk-hd-a-c (تعریف‌نشده = ارث از والد)؛ قالب به آن دست نمی‌زند */
-.tk-hd a:not(#tk-hd-x),
-.tk-hdp a:not(#tk-hd-x) {
+.tk-hd a:not(#tk-hd-x):where(:not(.tk-hd__banner--tpl *)),
+.tk-hdp a:not(#tk-hd-x):where(:not(.tk-hd__banner--tpl *)) {
 	color: var( --tk-hd-a-c );
 	text-decoration: none;
 }
 
-.tk-hd ul,
-.tk-hdp ul {
+.tk-hd ul:where(:not(.tk-hd__banner--tpl *)),
+.tk-hdp ul:where(:not(.tk-hd__banner--tpl *)) {
 	list-style: none;
 	margin: 0;
 	padding: 0;
 }
 
-.tk-hd p,
-.tk-hdp p {
+.tk-hd p:where(:not(.tk-hd__banner--tpl *)),
+.tk-hdp p:where(:not(.tk-hd__banner--tpl *)) {
 	margin: 0;
 }
 
-.tk-hd .tk-icon,
-.tk-hdp .tk-icon {
+.tk-hd .tk-icon:where(:not(.tk-hd__banner--tpl *)),
+.tk-hdp .tk-icon:where(:not(.tk-hd__banner--tpl *)) {
 	display: inline-flex;
 	flex: none;
 	width: 1em;
@@ -144,15 +144,15 @@ button.tk-hd__row {
 	line-height: 1;
 }
 
-.tk-hd .tk-icon svg,
-.tk-hdp .tk-icon svg {
+.tk-hd .tk-icon svg:where(:not(.tk-hd__banner--tpl *)),
+.tk-hdp .tk-icon svg:where(:not(.tk-hd__banner--tpl *)) {
 	width: 100%;
 	height: 100%;
 	display: block;
 }
 
-.tk-hd .tk-icon i,
-.tk-hdp .tk-icon i {
+.tk-hd .tk-icon i:where(:not(.tk-hd__banner--tpl *)),
+.tk-hdp .tk-icon i:where(:not(.tk-hd__banner--tpl *)) {
 	font-size: 1em;
 }
 
@@ -168,8 +168,8 @@ button.tk-hd__row {
 	padding: 0;
 }
 
-.tk-hd :focus-visible,
-.tk-hdp :focus-visible {
+.tk-hd :focus-visible:where(:not(.tk-hd__banner--tpl *)),
+.tk-hdp :focus-visible:where(:not(.tk-hd__banner--tpl *)) {
 	outline: 2px solid var( --tk-hd-accent );
 	outline-offset: 2px;
 }
@@ -1211,12 +1211,19 @@ button.tk-hd__row {
 }
 
 /* بنر از قالب المنتور: قاب طرح آماده برداشته می‌شود؛ ظاهر کاملاً با قالب */
+/*
+ * بنر از قالب المنتور: محتوای قالب از ریست‌ها و رنگ‌های عمومی هدر کنار
+ * گذاشته شده (:where(:not(.tk-hd__banner--tpl *))) و تایپوگرافی پایه را جاوااسکریپت
+ * از body می‌گیرد تا دقیقاً مثل یک صفحهٔ معمولی دیده شود.
+ */
 .tk-hdp .tk-hd__banner.tk-hd__banner--tpl {
 	display: block;
 	min-height: 0;
 	padding: 0;
 	border-radius: 0;
 	background: none;
+	border: 0;
+	box-shadow: none;
 	overflow: visible;
 }
 
@@ -2429,7 +2436,7 @@ html.tk-hd-lock body {
 /* ---------- بی‌حرکت: گزینهٔ ویجت یا «کاهش حرکت» دستگاه ---------- */
 
 .tk-hd--still,
-.tk-hd--still * {
+.tk-hd--still *:where(:not(.tk-hd__banner--tpl *)) {
 	--tk-hd-out: 0ms !important;
 	animation: none !important;
 	transition: none !important;
@@ -2446,8 +2453,8 @@ html.tk-hd-lock body {
 @media ( prefers-reduced-motion: reduce ) {
 	.tk-hd,
 	.tk-hdp,
-	.tk-hd *,
-	.tk-hdp * {
+	.tk-hd *:where(:not(.tk-hd__banner--tpl *)),
+	.tk-hdp *:where(:not(.tk-hd__banner--tpl *)) {
 		--tk-hd-out: 0ms !important;
 		animation-duration: .01ms !important;
 		animation-iteration-count: 1 !important;

@@ -709,6 +709,17 @@
 	};
 
 	/** فقط بخش‌های نام‌برده دیده شوند */
+	/**
+	 * قالب المنتور داخل هدر باید همان زمینه‌ای را داشته باشد که در صفحه دارد:
+	 * تایپوگرافی پایه از body (نه از هدر با فونت و اندازهٔ خودش).
+	 */
+	function bodyType( el ) {
+		var cs = window.getComputedStyle( document.body );
+		[ 'font-family', 'font-size', 'font-weight', 'line-height', 'letter-spacing', 'color', 'direction', 'text-align' ].forEach( function ( k ) {
+			el.style.setProperty( k, cs.getPropertyValue( k ) );
+		} );
+	}
+
 	Header.prototype.show = function ( views ) {
 		this.view = views[ 0 ] || '';
 		this.dlg.classList.remove( 'is-busy' );
@@ -723,6 +734,7 @@
 		var tpl = views.indexOf( 'banner' ) > -1 && ! this.tplKick && this.dlg.querySelector( '.tk-hd__banner--tpl' );
 		if ( tpl ) {
 			this.tplKick = true;
+			bodyType( tpl );
 			setTimeout( function () {
 				window.dispatchEvent( new window.Event( 'resize' ) );
 			}, 60 );

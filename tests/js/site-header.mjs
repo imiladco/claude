@@ -472,6 +472,23 @@ t( 'search field: hover / focus swaps the text for the click hint, then rolls ba
 	assert.equal( g.querySelectorAll( '.tk-hd__ph' ).length, 1, 'empty hint = no swap' );
 } );
 
+t( 'template banner: gets the page body typography, not the header one', async () => {
+	const w = setup( { edit: false, css: 'body { font-size: 22px; line-height: 31px; color: rgb(1, 2, 3); }' } );
+	const old = q( w, '.tk-hd__dlg [data-v="banner"]' );
+	const tpl = w.document.createElement( 'div' );
+	tpl.className = 'tk-hd__v tk-hd__banner tk-hd__banner--tpl';
+	tpl.setAttribute( 'data-v', 'banner' );
+	tpl.hidden = true;
+	tpl.innerHTML = '<div data-elementor-id="9"><a class="elementor-button" href="#">x</a></div>';
+	old.parentNode.replaceChild( tpl, old );
+	q( w, '.tk-hd__field--d' ).click();
+	await tick( 20 );
+	assert.equal( tpl.hidden, false );
+	assert.equal( tpl.style.fontSize, '22px' );
+	assert.equal( tpl.style.lineHeight, '31px' );
+	assert.equal( tpl.style.color, 'rgb(1, 2, 3)' );
+} );
+
 t( 'mobile nav: hides on scroll down, returns on scroll up', async () => {
 	const w = setup( { edit: false, mobile: true } );
 	const nav = q( w, '.tk-hd__nav' );
