@@ -278,8 +278,8 @@ trait Controls {
 			'label'       => esc_html__( 'پیش‌نمایش در ویرایشگر', 'tekto-core' ),
 			'type'        => Controls_Manager::SELECT,
 			'default'     => '',
-			'options'     => [ '' => esc_html__( 'صفحهٔ عادی', 'tekto-core' ), 'product' => esc_html__( 'محصول تکی', 'tekto-core' ), 'archive' => esc_html__( 'فروشگاه و دسته‌ها', 'tekto-core' ) ],
-			'description' => esc_html__( 'فقط برای دیدن چیدمان در ویرایشگر (نمای موبایل)؛ در سایت نوع صفحه خودکار تشخیص داده می‌شود.', 'tekto-core' ),
+			'options'     => [ '' => esc_html__( 'خودکار (صفحه‌ای که ویرایش می‌شود)', 'tekto-core' ), 'normal' => esc_html__( 'صفحهٔ عادی', 'tekto-core' ), 'product' => esc_html__( 'محصول تکی', 'tekto-core' ), 'archive' => esc_html__( 'فروشگاه و دسته‌ها', 'tekto-core' ) ],
+			'description' => esc_html__( 'خودکار: در محصول یا قالب محصول تکی/آرشیو محصولات، نمای موبایل همان هدر سایت را نشان می‌دهد. انتخاب محصول/فروشگاه نوار را در همهٔ نماها (حتی دسکتاپ) نشان می‌دهد. در سایت نوع صفحه همیشه خودکار است.', 'tekto-core' ),
 		] );
 
 		/* محصول تکی */

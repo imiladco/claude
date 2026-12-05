@@ -353,7 +353,14 @@ class Site_Header extends Widget_Base {
 		}
 
 		/* موبایل */
-		$page = self::page_type( $ctx, $edit ? $t( 'm_preview' ) : null );
+		// ویرایشگر: انتخاب صریح «پیش‌نمایش» یا نوع سندی که ویرایش می‌شود (محصول، قالب محصول/آرشیو)
+		$pv      = $edit ? $t( 'm_preview' ) : '';
+		$forced  = $edit && in_array( $pv, [ 'product', 'archive' ], true );
+		$preview = null;
+		if ( $edit ) {
+			$preview = $forced ? $pv : ( 'normal' === $pv ? '' : self::editor_page_type() );
+		}
+		$page = self::page_type( $ctx, $preview );
 		$hide = $s['nav_hide'] ?? [ 'product' ];
 		$hide = is_array( $hide ) ? array_map( 'strval', $hide ) : [];
 		$nav  = [];
@@ -405,6 +412,7 @@ class Site_Header extends Widget_Base {
 			'bp_px'   => (int) ( \Tekto_Core\Support\Responsive::devices()[ $bp ] ?? ( 'mobile' === $bp ? 767 : 1024 ) ),
 			'home'    => $home,
 			'page'    => $page,
+			'preview' => $forced,
 			'logo'    => $logo,
 			'cats'    => $cats,
 			'search'  => $search,
@@ -466,6 +474,33 @@ class Site_Header extends Widget_Base {
 		}
 
 		return '';
+	}
+
+	/**
+	 * نوع صفحه در ویرایشگر از سندی که ویرایش می‌شود: محصولی که با المنتور
+	 * ساخته شده یا قالب «محصول تکی» ← product؛ قالب «آرشیو محصولات» ← archive.
+	 * وگرنه همان تشخیص صفحه (پیش‌نمایش ویرایشگر روی نشانی خود صفحه است).
+	 */
+	public static function editor_page_type(): string {
+		$doc = class_exists( '\Elementor\Plugin' ) && ! empty( \Elementor\Plugin::$instance->documents ) ? \Elementor\Plugin::$instance->documents->get_current() : null;
+		if ( is_object( $doc ) ) {
+			$name = method_exists( $doc, 'get_name' ) ? (string) $doc->get_name() : '';
+			if ( in_array( $name, [ 'product', 'single-product' ], true ) ) {
+				return 'product';
+			}
+			if ( 'product-archive' === $name ) {
+				return 'archive';
+			}
+			$post = method_exists( $doc, 'get_main_post' ) ? $doc->get_main_post() : null;
+			if ( is_object( $post ) && 'product' === ( $post->post_type ?? '' ) ) {
+				return 'product';
+			}
+			if ( '' !== $name && 'wp-page' !== $name && 'wp-post' !== $name ) {
+				return ''; // قالب دیگر (سربرگ، پابرگ، صفحه…): صفحهٔ عادی
+			}
+		}
+
+		return self::page_type();
 	}
 
 	/**

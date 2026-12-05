@@ -166,7 +166,8 @@ final class Renderer {
 
 	/** ویرایشگر با «پیش‌نمایش در ویرایشگر» روی محصول یا فروشگاه */
 	private function preview_page(): bool {
-		return ! empty( $this->c['edit'] ) && 'default' !== $this->c['mobile']['layout'];
+		// فقط انتخاب صریح؛ صفحهٔ محصولی که ویرایش می‌شود نمای دسکتاپش را نگه می‌دارد
+		return ! empty( $this->c['edit'] ) && ! empty( $this->c['preview'] ) && 'default' !== $this->c['mobile']['layout'];
 	}
 
 	private static function sep(): string {

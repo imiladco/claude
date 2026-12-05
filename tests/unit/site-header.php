@@ -646,3 +646,47 @@ test( 'search to shop list: plain permalinks use the product archive (the shop p
 	T::eq( 'https://shop.test/product/?' . \Tekto_Core\Integrations\List_Search::PARAM . '={q}', hd_cfg()['search']['url'] );
 	unset( $GLOBALS['wp_options']['permalink_structure'] );
 } );
+
+test( 'editor: page type follows the document being edited (product / single product / product archive templates)', function () {
+	$u   = [ 'user' => hd_user(), 'edit' => true ];
+	$doc = static function ( string $name, string $type = 'page' ) {
+		return new class( $name, $type ) {
+			private $n;
+			private $t;
+			public function __construct( $n, $t ) { $this->n = $n; $this->t = $t; }
+			public function get_name() { return $this->n; }
+			public function get_main_post() { return (object) [ 'post_type' => $this->t ]; }
+		};
+	};
+
+	$GLOBALS['el_current_doc'] = $doc( 'wp-post', 'product' );
+	$c = hd_cfg( [], $u );
+	T::eq( 'product', $c['page'], 'a product built with Elementor' );
+	T::eq( [], $c['mobile']['nav'], 'no bottom nav over the product buy bar, like the site' );
+	T::false( $c['preview'] );
+	$html = hd_render( [], true, $u );
+	T::contains( 'tk-hd__bar--product"', $html );
+	T::not_contains( 'tk-hd__ptag', $html, 'auto = real breakpoint (desktop keeps the desktop bar)' );
+	T::not_contains( '}#tk-hd-abc .tk-hd__bar--d{display:none}', $html );
+
+	$GLOBALS['el_current_doc'] = $doc( 'single-product' );
+	T::eq( 'product', hd_cfg( [], $u )['page'] );
+	$GLOBALS['el_current_doc'] = $doc( 'product' );
+	T::eq( 'product', hd_cfg( [], $u )['page'] );
+	$GLOBALS['el_current_doc'] = $doc( 'product-archive' );
+	T::eq( 'archive', hd_cfg( [], $u )['page'] );
+	$GLOBALS['el_current_doc'] = $doc( 'header' );
+	T::eq( '', hd_cfg( [], $u )['page'], 'header template = normal page' );
+	$GLOBALS['el_current_doc'] = $doc( 'wp-page', 'page' );
+	T::eq( '', hd_cfg( [], $u )['page'] );
+
+	// انتخاب صریح بر خودکار مقدم است
+	$GLOBALS['el_current_doc'] = $doc( 'wp-post', 'product' );
+	T::eq( '', hd_cfg( [ 'm_preview' => 'normal' ], $u )['page'] );
+	$c = hd_cfg( [ 'm_preview' => 'archive' ], $u );
+	T::eq( 'archive', $c['page'] );
+	T::true( $c['preview'] );
+	unset( $GLOBALS['el_current_doc'] );
+	T::eq( '', hd_cfg( [], $u )['page'], 'no document = page detection' );
+	T::false( hd_cfg( [], [ 'user' => hd_user(), 'page' => 'product' ] )['preview'], 'never on the site' );
+} );
