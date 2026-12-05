@@ -1,0 +1,551 @@
+/**
+ * ویجت نمایش دسته‌بندی‌ها — پیش‌فرض‌های طرح.
+ *
+ * دسکتاپ: کاشی سفید گوشه‌گرد با حاشیهٔ روشن، تصویر چسبیده به گوشهٔ پایین
+ * راست و بریده؛ فعال = حاشیهٔ نارنجی و نام تیره.
+ * موبایل: دایرهٔ هلویی در ردیف اسکرولی؛ فعال = دایرهٔ سفید با حلقهٔ
+ * گرادیانی نارنجی ← سبز.
+ *
+ * همه چیز متغیر است: کنترل‌های واکنش‌گرای المنتور (چیدمان، شکل، نشان
+ * فعال) فقط متغیرهای --tk-cats-* را با نقاط شکست خودِ سایت عوض می‌کنند؛
+ * مدیاکوئری‌های این فایل فقط پیش‌فرض‌اند برای وقتی CSS المنتور نیست.
+ */
+
+@property --tk-cats-spin {
+	syntax: "<angle>";
+	inherits: false;
+	initial-value: 0deg;
+}
+
+.tk-cats {
+	/* چیدمان: پخش در عرض */
+	--tk-cats-display: flex;
+	--tk-cats-wrap: nowrap;
+	--tk-cats-ovf: auto;
+	--tk-cats-ovf-y: hidden;
+	--tk-cats-justify-d: space-between;
+	--tk-cats-cols: 8;
+	--tk-cats-size: 80px;
+	--tk-cats-gap: 16px;
+	--tk-cats-row-gap: 24px;
+	--tk-cats-pad: 8px;
+	--tk-cats-edge: 0px;
+
+	/* شکل: کاشی گوشه‌گرد */
+	--tk-cats-r: var(--tk-cats-sq-r, 16px);
+	--tk-cats-bg: var(--tk-cats-sq-bg, #fff);
+	--tk-cats-bc: var(--tk-cats-sq-bc, #ebe9eb);
+	--tk-cats-bw: var(--tk-cats-sq-bw, 1px);
+
+	/* نشان فعال: حاشیه */
+	--tk-cats-accent: #ff491a;
+	--tk-cats-ring: 0;
+	--tk-cats-act-bc: var(--tk-cats-accent);
+	--tk-cats-act-gap: 0px;
+	--tk-cats-act-bg: var(--tk-cats-bg);
+	--tk-cats-ring-1: #ff491a;
+	--tk-cats-ring-2: #00bc7d;
+	--tk-cats-ring-a: 135deg;
+	--tk-cats-ring-w: 2px;
+	--tk-cats-ring-gap: 2px;
+
+	/* تصویر: گوشهٔ پایین شروع، کمی بیرون‌زده و بریده */
+	--tk-cats-start: left;
+	--tk-cats-end: right;
+	--tk-cats-dir: -1;
+	--tk-cats-img-w: 84%;
+	--tk-cats-img-h: 84%;
+	--tk-cats-ix: -6%;
+	--tk-cats-iy: -8%;
+	--tk-cats-is: var(--tk-cats-ix);
+	--tk-cats-ie: auto;
+	--tk-cats-it: auto;
+	--tk-cats-ib: var(--tk-cats-iy);
+	--tk-cats-itr: 0;
+	--tk-cats-fit: contain;
+	--tk-cats-op: var(--tk-cats-start) bottom;
+
+	/* متن */
+	--tk-cats-name: #79697b;
+	--tk-cats-name-a: #0c090c;
+
+	/* حرکت */
+	--tk-cats-dur: 360ms;
+	--tk-cats-ease: cubic-bezier(0.22, 0.8, 0.24, 1);
+	--tk-cats-stagger: 45ms;
+	--tk-cats-zoom: 1.08;
+	--tk-cats-lift: -4px;
+
+	/* پیمایش */
+	--tk-cats-fade: 36px;
+	--tk-cats-fs: var(--tk-cats-fade);
+	--tk-cats-fe: var(--tk-cats-fade);
+	--tk-cats-to: to right;
+	--tk-cats-arrow: 36px;
+	--tk-cats-arrow-x: 0px;
+
+	position: relative;
+	min-width: 0;
+}
+
+[dir="rtl"] .tk-cats,
+.rtl .tk-cats {
+	--tk-cats-start: right;
+	--tk-cats-end: left;
+	--tk-cats-dir: 1;
+	--tk-cats-to: to left;
+}
+
+/* ---------- ردیف ---------- */
+
+.tk-cats__viewport {
+	position: relative;
+	min-width: 0;
+}
+
+.tk-cats .tk-cats__list {
+	display: var(--tk-cats-display);
+	flex-wrap: var(--tk-cats-wrap);
+	justify-content: var(--tk-cats-justify, var(--tk-cats-justify-d));
+	align-items: flex-start;
+	grid-template-columns: repeat(var(--tk-cats-cols), minmax(0, 1fr));
+	gap: var(--tk-cats-row-gap) var(--tk-cats-gap);
+	margin: 0;
+	padding: var(--tk-cats-pad) var(--tk-cats-edge);
+	list-style: none;
+	overflow-x: var(--tk-cats-ovf);
+	overflow-y: var(--tk-cats-ovf-y);
+	overscroll-behavior-x: contain;
+	scroll-padding-inline: var(--tk-cats-edge);
+	scrollbar-width: none;
+	-webkit-overflow-scrolling: touch;
+}
+
+.tk-cats .tk-cats__list::-webkit-scrollbar {
+	display: none;
+}
+
+/* وقتی جا نمی‌شود، «وسط/پخش» اول ردیف را پشت لبه پنهان نکند */
+.tk-cats.is-scrollable .tk-cats__list {
+	justify-content: flex-start;
+}
+
+.tk-cats--snap .tk-cats__list {
+	scroll-snap-type: x mandatory;
+}
+
+.tk-cats--snap .tk-cats__item {
+	scroll-snap-align: start;
+}
+
+.tk-cats.is-draggable.is-scrollable .tk-cats__list {
+	cursor: grab;
+}
+
+.tk-cats.is-dragging .tk-cats__list {
+	cursor: grabbing;
+	scroll-snap-type: none;
+	user-select: none;
+}
+
+.tk-cats.is-dragging .tk-cats__link {
+	pointer-events: none;
+}
+
+/* لبه‌ای که آیتم پنهان دارد محو می‌شود */
+.tk-cats--fade.is-scrollable .tk-cats__viewport {
+	-webkit-mask-image: linear-gradient(var(--tk-cats-to), transparent 0, #000 var(--tk-cats-fs), #000 calc(100% - var(--tk-cats-fe)), transparent 100%);
+	mask-image: linear-gradient(var(--tk-cats-to), transparent 0, #000 var(--tk-cats-fs), #000 calc(100% - var(--tk-cats-fe)), transparent 100%);
+}
+
+.tk-cats.is-at-start {
+	--tk-cats-fs: 0px;
+}
+
+.tk-cats.is-at-end {
+	--tk-cats-fe: 0px;
+}
+
+/* ---------- آیتم ---------- */
+
+.tk-cats .tk-cats__item {
+	display: flex;
+	flex: 0 0 auto;
+	justify-content: center;
+	min-width: 0;
+	margin: 0;
+	padding: 0;
+}
+
+.tk-cats .tk-cats__item::before,
+.tk-cats .tk-cats__item::marker {
+	content: none;
+}
+
+.tk-cats .tk-cats__link {
+	--tk-cats-cur-bg: var(--tk-cats-bg);
+	--tk-cats-cur-bc: var(--tk-cats-bc);
+	--tk-cats-cur-bw: var(--tk-cats-bw);
+	--tk-cats-cur-gap: 0px;
+	--tk-cats-cur-name: var(--tk-cats-name);
+
+	display: flex;
+	flex-direction: column;
+	align-items: var(--tk-cats-align, center);
+	gap: var(--tk-cats-name-gap, 8px);
+	min-width: 0;
+	color: inherit;
+	text-decoration: none;
+	-webkit-tap-highlight-color: transparent;
+	-webkit-user-drag: none;
+}
+
+a.tk-cats__link {
+	cursor: pointer;
+}
+
+.tk-cats .tk-cats__link:focus {
+	outline: none;
+}
+
+.tk-cats .tk-cats__link:focus-visible .tk-cats__tile {
+	outline: 2px solid var(--tk-cats-accent);
+	outline-offset: 3px;
+}
+
+@media (hover: hover) {
+	.tk-cats a.tk-cats__link:hover {
+		--tk-cats-cur-bg: var(--tk-cats-h-bg, var(--tk-cats-bg));
+		--tk-cats-cur-bc: var(--tk-cats-h-bc, color-mix(in srgb, var(--tk-cats-accent) 45%, var(--tk-cats-bc)));
+		--tk-cats-cur-name: var(--tk-cats-name-h, var(--tk-cats-name-a));
+	}
+}
+
+.tk-cats .tk-cats__item.is-active > .tk-cats__link {
+	--tk-cats-cur-bg: var(--tk-cats-a-bg, var(--tk-cats-act-bg));
+	--tk-cats-cur-bc: var(--tk-cats-act-bc);
+	--tk-cats-cur-bw: var(--tk-cats-a-bw, max(var(--tk-cats-bw), 1.5px));
+	--tk-cats-cur-gap: var(--tk-cats-act-gap);
+	--tk-cats-cur-name: var(--tk-cats-name-a);
+}
+
+/* ---------- کاشی ---------- */
+
+.tk-cats__tile {
+	position: relative;
+	display: block;
+	flex: none;
+	width: var(--tk-cats-size);
+	max-width: 100%;
+	aspect-ratio: 1;
+	border-radius: var(--tk-cats-r);
+	transition: transform var(--tk-cats-dur) var(--tk-cats-ease);
+}
+
+/* حلقهٔ گرادیانی فعال (فقط وقتی --tk-cats-ring = 1) */
+.tk-cats__tile::before {
+	position: absolute;
+	inset: 0;
+	z-index: 2;
+	padding: var(--tk-cats-ring-w);
+	border-radius: inherit;
+	background: linear-gradient(calc(var(--tk-cats-ring-a) + var(--tk-cats-spin)), var(--tk-cats-ring-1), var(--tk-cats-ring-2));
+	content: "";
+	opacity: 0;
+	pointer-events: none;
+	transform: scale(0.86);
+	transition: opacity var(--tk-cats-dur) var(--tk-cats-ease), transform var(--tk-cats-dur) var(--tk-cats-ease);
+	-webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+	-webkit-mask-composite: xor;
+	mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+
+.tk-cats__item.is-active .tk-cats__tile::before {
+	opacity: var(--tk-cats-ring);
+	transform: none;
+}
+
+.tk-cats-spin-yes .tk-cats__item.is-active .tk-cats__tile::before {
+	animation: tk-cats-spin 5s linear infinite;
+}
+
+@keyframes tk-cats-spin {
+	to {
+		--tk-cats-spin: 360deg;
+	}
+}
+
+.tk-cats__media {
+	position: absolute;
+	inset: var(--tk-cats-cur-gap);
+	z-index: 1;
+	display: block;
+	box-sizing: border-box;
+	overflow: hidden;
+	border: var(--tk-cats-cur-bw) solid var(--tk-cats-cur-bc);
+	border-radius: inherit;
+	background: var(--tk-cats-sheen, none), var(--tk-cats-cur-bg);
+	transform: translateZ(0); /* سافاری: بریدن تصویرِ ترنسفرم‌شده با گردی */
+	transition: inset var(--tk-cats-dur) var(--tk-cats-ease), border-color var(--tk-cats-dur) ease, background-color var(--tk-cats-dur) ease, box-shadow var(--tk-cats-dur) ease;
+}
+
+.tk-cats .tk-cats__img {
+	position: absolute;
+	top: var(--tk-cats-it);
+	bottom: var(--tk-cats-ib);
+	inset-inline-start: var(--tk-cats-is);
+	inset-inline-end: var(--tk-cats-ie);
+	display: block;
+	width: var(--tk-cats-img-w);
+	max-width: none;
+	height: var(--tk-cats-img-h);
+	margin: 0;
+	padding: 0;
+	border: 0;
+	border-radius: 0;
+	box-shadow: none;
+	object-fit: var(--tk-cats-fit);
+	object-position: var(--tk-cats-op);
+	opacity: var(--tk-cats-img-op, 1);
+	filter: grayscale(var(--tk-cats-gray, 0%)) var(--tk-cats-drop, drop-shadow(0 0 0 transparent));
+	translate: var(--tk-cats-itr);
+	transform-origin: var(--tk-cats-op);
+	transition: transform var(--tk-cats-dur) var(--tk-cats-ease), filter var(--tk-cats-dur) ease, opacity var(--tk-cats-dur) ease;
+	pointer-events: none;
+	user-select: none;
+}
+
+.tk-cats__item.is-active .tk-cats__img,
+.tk-cats a.tk-cats__link:hover .tk-cats__img {
+	opacity: 1;
+	filter: grayscale(0%) var(--tk-cats-drop, drop-shadow(0 0 0 transparent));
+}
+
+.tk-cats__ph {
+	position: absolute;
+	inset: 0;
+	display: grid;
+	place-items: center;
+	color: var(--tk-cats-accent);
+	font-size: calc(var(--tk-cats-size) * 0.4);
+	font-weight: 800;
+	line-height: 1;
+	opacity: 0.5;
+}
+
+.tk-cats__badge {
+	position: absolute;
+	top: -6px;
+	left: 50%;
+	z-index: 3;
+	max-width: calc(100% + 16px);
+	padding: 2px 7px;
+	overflow: hidden;
+	border-radius: 999px;
+	background: var(--tk-cats-accent);
+	box-shadow: 0 0 0 2px #fff;
+	color: #fff;
+	font-size: 10px;
+	font-weight: 700;
+	line-height: 1.5;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	transform: translateX(-50%);
+}
+
+/* ---------- هاور ---------- */
+
+@media (hover: hover) {
+	.tk-cats--hover-zoom a.tk-cats__link:hover .tk-cats__img,
+	.tk-cats--hover-lift-zoom a.tk-cats__link:hover .tk-cats__img {
+		transform: scale(var(--tk-cats-zoom));
+	}
+
+	.tk-cats--hover-lift a.tk-cats__link:hover .tk-cats__tile,
+	.tk-cats--hover-lift-zoom a.tk-cats__link:hover .tk-cats__tile {
+		transform: translateY(var(--tk-cats-lift));
+	}
+}
+
+.tk-cats a.tk-cats__link:active .tk-cats__tile {
+	transform: scale(0.95);
+	transition-duration: 120ms;
+}
+
+/* ---------- نام و تعداد ---------- */
+
+.tk-cats__text {
+	display: flex;
+	flex-direction: column;
+	align-items: inherit;
+	gap: 2px;
+	max-width: var(--tk-cats-name-w, calc(var(--tk-cats-size) + 36px));
+	text-align: center;
+}
+
+.tk-cats .tk-cats__name {
+	display: -webkit-box;
+	overflow: hidden;
+	color: var(--tk-cats-cur-name);
+	font-size: 15px;
+	font-weight: 500;
+	line-height: 1.6;
+	overflow-wrap: anywhere;
+	transition: color var(--tk-cats-dur) ease;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: var(--tk-cats-lines, 2);
+	line-clamp: var(--tk-cats-lines, 2);
+}
+
+.tk-cats .tk-cats__count {
+	color: #a99fab;
+	font-size: 12px;
+	line-height: 1.5;
+}
+
+/* ---------- قالب Listing جت‌انجین ---------- */
+
+.tk-cats .tk-cats__item--listing {
+	display: block;
+	width: var(--tk-cats-size);
+}
+
+.tk-cats--listing .tk-cats__list {
+	align-items: stretch;
+}
+
+/* ---------- فلش‌ها ---------- */
+
+/* دوکلاسه تا استایل سراسری دکمهٔ پوسته/کیت المنتور نشت نکند */
+.tk-cats .tk-cats__arrow {
+	position: absolute;
+	top: calc(var(--tk-cats-pad) + var(--tk-cats-size) / 2);
+	z-index: 4;
+	display: grid;
+	place-items: center;
+	width: var(--tk-cats-arrow);
+	height: var(--tk-cats-arrow);
+	min-height: 0;
+	margin: 0;
+	padding: 0;
+	border: 1px solid #ebe9eb;
+	border-radius: 50%;
+	background: #fff;
+	box-shadow: 0 6px 16px rgb(12 9 12 / 0.1);
+	color: #0c090c;
+	font-size: 16px;
+	line-height: 1;
+	cursor: pointer;
+	translate: 0 -50%;
+	transition: opacity 200ms ease, transform 200ms ease, background-color 200ms ease, color 200ms ease, border-color 200ms ease, box-shadow 200ms ease;
+}
+
+.tk-cats--listing .tk-cats__arrow {
+	top: 50%;
+}
+
+.tk-cats .tk-cats__arrow--prev {
+	inset-inline-start: var(--tk-cats-arrow-x);
+}
+
+.tk-cats .tk-cats__arrow--next {
+	inset-inline-end: var(--tk-cats-arrow-x);
+}
+
+.tk-cats .tk-cats__arrow:hover {
+	transform: scale(1.06);
+}
+
+.tk-cats .tk-cats__arrow[hidden] {
+	display: none;
+}
+
+.tk-cats .tk-cats__arrow:disabled {
+	opacity: 0;
+	pointer-events: none;
+	transform: scale(0.8);
+}
+
+.tk-cats .tk-cats__arrow:focus-visible {
+	outline: 2px solid var(--tk-cats-accent);
+	outline-offset: 2px;
+}
+
+.tk-cats__arrow .tk-icon {
+	display: inline-flex;
+	width: 1em;
+	height: 1em;
+}
+
+.tk-cats__arrow svg {
+	width: 1em;
+	height: 1em;
+}
+
+@media (hover: none) {
+	.tk-cats .tk-cats__arrow {
+		display: none;
+	}
+}
+
+/* ---------- ورود ---------- */
+
+.tk-cats.is-armed .tk-cats__item {
+	opacity: 0;
+}
+
+.tk-cats--in-fade-up.is-armed .tk-cats__item {
+	transform: translateY(14px);
+}
+
+.tk-cats--in-zoom.is-armed .tk-cats__item {
+	transform: scale(0.82);
+}
+
+.tk-cats.is-armed.is-in .tk-cats__item {
+	opacity: 1;
+	transform: none;
+	transition: opacity calc(var(--tk-cats-dur) * 1.4) ease, transform calc(var(--tk-cats-dur) * 1.4) var(--tk-cats-ease);
+	transition-delay: calc(min(var(--i, 0), 16) * var(--tk-cats-stagger));
+}
+
+/* ---------- پیش‌فرض‌های طرح بدون CSS المنتور ---------- */
+
+@media (max-width: 1024px) {
+	.tk-cats {
+		--tk-cats-justify-d: flex-start;
+		--tk-cats-size: 72px;
+		--tk-cats-gap: 20px;
+	}
+}
+
+@media (max-width: 767px) {
+	.tk-cats {
+		--tk-cats-size: 64px;
+		--tk-cats-r: 50%;
+		--tk-cats-bg: var(--tk-cats-ci-bg, #fff5f0);
+		--tk-cats-bc: var(--tk-cats-ci-bc, transparent);
+		--tk-cats-bw: var(--tk-cats-ci-bw, 0px);
+		--tk-cats-ring: 1;
+		--tk-cats-act-bc: transparent;
+		--tk-cats-act-gap: calc(var(--tk-cats-ring-w) + var(--tk-cats-ring-gap));
+		--tk-cats-act-bg: var(--tk-cats-ring-fill, #fff);
+	}
+
+	.tk-cats .tk-cats__name {
+		font-size: 13px;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.tk-cats,
+	.tk-cats * {
+		transition-duration: 1ms !important;
+		animation: none !important;
+	}
+
+	.tk-cats.is-armed .tk-cats__item {
+		opacity: 1;
+		transform: none;
+	}
+}

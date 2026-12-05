@@ -24,6 +24,7 @@ final class Widgets_Manager {
 		Widgets\Section_Header\Section_Header::class => [ 'woocommerce' ],
 		Widgets\Sort_Header\Sort_Header::class       => [ 'woocommerce' ],
 		Widgets\Brands\Brands::class                 => [ 'woocommerce' ],
+		Widgets\Category_Showcase\Category_Showcase::class => [ 'woocommerce' ],
 		Widgets\Product_List\Product_List::class     => [ 'woocommerce', 'jet-engine' ],
 		Widgets\Icon_Header\Icon_Header::class       => [],
 		Widgets\Icon_Box\Icon_Box::class             => [],

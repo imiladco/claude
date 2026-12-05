@@ -111,8 +111,9 @@ Plugin::$instance->preview = new class() { public function is_preview_mode() { r
 Plugin::$instance->frontend = new class() {
 	public function get_builder_content_for_display( $id ) {
 		$obj = $GLOBALS['jet_current'];
-		$GLOBALS['el_rendered'][] = [ $id, $obj ? $obj->ID : null, $GLOBALS['post']->ID ?? null ];
-		return '<div class="elementor elementor-' . $id . '">card ' . ( $obj ? $obj->ID : '?' ) . '</div>';
+		$oid = $obj ? ( $obj->ID ?? ( isset( $obj->term_id ) ? 't' . $obj->term_id : null ) ) : null;
+		$GLOBALS['el_rendered'][] = [ $id, $oid, $GLOBALS['post']->ID ?? null ];
+		return '<div class="elementor elementor-' . $id . '">card ' . ( $obj ? $oid : '?' ) . '</div>';
 	}
 };
 Plugin::$instance->documents = new class() {
