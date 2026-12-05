@@ -1,5 +1,5 @@
 /**
- * ویرایشگر المنتور — ثبت «اسلایدر تب‌دار» به‌عنوان عنصر تودرتو.
+ * ویرایشگر المنتور — ثبت «اسلایدر تب‌دار» و «تب‌های متنی» به‌عنوان عنصر تودرتو.
  *
  * المنتور برای هر ویجت تودرتو یک نوع عنصر در ویرایشگر می‌خواهد تا
  * کانتینرهای فرزند (اسلایدها) را بسازد، جابه‌جا کند و داخل
@@ -41,17 +41,19 @@
 			}
 		} : null;
 
-		var TabSlider = class extends Base {
-			getType() {
-				return 'tekto-tab-slider';
-			}
+		// اسلایدر تب‌دار و تب‌های متنی: یک ساختار، دو نوع
+		[ 'tekto-tab-slider', 'tekto-text-tabs' ].forEach( function ( type ) {
+			var Type = class extends Base {
+				getType() {
+					return type;
+				}
 
-			getView() {
-				return View || super.getView();
-			}
-		};
-
-		el.elementsManager.registerElementType( new TabSlider() );
+				getView() {
+					return View || super.getView();
+				}
+			};
+			el.elementsManager.registerElementType( new Type() );
+		} );
 	}
 
 	if ( window.jQuery ) {

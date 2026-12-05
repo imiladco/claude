@@ -64,6 +64,7 @@
 		this.prev = arrows ? arrows.querySelector( '.tk-ts__arrow--prev' ) : null;
 		this.next = arrows ? arrows.querySelector( '.tk-ts__arrow--next' ) : null;
 		this.clock = child( el, 'tk-ts__clock' );
+		this.ink = child( this.list, 'tk-ts__ink' );
 		this.n = this.slides.length;
 
 		if ( ! this.n ) {
@@ -83,6 +84,7 @@
 		this.bind();
 		this.updateTabs();
 		this.center( false );
+		this.placeInk();
 		this.updateArrows();
 		this.start();
 	}
@@ -200,8 +202,22 @@
 			if ( 'ResizeObserver' in window ) {
 				this.ro = new ResizeObserver( function () {
 					self.updateTabs();
+					self.placeInk();
 				} );
 				this.ro.observe( this.list );
+				// پهنای تب‌ها با بارگذاری فونت عوض می‌شود؛ خط زیرین باید دنبالش برود
+				if ( this.ink ) {
+					this.tabs.forEach( function ( tab ) {
+						self.ro.observe( tab );
+					} );
+				}
+			}
+			if ( this.ink && document.fonts && document.fonts.ready ) {
+				document.fonts.ready.then( function () {
+					if ( self.ink ) {
+						self.placeInk();
+					}
+				} );
 			}
 		}
 
@@ -316,6 +332,7 @@
 
 		this.cur = to;
 		this.mark();
+		this.placeInk( animate );
 		this.center( animate );
 		this.updateArrows();
 		this.start();
@@ -355,6 +372,39 @@
 			}
 			dot.style.setProperty( '--d', String( Math.abs( i - cur ) ) );
 		} );
+	};
+
+	/**
+	 * خط زیرین تب‌های متنی: جای وسط و پهنای تب فعال (و متنش) را روی ردیف
+	 * می‌نویسد؛ CSS با transition جابه‌جایش می‌کند. تا اولین بار جا نگرفته،
+	 * خط خودِ تب فعال (::after) دیده می‌شود، پس پیش از اسکریپت هم درست است.
+	 */
+	Slider.prototype.placeInk = function ( moving ) {
+		var tab = this.tabs[ this.cur ];
+		if ( ! this.ink || ! tab ) {
+			return;
+		}
+		var name = tab.querySelector( '.tk-ts__name' );
+		var w = tab.offsetWidth;
+		if ( ! w ) {
+			return; // پنهان (display:none در این دستگاه)؛ ResizeObserver بعداً صدا می‌زند
+		}
+		// روی ریشه، تا «عرض خط = متن/تب» در کنترل‌ها (که روی ریشه است) ببیندشان
+		var st = this.el.style;
+		st.setProperty( '--tk-ts-ink-x', ( tab.offsetLeft + w / 2 ) + 'px' );
+		st.setProperty( '--tk-ts-ink-tw', w + 'px' );
+		st.setProperty( '--tk-ts-ink-nw', ( name ? name.offsetWidth : w ) + 'px' );
+
+		if ( ! this.list.classList.contains( 'has-ink' ) ) {
+			void this.ink.offsetWidth; // eslint-disable-line no-void
+			this.list.classList.add( 'has-ink' );
+			return;
+		}
+		if ( moving ) {
+			this.ink.classList.remove( 'is-moving' );
+			void this.ink.offsetWidth; // eslint-disable-line no-void
+			this.ink.classList.add( 'is-moving' );
+		}
 	};
 
 	Slider.prototype.updateArrows = function () {
@@ -417,8 +467,14 @@
 			return;
 		}
 		this.clock.classList.remove( 'is-running' );
+		if ( this.ink ) {
+			this.ink.classList.remove( 'is-running' );
+		}
 		void this.clock.offsetWidth; // eslint-disable-line no-void
 		this.clock.classList.add( 'is-running' );
+		if ( this.ink ) {
+			this.ink.classList.add( 'is-running' );
+		}
 	};
 
 	Slider.prototype.pause = function ( why ) {
@@ -567,6 +623,9 @@
 		if ( this.clock ) {
 			this.clock.classList.remove( 'is-running' );
 		}
+		if ( this.ink ) {
+			this.ink.classList.remove( 'is-running', 'is-moving' );
+		}
 		this.el.classList.remove( 'is-paused', 'is-dragging' );
 	};
 
@@ -587,6 +646,9 @@
 		} );
 	}
 
+	/** ویجت‌هایی که همین موتور را دارند: اسلایدر تب‌دار و تب‌های متنی */
+	var TYPES = [ 'tekto-tab-slider', 'tekto-text-tabs' ];
+
 	/** اولین .tk-ts در ویجت = خودش (اسلایدر تودرتو داخل اسلایدها بعد از آن می‌آید) */
 	function own( scope ) {
 		return scope ? scope.querySelector( '.tk-ts[data-tk-ts]' ) : null;
@@ -598,7 +660,7 @@
 			return;
 		}
 
-		EF.hooks.addAction( 'frontend/element_ready/tekto-tab-slider.default', function ( $scope ) {
+		var ready = function ( $scope ) {
 			var el = own( $scope[ 0 ] );
 			if ( el && el.tektoTs && editing() ) {
 				el.tektoTs.destroy();
@@ -609,6 +671,9 @@
 					el.tektoTs = new Slider( el );
 				} catch ( e ) {}
 			}
+		};
+		TYPES.forEach( function ( type ) {
+			EF.hooks.addAction( 'frontend/element_ready/' + type + '.default', ready );
 		} );
 
 		// ویرایشگر: انتخاب ردیف اسلاید در پنل یا کانتینرش در ناوبر = همان اسلاید
@@ -640,7 +705,9 @@
 					}
 				}
 			};
-			EF.elementsHandler.attachHandler( 'tekto-tab-slider', Handler );
+			TYPES.forEach( function ( type ) {
+				EF.elementsHandler.attachHandler( type, Handler );
+			} );
 		}
 	} );
 

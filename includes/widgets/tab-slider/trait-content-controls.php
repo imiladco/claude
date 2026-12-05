@@ -43,11 +43,14 @@ trait Content_Controls {
 	/* ---------------- اسلایدها ---------------- */
 
 	private function content_slides(): void {
-		$this->start_controls_section( 'section_slides', [ 'label' => esc_html__( 'اسلایدها', 'tekto-core' ) ] );
+		$text = $this->ts_text();
+		$this->start_controls_section( 'section_slides', [ 'label' => $text ? esc_html__( 'تب‌ها و محتوا', 'tekto-core' ) : esc_html__( 'اسلایدها', 'tekto-core' ) ] );
 
 		$this->add_control( 'slides_help', [
 			'type'            => Controls_Manager::RAW_HTML,
-			'raw'             => esc_html__( 'هر اسلاید یک کانتینر المنتور است: در پیش‌نمایش هر ویجتی را داخلش بکشید. با انتخاب ردیف، همان اسلاید باز می‌شود.', 'tekto-core' ),
+			'raw'             => $text
+				? esc_html__( 'محتوای هر تب یک کانتینر المنتور است: در پیش‌نمایش هر ویجتی را داخلش بکشید. با انتخاب ردیف، همان تب باز می‌شود.', 'tekto-core' )
+				: esc_html__( 'هر اسلاید یک کانتینر المنتور است: در پیش‌نمایش هر ویجتی را داخلش بکشید. با انتخاب ردیف، همان اسلاید باز می‌شود.', 'tekto-core' ),
 			'content_classes' => 'elementor-descriptor',
 		] );
 
@@ -59,35 +62,37 @@ trait Content_Controls {
 			'label_block' => true,
 			'dynamic'     => [ 'active' => true ],
 		] );
-		$repeater->add_control( 'tab_image', [
-			'label'   => esc_html__( 'تصویر تب', 'tekto-core' ),
-			'type'    => Controls_Manager::MEDIA,
-			'dynamic' => [ 'active' => true ],
-		] );
+		if ( ! $this->ts_text() ) {
+			$repeater->add_control( 'tab_image', [
+				'label'   => esc_html__( 'تصویر تب', 'tekto-core' ),
+				'type'    => Controls_Manager::MEDIA,
+				'dynamic' => [ 'active' => true ],
+			] );
+		}
 		$repeater->add_control( 'slide_bg', [
-			'label'       => esc_html__( 'رنگ کادر همین اسلاید', 'tekto-core' ),
+			'label'       => $text ? esc_html__( 'رنگ کادر محتوای همین تب', 'tekto-core' ) : esc_html__( 'رنگ کادر همین اسلاید', 'tekto-core' ),
 			'type'        => Controls_Manager::COLOR,
 			'selectors'   => [ '{{WRAPPER}} {{CURRENT_ITEM}}' => '--tk-ts-slide-bg: {{VALUE}};' ],
 			'description' => esc_html__( 'خالی = رنگ «کادر اسلاید» در تب استایل.', 'tekto-core' ),
 		] );
 
 		$defaults = [];
-		foreach ( self::DEFAULT_TABS as $title ) {
+		foreach ( $this->ts_tabs() as $title ) {
 			$defaults[] = [ 'tab_title' => $title ];
 		}
 
 		$this->add_control( 'slides', [
-			'label'       => esc_html__( 'اسلایدها', 'tekto-core' ),
+			'label'       => $text ? esc_html__( 'تب‌ها', 'tekto-core' ) : esc_html__( 'اسلایدها', 'tekto-core' ),
 			// همان کنترل تکرارشوندهٔ تودرتوی المنتور (Control_Nested_Repeater::CONTROL_TYPE)
 			'type'        => 'nested-elements-repeater',
 			'fields'      => $repeater->get_controls(),
 			'default'     => $defaults,
 			'title_field' => '{{{ tab_title }}}',
-			'button_text' => esc_html__( 'افزودن اسلاید', 'tekto-core' ),
+			'button_text' => $text ? esc_html__( 'افزودن تب', 'tekto-core' ) : esc_html__( 'افزودن اسلاید', 'tekto-core' ),
 		] );
 
 		$this->add_control( 'start_slide', [
-			'label'     => esc_html__( 'اسلاید شروع', 'tekto-core' ),
+			'label'     => $text ? esc_html__( 'تب فعال در شروع', 'tekto-core' ) : esc_html__( 'اسلاید شروع', 'tekto-core' ),
 			'type'      => Controls_Manager::NUMBER,
 			'min'       => 1,
 			'max'       => 50,
@@ -95,7 +100,7 @@ trait Content_Controls {
 			'separator' => 'before',
 		] );
 		$this->add_control( 'aria_label', [
-			'label'       => esc_html__( 'نام اسلایدر (صفحه‌خوان)', 'tekto-core' ),
+			'label'       => $text ? esc_html__( 'نام گروه تب‌ها (صفحه‌خوان)', 'tekto-core' ) : esc_html__( 'نام اسلایدر (صفحه‌خوان)', 'tekto-core' ),
 			'type'        => Controls_Manager::TEXT,
 			'placeholder' => esc_html__( 'مثلاً: پیشنهادهای ویژه', 'tekto-core' ),
 		] );
@@ -128,6 +133,7 @@ trait Content_Controls {
 			'selectors'            => [ '{{WRAPPER}} .tk-ts' => '{{VALUE}}' ],
 			'condition'            => [ 'show_tabs' => 'yes' ],
 		] );
+		if ( ! $this->ts_text() ) {
 		$this->add_control( 'tab_image_size', [
 			'label'     => esc_html__( 'اندازهٔ فایل تصویر', 'tekto-core' ),
 			'type'      => Controls_Manager::SELECT,
@@ -147,6 +153,7 @@ trait Content_Controls {
 			'default'     => 'yes',
 			'condition'   => [ 'show_tabs' => 'yes' ],
 		] );
+		}
 
 		$this->end_controls_section();
 	}
@@ -156,10 +163,11 @@ trait Content_Controls {
 	private function content_nav(): void {
 		$this->start_controls_section( 'section_nav', [ 'label' => esc_html__( 'فلش‌ها و نقطه‌ها', 'tekto-core' ) ] );
 
+		$on = $this->ts_text() ? '' : 'yes';
 		$this->add_control( 'arrows', [
 			'label'   => esc_html__( 'فلش‌ها', 'tekto-core' ),
 			'type'    => Controls_Manager::SWITCHER,
-			'default' => 'yes',
+			'default' => $on,
 		] );
 		$this->ts_display( 'arrows_display', esc_html__( 'نمایش فلش‌ها در این دستگاه', 'tekto-core' ), '--tk-ts-arrows-display', 'flex', [ 'show', 'hide', 'hide' ], [ 'arrows' => 'yes' ] );
 
@@ -182,7 +190,7 @@ trait Content_Controls {
 		$this->add_control( 'dots', [
 			'label'     => esc_html__( 'نقطه‌ها', 'tekto-core' ),
 			'type'      => Controls_Manager::SWITCHER,
-			'default'   => 'yes',
+			'default'   => $on,
 			'separator' => 'before',
 		] );
 		$this->ts_display( 'dots_display', esc_html__( 'نمایش نقطه‌ها در این دستگاه', 'tekto-core' ), '--tk-ts-dots-display', 'flex', [ 'hide', 'show', 'show' ], [ 'dots' => 'yes' ] );
@@ -211,7 +219,7 @@ trait Content_Controls {
 		$this->add_control( 'effect', [
 			'label'   => esc_html__( 'جابه‌جایی اسلاید', 'tekto-core' ),
 			'type'    => Controls_Manager::SELECT,
-			'default' => 'slide',
+			'default' => $this->ts_text() ? 'fade' : 'slide',
 			'options' => [
 				'slide'   => esc_html__( 'کشویی با عمق (پارالاکس)', 'tekto-core' ),
 				'fade'    => esc_html__( 'محو نرم', 'tekto-core' ),
@@ -264,7 +272,7 @@ trait Content_Controls {
 		$this->add_control( 'autoplay', [
 			'label'     => esc_html__( 'پخش خودکار', 'tekto-core' ),
 			'type'      => Controls_Manager::SWITCHER,
-			'default'   => 'yes',
+			'default'   => $this->ts_text() ? '' : 'yes',
 			'separator' => 'before',
 			'description' => esc_html__( 'در ویرایشگر خاموش است تا اسلاید زیر دستتان عوض نشود.', 'tekto-core' ),
 		] );
@@ -286,8 +294,12 @@ trait Content_Controls {
 		$this->add_control( 'progress', [
 			'label'     => esc_html__( 'نمایش زمان باقی‌مانده', 'tekto-core' ),
 			'type'      => Controls_Manager::SELECT,
-			'default'   => 'ring',
-			'options'   => [
+			'default'   => $this->ts_text() ? 'ink' : 'ring',
+			'options'   => $this->ts_text() ? [
+				'ink'  => esc_html__( 'پر شدن خط زیر تب فعال', 'tekto-core' ),
+				'dots' => esc_html__( 'پر شدن نقطهٔ فعال', 'tekto-core' ),
+				'none' => esc_html__( 'هیچ', 'tekto-core' ),
+			] : [
 				'ring' => esc_html__( 'پر شدن حلقهٔ تب فعال', 'tekto-core' ),
 				'dots' => esc_html__( 'پر شدن نقطهٔ فعال', 'tekto-core' ),
 				'both' => esc_html__( 'هر دو', 'tekto-core' ),

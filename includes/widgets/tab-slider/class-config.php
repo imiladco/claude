@@ -16,6 +16,8 @@ final class Config {
 	public const EFFECTS  = [ 'slide', 'fade', 'curtain', 'zoom' ];
 	public const CONTENT  = [ 'rise', 'blur', 'zoom', 'none' ];
 	public const PROGRESS = [ 'ring', 'dots', 'both', 'none' ];
+	/** تب‌های متنی: به‌جای حلقه، خط زیر تب فعال پر می‌شود */
+	public const PROGRESS_TEXT = [ 'ink', 'dots', 'none' ];
 	public const EASING   = [
 		'smooth' => 'cubic-bezier(0.22, 0.8, 0.24, 1)',
 		'snappy' => 'cubic-bezier(0.65, 0, 0.35, 1)',
@@ -25,6 +27,9 @@ final class Config {
 
 	/** @var array<int,array{id:string,title:string,image:int,image_url:string}> */
 	public $slides = [];
+
+	/** @var bool تب‌های متنی با خط زیرین متحرک (ویجت «تب‌های متنی») */
+	public $text = false;
 
 	/** @var string */
 	public $label = '';
@@ -104,8 +109,9 @@ final class Config {
 	/** در ویرایشگر: پخش خودکار خاموش تا اسلاید زیر دست کاربر عوض نشود */
 	public $editing = false;
 
-	public static function from_settings( array $s ): self {
-		$c = new self();
+	public static function from_settings( array $s, bool $text = false ): self {
+		$c       = new self();
+		$c->text = $text;
 
 		foreach ( (array) ( $s['slides'] ?? [] ) as $i => $row ) {
 			if ( ! is_array( $row ) ) {
@@ -125,20 +131,21 @@ final class Config {
 		$c->image_size  = '' !== (string) ( $s['tab_image_size'] ?? '' ) ? sanitize_key( (string) $s['tab_image_size'] ) : 'medium';
 		$c->placeholder = self::on( $s, 'tab_placeholder', true );
 		$c->tabs        = self::on( $s, 'show_tabs', true );
-		$c->arrows      = self::on( $s, 'arrows', true );
-		$c->dots        = self::on( $s, 'dots', true );
+		// پیش‌فرض‌ها: اسلایدر = فلش، نقطه و پخش خودکار؛ تب متنی = هیچ‌کدام
+		$c->arrows      = self::on( $s, 'arrows', ! $text );
+		$c->dots        = self::on( $s, 'dots', ! $text );
 		$c->dots_dynamic = self::on( $s, 'dots_dynamic', true );
 
 		$c->intro    = self::on( $s, 'intro', true );
-		$c->effect   = self::pick( $s['effect'] ?? '', self::EFFECTS, 'slide' );
+		$c->effect   = self::pick( $s['effect'] ?? '', self::EFFECTS, $text ? 'fade' : 'slide' );
 		$c->speed    = self::range( $s['speed'] ?? 700, 700, 150, 3000 );
 		$c->easing   = self::pick( $s['easing'] ?? '', array_keys( self::EASING ), 'smooth' );
 		$c->content  = self::pick( $s['content_motion'] ?? '', self::CONTENT, 'rise' );
 		$c->stagger  = self::range( $s['content_stagger'] ?? 90, 90, 0, 400 );
-		$c->autoplay = self::on( $s, 'autoplay', true );
+		$c->autoplay = self::on( $s, 'autoplay', ! $text );
 		$c->delay    = self::range( $s['autoplay_delay'] ?? 6000, 6000, 1500, 30000 );
 		$c->pause_hover = self::on( $s, 'pause_hover', true );
-		$c->progress = self::pick( $s['progress'] ?? '', self::PROGRESS, 'ring' );
+		$c->progress = $text ? self::pick( $s['progress'] ?? '', self::PROGRESS_TEXT, 'ink' ) : self::pick( $s['progress'] ?? '', self::PROGRESS, 'ring' );
 		$c->loop     = self::on( $s, 'loop', true );
 		$c->swipe    = self::on( $s, 'swipe', true );
 		$c->mouse    = self::on( $s, 'mouse_drag', false );

@@ -435,6 +435,187 @@
 	line-clamp: var(--tk-ts-lines, 1);
 }
 
+/* ================= تب‌های متنی (ویجت «تب‌های متنی») ================= */
+
+/*
+ * فقط عنوان؛ تب فعال تیره با خط کوتاه نارنجی وسطِ زیرش. خط یک عنصر
+ * جداست (.tk-ts__ink) که اسکریپت وسط و پهنای تب فعال را رویش می‌گذارد و
+ * با کشیدگی نرم سُر می‌خورد؛ تا آن موقع (و بدون اسکریپت) خط ::after خودِ
+ * تب فعال دیده می‌شود، پس اولین نقاشی هم درست است.
+ */
+.tk-ts--text {
+	--tk-ts-tabs-justify: flex-start;
+	--tk-ts-tabs-gap: 32px;
+	--tk-ts-tabs-pad: 0px;
+	--tk-ts-space: 32px;
+	--tk-ts-tt-px: 0px;
+	--tk-ts-tt-py: 0px;
+	--tk-ts-tt-r: 0px;
+	--tk-ts-ink-fw: 48px;
+	--tk-ts-ink-w: var(--tk-ts-ink-fw);
+	--tk-ts-ink-h: 2px;
+	--tk-ts-ink-r: 2px;
+	--tk-ts-ink-gap: 12px;
+	--tk-ts-ink-o: 1;
+	--tk-ts-ink-t: 460ms;
+	--tk-ts-ink-stretch: tk-ts-ink-stretch;
+	--tk-ts-ink-track: color-mix(in srgb, var(--tk-ts-ink-c, var(--tk-ts-accent)) 22%, #fff);
+	--tk-ts-base-h: 1px;
+}
+
+.tk-ts.tk-ts--text .tk-ts__tabs {
+	position: relative;
+	align-items: stretch;
+}
+
+.tk-ts.tk-ts--text .tk-ts__tab {
+	--tk-ts-cur-tt: var(--tk-ts-tt-bg, transparent);
+	display: block;
+	padding: var(--tk-ts-tt-py) var(--tk-ts-tt-px) calc(var(--tk-ts-ink-gap) + var(--tk-ts-ink-h));
+	border-radius: var(--tk-ts-tt-r);
+	background: var(--tk-ts-cur-tt);
+	transition: background-color 250ms ease;
+}
+
+@media (hover: hover) {
+	.tk-ts.tk-ts--text .tk-ts__tab:hover {
+		--tk-ts-cur-tt: var(--tk-ts-tt-bg-h, var(--tk-ts-tt-bg, transparent));
+	}
+}
+
+.tk-ts.tk-ts--text .tk-ts__tab.is-active {
+	--tk-ts-cur-tt: var(--tk-ts-tt-bg-a, var(--tk-ts-tt-bg, transparent));
+}
+
+.tk-ts.tk-ts--text .tk-ts__tab:focus-visible {
+	box-shadow: inset 0 0 0 2px var(--tk-ts-accent);
+	border-radius: max(var(--tk-ts-tt-r), 4px);
+}
+
+.tk-ts.tk-ts--text .tk-ts__tab:active {
+	transform: translateY(1px);
+}
+
+.tk-ts.tk-ts--text .tk-ts__name {
+	display: block;
+	max-width: none;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+	-webkit-line-clamp: none;
+	line-clamp: none;
+}
+
+/* خط پیش از اسکریپت: زیر خودِ تب فعال */
+.tk-ts.tk-ts--text .tk-ts__tab.is-active::after {
+	position: absolute;
+	bottom: calc(0px - var(--tk-ts-ink-y, 0px));
+	left: 50%;
+	width: var(--tk-ts-ink-fw);
+	max-width: 100%;
+	height: var(--tk-ts-ink-h);
+	border-radius: var(--tk-ts-ink-r);
+	background: var(--tk-ts-ink-bg, var(--tk-ts-ink-c, var(--tk-ts-accent)));
+	content: "";
+	opacity: var(--tk-ts-ink-o);
+	transform: translateX(-50%);
+}
+
+.tk-ts__tabs.has-ink .tk-ts__tab.is-active::after {
+	content: none;
+}
+
+.tk-ts .tk-ts__ink {
+	position: absolute;
+	bottom: calc(var(--tk-ts-tabs-pad) - var(--tk-ts-ink-y, 0px));
+	left: 0;
+	display: block;
+	width: var(--tk-ts-ink-w);
+	height: var(--tk-ts-ink-h);
+	overflow: hidden;
+	border-radius: var(--tk-ts-ink-r);
+	opacity: 0;
+	pointer-events: none;
+	/* جا با translate (بیرونی‌ترین)، تا scaleِ کشیدگی دور وسط خودِ خط باشد */
+	translate: calc(var(--tk-ts-ink-x, 0px) - 50%) 0;
+}
+
+.tk-ts__tabs.has-ink .tk-ts__ink {
+	opacity: var(--tk-ts-ink-o);
+	transition:
+		translate var(--tk-ts-ink-t) var(--tk-ts-ease),
+		width var(--tk-ts-ink-t) var(--tk-ts-ease);
+}
+
+.tk-ts .tk-ts__ink-fill {
+	display: block;
+	width: 100%;
+	height: 100%;
+	border-radius: inherit;
+	background: var(--tk-ts-ink-bg, var(--tk-ts-ink-c, var(--tk-ts-accent)));
+	transform-origin: left center;
+}
+
+[dir="rtl"] .tk-ts .tk-ts__ink-fill,
+.rtl .tk-ts .tk-ts__ink-fill {
+	transform-origin: right center;
+}
+
+/* سُر خوردن با کشیدگی: وسط راه پهن‌تر و نازک‌تر، مثل قطره */
+.tk-ts .tk-ts__ink.is-moving {
+	animation: var(--tk-ts-ink-stretch) var(--tk-ts-ink-t) var(--tk-ts-ease);
+}
+
+@keyframes tk-ts-ink-stretch {
+	0%,
+	100% {
+		scale: 1 1;
+	}
+
+	22% {
+		scale: 1.7 0.75;
+	}
+}
+
+/* پخش خودکار: خط از شروع تا پایانِ زمان اسلاید پر می‌شود */
+.tk-ts.has-autoplay.tk-ts--progress-ink .tk-ts__ink {
+	background: var(--tk-ts-ink-track);
+}
+
+.tk-ts.has-autoplay.tk-ts--progress-ink .tk-ts__ink.is-running .tk-ts__ink-fill {
+	animation: tk-ts-ink-fill var(--tk-ts-delay) linear both;
+}
+
+.tk-ts.has-autoplay.is-paused[class] .tk-ts__ink.is-running .tk-ts__ink-fill {
+	animation-play-state: paused;
+}
+
+@keyframes tk-ts-ink-fill {
+	from {
+		transform: scaleX(0);
+	}
+
+	to {
+		transform: scaleX(1);
+	}
+}
+
+/* خط زمینهٔ اختیاری زیر کل ردیف (پیش‌فرض بی‌رنگ، مثل طرح) */
+.tk-ts--text .tk-ts__tabs-wrap::after {
+	position: absolute;
+	right: 0;
+	bottom: var(--tk-ts-tabs-pad);
+	left: 0;
+	z-index: -1;
+	height: var(--tk-ts-base-h);
+	background: var(--tk-ts-base-c, transparent);
+	content: "";
+	pointer-events: none;
+}
+
+.tk-ts--text .tk-ts__tabs-wrap {
+	isolation: isolate;
+}
+
 /* ================= صحنه و اسلایدها ================= */
 
 .tk-ts__stage {
@@ -975,6 +1156,12 @@
 
 	.tk-ts .tk-ts__name {
 		font-size: 14px;
+	}
+
+	.tk-ts--text {
+		--tk-ts-tabs-gap: 24px;
+		--tk-ts-space: 24px;
+		--tk-ts-ink-gap: 10px;
 	}
 }
 

@@ -17,9 +17,14 @@ trait Style_Controls {
 	private function register_style_controls(): void {
 		$this->style_layout();
 		$this->style_tabs_row();
-		$this->style_tile();
-		$this->style_active();
-		$this->style_name();
+		if ( $this->ts_text() ) {
+			$this->style_text_tab();
+			$this->style_ink();
+		} else {
+			$this->style_tile();
+			$this->style_active();
+			$this->style_name();
+		}
 		$this->style_slide();
 		$this->style_arrows();
 		$this->style_dots();
@@ -216,6 +221,105 @@ trait Style_Controls {
 			'options'   => [ '' => esc_html__( 'یک خط (طرح)', 'tekto-core' ), '2' => esc_html__( 'دو خط', 'tekto-core' ), '3' => esc_html__( 'سه خط', 'tekto-core' ) ],
 			'selectors' => [ $r => '--tk-ts-lines: {{VALUE}};' ],
 		] );
+
+		$this->end_controls_section();
+	}
+
+	/* ---------------- تب متنی (ویجت «تب‌های متنی») ---------------- */
+
+	private function style_text_tab(): void {
+		$r = $this->ts_root();
+		$this->kit_section( 'section_style_text_tab', esc_html__( 'تب‌ها', 'tekto-core' ), [ 'show_tabs' => 'yes' ] );
+
+		$this->kit_typo( 'tt_typo', '{{WRAPPER}} .tk-ts__name' );
+		$this->kit_color( 'tt_color', esc_html__( 'رنگ', 'tekto-core' ), $r, '--tk-ts-name' );
+		$this->kit_color( 'tt_hover', esc_html__( 'رنگ هاور', 'tekto-core' ), $r, '--tk-ts-name-h' );
+		$this->kit_color( 'tt_active', esc_html__( 'رنگ تب فعال', 'tekto-core' ), $r, '--tk-ts-name-a' );
+		$this->add_control( 'tt_weight', [
+			'label'     => esc_html__( 'وزن تب فعال', 'tekto-core' ),
+			'type'      => Controls_Manager::SELECT,
+			'options'   => [ '' => esc_html__( 'پیش‌فرض', 'tekto-core' ), '400' => '400', '500' => '500', '600' => '600', '700' => '700', '800' => '800' ],
+			'selectors' => [ '{{WRAPPER}} .tk-ts__tab.is-active .tk-ts__name' => 'font-weight: {{VALUE}};' ],
+		] );
+
+		$this->kit_heading( 'tt_box_heading', esc_html__( 'کادر تب', 'tekto-core' ) );
+		$this->kit_slider( 'tt_px', esc_html__( 'فاصلهٔ داخلی کناری', 'tekto-core' ), $r, '--tk-ts-tt-px: {{SIZE}}{{UNIT}};', 0, 40 );
+		$this->kit_slider( 'tt_py', esc_html__( 'فاصلهٔ داخلی بالا', 'tekto-core' ), $r, '--tk-ts-tt-py: {{SIZE}}{{UNIT}};', 0, 40 );
+		$this->kit_color( 'tt_bg', esc_html__( 'پس‌زمینه', 'tekto-core' ), $r, '--tk-ts-tt-bg' );
+		$this->kit_color( 'tt_bg_h', esc_html__( 'پس‌زمینهٔ هاور', 'tekto-core' ), $r, '--tk-ts-tt-bg-h' );
+		$this->kit_color( 'tt_bg_a', esc_html__( 'پس‌زمینهٔ تب فعال', 'tekto-core' ), $r, '--tk-ts-tt-bg-a' );
+		$this->kit_slider( 'tt_radius', esc_html__( 'گردی', 'tekto-core' ), $r, '--tk-ts-tt-r: {{SIZE}}{{UNIT}};', 0, 40 );
+
+		$this->end_controls_section();
+	}
+
+	/* ---------------- خط زیر تب فعال ---------------- */
+
+	private function style_ink(): void {
+		$r = $this->ts_root();
+		$this->kit_section( 'section_style_ink', esc_html__( 'خط زیر تب فعال', 'tekto-core' ), [ 'show_tabs' => 'yes' ] );
+
+		$this->add_control( 'ink_help', [
+			'type'            => Controls_Manager::RAW_HTML,
+			'raw'             => esc_html__( 'خط با کشیدگی نرم به زیر تب جدید سُر می‌خورد؛ با پخش خودکار، هم‌زمان با زمان اسلاید پر می‌شود.', 'tekto-core' ),
+			'content_classes' => 'elementor-descriptor',
+		] );
+		$this->add_control( 'ink_mode', [
+			'label'                => esc_html__( 'عرض خط', 'tekto-core' ),
+			'type'                 => Controls_Manager::SELECT,
+			'default'              => 'fixed',
+			'options'              => [
+				'fixed' => esc_html__( 'ثابت (طرح)', 'tekto-core' ),
+				'text'  => esc_html__( 'هم‌اندازهٔ متن', 'tekto-core' ),
+				'tab'   => esc_html__( 'هم‌اندازهٔ کادر تب', 'tekto-core' ),
+				'none'  => esc_html__( 'بدون خط', 'tekto-core' ),
+			],
+			'selectors_dictionary' => [
+				'fixed' => '',
+				'text'  => '--tk-ts-ink-w: var(--tk-ts-ink-nw, var(--tk-ts-ink-fw));',
+				'tab'   => '--tk-ts-ink-w: var(--tk-ts-ink-tw, var(--tk-ts-ink-fw));',
+				'none'  => '--tk-ts-ink-o: 0;',
+			],
+			'selectors'            => [ $r => '{{VALUE}}' ],
+		] );
+		$this->kit_slider( 'ink_fw', esc_html__( 'عرض', 'tekto-core' ), $r, '--tk-ts-ink-fw: {{SIZE}}{{UNIT}};', 8, 200, [ 'px' ], [ 'condition' => [ 'ink_mode' => 'fixed' ] ] );
+		$this->kit_slider( 'ink_h', esc_html__( 'ضخامت', 'tekto-core' ), $r, '--tk-ts-ink-h: {{SIZE}}{{UNIT}};', 1, 10, [ 'px' ], [ 'condition' => [ 'ink_mode!' => 'none' ] ] );
+		$this->kit_slider( 'ink_radius', esc_html__( 'گردی سرها', 'tekto-core' ), $r, '--tk-ts-ink-r: {{SIZE}}{{UNIT}};', 0, 10, [ 'px' ], [ 'condition' => [ 'ink_mode!' => 'none' ] ] );
+		$this->kit_slider( 'ink_gap', esc_html__( 'فاصله تا متن', 'tekto-core' ), $r, '--tk-ts-ink-gap: {{SIZE}}{{UNIT}};', 0, 40 );
+		$this->add_control( 'ink_fill', [
+			'label'                => esc_html__( 'رنگ خط', 'tekto-core' ),
+			'type'                 => Controls_Manager::SELECT,
+			'default'              => 'solid',
+			'options'              => [
+				'solid'    => esc_html__( 'تک‌رنگ (طرح)', 'tekto-core' ),
+				'gradient' => esc_html__( 'گرادیان رنگی طرح', 'tekto-core' ),
+			],
+			'selectors_dictionary' => [
+				'solid'    => '',
+				'gradient' => '--tk-ts-ink-bg: linear-gradient(90deg, #ff491a, #fb2c36, #fe9a00, #00bc7d);',
+			],
+			'selectors'            => [ $r => '{{VALUE}}' ],
+			'condition'            => [ 'ink_mode!' => 'none' ],
+		] );
+		$this->kit_color( 'ink_color', esc_html__( 'رنگ', 'tekto-core' ), $r, '--tk-ts-ink-c', [ 'condition' => [ 'ink_mode!' => 'none', 'ink_fill' => 'solid' ] ] );
+		$this->kit_color( 'ink_track', esc_html__( 'رنگ قسمت پرنشده (پخش خودکار)', 'tekto-core' ), $r, '--tk-ts-ink-track', [ 'condition' => [ 'ink_mode!' => 'none', 'progress' => 'ink', 'autoplay' => 'yes' ] ] );
+		$this->add_control( 'ink_motion', [
+			'label'                => esc_html__( 'حرکت خط', 'tekto-core' ),
+			'type'                 => Controls_Manager::SELECT,
+			'default'              => '',
+			'options'              => [
+				''      => esc_html__( 'سُر خوردن با کشیدگی (پیش‌فرض)', 'tekto-core' ),
+				'glide' => esc_html__( 'فقط سُر خوردن', 'tekto-core' ),
+				'none'  => esc_html__( 'پرش بدون حرکت', 'tekto-core' ),
+			],
+			'selectors_dictionary' => [ '' => '', 'glide' => '--tk-ts-ink-stretch: none;', 'none' => '--tk-ts-ink-stretch: none; --tk-ts-ink-t: 0s;' ],
+			'selectors'            => [ $r => '{{VALUE}}' ],
+			'condition'            => [ 'ink_mode!' => 'none' ],
+		] );
+
+		$this->kit_heading( 'base_heading', esc_html__( 'خط زمینهٔ زیر ردیف', 'tekto-core' ) );
+		$this->kit_color( 'base_color', esc_html__( 'رنگ', 'tekto-core' ), $r, '--tk-ts-base-c', [ 'description' => esc_html__( 'خالی = بدون خط زمینه (طرح).', 'tekto-core' ) ] );
+		$this->kit_slider( 'base_h', esc_html__( 'ضخامت', 'tekto-core' ), $r, '--tk-ts-base-h: {{SIZE}}{{UNIT}};', 1, 6 );
 
 		$this->end_controls_section();
 	}
