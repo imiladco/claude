@@ -62,6 +62,31 @@ final class Config {
 	public $speed = 500;
 	public $aria_label = '';
 
+	/**
+	 * تعداد نقطه‌های اسلایدر یک دستگاه؛ مستقل از عرض: با n کارت و pv کارت
+	 * در دید، بیشترین جابه‌جایی دقیقاً n - pv قدم است (همان حساب اسکریپت).
+	 */
+	public static function dot_count( int $slides, float $pv ): int {
+		if ( $slides < 2 || $pv <= 0 ) {
+			return 0;
+		}
+		$n = (int) max( 0, ceil( $slides - $pv - 0.01 ) ) + 1;
+
+		return $n >= 2 ? $n : 0;
+	}
+
+	/** بیشترین تعداد نقطه میان دستگاه‌های اسلایدری (نقطه‌های چاپ‌شده در سرور) */
+	public function slider_dots( int $total ): int {
+		$max = 0;
+		foreach ( $this->devices as $d ) {
+			if ( self::MODE_SLIDER === $d['mode'] ) {
+				$max = max( $max, self::dot_count( min( $total, (int) $d['count'] ?: $total ), (float) $d['pv'] ) );
+			}
+		}
+
+		return $this->dots ? $max : 0;
+	}
+
 	public static function from_settings( array $s, ?array $devices = null ): self {
 		$c       = new self();
 		$devices = $devices ?? Responsive::devices();

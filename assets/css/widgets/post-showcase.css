@@ -173,7 +173,8 @@
 	display: inline-flex;
 }
 
-.tk-ps:not(.is-slider) .tk-ps__nav {
+/* بدون اسکریپت (یا پیش از اجرایش) CSS هر دستگاه نوار را نشان/پنهان می‌کند */
+.tk-ps.is-spotlight .tk-ps__nav {
 	display: none;
 }
 

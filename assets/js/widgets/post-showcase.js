@@ -194,6 +194,12 @@
 		// هر دستگاه فقط به تعداد خودش (بقیه را CSS پنهان کرده)
 		this.slides = d.count ? this.all.slice( 0, d.count ) : this.all;
 
+		// پنهان (تب، پاپ‌آپ، آکاردئون…): عرض صفر است و هر حسابی غلط؛ نقطه‌های
+		// فعلی می‌مانند و ResizeObserver با دیده شدن دوباره صدا می‌زند
+		if ( this.isSlider() && ! this.viewport.clientWidth ) {
+			this.d = changed ? null : d;
+			return;
+		}
 		if ( changed ) {
 			// دسکتاپ: کارت وسط (دومی) ویژه است؛ اسلایدر از اول
 			this.index = this.isSlider() ? 0 : Math.min( this.serverActive, this.slides.length - 1 );
@@ -260,6 +266,18 @@
 			}, 120 );
 		};
 		window.addEventListener( 'resize', this.onResize );
+		// تغییر عرض خود ویجت بدون تغییر پنجره (دیده شدن از حالت پنهان، ستون جمع‌شونده)
+		if ( 'ResizeObserver' in window ) {
+			var lastW = this.viewport.clientWidth;
+			this.ro = new ResizeObserver( function () {
+				var w = self.viewport.clientWidth;
+				if ( w !== lastW ) {
+					lastW = w;
+					self.onResize();
+				}
+			} );
+			this.ro.observe( this.viewport );
+		}
 
 		if ( this.cfg.pause ) {
 			this.el.addEventListener( 'mouseenter', function () {
@@ -368,6 +386,9 @@
 	Showcase.prototype.stop = function () {
 		clearInterval( this.timer );
 		window.removeEventListener( 'resize', this.onResize );
+		if ( this.ro ) {
+			this.ro.disconnect();
+		}
 	};
 
 	function init( root ) {

@@ -74,11 +74,26 @@ final class Renderer {
 
 		$html .= '<div class="tk-ps__nav">'
 			. '<button type="button" class="tk-ps__arrow tk-ps__arrow--prev" aria-label="' . esc_attr__( 'قبلی', 'tekto-core' ) . '">' . $icons['prev'] . '</button>'
-			. '<div class="tk-ps__dots" role="group" aria-label="' . esc_attr__( 'انتخاب اسلاید', 'tekto-core' ) . '"></div>'
+			. '<div class="tk-ps__dots" role="group" aria-label="' . esc_attr__( 'انتخاب اسلاید', 'tekto-core' ) . '">' . self::dots( $c->slider_dots( $total ) ) . '</div>'
 			. '<button type="button" class="tk-ps__arrow tk-ps__arrow--next" aria-label="' . esc_attr__( 'بعدی', 'tekto-core' ) . '">' . $icons['next'] . '</button>'
 			. '</div>';
 
 		return $html . '</div>';
+	}
+
+	/**
+	 * نقطه‌ها از سرور (اسلاید اول فعال)، تا پیش از اجرای اسکریپت هم دیده شوند
+	 * (افزونه‌های کش که جاوااسکریپت را تا اولین لمس عقب می‌اندازند)؛ اسکریپت
+	 * بعداً همین‌ها را با تعداد دقیق دستگاه فعلی از نو می‌سازد.
+	 */
+	private static function dots( int $count ): string {
+		$html = '';
+		for ( $i = 0; $i < $count; $i++ ) {
+			$html .= '<button type="button" class="tk-ps__dot' . ( 0 === $i ? ' is-active' : '' ) . '" aria-label="' . ( $i + 1 ) . '" data-dist="' . min( $i, 9 ) . '"'
+				. ( $i > 5 ? ' data-far=""' : '' ) . ( 0 === $i ? ' aria-current="true"' : '' ) . '></button>';
+		}
+
+		return $html;
 	}
 
 	/** @return array{normal:bool,featured:bool} */
@@ -120,6 +135,15 @@ final class Renderer {
 				$rules .= $s . ' .tk-ps__slide{width:calc((100% - ' . self::num( $gap * ( $d['pv'] - 1 ) ) . 'px) / ' . $pv . ')}';
 				$side   = $has[ $d['card'] ] ? $d['card'] : ( Config::CARD_NORMAL === $d['card'] ? Config::CARD_FEATURED : Config::CARD_NORMAL );
 				$main   = $side;
+			}
+
+			// نوار ناوبری با بازهٔ عرض همین دستگاه (نه کلاس اسکریپت): بدون اسکریپت هم درست
+			if ( Config::MODE_SLIDER === $d['mode'] && $c->dots ) {
+				$dots   = Config::dot_count( (int) $d['count'], (float) $d['pv'] );
+				$rules .= $s . ' .tk-ps__dots{display:' . ( $dots ? 'flex' : 'none' ) . '}';
+				$rules .= $dots ? $s . ' .tk-ps__dot:nth-child(n+' . ( $dots + 1 ) . '){display:none}' : '';
+			} elseif ( Config::MODE_SPOTLIGHT === $d['mode'] ) {
+				$rules .= $s . ' .tk-ps__nav{display:none}';
 			}
 
 			$rules .= $s . ' .tk-ps__slide:nth-child(n+' . ( (int) $d['count'] + 1 ) . '){display:none}';

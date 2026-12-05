@@ -97,13 +97,13 @@ test( 'post showcase: each slide carries both cards; second slide active', funct
 test( 'post showcase: device CSS — spotlight widths and card swap, slider widths, fallbacks', function () {
 	$c   = Config::from_settings( [ 'per_view' => '1.2' ], SHOWCASE_DEVICES );
 	$css = Renderer::device_css( '.e', $c, SHOWCASE_DEVICES, [ 'normal' => true, 'featured' => true ] );
-	T::contains( '@media (min-width:1025px){.e .tk-ps{--tk-ps-gap:36px}.e .tk-ps .tk-ps__slide{width:calc((100% - 49% - 72px) / 2)}.e .tk-ps .tk-ps__slide.is-active{width:49%}.e .tk-ps .tk-ps__slide:nth-child(n+4){display:none}.e .tk-ps .tk-ps__card{display:none}.e .tk-ps .tk-ps__slide>.tk-ps__card--normal{display:block}.e .tk-ps .tk-ps__slide.is-active>.tk-ps__card--normal{display:none}.e .tk-ps .tk-ps__slide.is-active>.tk-ps__card--featured{display:block}}', $css );
-	T::contains( '@media (max-width:767px){.e .tk-ps{--tk-ps-gap:16px}.e .tk-ps .tk-ps__slide{width:calc((100% - 3.2px) / 1.2)}.e .tk-ps .tk-ps__slide:nth-child(n+7){display:none}.e .tk-ps .tk-ps__card{display:none}.e .tk-ps .tk-ps__slide>.tk-ps__card--featured{display:block}}', $css );
+	T::contains( '@media (min-width:1025px){.e .tk-ps{--tk-ps-gap:36px}.e .tk-ps .tk-ps__slide{width:calc((100% - 49% - 72px) / 2)}.e .tk-ps .tk-ps__slide.is-active{width:49%}.e .tk-ps .tk-ps__nav{display:none}.e .tk-ps .tk-ps__slide:nth-child(n+4){display:none}.e .tk-ps .tk-ps__card{display:none}.e .tk-ps .tk-ps__slide>.tk-ps__card--normal{display:block}.e .tk-ps .tk-ps__slide.is-active>.tk-ps__card--normal{display:none}.e .tk-ps .tk-ps__slide.is-active>.tk-ps__card--featured{display:block}}', $css );
+	T::contains( '@media (max-width:767px){.e .tk-ps{--tk-ps-gap:16px}.e .tk-ps .tk-ps__slide{width:calc((100% - 3.2px) / 1.2)}.e .tk-ps .tk-ps__dots{display:flex}.e .tk-ps .tk-ps__dot:nth-child(n+7){display:none}.e .tk-ps .tk-ps__slide:nth-child(n+7){display:none}.e .tk-ps .tk-ps__card{display:none}.e .tk-ps .tk-ps__slide>.tk-ps__card--featured{display:block}}', $css );
 
 	// فقط یک قالب: همان برای همه
 	$css = Renderer::device_css( '.e', $c, SHOWCASE_DEVICES, [ 'normal' => true, 'featured' => false ] );
 	T::false( strpos( $css, 'card--featured{display:block}' ) !== false );
-	T::contains( '@media (max-width:767px){.e .tk-ps{--tk-ps-gap:16px}.e .tk-ps .tk-ps__slide{width:calc((100% - 3.2px) / 1.2)}.e .tk-ps .tk-ps__slide:nth-child(n+7){display:none}.e .tk-ps .tk-ps__card{display:none}.e .tk-ps .tk-ps__slide>.tk-ps__card--normal{display:block}}', $css );
+	T::contains( '@media (max-width:767px){.e .tk-ps{--tk-ps-gap:16px}.e .tk-ps .tk-ps__slide{width:calc((100% - 3.2px) / 1.2)}.e .tk-ps .tk-ps__dots{display:flex}.e .tk-ps .tk-ps__dot:nth-child(n+7){display:none}.e .tk-ps .tk-ps__slide:nth-child(n+7){display:none}.e .tk-ps .tk-ps__card{display:none}.e .tk-ps .tk-ps__slide>.tk-ps__card--normal{display:block}}', $css );
 
 	$data = Renderer::data( $c, SHOWCASE_DEVICES );
 	T::eq( [ 'min' => 1025, 'max' => null, 'mode' => 'spotlight', 'pv' => 3.0, 'center' => 49.0, 'gap' => 36, 'count' => 3 ], $data['devices'][0] );
@@ -122,4 +122,20 @@ test( 'post showcase: empty, no-listing and editor placeholder states', function
 	T::eq( 6, substr_count( $ed, 'tk-ps__placeholder is-featured' ) );
 	T::eq( 6, substr_count( $ed, 'class="tk-ps__placeholder"' ) );
 	T::eq( [ 900, 901 ], \Tekto_Core\Widgets\Product_Slider\Listing_Styles::listing_ids( [ [ 'widgetType' => 'tekto-post-showcase', 'settings' => [ 'listing_id' => 900, 'featured_listing_id' => 901 ] ] ] ), 'atomic styles declared for both cards' );
+} );
+
+test( 'post showcase: dots printed by the server (no JS / delayed JS), count = n - per view + 1', function () {
+	T::eq( 6, Config::dot_count( 6, 1.0 ) );
+	T::eq( 6, Config::dot_count( 6, 1.2 ), '1.2 per view: last step clamps to the end (same as the script)' );
+	T::eq( 5, Config::dot_count( 6, 2.0 ) );
+	T::eq( 0, Config::dot_count( 1, 1.0 ) );
+	T::eq( 0, Config::dot_count( 2, 2.0 ), 'everything fits: no dots' );
+
+	listing( 900, 'post' );
+	ps_posts( 4 );
+	$html = ps_render( [ 'listing_id' => 900 ] );
+	T::contains( '<div class="tk-ps__dots" role="group" aria-label="انتخاب اسلاید"><button type="button" class="tk-ps__dot is-active" aria-label="1" data-dist="0" aria-current="true"></button><button type="button" class="tk-ps__dot" aria-label="2" data-dist="1"></button>', $html );
+	T::eq( 4, substr_count( $html, '<button type="button" class="tk-ps__dot' ) );
+	T::contains( '.tk-ps .tk-ps__dots{display:flex}', $html, 'mobile breakpoint shows them without the script class' );
+	T::eq( 0, substr_count( ps_render( [ 'listing_id' => 900, 'show_dots' => '' ] ), '<button type="button" class="tk-ps__dot' ) );
 } );
