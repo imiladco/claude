@@ -1562,12 +1562,36 @@ button.tk-hd__row {
 	min-height: var( --tk-hd-prow-h, 56px );
 }
 
+/* دو سر سطر؛ با لوگو سه ستون هم‌عرض تا لوگو دقیقاً وسط بماند */
+.tk-hd__pside {
+	display: flex;
+	align-items: center;
+	min-width: 0;
+}
+
+.tk-hd__pside--end {
+	margin-inline-start: auto;
+}
+
+.tk-hd__prow--logo {
+	display: grid;
+	grid-template-columns: 1fr auto 1fr;
+}
+
+.tk-hd__prow--logo .tk-hd__pside--end {
+	justify-self: end;
+	margin: 0;
+}
+
+.tk-hd__plogo .tk-hd__logo {
+	width: var( --tk-hd-plogo, 110px );
+}
+
 .tk-hd__ptools {
 	display: flex;
 	align-items: center;
 	gap: var( --tk-hd-pstart-gap, 6px );
 	min-width: 0;
-	margin-inline-start: auto;
 }
 
 .tk-hd__ptools .tk-hd__sep {
@@ -1612,9 +1636,15 @@ button.tk-hd__pbtn:where(:not(.tk-hd__banner--tpl *)) {
 	font-size: var( --tk-hd-psearch, 27px );
 }
 
+.tk-hd__puser .tk-hd__pbtn-icon {
+	font-size: var( --tk-hd-puser, 26px );
+}
+
 /* ✕ هم‌تراز لبهٔ محتوا: فضای خالی دور آیکون بیرون می‌زند */
 .tk-hd__back {
-	margin-inline-start: -6px;
+	width: var( --tk-hd-back-box, var( --tk-hd-pbtn, 40px ) );
+	height: var( --tk-hd-back-box, var( --tk-hd-pbtn, 40px ) );
+	margin-inline: var( --tk-hd-back-pull, -6px ) 0;
 	--tk-hd-b-c: var( --tk-hd-back-c, var( --tk-hd-muted ) );
 }
 
@@ -1630,6 +1660,30 @@ button.tk-hd__pbtn:where(:not(.tk-hd__banner--tpl *)) {
 	opacity: .5;
 }
 
+.tk-hd__pside--end .tk-hd__back,
+.tk-hd__bar--archive .tk-hd__field + .tk-hd__back,
+.tk-hd__bar--archive .tk-hd__pcart + .tk-hd__back {
+	margin-inline: 0 var( --tk-hd-back-pull, -6px );
+}
+
+/* شمارندهٔ عددی (گزینهٔ «تعداد کالا») روی گوشهٔ آیکون */
+.tk-hd__pcart .tk-hd__count {
+	position: absolute;
+	top: calc( 50% - var( --tk-hd-picon, 28px ) * .5 - 9px );
+	inset-inline-end: calc( 50% - var( --tk-hd-picon, 28px ) * .5 - 12px );
+	min-width: 20px;
+	height: 20px;
+	padding: 0 5px;
+	border-radius: 999px;
+	font-size: 11px;
+	box-shadow: 0 0 0 var( --tk-hd-dot-rw, 2px ) var( --tk-hd-dot-ring, var( --tk-hd-surface ) );
+	pointer-events: none;
+}
+
+.tk-hd__bar--archive .tk-hd__pcart {
+	margin-inline-start: -4px;
+}
+
 /* نقطهٔ «سبد کالا دارد» روی گوشهٔ بالای انتهای آیکون (چپ در فارسی؛ طرح) */
 .tk-hd__dot {
 	position: absolute;
@@ -1639,7 +1693,7 @@ button.tk-hd__pbtn:where(:not(.tk-hd__banner--tpl *)) {
 	height: var( --tk-hd-dot, 7px );
 	border-radius: 50%;
 	background: var( --tk-hd-dot-c, var( --tk-hd-ok ) );
-	box-shadow: 0 0 0 2px var( --tk-hd-dot-ring, var( --tk-hd-surface ) );
+	box-shadow: 0 0 0 var( --tk-hd-dot-rw, 2px ) var( --tk-hd-dot-ring, var( --tk-hd-surface ) );
 	pointer-events: none;
 }
 

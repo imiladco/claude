@@ -241,27 +241,6 @@ trait Controls {
 		$this->add_control( 'm_user', $sw( esc_html__( 'دکمهٔ حساب کاربری', 'tekto-core' ) ) );
 		$this->add_control( 'm_cart', $sw( esc_html__( 'دکمهٔ سبد خرید در هدر', 'tekto-core' ), '' ) );
 		$this->add_control( 'm_search', $sw( esc_html__( 'ردیف جستجو', 'tekto-core' ) ) );
-		$this->add_control( 'm_pages_h', [ 'label' => esc_html__( 'صفحه‌های محصول و فروشگاه', 'tekto-core' ), 'type' => Controls_Manager::HEADING, 'separator' => 'before' ] );
-		$this->add_control( 'm_product', [
-			'label'   => esc_html__( 'هدر محصول تکی', 'tekto-core' ),
-			'type'    => Controls_Manager::SELECT,
-			'default' => 'compact',
-			'options' => [ 'compact' => esc_html__( 'طرح: سبد، جستجو و بازگشت', 'tekto-core' ), 'default' => esc_html__( 'مثل صفحه‌های دیگر', 'tekto-core' ) ],
-		] );
-		$this->add_control( 'm_archive', [
-			'label'   => esc_html__( 'هدر فروشگاه و دسته‌ها', 'tekto-core' ),
-			'type'    => Controls_Manager::SELECT,
-			'default' => 'search',
-			'options' => [ 'search' => esc_html__( 'طرح: فقط جستجو و بازگشت', 'tekto-core' ), 'default' => esc_html__( 'مثل صفحه‌های دیگر', 'tekto-core' ) ],
-			'description' => esc_html__( '✕ به صفحهٔ قبلی مرورگر برمی‌گردد؛ اگر صفحهٔ قبلی از این سایت نباشد، به دستهٔ محصول/دستهٔ والد/فروشگاه می‌رود.', 'tekto-core' ),
-		] );
-		$this->add_control( 'm_preview', [
-			'label'       => esc_html__( 'پیش‌نمایش در ویرایشگر', 'tekto-core' ),
-			'type'        => Controls_Manager::SELECT,
-			'default'     => '',
-			'options'     => [ '' => esc_html__( 'صفحهٔ عادی', 'tekto-core' ), 'product' => esc_html__( 'محصول تکی', 'tekto-core' ), 'archive' => esc_html__( 'فروشگاه و دسته‌ها', 'tekto-core' ) ],
-			'description' => esc_html__( 'فقط برای دیدن چیدمان در ویرایشگر؛ در سایت نوع صفحه خودکار تشخیص داده می‌شود.', 'tekto-core' ),
-		] );
 		$this->add_control( 'nav_h', [ 'label' => esc_html__( 'نوار پایین', 'tekto-core' ), 'type' => Controls_Manager::HEADING, 'separator' => 'before' ] );
 		$this->add_control( 'nav', $sw( esc_html__( 'نمایش', 'tekto-core' ), 'yes', [ 'description' => esc_html__( 'ثابت پایین صفحه در چیدمان موبایل.', 'tekto-core' ) ] ) );
 		$n = [ 'nav' => 'yes' ];
@@ -286,7 +265,93 @@ trait Controls {
 		}
 		$this->end_controls_section();
 
+		$this->mpages_section( $sw, $text );
 		$this->icons_section();
+	}
+
+	/**
+	 * «موبایل: محصول تکی و فروشگاه» — نوار جایگزین هدر موبایل در این صفحه‌ها.
+	 */
+	private function mpages_section( callable $sw, callable $text ): void {
+		$this->start_controls_section( 'section_mpages', [ 'label' => esc_html__( 'موبایل: محصول تکی و فروشگاه', 'tekto-core' ) ] );
+		$this->add_control( 'm_preview', [
+			'label'       => esc_html__( 'پیش‌نمایش در ویرایشگر', 'tekto-core' ),
+			'type'        => Controls_Manager::SELECT,
+			'default'     => '',
+			'options'     => [ '' => esc_html__( 'صفحهٔ عادی', 'tekto-core' ), 'product' => esc_html__( 'محصول تکی', 'tekto-core' ), 'archive' => esc_html__( 'فروشگاه و دسته‌ها', 'tekto-core' ) ],
+			'description' => esc_html__( 'فقط برای دیدن چیدمان در ویرایشگر (نمای موبایل)؛ در سایت نوع صفحه خودکار تشخیص داده می‌شود.', 'tekto-core' ),
+		] );
+
+		/* محصول تکی */
+		$this->add_control( 'mp_h', [ 'label' => esc_html__( 'محصول تکی', 'tekto-core' ), 'type' => Controls_Manager::HEADING, 'separator' => 'before' ] );
+		$this->add_control( 'm_product', [
+			'label'   => esc_html__( 'هدر', 'tekto-core' ),
+			'type'    => Controls_Manager::SELECT,
+			'default' => 'compact',
+			'options' => [ 'compact' => esc_html__( 'طرح: بازگشت، جستجو و سبد', 'tekto-core' ), 'default' => esc_html__( 'مثل صفحه‌های دیگر', 'tekto-core' ) ],
+		] );
+		$c = [ 'm_product' => 'compact' ];
+		$this->add_control( 'mp_search', $sw( esc_html__( 'دکمهٔ جستجو', 'tekto-core' ), 'yes', [ 'condition' => $c ] ) );
+		$this->add_control( 'mp_cart', $sw( esc_html__( 'دکمهٔ سبد خرید', 'tekto-core' ), 'yes', [ 'condition' => $c ] ) );
+		$this->add_control( 'mp_user', $sw( esc_html__( 'دکمهٔ حساب کاربری', 'tekto-core' ), '', [ 'condition' => $c ] ) );
+		$this->add_control( 'mp_logo', $sw( esc_html__( 'لوگو در وسط', 'tekto-core' ), '', [ 'condition' => $c ] ) );
+
+		/* فروشگاه */
+		$this->add_control( 'ma_h', [ 'label' => esc_html__( 'فروشگاه، دسته‌ها و جستجوی محصول', 'tekto-core' ), 'type' => Controls_Manager::HEADING, 'separator' => 'before' ] );
+		$this->add_control( 'm_archive', [
+			'label'   => esc_html__( 'هدر', 'tekto-core' ),
+			'type'    => Controls_Manager::SELECT,
+			'default' => 'search',
+			'options' => [ 'search' => esc_html__( 'طرح: بازگشت و فیلد جستجو', 'tekto-core' ), 'default' => esc_html__( 'مثل صفحه‌های دیگر', 'tekto-core' ) ],
+			'description' => esc_html__( 'به جستجوی فعال (بخش «جستجو») نیاز دارد.', 'tekto-core' ),
+		] );
+		$a = [ 'm_archive' => 'search' ];
+		$this->add_control( 'ma_text', $text( esc_html__( 'متن فیلد', 'tekto-core' ), '', [ 'condition' => $a, 'placeholder' => esc_html__( 'خالی = متن راهنمای جستجو', 'tekto-core' ), 'description' => esc_html__( '{cat} = نام دستهٔ صفحه؛ مثل «جستجو در {cat}». متن دلخواه ثابت می‌ماند (عبارت‌های پرطرفدار در آن نمی‌چرخند).', 'tekto-core' ) ] ) );
+		$this->add_control( 'ma_cat', $sw( esc_html__( 'جستجو فقط در همین دسته', 'tekto-core' ), '', [ 'condition' => $a, 'description' => esc_html__( 'در صفحهٔ دسته، نتیجه‌های پنجرهٔ جستجو و صفحهٔ نتایج به همان دسته محدود می‌شوند.', 'tekto-core' ) ] ) );
+		$this->add_control( 'ma_cart', $sw( esc_html__( 'دکمهٔ سبد خرید کنار فیلد', 'tekto-core' ), '', [ 'condition' => $a ] ) );
+
+		/* سبد */
+		$this->add_control( 'mc_h', [ 'label' => esc_html__( 'نشانگر سبد', 'tekto-core' ), 'type' => Controls_Manager::HEADING, 'separator' => 'before' ] );
+		$this->add_control( 'm_badge', [
+			'label'   => esc_html__( 'روی آیکون سبد', 'tekto-core' ),
+			'type'    => Controls_Manager::SELECT,
+			'default' => 'dot',
+			'options' => [ 'dot' => esc_html__( 'نقطه وقتی سبد کالا دارد (طرح)', 'tekto-core' ), 'count' => esc_html__( 'تعداد کالا', 'tekto-core' ), 'none' => esc_html__( 'هیچ', 'tekto-core' ) ],
+		] );
+
+		/* بازگشت */
+		$this->add_control( 'mb_h', [ 'label' => esc_html__( 'دکمهٔ بازگشت (✕)', 'tekto-core' ), 'type' => Controls_Manager::HEADING, 'separator' => 'before' ] );
+		$this->add_control( 'mb_show', $sw( esc_html__( 'نمایش', 'tekto-core' ) ) );
+		$b = [ 'mb_show' => 'yes' ];
+		$this->add_control( 'mb_side', [
+			'label'     => esc_html__( 'جا', 'tekto-core' ),
+			'type'      => Controls_Manager::CHOOSE,
+			'default'   => 'start',
+			'toggle'    => false,
+			'options'   => [
+				'start' => [ 'title' => esc_html__( 'ابتدای سطر (طرح)', 'tekto-core' ), 'icon' => 'eicon-h-align-right' ],
+				'end'   => [ 'title' => esc_html__( 'انتهای سطر', 'tekto-core' ), 'icon' => 'eicon-h-align-left' ],
+			],
+			'condition' => $b,
+		] );
+		$this->add_control( 'mb_mode', [
+			'label'       => esc_html__( 'کار دکمه', 'tekto-core' ),
+			'type'        => Controls_Manager::SELECT,
+			'default'     => 'history',
+			'options'     => [ 'history' => esc_html__( 'صفحهٔ قبلی مرورگر (طرح)', 'tekto-core' ), 'link' => esc_html__( 'همیشه رفتن به نشانی', 'tekto-core' ) ],
+			'description' => esc_html__( 'اگر صفحهٔ قبلی از این سایت نباشد (ورود مستقیم، گوگل، زبانهٔ تازه) به نشانی می‌رود.', 'tekto-core' ),
+			'condition'   => $b,
+		] );
+		$this->add_control( 'mb_url', [
+			'label'       => esc_html__( 'نشانی', 'tekto-core' ),
+			'type'        => Controls_Manager::URL,
+			'placeholder' => esc_html__( 'خالی = خودکار', 'tekto-core' ),
+			'options'     => false,
+			'description' => esc_html__( 'خودکار: محصول ← دستهٔ محصول؛ دسته ← دستهٔ والد؛ فروشگاه ← صفحهٔ اصلی.', 'tekto-core' ),
+			'condition'   => $b,
+		] );
+		$this->add_control( 'mb_label', $text( esc_html__( 'نام (برای صفحه‌خوان)', 'tekto-core' ), esc_html__( 'بازگشت', 'tekto-core' ), [ 'condition' => $b ] ) );
+		$this->end_controls_section();
 	}
 
 	/** بخش «آیکون‌ها»: همهٔ آیکون‌های رابط، گروه‌بندی‌شده */

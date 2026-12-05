@@ -534,6 +534,46 @@ t( 'product bar ✕: same-site previous page → history.back(); direct visit �
 	assert.equal( r.a.getAttribute( 'href' ), 'https://shop.test/shop/' );
 } );
 
+t( 'back button «always link» mode never touches history', () => {
+	const w = setup( { edit: false, mobile: true, page: 'product', settings: { mb_mode: 'link' }, referrer: 'https://shop.test/product-category/mm/' } );
+	w.backs = 0;
+	w.history.back = () => w.backs++;
+	Object.defineProperty( w.history, 'length', { value: 3, configurable: true } );
+	const e = new w.MouseEvent( 'click', { bubbles: true, cancelable: true } );
+	q( w, '[data-tk-hd-back]' ).dispatchEvent( e );
+	assert.equal( e.defaultPrevented, false );
+	assert.equal( w.backs, 0 );
+} );
+
+t( 'shop bar: custom field text stays put while the other fields rotate; hover hint still works', async () => {
+	const w = setup( { edit: false, mobile: true, page: 'archive', settings: { search_rotate_ms: 1500, ma_text: 'جستجو در {cat}' } } );
+	Object.defineProperty( w.document, 'hidden', { value: false, configurable: true } );
+	const fixed = q( w, '.tk-hd__bar--archive .tk-hd__field-text' );
+	const desk = q( w, '.tk-hd__field--d .tk-hd__field-text' );
+	assert.equal( fixed.textContent, 'جستجو در فروشگاه' );
+	await tick( 1600 );
+	assert.equal( fixed.textContent, 'جستجو در فروشگاه' );
+	assert.match( desk.textContent, /^جستجو برای «.+»$/, 'desktop field still rotates' );
+	fixed.parentNode.dispatchEvent( new w.MouseEvent( 'pointerenter' ) );
+	await tick( 650 );
+	assert.equal( fixed.textContent, 'برای جستجو کلیک کنید' );
+	fixed.parentNode.dispatchEvent( new w.MouseEvent( 'pointerleave' ) );
+	await tick( 650 );
+	assert.equal( fixed.textContent, 'جستجو در فروشگاه', 'rolls back to its own text, not a popular term' );
+} );
+
+t( 'category-scoped search: suggestions and the results page stay in the category', async () => {
+	const w = setup( { edit: false, cfg: ( c ) => ( { ...c, search: { ...c.search, cat: { id: 72, slug: 'mm' } } } ) } );
+	q( w, '.tk-hd__field--d' ).click();
+	type( w, 'مولتی' );
+	await tick( 400 );
+	assert.ok( w.fetches.some( ( u ) => /[?&]cat=72(&|$)/.test( u ) ), w.fetches.join( ' ' ) );
+	const h = q( w, '.tk-hd' ).tkHd;
+	assert.match( h.resultsUrl( 'مولتی' ), /[?&]product_cat=mm$/ );
+	const plain = setup( { edit: false } );
+	assert.doesNotMatch( q( plain, '.tk-hd' ).tkHd.resultsUrl( 'x' ), /product_cat/ );
+} );
+
 t( 'product bar: cart dot follows the cart count; no bottom nav', () => {
 	const w = setup( { edit: false, mobile: true, page: 'product' } );
 	const dot = q( w, '.tk-hd__dot' );

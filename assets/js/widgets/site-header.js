@@ -937,7 +937,7 @@
 		}
 		var ctrl = window.AbortController ? new window.AbortController() : null;
 		this.abort = ctrl;
-		var url = this.s.api + ( this.s.api.indexOf( '?' ) > -1 ? '&' : '?' ) + 'q=' + encodeURIComponent( q ) + '&n=' + ( this.s.count || 6 );
+		var url = this.s.api + ( this.s.api.indexOf( '?' ) > -1 ? '&' : '?' ) + 'q=' + encodeURIComponent( q ) + '&n=' + ( this.s.count || 6 ) + ( this.s.cat ? '&cat=' + this.s.cat.id : '' );
 		window.fetch( url, { credentials: 'same-origin', headers: { Accept: 'application/json' }, signal: ctrl ? ctrl.signal : undefined } )
 			.then( function ( r ) {
 				if ( ! r.ok ) {
@@ -1026,6 +1026,15 @@
 		}
 	};
 
+	/** نشانی صفحهٔ نتیجه؛ جستجوی محدود به دسته: product_cat همان دسته */
+	Header.prototype.resultsUrl = function ( q ) {
+		var url = String( this.s.url || '' ).replace( '{q}', encodeURIComponent( q ) );
+		if ( this.s.cat && this.s.cat.slug && ! /[?&]product_cat=/.test( url ) ) {
+			url += ( url.indexOf( '?' ) > -1 ? '&' : '?' ) + 'product_cat=' + encodeURIComponent( this.s.cat.slug );
+		}
+		return url;
+	};
+
 	/** رفتن به صفحهٔ نتیجه */
 	Header.prototype.go = function ( raw ) {
 		var q = String( raw || '' ).replace( /\s+/g, ' ' ).trim();
@@ -1035,7 +1044,7 @@
 		}
 		this.remember( q );
 		if ( ! this.cfg.edit ) {
-			window.location.href = String( this.s.url || '' ).replace( '{q}', encodeURIComponent( q ) );
+			window.location.href = this.resultsUrl( q );
 		}
 	};
 
@@ -1678,8 +1687,10 @@
 			var btn = f.parentNode;
 			var base = f.textContent;
 			var on = false;
+			// متن اختصاصی (نوار فروشگاه، مثل «جستجو در {cat}») نمی‌چرخد؛ فقط راهنمای هاور
+			f.tkFixed = !! f.querySelector( '[data-fixed]' );
 			var cur = function () {
-				return rotate ? list[ i ] : base;
+				return rotate && ! f.tkFixed ? list[ i ] : base;
 			};
 			var enter = function () {
 				if ( on || ! hint ) {
@@ -1701,7 +1712,7 @@
 			f.tkHover = function () {
 				return on;
 			};
-			if ( rotate ) {
+			if ( rotate && ! f.tkFixed ) {
 				btn.setAttribute( 'aria-label', list[ 0 ] );
 			}
 			btn.addEventListener( 'pointerenter', enter );
@@ -1730,6 +1741,9 @@
 			}
 			i = ( i + 1 ) % list.length;
 			each( fields, function ( f ) {
+				if ( f.tkFixed ) {
+					return;
+				}
 				f.parentNode.setAttribute( 'aria-label', list[ i ] );
 				self.swapText( f, list[ i ], !! f.offsetParent );
 			} );
@@ -1821,7 +1835,7 @@
 					e.preventDefault();
 					return;
 				}
-				if ( e.metaKey || e.ctrlKey || e.shiftKey || e.button > 0 || ! canGoBack() ) {
+				if ( a.getAttribute( 'data-tk-hd-back' ) === 'link' || e.metaKey || e.ctrlKey || e.shiftKey || e.button > 0 || ! canGoBack() ) {
 					return; // href = دستهٔ محصول / دستهٔ والد / فروشگاه
 				}
 				e.preventDefault();

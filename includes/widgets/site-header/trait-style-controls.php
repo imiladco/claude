@@ -475,6 +475,96 @@ trait Style_Controls {
 
 	/* ================= موبایل ================= */
 
+	/** «نوار موبایل محصول و فروشگاه»: سطر، دکمه‌ها، جداکننده، نشانگر سبد، ✕، فیلد، لوگو */
+	private function style_pbar( string $w ): void {
+		$this->kit_section( 'st_pbar', esc_html__( 'نوار موبایل محصول و فروشگاه', 'tekto-core' ) );
+		$this->add_control( 'st_pbar_note', [ 'type' => Controls_Manager::RAW_HTML, 'raw' => esc_html__( 'برای دیدن تغییرات، در «موبایل: محصول تکی و فروشگاه ← پیش‌نمایش در ویرایشگر» حالت را انتخاب کنید و نمای موبایل ویرایشگر را باز کنید.', 'tekto-core' ), 'content_classes' => 'elementor-descriptor' ] );
+		$bars = self::sx( $w, ' .tk-hd__bar--product' ) . ', ' . self::sx( $w, ' .tk-hd__bar--archive' );
+
+		/* سطر */
+		$this->kit_heading( 'st_prow_h', esc_html__( 'سطر', 'tekto-core' ) );
+		$this->kit_slider( 'st_pbar_h', esc_html__( 'حداقل ارتفاع', 'tekto-core' ), $w, '--tk-hd-prow-h: {{SIZE}}{{UNIT}};', 40, 120 );
+		$this->kit_slider( 'st_prow_g', esc_html__( 'فاصلهٔ ✕ تا بقیه', 'tekto-core' ), $w, '--tk-hd-prow-gap: {{SIZE}}{{UNIT}};', 0, 48 );
+		$this->kit_box( 'st_prow_box', $bars );
+
+		/* دکمه‌ها */
+		$this->kit_heading( 'st_pbtn_h', esc_html__( 'دکمه‌ها (جستجو، سبد، حساب)', 'tekto-core' ) );
+		$pb  = implode( ', ', [ self::sx( $w, ' .tk-hd__psearch' ), self::sx( $w, ' .tk-hd__pcart' ), self::sx( $w, ' .tk-hd__puser' ) ] );
+		$pbh = implode( ', ', [ self::sx( $w, ' .tk-hd__psearch:hover' ), self::sx( $w, ' .tk-hd__pcart:hover' ), self::sx( $w, ' .tk-hd__puser:hover' ) ] );
+		$this->kit_slider( 'st_pbtn_box', esc_html__( 'اندازهٔ کادر دکمه', 'tekto-core' ), $w, '--tk-hd-pbtn: {{SIZE}}{{UNIT}};', 24, 72 );
+		$this->kit_slider( 'st_pbar_ss', esc_html__( 'اندازهٔ آیکون جستجو', 'tekto-core' ), $w, '--tk-hd-psearch: {{SIZE}}{{UNIT}};', 14, 56 );
+		$this->kit_slider( 'st_pbar_is', esc_html__( 'اندازهٔ آیکون سبد', 'tekto-core' ), $w, '--tk-hd-picon: {{SIZE}}{{UNIT}};', 14, 56 );
+		$this->kit_slider( 'st_pbar_us', esc_html__( 'اندازهٔ آیکون حساب', 'tekto-core' ), $w, '--tk-hd-puser: {{SIZE}}{{UNIT}};', 14, 56 );
+		$this->kit_slider( 'st_pbar_g', esc_html__( 'فاصلهٔ دکمه‌ها', 'tekto-core' ), $w, '--tk-hd-pstart-gap: {{SIZE}}{{UNIT}};', 0, 48 );
+		$this->kit_dims( 'st_pbtn_r', esc_html__( 'گردی', 'tekto-core' ), $pb, 'border-radius', [ 'px', '%' ] );
+		$this->kit_border_style( 'st_pbtn_bs', $pb );
+		$this->kit_dims( 'st_pbtn_bw', esc_html__( 'ضخامت حاشیه', 'tekto-core' ), $pb, 'border-width', [ 'px' ], [ 'condition' => [ 'st_pbtn_bs!' => [ '', 'none' ] ] ] );
+		$this->ui_states( 'st_pbtn', [
+			'n' => [ esc_html__( 'عادی', 'tekto-core' ), $pb ],
+			'h' => [ esc_html__( 'هاور', 'tekto-core' ), $pbh ],
+		], [ 'color', 'bg', 'border', 'shadow' ] );
+
+		/* جداکننده */
+		$this->kit_heading( 'st_psep_h', esc_html__( 'جداکنندهٔ دکمه‌ها', 'tekto-core' ) );
+		$sep = self::sx( $w, ' .tk-hd__ptools .tk-hd__sep' );
+		$this->kit_color( 'st_psep_c', esc_html__( 'رنگ', 'tekto-core' ), $sep, 'background-color' );
+		$this->kit_slider( 'st_psep_hh', esc_html__( 'ارتفاع', 'tekto-core' ), $w, '--tk-hd-psep-h: {{SIZE}}{{UNIT}};', 0, 48 );
+		$this->kit_slider( 'st_psep_w', esc_html__( 'ضخامت (۰ = پنهان)', 'tekto-core' ), $sep, 'width', 0, 6 );
+
+		/* نشانگر سبد */
+		$this->kit_heading( 'st_pdot_h', esc_html__( 'نشانگر سبد', 'tekto-core' ) );
+		$this->kit_color( 'st_pbar_dot', esc_html__( 'رنگ نقطه', 'tekto-core' ), $w, '--tk-hd-dot-c' );
+		$this->kit_slider( 'st_pbar_ds', esc_html__( 'اندازهٔ نقطه', 'tekto-core' ), $w, '--tk-hd-dot: {{SIZE}}{{UNIT}};', 4, 24 );
+		$this->kit_color( 'st_pdot_ring', esc_html__( 'رنگ دور نقطه / شمارنده', 'tekto-core' ), $w, '--tk-hd-dot-ring' );
+		$this->kit_slider( 'st_pdot_rw', esc_html__( 'ضخامت دور', 'tekto-core' ), $w, '--tk-hd-dot-rw: {{SIZE}}{{UNIT}};', 0, 6 );
+		$cnt = self::sx( $w, ' .tk-hd__pcart .tk-hd__count' );
+		$this->kit_color( 'st_pcnt_bg', esc_html__( 'پس‌زمینهٔ شمارنده', 'tekto-core' ), $cnt, 'background-color', [ 'condition' => [ 'm_badge' => 'count' ] ] );
+		$this->kit_color( 'st_pcnt_c', esc_html__( 'رنگ عدد', 'tekto-core' ), $cnt, 'color', [ 'condition' => [ 'm_badge' => 'count' ] ] );
+		$this->kit_typo( 'st_pcnt_t', $cnt, esc_html__( 'تایپوگرافی شمارنده', 'tekto-core' ) );
+
+		/* بازگشت */
+		$this->kit_heading( 'st_back_h', esc_html__( 'دکمهٔ بازگشت (✕)', 'tekto-core' ) );
+		$bk = self::sx( $w, ' .tk-hd__back' );
+		$this->kit_slider( 'st_back_box', esc_html__( 'اندازهٔ کادر', 'tekto-core' ), $w, '--tk-hd-back-box: {{SIZE}}{{UNIT}};', 24, 72 );
+		$this->kit_slider( 'st_back_s', esc_html__( 'اندازهٔ آیکون', 'tekto-core' ), $w, '--tk-hd-back-s: {{SIZE}}{{UNIT}};', 14, 56 );
+		$this->add_responsive_control( 'st_back_pull', [
+			'label'       => esc_html__( 'جابه‌جایی به سمت لبه', 'tekto-core' ),
+			'type'        => Controls_Manager::SLIDER,
+			'size_units'  => [ 'px' ],
+			'range'       => [ 'px' => [ 'min' => -24, 'max' => 24 ] ],
+			'description' => esc_html__( 'منفی = نزدیک‌تر به لبهٔ صفحه (آیکون با لبهٔ محتوا هم‌تراز می‌شود).', 'tekto-core' ),
+			'selectors'   => [ $w => '--tk-hd-back-pull: {{SIZE}}{{UNIT}};' ],
+		] );
+		$this->kit_dims( 'st_back_r', esc_html__( 'گردی', 'tekto-core' ), $bk, 'border-radius', [ 'px', '%' ] );
+		$this->kit_border_style( 'st_back_bs', $bk );
+		$this->kit_dims( 'st_back_bw', esc_html__( 'ضخامت حاشیه', 'tekto-core' ), $bk, 'border-width', [ 'px' ], [ 'condition' => [ 'st_back_bs!' => [ '', 'none' ] ] ] );
+		$this->ui_states( 'st_back', [
+			'n' => [ esc_html__( 'عادی', 'tekto-core' ), $bk ],
+			'h' => [ esc_html__( 'هاور', 'tekto-core' ), self::sx( $bk, ':hover' ) ],
+		], [ 'color', 'bg', 'border' ] );
+
+		/* فیلد فروشگاه */
+		$this->kit_heading( 'st_pfield_h', esc_html__( 'فیلد جستجوی فروشگاه', 'tekto-core' ) );
+		$f = self::sx( $w, ' .tk-hd__bar--archive .tk-hd__field' );
+		$this->kit_slider( 'st_pfield_hh', esc_html__( 'ارتفاع', 'tekto-core' ), $w, '--tk-hd-field-m: {{SIZE}}{{UNIT}};', 36, 96 );
+		$this->kit_dims( 'st_pfield_p', esc_html__( 'فاصلهٔ داخلی', 'tekto-core' ), self::sx( $w, ' .tk-hd__bar--archive button.tk-hd__field' ), 'padding', [ 'px' ] );
+		$this->kit_dims( 'st_pfield_r', esc_html__( 'گردی', 'tekto-core' ), $f, 'border-radius', [ 'px' ] );
+		$this->kit_dims( 'st_pfield_bw', esc_html__( 'ضخامت حاشیه', 'tekto-core' ), self::sx( $w, ' .tk-hd__bar--archive button.tk-hd__field' ), 'border-width', [ 'px' ] );
+		$this->kit_typo( 'st_pfield_t', $f );
+		$this->kit_color( 'st_pfield_ic', esc_html__( 'رنگ آیکون', 'tekto-core' ), $f, '--tk-hd-field-ic' );
+		$this->kit_slider( 'st_pfield_is', esc_html__( 'اندازهٔ آیکون', 'tekto-core' ), self::sx( $f, ' .tk-hd__field-icon' ), 'font-size: {{SIZE}}{{UNIT}}; width: {{SIZE}}{{UNIT}}; height: {{SIZE}}{{UNIT}};', 12, 40 );
+		$this->kit_color( 'st_pfield_hint', esc_html__( 'رنگ متن هاور («برای جستجو کلیک کنید»)', 'tekto-core' ), $f, '--tk-hd-hint' );
+		$this->ui_states( 'st_pfield', [
+			'n' => [ esc_html__( 'عادی', 'tekto-core' ), $f ],
+			'h' => [ esc_html__( 'هاور', 'tekto-core' ), self::sx( $f, ':hover' ) ],
+		], [ 'color', 'bg', 'border', 'shadow' ] );
+
+		/* لوگو */
+		$this->kit_heading( 'st_plogo_h', esc_html__( 'لوگو (محصول تکی)', 'tekto-core' ) );
+		$this->kit_slider( 'st_plogo_w', esc_html__( 'عرض لوگو', 'tekto-core' ), $w, '--tk-hd-plogo: {{SIZE}}{{UNIT}};', 40, 240 );
+		$this->end_controls_section();
+	}
+
 	private function style_mobile( string $w, string $p, string $all ): void {
 		/* پنل دسته‌ها در موبایل */
 		$this->kit_section( 'st_rows', esc_html__( 'پنل دسته‌ها (موبایل)', 'tekto-core' ), [ 'cats' => 'yes' ] );
@@ -492,22 +582,7 @@ trait Style_Controls {
 		$this->end_controls_section();
 
 		/* نوار موبایل محصول تکی و فروشگاه */
-		$this->kit_section( 'st_pbar', esc_html__( 'نوار موبایل محصول و فروشگاه', 'tekto-core' ), [] );
-		$this->kit_slider( 'st_pbar_h', esc_html__( 'حداقل ارتفاع', 'tekto-core' ), $w, '--tk-hd-prow-h: {{SIZE}}{{UNIT}};', 40, 120 );
-		$this->kit_slider( 'st_pbar_g', esc_html__( 'فاصلهٔ جستجو و سبد', 'tekto-core' ), $w, '--tk-hd-pstart-gap: {{SIZE}}{{UNIT}};', 0, 48 );
-		$this->kit_slider( 'st_pbar_is', esc_html__( 'اندازهٔ آیکون سبد', 'tekto-core' ), $w, '--tk-hd-picon: {{SIZE}}{{UNIT}};', 16, 56 );
-		$this->kit_slider( 'st_pbar_ss', esc_html__( 'اندازهٔ آیکون جستجو', 'tekto-core' ), $w, '--tk-hd-psearch: {{SIZE}}{{UNIT}};', 16, 56 );
-		$this->kit_color( 'st_pbar_c', esc_html__( 'رنگ آیکون‌ها', 'tekto-core' ), $w, '--tk-hd-pbtn-c' );
-		$this->kit_color( 'st_pbar_hc', esc_html__( 'رنگ آیکون‌ها (هاور)', 'tekto-core' ), $w, '--tk-hd-pbtn-hc' );
-		$this->kit_color( 'st_pbar_dot', esc_html__( 'رنگ نقطهٔ سبد', 'tekto-core' ), $w, '--tk-hd-dot-c' );
-		$this->kit_slider( 'st_pbar_ds', esc_html__( 'اندازهٔ نقطهٔ سبد', 'tekto-core' ), $w, '--tk-hd-dot: {{SIZE}}{{UNIT}};', 4, 24 );
-		$this->kit_heading( 'st_back_h', esc_html__( 'دکمهٔ بازگشت (✕)', 'tekto-core' ) );
-		$this->kit_slider( 'st_back_s', esc_html__( 'اندازه', 'tekto-core' ), $w, '--tk-hd-back-s: {{SIZE}}{{UNIT}};', 16, 56 );
-		$this->kit_color( 'st_back_c', esc_html__( 'رنگ', 'tekto-core' ), $w, '--tk-hd-back-c' );
-		$this->kit_color( 'st_back_hc', esc_html__( 'رنگ (هاور)', 'tekto-core' ), $w, '--tk-hd-back-hc' );
-		$this->kit_heading( 'st_pfield_h', esc_html__( 'فیلد جستجوی فروشگاه', 'tekto-core' ) );
-		$this->kit_slider( 'st_pfield_hh', esc_html__( 'ارتفاع فیلد', 'tekto-core' ), $w, '--tk-hd-field-m: {{SIZE}}{{UNIT}};', 36, 96 );
-		$this->end_controls_section();
+		$this->style_pbar( $w );
 
 		/* نوار پایین */
 		$this->kit_section( 'st_nav', esc_html__( 'نوار پایین موبایل', 'tekto-core' ), [ 'nav' => 'yes' ] );

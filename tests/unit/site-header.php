@@ -511,13 +511,13 @@ test( 'banner from an Elementor template: published only, never the site kit, ed
 
 /* ---------------- موبایل: محصول تکی و فروشگاه ---------------- */
 
-test( 'mobile page layouts: product = cart dot + search + back, archive = field + back, nav hidden on product', function () {
+test( 'mobile page layouts: product = back + search + cart dot, archive = back + field, nav hidden on product', function () {
 	$u = [ 'user' => hd_user() ];
 
 	// صفحهٔ عادی: چیدمان قبلی
 	$c = hd_cfg( [], $u + [ 'page' => '' ] );
 	T::eq( 'default', $c['mobile']['layout'] );
-	T::eq( '', $c['mobile']['back'] );
+	T::eq( null, $c['mobile']['back'] );
 	T::true( (bool) $c['mobile']['nav'] );
 	$html = hd_render( [], false, $u + [ 'page' => '' ] );
 	T::not_contains( 'data-tk-hd-back', $html );
@@ -527,14 +527,14 @@ test( 'mobile page layouts: product = cart dot + search + back, archive = field 
 	$c = hd_cfg( [], $u + [ 'page' => 'product' ] );
 	T::eq( 'product', $c['mobile']['layout'] );
 	T::eq( [], $c['mobile']['nav'], 'bottom nav is not on single product pages (design)' );
-	T::eq( 'https://shop.test/shop/', $c['mobile']['back'], 'no category → shop' );
+	T::eq( [ 'url' => 'https://shop.test/shop/', 'mode' => 'history', 'side' => 'start', 'label' => 'بازگشت' ], $c['mobile']['back'], 'no category → shop' );
+	T::eq( 'dot', $c['mobile']['badge'] );
 	$html = hd_render( [], false, $u + [ 'page' => 'product' ] );
 	T::contains( 'tk-hd--m-product', $html );
-	T::contains( 'tk-hd__bar tk-hd__bar--m tk-hd__bar--product', $html );
 	T::not_contains( 'tk-hd__mrow', $html );
 	T::not_contains( 'class="tk-hd__nav ', $html );
 	T::not_contains( 'body{padding-bottom', $html, 'no nav = no reserved space' );
-	T::match( '~<div class="tk-hd__prow"><a class="tk-hd__pbtn tk-hd__back" href="https://shop.test/shop/" aria-label="بازگشت" data-tk-hd-back>.*?</a><div class="tk-hd__ptools"><button type="button" class="tk-hd__pbtn tk-hd__psearch"[^>]*data-tk-hd-open="search">.*?</button><span class="tk-hd__sep"[^>]*></span><a class="tk-hd__pbtn tk-hd__mcart"[^>]*>.*?<span class="tk-hd__dot" data-tk-hd-count data-dot data-n="0" aria-hidden="true" hidden></span></a></div></div>~s', $html, 'RTL: ✕ first (right), search + cart at the end (left)' );
+	T::match( '~<div class="tk-hd__bar tk-hd__bar--m tk-hd__bar--product"><div class="tk-hd__prow"><div class="tk-hd__pside"><a class="tk-hd__pbtn tk-hd__back" href="https://shop.test/shop/" aria-label="بازگشت" data-tk-hd-back="history">.*?</a></div><div class="tk-hd__pside tk-hd__pside--end"><div class="tk-hd__ptools"><button type="button" class="tk-hd__pbtn tk-hd__psearch"[^>]*data-tk-hd-open="search">.*?</button><span class="tk-hd__sep"[^>]*></span><a class="tk-hd__pbtn tk-hd__mcart tk-hd__pcart"[^>]*>.*?<span class="tk-hd__dot" data-tk-hd-count data-dot data-n="0" aria-hidden="true" hidden></span></a></div></div></div></div>~s', $html, 'RTL: ✕ first (right), search + cart at the end (left)' );
 	T::contains( 'tk-hd__dlg', $html, 'search dialog still rendered for the search button' );
 
 	// دکمهٔ بازگشت: دستهٔ اصلی محصول (عمیق‌ترین)
@@ -542,42 +542,99 @@ test( 'mobile page layouts: product = cart dot + search + back, archive = field 
 	$GLOBALS['wp_term_data'][72]               = (object) [ 'term_id' => 72, 'name' => 'مولتی‌متر', 'slug' => 'mm', 'parent' => 71, 'taxonomy' => 'product_cat' ];
 	$GLOBALS['wp_post_terms'][555]['product_cat'] = [ 71, 72 ];
 	$GLOBALS['wp_queried']                     = (object) [ 'ID' => 555 ];
-	T::eq( 'https://shop.test/product-category/72/', hd_cfg( [], $u + [ 'page' => 'product' ] )['mobile']['back'] );
+	T::eq( 'https://shop.test/product-category/72/', hd_cfg( [], $u + [ 'page' => 'product' ] )['mobile']['back']['url'] );
 	// دسته ← دستهٔ والد؛ دستهٔ ریشه ← فروشگاه
 	$GLOBALS['wp_queried'] = $GLOBALS['wp_term_data'][72];
-	T::eq( 'https://shop.test/product-category/71/', hd_cfg( [], $u + [ 'page' => 'archive' ] )['mobile']['back'] );
+	T::eq( 'https://shop.test/product-category/71/', hd_cfg( [], $u + [ 'page' => 'archive' ] )['mobile']['back']['url'] );
+	// متن فیلد با {cat} و جستجوی محدود به همین دسته
+	$c = hd_cfg( [ 'ma_text' => 'جستجو در {cat}', 'ma_cat' => 'yes' ], $u + [ 'page' => 'archive' ] );
+	T::eq( 'جستجو در مولتی‌متر', $c['mobile']['a']['text'] );
+	T::eq( [ 'id' => 72, 'name' => 'مولتی‌متر', 'slug' => 'mm' ], $c['search']['cat'] );
+	T::eq( [ 'id' => 72, 'slug' => 'mm' ], Site_Header::client( $c )['search']['cat'] );
+	$html = ( new Hd_Renderer( $c ) )->render();
+	T::contains( '<span class="tk-hd__ph" data-fixed>جستجو در مولتی‌متر</span>', $html );
+	T::contains( '<input type="hidden" name="product_cat" value="mm">', $html, 'no-JS form searches in the category too' );
+	T::false( isset( hd_cfg( [], $u + [ 'page' => 'archive' ] )['search']['cat'] ), 'scope is opt-in' );
 	$GLOBALS['wp_queried'] = $GLOBALS['wp_term_data'][71];
-	T::eq( 'https://shop.test/shop/', hd_cfg( [], $u + [ 'page' => 'archive' ] )['mobile']['back'] );
+	T::eq( 'https://shop.test/shop/', hd_cfg( [], $u + [ 'page' => 'archive' ] )['mobile']['back']['url'] );
 	$GLOBALS['wp_queried'] = null;
 	unset( $GLOBALS['wp_post_terms'][555], $GLOBALS['wp_term_data'][71], $GLOBALS['wp_term_data'][72] );
-	T::eq( 'https://shop.test/', hd_cfg( [], $u + [ 'page' => 'archive' ] )['mobile']['back'], 'shop page → home' );
+	T::eq( 'https://shop.test/', hd_cfg( [], $u + [ 'page' => 'archive' ] )['mobile']['back']['url'], 'shop page → home' );
+	T::eq( 'جستجو در فروشگاه', hd_cfg( [ 'ma_text' => 'جستجو در {cat}' ], $u + [ 'page' => 'archive' ] )['mobile']['a']['text'], 'no category → «فروشگاه»' );
+	T::false( isset( hd_cfg( [ 'ma_cat' => 'yes' ], $u + [ 'page' => 'archive' ] )['search']['cat'] ), 'no category page → no scope' );
 
-	// فروشگاه: فقط فیلد جستجو + ✕؛ نوار پایین می‌ماند (مگر انتخاب شود)
+	// فروشگاه: ✕ + فیلد؛ نوار پایین می‌ماند (مگر انتخاب شود)
 	$html = hd_render( [], false, $u + [ 'page' => 'archive' ] );
-	T::match( '~<div class="tk-hd__bar tk-hd__bar--m tk-hd__bar--archive"><div class="tk-hd__prow"><a class="tk-hd__pbtn tk-hd__back"[^>]*>.*?</a><button type="button" class="tk-hd__field tk-hd__field--m"[^>]*>~s', $html );
+	T::match( '~<div class="tk-hd__bar tk-hd__bar--m tk-hd__bar--archive"><div class="tk-hd__prow"><a class="tk-hd__pbtn tk-hd__back"[^>]*>.*?</a><button type="button" class="tk-hd__field tk-hd__field--m"[^>]*>.*?<span class="tk-hd__ph">~s', $html );
 	T::contains( 'class="tk-hd__nav ', $html );
 	T::eq( [], hd_cfg( [ 'nav_hide' => [ 'product', 'archive' ] ], $u + [ 'page' => 'archive' ] )['mobile']['nav'] );
 	T::true( (bool) hd_cfg( [ 'nav_hide' => [] ], $u + [ 'page' => 'product' ] )['mobile']['nav'], 'can be kept on product pages' );
+	// سبد کنار فیلد، ✕ در انتها
+	$html = hd_render( [ 'ma_cart' => 'yes', 'mb_side' => 'end' ], false, $u + [ 'page' => 'archive' ] );
+	T::match( '~<div class="tk-hd__prow"><button type="button" class="tk-hd__field tk-hd__field--m".*?</button><a class="tk-hd__pbtn tk-hd__mcart tk-hd__pcart".*?</a><a class="tk-hd__pbtn tk-hd__back"~s', $html );
 
 	// گزینهٔ «مثل صفحه‌های دیگر»
 	T::eq( 'default', hd_cfg( [ 'm_product' => 'default' ], $u + [ 'page' => 'product' ] )['mobile']['layout'] );
 	T::eq( 'default', hd_cfg( [ 'm_archive' => 'default' ], $u + [ 'page' => 'archive' ] )['mobile']['layout'] );
 	T::eq( 'default', hd_cfg( [ 'search' => '' ], $u + [ 'page' => 'archive' ] )['mobile']['layout'], 'archive layout needs search' );
 
-	// بدون سبد/جستجو: فقط بخش‌های موجود (بدون جداکنندهٔ تنها)
-	$html = hd_render( [ 'cart' => '' ], false, $u + [ 'page' => 'product' ] );
+	// دکمه‌های محصول: هر کدام جدا؛ بدون جداکنندهٔ تنها
+	$html = hd_render( [ 'mp_cart' => '' ], false, $u + [ 'page' => 'product' ] );
 	T::match( '~<div class="tk-hd__ptools"><button type="button" class="tk-hd__pbtn tk-hd__psearch"[^>]*>.*?</button></div>~s', $html );
+	$html = hd_render( [ 'cart' => '' ], false, $u + [ 'page' => 'product' ] );
+	T::not_contains( 'tk-hd__pcart', $html, 'cart off in the header = no cart here' );
+	$html = hd_render( [ 'mp_search' => '', 'mp_cart' => '' ], false, $u + [ 'page' => 'product' ] );
+	T::not_contains( 'tk-hd__ptools', $html );
+	$html = hd_render( [ 'mp_user' => 'yes' ], false, $u + [ 'page' => 'product' ] );
+	T::match( '~tk-hd__pcart.*?</a><span class="tk-hd__sep"[^>]*></span><button type="button" class="tk-hd__pbtn tk-hd__puser"[^>]*data-tk-hd-open="sheet">~s', $html, 'logged-in account opens the sheet' );
+	// لوگو وسط: سه ستون
+	$html = hd_render( [ 'mp_logo' => 'yes' ], false, $u + [ 'page' => 'product' ] );
+	T::match( '~<div class="tk-hd__prow tk-hd__prow--logo"><div class="tk-hd__pside">.*?</div><div class="tk-hd__plogo"><a class="tk-hd__logo"~s', $html );
+	// ✕ در انتها
+	$html = hd_render( [ 'mb_side' => 'end' ], false, $u + [ 'page' => 'product' ] );
+	T::match( '~<div class="tk-hd__pside"><div class="tk-hd__ptools">.*?<div class="tk-hd__pside tk-hd__pside--end"><a class="tk-hd__pbtn tk-hd__back"~s', $html );
 
+	// نشانگر سبد: عدد یا هیچ
+	$html = hd_render( [ 'm_badge' => 'count' ], false, $u + [ 'page' => 'product' ] );
+	T::match( '~tk-hd__pcart"[^>]*>.*?<span class="tk-hd__count" data-tk-hd-count~s', $html );
+	T::not_contains( 'tk-hd__dot', $html );
+	$html = hd_render( [ 'm_badge' => 'none' ], false, $u + [ 'page' => 'product' ] );
+	T::not_contains( 'tk-hd__dot', $html );
+	T::match( '~tk-hd__pcart"[^>]*><span class="tk-icon[^"]*"[^>]*>.*?</span></a>~s', $html );
+
+	// بازگشت: بی‌نمایش، فقط لینک، نشانی دلخواه، نام
+	T::eq( null, hd_cfg( [ 'mb_show' => '' ], $u + [ 'page' => 'product' ] )['mobile']['back'] );
+	T::not_contains( 'data-tk-hd-back', hd_render( [ 'mb_show' => '' ], false, $u + [ 'page' => 'product' ] ) );
+	$html = hd_render( [ 'mb_mode' => 'link', 'mb_url' => [ 'url' => 'https://shop.test/x/' ], 'mb_label' => 'برگشت' ], false, $u + [ 'page' => 'product' ] );
+	T::contains( '<a class="tk-hd__pbtn tk-hd__back" href="https://shop.test/x/" aria-label="برگشت" data-tk-hd-back="link">', $html );
 
 	// ویرایشگر: پیش‌نمایش حالت؛ ✕ جایی نمی‌رود
 	$c = hd_cfg( [ 'm_preview' => 'product' ], $u + [ 'edit' => true ] );
 	T::eq( 'product', $c['page'] );
-	T::eq( '#', $c['mobile']['back'] );
+	T::eq( '#', $c['mobile']['back']['url'] );
 	T::eq( '', hd_cfg( [ 'm_preview' => 'product' ], $u )['page'], 'preview control only applies in the editor' );
+	T::eq( 'جستجو در ابزار اندازه‌گیری', hd_cfg( [ 'm_preview' => 'archive', 'ma_text' => 'جستجو در {cat}' ], $u + [ 'edit' => true ] )['mobile']['a']['text'], 'editor sample category' );
 
 	// آیکون‌ها در بخش «آیکون‌ها»
 	$c = hd_cfg( [], $u + [ 'page' => 'product' ] );
 	T::contains( '<svg', $c['icons']['back'] );
 	T::contains( '<svg', $c['icons']['m_cart'] );
 	T::contains( '<svg', $c['icons']['m_search'] );
+} );
+
+test( 'header search REST: optional category scope (with sub categories)', function () {
+	$GLOBALS['wp_queries'] = [];
+	Search::find( 'مولتی', 4, 72 );
+	$args = end( $GLOBALS['wp_queries'] );
+	T::eq( [ 'taxonomy' => 'product_cat', 'field' => 'term_id', 'terms' => [ 72 ], 'include_children' => true ], end( $args['tax_query'] ) );
+	Search::find( 'مولتی', 4 );
+	$args = end( $GLOBALS['wp_queries'] );
+	T::eq( 1, count( $args['tax_query'] ), 'no scope = visibility only' );
+} );
+
+test( 'search to shop list: plain permalinks use the product archive (the shop page redirect drops the query)', function () {
+	T::eq( 'https://shop.test/shop/?' . \Tekto_Core\Integrations\List_Search::PARAM . '={q}', hd_cfg()['search']['url'] );
+	$GLOBALS['wp_options']['permalink_structure'] = '';
+	T::eq( 'https://shop.test/product/?' . \Tekto_Core\Integrations\List_Search::PARAM . '={q}', hd_cfg()['search']['url'] );
+	unset( $GLOBALS['wp_options']['permalink_structure'] );
 } );

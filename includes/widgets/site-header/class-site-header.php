@@ -196,7 +196,12 @@ class Site_Header extends Widget_Base {
 			} elseif ( 'wp' === $target ) {
 				$tpl = add_query_arg( [ 's' => '{q}', 'post_type' => 'product' ], $home );
 			} else {
-				$tpl = add_query_arg( [ \Tekto_Core\Integrations\List_Search::PARAM => '{q}' ], $shop );
+				// پیوند یکتای ساده: ?page_id=فروشگاه به ?post_type=product می‌رود و پارامترها را می‌اندازد
+				$base = $shop;
+				if ( function_exists( 'get_option' ) && '' === (string) get_option( 'permalink_structure', '/' ) && function_exists( 'get_post_type_archive_link' ) ) {
+					$base = (string) get_post_type_archive_link( 'product' ) ?: $shop;
+				}
+				$tpl = add_query_arg( [ \Tekto_Core\Integrations\List_Search::PARAM => '{q}' ], $base );
 			}
 			// بنر از قالب المنتور: فقط قالب منتشرشده؛ در ویرایشگر بدون انتخاب = راهنما
 			$btpl = null;
@@ -361,12 +366,32 @@ class Site_Header extends Widget_Base {
 			}
 		}
 
-		/* چیدمان نوار موبایل این صفحه (طرح: محصول = سبد/جستجو/بازگشت؛ آرشیو = جستجو/بازگشت) */
+		/* چیدمان نوار موبایل این صفحه (طرح: محصول = بازگشت/جستجو/سبد؛ آرشیو = بازگشت/فیلد) */
 		$layout = 'default';
 		if ( 'product' === $page && 'default' !== $t( 'm_product', 'compact' ) ) {
 			$layout = 'product';
 		} elseif ( 'archive' === $page && 'default' !== $t( 'm_archive', 'search' ) && $search ) {
 			$layout = 'archive';
+		}
+		$term = 'archive' === $layout ? self::archive_term( $edit ) : null;
+		$back = null;
+		if ( 'default' !== $layout && $yes( 'mb_show' ) ) {
+			$custom = self::url( $s['mb_url'] ?? null );
+			$back   = [
+				'url'   => $edit ? '#' : ( '' !== $custom ? $custom : self::back_url( $page, $home, $shop ) ),
+				'mode'  => 'link' === $t( 'mb_mode' ) ? 'link' : 'history',
+				'side'  => 'end' === $t( 'mb_side' ) ? 'end' : 'start',
+				'label' => $t( 'mb_label', __( 'بازگشت', 'tekto-core' ) ) ?: __( 'بازگشت', 'tekto-core' ),
+			];
+		}
+		$mtext = '';
+		if ( 'archive' === $layout ) {
+			$mtext = trim( $t( 'ma_text' ) );
+			$mtext = '' !== $mtext ? trim( str_replace( '{cat}', $term ? $term['name'] : __( 'فروشگاه', 'tekto-core' ), $mtext ) ) : '';
+		}
+		// جستجوی محدود به دستهٔ همین صفحه
+		if ( $search && $term && $yes( 'ma_cat', '' ) ) {
+			$search['cat'] = $term;
 		}
 
 		$state = $edit ? $t( 'editor_state' ) : '';
@@ -402,7 +427,18 @@ class Site_Header extends Widget_Base {
 				'nav'       => $nav,
 				'autohide'  => $nav && $yes( 'nav_autohide' ),
 				'layout'    => $layout,
-				'back'      => 'default' === $layout ? '' : ( $edit ? '#' : self::back_url( $page, $home, $shop ) ),
+				'back'      => $back,
+				'badge'     => in_array( $t( 'm_badge', 'dot' ), [ 'count', 'none' ], true ) ? $t( 'm_badge' ) : 'dot',
+				'p'         => [
+					'search' => $yes( 'mp_search' ) && $search,
+					'cart'   => $yes( 'mp_cart' ) && $cart,
+					'user'   => $yes( 'mp_user', '' ) && $account,
+					'logo'   => $yes( 'mp_logo', '' ),
+				],
+				'a'         => [
+					'cart' => $yes( 'ma_cart', '' ) && $cart,
+					'text' => $mtext,
+				],
 			],
 		];
 	}
@@ -430,6 +466,23 @@ class Site_Header extends Widget_Base {
 		}
 
 		return '';
+	}
+
+	/**
+	 * دستهٔ محصول صفحهٔ فعلی (برای {cat} و جستجوی محدود)؛ در ویرایشگر نمونه.
+	 *
+	 * @return array{id:int,name:string,slug:string}|null
+	 */
+	public static function archive_term( bool $edit = false ): ?array {
+		if ( $edit ) {
+			return [ 'id' => 0, 'name' => __( 'ابزار اندازه‌گیری', 'tekto-core' ), 'slug' => '' ];
+		}
+		$q = function_exists( 'get_queried_object' ) ? get_queried_object() : null;
+		if ( ! is_object( $q ) || empty( $q->term_id ) || Categories::TAX !== ( $q->taxonomy ?? '' ) ) {
+			return null;
+		}
+
+		return [ 'id' => (int) $q->term_id, 'name' => html_entity_decode( (string) ( $q->name ?? '' ), ENT_QUOTES, 'UTF-8' ), 'slug' => (string) ( $q->slug ?? '' ) ];
 	}
 
 	/**
@@ -574,6 +627,7 @@ class Site_Header extends Widget_Base {
 				'always'  => $s['p_always'],
 				'rotate'  => $s['rotate'],
 				'hint'    => $s['hint'],
+				'cat'     => isset( $s['cat'] ) && $s['cat']['id'] ? [ 'id' => $s['cat']['id'], 'slug' => $s['cat']['slug'] ] : null,
 				'rotate_ms' => $s['rotate_ms'],
 				'sample'  => $c['edit'] ? Search::sample() : [],
 				'icons'   => [ 'history' => $c['icons']['history'], 'x' => $c['icons']['remove'], 'search' => $c['icons']['result'] ],

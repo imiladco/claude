@@ -35,7 +35,8 @@ final class Search {
 			'callback'            => [ self::class, 'handle' ],
 			'args'                => [
 				'q' => [ 'default' => '' ],
-				'n' => [ 'default' => 6, 'sanitize_callback' => 'absint' ],
+				'n'   => [ 'default' => 6, 'sanitize_callback' => 'absint' ],
+				'cat' => [ 'default' => 0, 'sanitize_callback' => 'absint' ],
 			],
 		] );
 	}
@@ -50,7 +51,7 @@ final class Search {
 			return new \WP_Error( 'too_many_requests', __( 'درخواست‌های بیش از حد؛ کمی بعد دوباره تلاش کنید.', 'tekto-core' ), [ 'status' => 429 ] );
 		}
 		$q        = self::clean( $request->get_param( 'q' ) );
-		$response = rest_ensure_response( [ 'q' => $q, 'items' => self::find( $q, (int) $request->get_param( 'n' ) ) ] );
+		$response = rest_ensure_response( [ 'q' => $q, 'items' => self::find( $q, (int) $request->get_param( 'n' ), (int) $request->get_param( 'cat' ) ) ] );
 		if ( ! is_user_logged_in() && method_exists( $response, 'header' ) ) {
 			$response->header( 'Cache-Control', 'public, max-age=300' );
 		}
@@ -67,9 +68,10 @@ final class Search {
 	}
 
 	/**
+	 * @param int $cat فقط این دستهٔ محصول و زیردسته‌هایش (۰ = همه)
 	 * @return array<int,array{id:int,name:string,url:string,cat:array{name:string,url:string}|null}>
 	 */
-	public static function find( string $q, int $n = 6 ): array {
+	public static function find( string $q, int $n = 6, int $cat = 0 ): array {
 		if ( '' === $q || ! List_Search::words( $q ) ) {
 			return [];
 		}
@@ -83,6 +85,10 @@ final class Search {
 			'tax_query'           => self::visibility(), // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_tax_query
 			List_Search::VAR      => $q,
 		];
+		// محدود به یک دسته (هدر موبایل صفحهٔ دسته) با زیردسته‌هایش
+		if ( $cat > 0 ) {
+			$args['tax_query'][] = [ 'taxonomy' => Categories::TAX, 'field' => 'term_id', 'terms' => [ $cat ], 'include_children' => true ];
+		}
 		$query = new \WP_Query( $args );
 		$out   = [];
 		foreach ( (array) $query->posts as $post ) {
