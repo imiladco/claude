@@ -29,6 +29,7 @@ final class Assets {
 		'tekto-icon-boxes'     => 'assets/css/widgets/icon-boxes.css',
 		'tekto-tab-slider'     => 'assets/css/widgets/tab-slider.css',
 		'tekto-breadcrumb'     => 'assets/css/widgets/breadcrumb.css',
+		'tekto-text-links'     => 'assets/css/widgets/text-links.css',
 		'tekto-social'         => 'assets/css/widgets/social.css',
 		'tekto-post-showcase'  => 'assets/css/widgets/post-showcase.css',
 		'tekto-post-meta'      => 'assets/css/widgets/post-meta.css',

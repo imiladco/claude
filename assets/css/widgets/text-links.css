@@ -1,0 +1,192 @@
+/**
+ * ویجت لینک‌های متنی — پیش‌فرض‌های طرح.
+ *
+ * چند متن لینک‌دار در یک ردیف از راست؛ عادی خاکستری، هاور و فعال تیره با
+ * خط کوتاه نارنجی (۴۸ در ۲ پیکسل) وسطِ زیر متن، ۱۲ پیکسل پایین‌تر.
+ * خط ::after همان متن است و جایش در فاصلهٔ پایینیِ خود لینک، پس جزو
+ * ناحیهٔ کلیک است و ردیف با آمدنش نمی‌پرد. بدون اسکریپت.
+ */
+
+.tk-tl {
+	--tk-tl-accent: #ff491a;
+	--tk-tl-justify: flex-start;
+	--tk-tl-wrap: wrap;
+	--tk-tl-ox: visible;
+	--tk-tl-gap: 32px;
+	--tk-tl-vgap: 8px;
+	--tk-tl-c: #79697b;
+	--tk-tl-c-a: #0c090c;
+	--tk-tl-px: 0px;
+	--tk-tl-py: 0px;
+	--tk-tl-r: 0px;
+	--tk-tl-line-w: 48px;
+	--tk-tl-line-h: 2px;
+	--tk-tl-line-gap: 12px;
+	--tk-tl-line-r: 2px;
+	--tk-tl-line-from: scaleX(0);
+	--tk-tl-line-o: 1;
+	--tk-tl-line-origin: center;
+	--tk-tl-line-t: 300ms;
+	--tk-tl-start: left;
+
+	display: flex;
+	flex-wrap: var(--tk-tl-wrap);
+	justify-content: var(--tk-tl-justify);
+	gap: var(--tk-tl-vgap) var(--tk-tl-gap);
+	margin: 0;
+	padding: 0;
+	overflow-x: var(--tk-tl-ox);
+	list-style: none;
+	scrollbar-width: none;
+	overscroll-behavior-x: contain;
+	-webkit-overflow-scrolling: touch;
+}
+
+[dir="rtl"] .tk-tl,
+.rtl .tk-tl {
+	--tk-tl-start: right;
+}
+
+.tk-tl::-webkit-scrollbar {
+	display: none;
+}
+
+.tk-tl .tk-tl__item {
+	flex: none;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.tk-tl .tk-tl__item::before,
+.tk-tl .tk-tl__item::marker {
+	content: none;
+}
+
+/* دوکلاسه تا رنگ و خط‌کشیِ پیش‌فرض لینک‌های پوسته/کیت نشت نکند */
+.tk-tl .tk-tl__link {
+	--tk-tl-cur: var(--tk-tl-c);
+	--tk-tl-cur-bg: var(--tk-tl-bg, transparent);
+
+	display: block;
+	padding: var(--tk-tl-py) var(--tk-tl-px) calc(var(--tk-tl-line-gap) + var(--tk-tl-line-h));
+	border-radius: var(--tk-tl-r);
+	background: var(--tk-tl-cur-bg);
+	color: var(--tk-tl-cur);
+	text-decoration: none;
+	white-space: nowrap;
+	transition: color 250ms ease, background-color 250ms ease;
+	-webkit-tap-highlight-color: transparent;
+}
+
+.tk-tl .tk-tl__text {
+	position: relative;
+	display: inline-block;
+	color: inherit;
+	font-size: 16px;
+	font-weight: 500;
+	line-height: 1.6;
+}
+
+/* خط زیرین */
+.tk-tl .tk-tl__text::after {
+	position: absolute;
+	top: calc(100% + var(--tk-tl-line-gap));
+	left: 50%;
+	width: var(--tk-tl-line-w);
+	height: var(--tk-tl-line-h);
+	border-radius: var(--tk-tl-line-r);
+	background: var(--tk-tl-line-bg, var(--tk-tl-line-cur, var(--tk-tl-line-c, var(--tk-tl-accent))));
+	content: "";
+	opacity: var(--tk-tl-line-o);
+	pointer-events: none;
+	transform: var(--tk-tl-line-from);
+	transform-origin: var(--tk-tl-line-origin);
+	translate: -50% 0;
+	transition:
+		transform var(--tk-tl-line-t) cubic-bezier(0.22, 0.8, 0.24, 1),
+		opacity var(--tk-tl-line-t) ease;
+}
+
+/* هاور (فقط دستگاه‌های دارای ماوس) و فوکوس کیبورد */
+@media (hover: hover) {
+	.tk-tl .tk-tl__link:hover {
+		--tk-tl-cur: var(--tk-tl-c-h, var(--tk-tl-c-a));
+		--tk-tl-cur-bg: var(--tk-tl-bg-h, var(--tk-tl-bg, transparent));
+		--tk-tl-line-cur: var(--tk-tl-line-c-h, var(--tk-tl-line-c, var(--tk-tl-accent)));
+	}
+
+	.tk-tl .tk-tl__link:hover .tk-tl__text::after {
+		opacity: 1;
+		transform: none;
+	}
+}
+
+.tk-tl .tk-tl__link:focus {
+	outline: none;
+}
+
+.tk-tl .tk-tl__link:focus-visible {
+	--tk-tl-cur: var(--tk-tl-c-h, var(--tk-tl-c-a));
+	outline: 2px solid var(--tk-tl-accent);
+	outline-offset: 2px;
+	border-radius: max(var(--tk-tl-r), 4px);
+}
+
+.tk-tl .tk-tl__link:focus-visible .tk-tl__text::after {
+	opacity: 1;
+	transform: none;
+}
+
+/* فعال: همیشه تیره با خط */
+.tk-tl .tk-tl__link.is-active {
+	--tk-tl-cur: var(--tk-tl-c-a);
+	--tk-tl-cur-bg: var(--tk-tl-bg-a, var(--tk-tl-bg, transparent));
+}
+
+.tk-tl .tk-tl__link.is-active .tk-tl__text::after {
+	opacity: 1;
+	transform: none;
+}
+
+/* «نمایش خط» (کلاس روی ویجت از کنترل المنتور) */
+@media (hover: hover) {
+	.tk-tl-line-active .tk-tl .tk-tl__link:not(.is-active):hover .tk-tl__text::after {
+		opacity: var(--tk-tl-line-o);
+		transform: var(--tk-tl-line-from);
+	}
+}
+
+.tk-tl-line-hover .tk-tl .tk-tl__link.is-active:not(:hover):not(:focus-visible) .tk-tl__text::after {
+	opacity: var(--tk-tl-line-o);
+	transform: var(--tk-tl-line-from);
+}
+
+.tk-tl-line-none .tk-tl .tk-tl__text::after {
+	content: none;
+}
+
+.tk-tl-line-none .tk-tl .tk-tl__link {
+	padding-bottom: var(--tk-tl-py);
+}
+
+/* پیش‌فرض بدون CSS المنتور: موبایل یک ردیف اسکرولی */
+@media (max-width: 767px) {
+	.tk-tl {
+		--tk-tl-wrap: nowrap;
+		--tk-tl-ox: auto;
+		--tk-tl-gap: 24px;
+		--tk-tl-line-gap: 10px;
+	}
+
+	.tk-tl .tk-tl__text {
+		font-size: 14px;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.tk-tl .tk-tl__link,
+	.tk-tl .tk-tl__text::after {
+		transition-duration: 1ms;
+	}
+}

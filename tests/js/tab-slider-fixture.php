@@ -11,7 +11,7 @@ $s  = ( $in['settings'] ?? [] ) + [ 'slides' => [] ];
 for ( $i = 0; $i < ( $in['count'] ?? 4 ); $i++ ) {
 	$s['slides'][] = [ '_id' => 's' . $i, 'tab_title' => 'T' . $i ];
 }
-$c        = Config::from_settings( $s, ! empty( $in['text'] ) );
+$c        = Config::from_settings( $s );
 $children = [];
 foreach ( $c->slides as $i => $slide ) {
 	$children[] = '<div class="e-con"><div class="elementor-widget"><a href="#l' . $i . '">L' . $i . '</a></div></div>';

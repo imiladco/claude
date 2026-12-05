@@ -47,9 +47,6 @@ final class Renderer {
 		if ( ! $c->tabs ) {
 			$classes[] = 'tk-ts--no-tabs';
 		}
-		if ( $c->text ) {
-			$classes[] = 'tk-ts--text';
-		}
 		if ( $c->script()['autoplay'] ) {
 			$classes[] = 'has-autoplay';
 		}
@@ -60,19 +57,14 @@ final class Renderer {
 			$classes[] = 'tk-ts--intro';
 		}
 
-		// تب‌های متنی برای صفحه‌خوان «اسلایدر» نیستند؛ فقط ناحیهٔ نام‌دار با الگوی تب
-		$label = '' !== $c->label ? $c->label : ( $c->text ? __( 'تب‌ها', 'tekto-core' ) : __( 'اسلایدر', 'tekto-core' ) );
-		$html  = '<div class="' . esc_attr( implode( ' ', $classes ) ) . '" role="region"' . ( $c->text ? '' : ' aria-roledescription="' . esc_attr__( 'اسلایدر', 'tekto-core' ) . '"' ) . ' aria-label="' . esc_attr( $label ) . '"'
+		$label = '' !== $c->label ? $c->label : __( 'اسلایدر', 'tekto-core' );
+		$html  = '<div class="' . esc_attr( implode( ' ', $classes ) ) . '" role="region" aria-roledescription="' . esc_attr__( 'اسلایدر', 'tekto-core' ) . '" aria-label="' . esc_attr( $label ) . '"'
 			. ' data-tk-ts="' . esc_attr( (string) wp_json_encode( $c->script() ) ) . '" style="' . esc_attr( $c->style() ) . '">';
 
 		if ( $c->tabs ) {
 			$html .= '<div class="tk-ts__tabs-wrap"><div class="tk-ts__tabs" role="tablist" aria-label="' . esc_attr( $label ) . '">';
 			foreach ( $c->slides as $i => $slide ) {
 				$html .= self::tab( $c, $slide, $i, $images[ $i ] ?? '', $uid, $i === $start );
-			}
-			// خط زیرین متحرک؛ تا اسکریپت جایش را نگذاشته، خط خودِ تب فعال (::after) دیده می‌شود
-			if ( $c->text ) {
-				$html .= '<span class="tk-ts__ink" aria-hidden="true"><span class="tk-ts__ink-fill"></span></span>';
 			}
 			$html .= '</div></div>';
 		}
@@ -107,13 +99,13 @@ final class Renderer {
 
 	private static function tab( Config $c, array $slide, int $i, string $image, string $uid, bool $active ): string {
 		$name  = $slide['title'];
-		$media = $c->text ? '' : ( '' !== $image ? $image : self::placeholder( $c, $name ) );
+		$media = '' !== $image ? $image : self::placeholder( $c, $name );
 
 		return '<button type="button" class="tk-ts__tab' . ( $active ? ' is-active' : '' ) . '" role="tab" id="tk-ts-' . esc_attr( $uid . '-t' . $i ) . '"'
 			. ' aria-controls="tk-ts-' . esc_attr( $uid . '-p' . $i ) . '" aria-selected="' . ( $active ? 'true' : 'false' ) . '" tabindex="' . ( $active ? '0' : '-1' ) . '" style="--i:' . $i . '"'
 			/* translators: %d: slide number */
 			. ( '' === $name ? ' aria-label="' . esc_attr( sprintf( __( 'اسلاید %d', 'tekto-core' ), $i + 1 ) ) . '"' : '' ) . '>'
-			. ( $c->text ? '' : '<span class="tk-ts__tile"><span class="tk-ts__media">' . $media . '</span></span>' )
+			. '<span class="tk-ts__tile"><span class="tk-ts__media">' . $media . '</span></span>'
 			. ( '' !== $name ? '<span class="tk-ts__name">' . esc_html( $name ) . '</span>' : '' )
 			. '</button>';
 	}

@@ -10,7 +10,7 @@ const root = new URL( '../../', import.meta.url ).pathname;
 const src = readFileSync( root + 'assets/js/widgets/tab-slider.js', 'utf8' );
 const markup = ( input ) => execFileSync( 'php', [ root + 'tests/js/tab-slider-fixture.php', JSON.stringify( input ) ], { encoding: 'utf8' } );
 
-function page( input = {}, { reduced = false, dir = 'rtl', geo = false } = {} ) {
+function page( input = {}, { reduced = false, dir = 'rtl' } = {} ) {
 	const dom = new JSDOM( `<html dir="${ dir }"><body><div id="out">out</div>${ markup( input ) }</body></html>`, { runScripts: 'outside-only', pretendToBeVisual: true } );
 	const w = dom.window;
 	const observers = [];
@@ -18,12 +18,6 @@ function page( input = {}, { reduced = false, dir = 'rtl', geo = false } = {} ) 
 	w.IntersectionObserver = class { constructor( cb ) { this.cb = cb; observers.push( this ); } observe() {} disconnect() {} fire( v ) { this.cb( [ { isIntersecting: v } ] ); } };
 	// jsdom: جهت محاسبه نمی‌شود
 	w.getComputedStyle = () => ( { direction: dir, getPropertyValue: () => '' } );
-	if ( geo ) {
-		// jsdom چیدمان ندارد: هر تب ۱۰۰ پیکسل با فاصلهٔ ۲۰، نام ۸۰ پیکسل
-		const tabsOf = ( el ) => Array.from( el.parentNode.children ).filter( ( x ) => x.classList.contains( 'tk-ts__tab' ) );
-		Object.defineProperty( w.HTMLElement.prototype, 'offsetWidth', { configurable: true, get() { return this.classList.contains( 'tk-ts__tab' ) ? 100 : this.classList.contains( 'tk-ts__name' ) ? 80 : 0; } } );
-		Object.defineProperty( w.HTMLElement.prototype, 'offsetLeft', { configurable: true, get() { return this.classList.contains( 'tk-ts__tab' ) ? tabsOf( this ).indexOf( this ) * 120 : 0; } } );
-	}
 	w.eval( src );
 	w.tektoTabSlider.init();
 	const q = ( s ) => w.document.querySelector( s );
@@ -41,32 +35,6 @@ const ptr = ( w, type, x, y = 100, id = 1, kind = 'touch' ) => {
 };
 
 const tests = {
-	'text tabs: ink placed under the active tab, follows it, restarts with the clock'() {
-		const t = page( { text: true, settings: { autoplay: 'yes' } }, { geo: true } );
-		const st = t.el.style;
-		const list = t.q( '.tk-ts__tabs' );
-		const ink = t.q( '.tk-ts__ink' );
-		assert.ok( list.classList.contains( 'has-ink' ) );
-		assert.equal( st.getPropertyValue( '--tk-ts-ink-x' ), '50px' );
-		assert.equal( st.getPropertyValue( '--tk-ts-ink-tw' ), '100px' );
-		assert.equal( st.getPropertyValue( '--tk-ts-ink-nw' ), '80px' );
-		assert.ok( ink.classList.contains( 'is-running' ), 'ink progress with autoplay' );
-		assert.ok( ! ink.classList.contains( 'is-moving' ), 'no stretch on first placement' );
-		t.qa( '.tk-ts__tab' )[ 2 ].click();
-		assert.equal( st.getPropertyValue( '--tk-ts-ink-x' ), '290px' );
-		assert.ok( ink.classList.contains( 'is-moving' ) );
-		assert.equal( t.qa( '.tk-ts__tab' ).length, 4, 'ink is not a tab' );
-		t.s.destroy();
-		assert.ok( ! ink.classList.contains( 'is-running' ) && ! ink.classList.contains( 'is-moving' ) );
-	},
-
-	'text tabs: hidden row (no width) leaves the CSS fallback underline'() {
-		const t = page( { text: true } );
-		assert.ok( ! t.q( '.tk-ts__tabs' ).classList.contains( 'has-ink' ) );
-		assert.ok( ! t.el.classList.contains( 'has-autoplay' ), 'no autoplay by default' );
-		assert.equal( t.q( '.tk-ts__arrows' ), null );
-	},
-
 	'init: start slide live, others inert + hidden, autoplay clock running'() {
 		const t = page();
 		assert.equal( t.active(), 0 );
