@@ -208,9 +208,8 @@ a.tk-cats__link {
 	outline: none;
 }
 
-.tk-cats .tk-cats__link:focus-visible .tk-cats__tile {
-	outline: 2px solid var(--tk-cats-accent);
-	outline-offset: 3px;
+.tk-cats .tk-cats__link:focus-visible .tk-cats__media {
+	box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--tk-cats-accent); /* برخلاف outline در همهٔ مرورگرها گردی را دنبال می‌کند */
 }
 
 @media (hover: hover) {
@@ -242,25 +241,40 @@ a.tk-cats__link {
 	transition: transform var(--tk-cats-dur) var(--tk-cats-ease);
 }
 
-/* حلقهٔ گرادیانی فعال (فقط وقتی --tk-cats-ring = 1) */
-.tk-cats__tile::before {
+/*
+ * حلقهٔ گرادیانی فعال (فقط وقتی --tk-cats-ring = 1): دیسک گرادیانی زیر و
+ * دیسک هم‌رنگ پس‌زمینهٔ فعال روی آن، به اندازهٔ ضخامت حلقه کوچک‌تر. عمداً
+ * بدون mask-composite؛ سافاری/iOS با آن روی لبهٔ گرد تکه‌های صاف بیرون‌زده
+ * می‌کشید.
+ */
+.tk-cats__tile {
+	isolation: isolate;
+}
+
+.tk-cats__tile::before,
+.tk-cats__tile::after {
 	position: absolute;
-	inset: 0;
-	z-index: 2;
-	padding: var(--tk-cats-ring-w);
+	z-index: 0;
 	border-radius: inherit;
-	background: linear-gradient(calc(var(--tk-cats-ring-a) + var(--tk-cats-spin)), var(--tk-cats-ring-stops));
 	content: "";
 	opacity: 0;
 	pointer-events: none;
 	transform: scale(0.86);
 	transition: opacity var(--tk-cats-dur) var(--tk-cats-ease), transform var(--tk-cats-dur) var(--tk-cats-ease);
-	-webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-	-webkit-mask-composite: xor;
-	mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
 }
 
-.tk-cats__item.is-active .tk-cats__tile::before {
+.tk-cats__tile::before {
+	inset: 0;
+	background: linear-gradient(calc(var(--tk-cats-ring-a) + var(--tk-cats-spin)), var(--tk-cats-ring-stops));
+}
+
+.tk-cats__tile::after {
+	inset: var(--tk-cats-ring-w);
+	background: var(--tk-cats-a-bg, var(--tk-cats-act-bg));
+}
+
+.tk-cats__item.is-active .tk-cats__tile::before,
+.tk-cats__item.is-active .tk-cats__tile::after {
 	opacity: var(--tk-cats-ring);
 	transform: none;
 }
