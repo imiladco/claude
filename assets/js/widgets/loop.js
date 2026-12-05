@@ -64,14 +64,19 @@
 	 * کارت‌های صفحهٔ ۲ بی‌استایل می‌مانند.
 	 */
 	function adoptAssets( doc ) {
+		// DOMParser بدون اسکریپت می‌خواند، پس محتوای <noscript> عنصر واقعی است؛
+		// استایل‌های «بدون جاوااسکریپت» (مثل نمایش دکمهٔ اعمال) نباید بیایند
+		var live = function ( el ) {
+			return ! ( el.closest && el.closest( 'noscript' ) );
+		};
 		Array.prototype.forEach.call( doc.querySelectorAll( 'link[rel="stylesheet"][href]' ), function ( link ) {
 			var href = link.getAttribute( 'href' );
-			if ( ! document.querySelector( 'link[rel="stylesheet"][href="' + esc( href ) + '"]' ) ) {
+			if ( live( link ) && ! document.querySelector( 'link[rel="stylesheet"][href="' + esc( href ) + '"]' ) ) {
 				document.head.appendChild( document.importNode( link, true ) );
 			}
 		} );
 		Array.prototype.forEach.call( doc.querySelectorAll( 'style[id]' ), function ( style ) {
-			if ( style.id && ! document.getElementById( style.id ) ) {
+			if ( style.id && live( style ) && ! document.getElementById( style.id ) ) {
 				document.head.appendChild( document.importNode( style, true ) );
 			}
 		} );

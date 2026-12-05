@@ -20,7 +20,7 @@ function page( url ) {
 	const brand = ( u.searchParams.get( 'pf_brand' ) || '' ).split( ',' ).filter( Boolean );
 	const found = PRODUCTS.filter( ( p ) => ( ! sub.length || sub.includes( p.sub ) ) && ( ! brand.length || brand.includes( p.brand ) ) );
 	const chips = [ ...sub.map( ( v ) => [ 'pf_sub', v ] ), ...brand.map( ( v ) => [ 'pf_brand', v ] ) ].map( ( [ p, v ] ) => `<button type="button" class="tk-pf__chip" data-param="${ p }" data-value="${ v }">${ v }</button>` ).join( '' );
-	return `<html><body><div class="elementor-element elementor-widget" data-id="f1"><form class="tk-pf tk-pf--apply-instant" data-tk-pf='{"query":"archive","apply":"instant","remember":true,"uid":"f1"}' data-tk-sync="archive" data-tk-sync-replace><div class="tk-pf__chips">${ chips }<button type="button" class="tk-pf__clear">x</button></div>${ opts( [ [ '11', 'مولتی متر' ], [ '12', 'تست برق' ], [ '13', 'الف' ], [ '14', 'ب' ], [ '15', 'پ' ], [ '16', 'ت' ], [ '17', 'ث' ] ], 'pf_sub', sub ) }${ opts( [ [ '30', 'فلوک' ], [ '31', 'یونیتی' ] ], 'pf_brand', brand ) }<button type="submit" class="tk-pf__apply">a</button></form></div><div class="elementor-element elementor-widget elementor-widget-jet-listing-grid" data-id="g1">${ found.map( ( p ) => `<div class="jet-listing-grid__item">${ p.t }</div>` ).join( '' ) }</div></body></html>`;
+	return `<html><head><noscript><style id="ns">.tk-pf__apply{display:inline-flex!important}</style><link rel="stylesheet" href="https://shop.test/ns.css"></noscript><style id="real">.x{}</style></head><body><div class="elementor-element elementor-widget" data-id="f1"><form class="tk-pf tk-pf--apply-instant" data-tk-pf='{"query":"archive","apply":"instant","remember":true,"uid":"f1"}' data-tk-sync="archive" data-tk-sync-replace><div class="tk-pf__chips">${ chips }<button type="button" class="tk-pf__clear">x</button></div>${ opts( [ [ '11', 'مولتی متر' ], [ '12', 'تست برق' ], [ '13', 'الف' ], [ '14', 'ب' ], [ '15', 'پ' ], [ '16', 'ت' ], [ '17', 'ث' ] ], 'pf_sub', sub ) }${ opts( [ [ '30', 'فلوک' ], [ '31', 'یونیتی' ] ], 'pf_brand', brand ) }<button type="submit" class="tk-pf__apply">a</button></form></div><div class="elementor-element elementor-widget elementor-widget-jet-listing-grid" data-id="g1">${ found.map( ( p ) => `<div class="jet-listing-grid__item">${ p.t }</div>` ).join( '' ) }</div></body></html>`;
 }
 
 function setup( url = 'https://shop.test/product-category/m/page/2/?orderby=price&keyword=x' ) {
@@ -39,6 +39,19 @@ function setup( url = 'https://shop.test/product-category/m/page/2/?orderby=pric
 }
 
 const tests = {
+	async 'no-JS styles in the fetched page (noscript) are never adopted; real new styles are'() {
+		const t = setup();
+		t.w.document.getElementById( 'real' ).remove();
+		t.w.document.querySelector( 'noscript' ).remove(); // jsdom خودِ صفحه را هم بدون اسکریپت خوانده؛ مثل مرورگر، اینجا نباشد
+		t.check( '11' );
+		await wait( 350 );
+		await flush();
+		assert.equal( t.calls.length, 1 );
+		assert.equal( t.w.document.querySelectorAll( 'head style#ns' ).length, 0, 'noscript style stays out (Apply buttons would show)' );
+		assert.equal( t.w.document.querySelectorAll( 'head > link[href="https://shop.test/ns.css"]' ).length, 0 );
+		assert.ok( t.w.document.getElementById( 'real' ), 'ordinary missing style still adopted' );
+	},
+
 	async 'quick clicks become one request; OR inside, AND between; page reset; other params kept'() {
 		const t = setup();
 		t.check( '11' );

@@ -112,7 +112,7 @@ final class Assets {
 		if ( is_admin() ) {
 			return;
 		}
-		echo '<noscript><style id="tekto-noscript">.tk-pf.tk-pf--apply-instant .tk-pf__apply,.tk-lt .tk-lt__apply{display:inline-flex!important}.tk-cats.is-armed .tk-cats__item{opacity:1!important;transform:none!important;animation:none!important}</style></noscript>' . "\n";
+		echo '<noscript><style>.tk-pf.tk-pf--apply-instant .tk-pf__apply,.tk-lt .tk-lt__apply{display:inline-flex!important}.tk-cats.is-armed .tk-cats__item{opacity:1!important;transform:none!important;animation:none!important}</style></noscript>' . "\n";
 	}
 
 	public function register_styles(): void {
