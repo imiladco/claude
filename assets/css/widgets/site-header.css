@@ -1709,6 +1709,33 @@ button.tk-hd__pbtn:where(:not(.tk-hd__banner--tpl *)) {
 	height: var( --tk-hd-field-m, 56px );
 }
 
+/* پیش‌نمایش ویرایشگر: قاب هم‌عرض گوشی تا در نمای دسکتاپ هم واقعی دیده شود */
+.tk-hd__bar--m.is-preview {
+	row-gap: 8px;
+	width: 100%;
+	max-width: 430px;
+}
+
+.tk-hd__ptag {
+	align-self: flex-start;
+	padding: 3px 10px;
+	border-radius: 999px;
+	background: var( --tk-hd-soft );
+	color: var( --tk-hd-muted );
+	font-size: 11px;
+	line-height: 1.6;
+}
+
+@media (max-width: 767px) {
+	.tk-hd__ptag {
+		display: none;
+	}
+
+	.tk-hd__bar--m.is-preview {
+		max-width: none;
+	}
+}
+
 /* ---------- قفل اسکرول ---------- */
 
 html.tk-hd-lock,

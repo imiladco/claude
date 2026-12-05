@@ -613,6 +613,14 @@ test( 'mobile page layouts: product = back + search + cart dot, archive = back +
 	T::eq( 'product', $c['page'] );
 	T::eq( '#', $c['mobile']['back']['url'] );
 	T::eq( '', hd_cfg( [ 'm_preview' => 'product' ], $u )['page'], 'preview control only applies in the editor' );
+	$html = hd_render( [ 'm_preview' => 'product' ], true, $u );
+	T::contains( '#tk-hd-abc .tk-hd__bar--d{display:none}#tk-hd-abc .tk-hd__bar--m{display:flex}</style>', $html, 'editor preview: mobile bar in every device mode' );
+	T::contains( 'tk-hd__bar--product is-preview"><span class="tk-hd__ptag">پیش‌نمایش موبایل: محصول تکی</span>', $html );
+	T::contains( '<span class="tk-hd__ptag">پیش‌نمایش موبایل: فروشگاه و دسته‌ها</span>', hd_render( [ 'm_preview' => 'archive' ], true, $u ) );
+	$html = hd_render( [], true, $u );
+	T::not_contains( 'tk-hd__ptag', $html );
+	T::not_contains( '}#tk-hd-abc .tk-hd__bar--d{display:none}', $html, 'no preview = normal breakpoint switch' );
+	T::not_contains( 'tk-hd__ptag', hd_render( [], false, $u + [ 'page' => 'product' ] ), 'never on the site' );
 	T::eq( 'جستجو در ابزار اندازه‌گیری', hd_cfg( [ 'm_preview' => 'archive', 'ma_text' => 'جستجو در {cat}' ], $u + [ 'edit' => true ] )['mobile']['a']['text'], 'editor sample category' );
 
 	// آیکون‌ها در بخش «آیکون‌ها»

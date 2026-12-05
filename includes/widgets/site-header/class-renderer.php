@@ -155,7 +155,18 @@ final class Renderer {
 		$id  = '#' . $this->uid;
 		$nav = '.tk-hdp-' . sanitize_html_class( (string) $this->c['id'] ) . '.tk-hd__nav';
 
-		return '<style>@media (max-width:' . $px . 'px){' . $id . ' .tk-hd__bar--d{display:none}' . $id . ' .tk-hd__bar--m{display:flex}' . $nav . '{display:flex}' . ( $this->c['mobile']['nav'] ? 'body{padding-bottom:var(--tk-hd-nav-space,96px)}' : '' ) . '}</style>';
+		$css = '@media (max-width:' . $px . 'px){' . $id . ' .tk-hd__bar--d{display:none}' . $id . ' .tk-hd__bar--m{display:flex}' . $nav . '{display:flex}' . ( $this->c['mobile']['nav'] ? 'body{padding-bottom:var(--tk-hd-nav-space,96px)}' : '' ) . '}';
+		// پیش‌نمایش ویرایشگر (محصول/فروشگاه): در هر نما نوار موبایل، نه فقط در نمای موبایل
+		if ( $this->preview_page() ) {
+			$css .= $id . ' .tk-hd__bar--d{display:none}' . $id . ' .tk-hd__bar--m{display:flex}';
+		}
+
+		return '<style>' . $css . '</style>';
+	}
+
+	/** ویرایشگر با «پیش‌نمایش در ویرایشگر» روی محصول یا فروشگاه */
+	private function preview_page(): bool {
+		return ! empty( $this->c['edit'] ) && 'default' !== $this->c['mobile']['layout'];
 	}
 
 	private static function sep(): string {
@@ -463,11 +474,16 @@ final class Renderer {
 		$type = $m['layout'];
 		$back = $m['back'] ? $this->back() : '';
 
+		$tag = '';
+		if ( $this->preview_page() ) {
+			$tag = '<span class="tk-hd__ptag">' . esc_html( 'archive' === $type ? __( 'پیش‌نمایش موبایل: فروشگاه و دسته‌ها', 'tekto-core' ) : __( 'پیش‌نمایش موبایل: محصول تکی', 'tekto-core' ) ) . '</span>';
+		}
+
 		if ( 'archive' === $type ) {
 			$main = $this->field( 'm', (string) $m['a']['text'] ) . ( $m['a']['cart'] ? $this->pcart() : '' );
 			$row  = 'end' === ( $m['back']['side'] ?? 'start' ) ? $main . $back : $back . $main;
 
-			return '<div class="tk-hd__bar tk-hd__bar--m tk-hd__bar--archive"><div class="tk-hd__prow">' . $row . '</div></div>';
+			return '<div class="tk-hd__bar tk-hd__bar--m tk-hd__bar--archive' . ( $tag ? ' is-preview' : '' ) . '">' . $tag . '<div class="tk-hd__prow">' . $row . '</div></div>';
 		}
 
 		$p     = $m['p'];
@@ -488,7 +504,7 @@ final class Renderer {
 		$last  = $end ? $back : $tools;
 		$logo  = $p['logo'] ? '<div class="tk-hd__plogo">' . $this->logo( true ) . '</div>' : '';
 
-		return '<div class="tk-hd__bar tk-hd__bar--m tk-hd__bar--product"><div class="tk-hd__prow' . ( $logo ? ' tk-hd__prow--logo' : '' ) . '">'
+		return '<div class="tk-hd__bar tk-hd__bar--m tk-hd__bar--product' . ( $tag ? ' is-preview' : '' ) . '">' . $tag . '<div class="tk-hd__prow' . ( $logo ? ' tk-hd__prow--logo' : '' ) . '">'
 			. '<div class="tk-hd__pside">' . $first . '</div>' . $logo . '<div class="tk-hd__pside tk-hd__pside--end">' . $last . '</div>'
 			. '</div></div>';
 	}
