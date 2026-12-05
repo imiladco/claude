@@ -2,8 +2,10 @@
  * ویجت اسلایدر تب‌دار — پیش‌فرض‌های طرح.
  *
  * دسکتاپ: ردیف تب‌های دایره‌ای هلویی پخش در کل عرض، فعال = دایرهٔ سفید با
- * حلقهٔ گرادیانی نارنجی ← سبز؛ زیرش کادر کرم گوشه‌گرد اسلاید با دو فلش
- * سفید در گوشهٔ پایین چپ.
+ * حلقهٔ گرادیانی نارنجی ← سبز؛ زیرش اسلایدها با دو فلش سفید در گوشهٔ پایین چپ.
+ *
+ * خودِ اسلاید خام است (بی‌پس‌زمینه، بی‌فاصله، بی‌گردی): ظاهرش را کانتینر
+ * المنتورِ داخلش می‌سازد. فقط تب‌ها، فلش‌ها و نقطه‌ها استایل پیش‌فرض دارند.
  * موبایل: تب‌های کوچک‌تر در ردیف اسکرولی، بدون فلش، نقطه‌ها زیر کادر
  * (نقطهٔ فعال قرص نارنجی، نقطه‌های دور ریزتر).
  *
@@ -75,8 +77,8 @@
 	--tk-ts-name-gap: 18px;
 
 	/* کادر اسلاید */
-	--tk-ts-panel-bg: #fffaeb;
-	--tk-ts-radius: 16px;
+	--tk-ts-panel-bg: transparent;
+	--tk-ts-radius: 0px;
 	--tk-ts-min-h: 0px;
 	--tk-ts-slide-justify: center;
 
@@ -518,14 +520,15 @@
 	animation: var(--tk-ts-out) var(--tk-ts-speed) var(--tk-ts-ease) both;
 }
 
-/* کشویی با عمق: تازه از کنار روی قبلی می‌لغزد، قبلی آرام‌تر عقب می‌رود و تیره می‌شود */
+/*
+ * اسلایدها شفاف‌اند، پس اسلاید خارج‌شونده همیشه کامل کنار می‌رود یا محو
+ * می‌شود تا دو محتوا روی هم دیده نشوند.
+ */
+
+/* کشویی: هر دو با هم جابه‌جا می‌شوند */
 .tk-ts--fx-slide {
 	--tk-ts-in: tk-ts-slide-in;
 	--tk-ts-out: tk-ts-slide-out;
-}
-
-.tk-ts--fx-slide .tk-ts__slide.is-entering {
-	box-shadow: 0 0 48px rgb(12 9 12 / 0.12);
 }
 
 @keyframes tk-ts-slide-in {
@@ -540,12 +543,11 @@
 
 @keyframes tk-ts-slide-out {
 	to {
-		transform: translate3d(calc(var(--tk-ts-x) * -28%), 0, 0) scale(0.96);
-		filter: brightness(0.86);
+		transform: translate3d(calc(var(--tk-ts-x) * -100%), 0, 0);
 	}
 }
 
-/* محو نرم: تازه روی قبلی پدیدار می‌شود (بدون افت به شفافیت وسط کار) */
+/* محو نرم: جابه‌جایی متقاطع */
 .tk-ts--fx-fade {
 	--tk-ts-in: tk-ts-fade-in;
 	--tk-ts-out: tk-ts-fade-out;
@@ -565,11 +567,12 @@
 
 @keyframes tk-ts-fade-out {
 	to {
+		opacity: 0;
 		transform: scale(0.985);
 	}
 }
 
-/* پرده: تازه از سمتی که می‌آید باز می‌شود، قبلی کمی هم‌جهت عقب می‌رود */
+/* پرده: تازه از سمتی که می‌آید باز می‌شود، قبلی هم‌جهت عقب می‌رود و محو می‌شود */
 .tk-ts--fx-curtain {
 	--tk-ts-in: tk-ts-curtain-in;
 	--tk-ts-out: tk-ts-curtain-out;
@@ -589,8 +592,8 @@
 
 @keyframes tk-ts-curtain-out {
 	to {
+		opacity: 0;
 		transform: translate3d(calc(var(--tk-ts-x) * -14%), 0, 0);
-		filter: brightness(0.82);
 	}
 }
 
@@ -968,7 +971,6 @@
 		--tk-ts-name-gap: 10px;
 		--tk-ts-space: 32px;
 		--tk-ts-dots-space: 16px;
-		--tk-ts-radius: 12px;
 	}
 
 	.tk-ts .tk-ts__name {

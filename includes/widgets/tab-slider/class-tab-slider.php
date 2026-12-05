@@ -58,20 +58,14 @@ class Tab_Slider extends Widget_Nested_Base {
 
 	/* ---------------- تودرتو ---------------- */
 
-	/** کانتینر پیش‌فرض هر اسلاید: ردیف دوستونه، وسط‌چین، با فاصلهٔ طرح */
+	/** کانتینر پیش‌فرض هر اسلاید: خام، مثل کانتینر تازهٔ خودِ المنتور */
 	private function slide_container( int $n ): array {
 		return [
 			'elType'   => 'container',
 			'settings' => [
 				/* translators: %d: slide number */
-				'_title'               => sprintf( __( 'اسلاید %d', 'tekto-core' ), $n ),
-				'content_width'        => 'full',
-				'flex_direction'       => 'row',
-				'flex_align_items'     => 'center',
-				'flex_justify_content' => 'space-between',
-				'flex_wrap'            => 'wrap',
-				'padding'              => [ 'unit' => 'px', 'top' => '48', 'right' => '48', 'bottom' => '48', 'left' => '48', 'isLinked' => true ],
-				'padding_mobile'       => [ 'unit' => 'px', 'top' => '24', 'right' => '20', 'bottom' => '24', 'left' => '20', 'isLinked' => false ],
+				'_title'        => sprintf( __( 'اسلاید %d', 'tekto-core' ), $n ),
+				'content_width' => 'full',
 			],
 		];
 	}

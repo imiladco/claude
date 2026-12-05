@@ -82,6 +82,7 @@ name_gap
 name_w
 name_lines
 section_style_slide
+slide_help
 slide_color
 slide_min_h
 slide_radius

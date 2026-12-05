@@ -227,6 +227,12 @@ trait Style_Controls {
 		$sel = '{{WRAPPER}} .tk-ts__slide';
 		$this->kit_section( 'section_style_slide', esc_html__( 'کادر اسلاید', 'tekto-core' ) );
 
+		$this->add_control( 'slide_help', [
+			'type'            => Controls_Manager::RAW_HTML,
+			'raw'             => esc_html__( 'اسلاید به‌طور پیش‌فرض خام است (بدون پس‌زمینه و فاصله)؛ ظاهر را معمولاً در کانتینر خودِ هر اسلاید بدهید. این تنظیمات برای قابی مشترک دور همهٔ اسلایدهاست.', 'tekto-core' ),
+			'content_classes' => 'elementor-descriptor',
+		] );
+
 		$this->kit_color( 'slide_color', esc_html__( 'پس‌زمینه', 'tekto-core' ), $r, '--tk-ts-panel-bg' );
 		$this->kit_slider( 'slide_min_h', esc_html__( 'حداقل ارتفاع', 'tekto-core' ), $r, '--tk-ts-min-h: {{SIZE}}{{UNIT}};', 0, 900, [ 'px', 'vh' ] );
 		$this->kit_dims( 'slide_radius', esc_html__( 'گردی گوشه‌ها', 'tekto-core' ), $r, '--tk-ts-radius', [ 'px', '%' ] );
