@@ -96,3 +96,18 @@ test( 'page scope: Loop Grid custom query on a category archive', function () {
 	Loop_Filter::prepare( $blog, 'tekto_blog' );
 	T::false( isset( $blog->vars['tax_query'] ) );
 } );
+
+test( 'page scope: JetEngine Listing Grid with its own posts query follows the category page', function () {
+	scope_on_cat( 16 );
+	$args = List_Search::jet_listing_args( [ 'post_type' => 'product', 'posts_per_page' => 12, 'paged' => 2 ], null, [] );
+	T::eq( 16, $args['tax_query'][0]['terms'][0] );
+	T::eq( 2, $args['paged'], 'page from the URL kept' );
+
+	// «Use as Archive Template»: متغیرهای آرشیو خودش دسته را دارد
+	$archive = [ 'post_type' => 'product', 'product_cat' => 'c16' ];
+	T::eq( $archive, List_Search::jet_listing_args( $archive, null, [] ) );
+	// لیست مقاله‌ها و صفحهٔ فروشگاه دست نمی‌خورند
+	T::eq( [ 'post_type' => 'post' ], List_Search::jet_listing_args( [ 'post_type' => 'post' ], null, [] ) );
+	$GLOBALS['wp_queried'] = null;
+	T::eq( [ 'post_type' => 'product' ], List_Search::jet_listing_args( [ 'post_type' => 'product' ], null, [] ) );
+} );

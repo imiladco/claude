@@ -57,7 +57,14 @@ final class List_Search {
 	 * @param array $settings تنظیمات ویجت Listing Grid
 	 */
 	public static function jet_listing_args( $args, $render = null, $settings = [] ) {
-		if ( ! self::marked() || ! is_array( $args ) || is_admin() ) {
+		if ( ! is_array( $args ) || is_admin() ) {
+			return $args;
+		}
+		// قالب مشترک فروشگاه و دسته‌ها: کوئری خودِ Listing Grid دستهٔ صفحه را
+		// نمی‌شناخت و در صفحهٔ دسته همهٔ محصولات را نشان می‌داد (و با کوئری
+		// اصلی که صفحه‌بندی از آن خوانده می‌شود ناهماهنگ بود)
+		$args = self::scope_args( $args );
+		if ( ! self::marked() ) {
 			return $args;
 		}
 		$type = $args['post_type'] ?? 'post';
