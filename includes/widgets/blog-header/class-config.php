@@ -22,6 +22,9 @@ final class Config extends Base_Config {
 
 	public $update_url = true;
 
+	/** @var string نشانی تب «همه» در صفحهٔ دسته؛ خالی = برگهٔ نوشته‌ها */
+	public $archive_all = '';
+
 	public $show_tabs = true;
 	public $show_all = true;
 	public $all_text = '';
@@ -47,6 +50,7 @@ final class Config extends Base_Config {
 		$c->sync_id    = 'loop-' . $c->query_id;
 		$c->target     = trim( wp_strip_all_tags( (string) ( $s['target'] ?? '' ) ) );
 		$c->update_url = self::on( $s['update_url'] ?? 'yes' );
+		$c->archive_all = trim( (string) ( is_array( $s['archive_all'] ?? null ) ? ( $s['archive_all']['url'] ?? '' ) : '' ) );
 
 		$c->show_tabs  = self::on( $s['show_tabs'] ?? 'yes' );
 		$c->show_all   = self::on( $s['show_all'] ?? 'yes' );

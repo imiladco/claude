@@ -33,6 +33,9 @@ query_id
 loop_help
 target
 update_url
+archive_heading
+archive_help
+archive_all
 section_style_head
 rows_gap
 heading_gap

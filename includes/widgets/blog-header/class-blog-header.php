@@ -16,6 +16,9 @@ if ( ! defined( 'ABSPATH' ) ) {
  *
  *   تب ──tekto:sync──▶ loop.js ──fetch صفحه با tkf_{id}──▶ جایگزینی لوپ گرید
  *   سرور: Loop_Filter پارامتر را به کوئری همان لوپ گرید اضافه می‌کند.
+ *
+ * در صفحهٔ آرشیو دسته‌ها (همان طبقه‌بندی): لوپ گرید به دستهٔ صفحه محدود
+ * می‌شود، تب همان دسته فعال است و تب‌ها لینک سادهٔ صفحهٔ دسته‌اند (بدون ایجکس).
  */
 class Blog_Header extends Widget_Base {
 
@@ -58,15 +61,18 @@ class Blog_Header extends Widget_Base {
 			$c       = Config::from_settings( $this->get_settings_for_display() );
 			$param   = Loop_Filter::param( $c->query_id );
 			$current = isset( $_GET[ $param ] ) ? absint( $_GET[ $param ] ) : 0; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only filter.
-			$items   = $c->show_tabs ? Tabs::items( $c, Tabs::terms( $c ), self::page_url(), $current ) : [];
+			// صفحهٔ دسته: لوپ گرید را Loop_Filter به همین دسته محدود می‌کند؛ تب‌ها لینک ساده‌اند
+			$archive = $this->is_edit_mode() ? null : Tabs::archive_term( $c );
+			$terms   = $c->show_tabs ? Tabs::terms( $c ) : [];
+			$items   = ! $c->show_tabs ? [] : ( $archive ? Tabs::archive_items( $c, $terms, $archive ) : Tabs::items( $c, $terms, self::page_url(), $current ) );
 
 			$icon  = Icons::wrap( Icons::inner( $c->icon_type, $c->icon, 'script' ), 'tk-sh__icon', $c->original_colors );
 			$arrow = Icons::wrap( Icons::inner( $c->link_icon_type, $c->link_icon, 'chevron-left' ), 'tk-sh__link-icon', $c->original_colors );
-			$extra = [ 'loop' => [ 'param' => $param, 'target' => $c->target, 'updateUrl' => $c->update_url ] ];
+			$extra = $archive ? [ 'archive' => true ] : [ 'loop' => [ 'param' => $param, 'target' => $c->target, 'updateUrl' => $c->update_url ] ];
 
 			echo Header_Renderer::open( $c, 'tabs', $extra ) // phpcs:ignore WordPress.Security.EscapeOutput -- Header_Renderer escapes.
 				. '<div class="tk-sh__head">' . Header_Renderer::heading( $c, $icon ) . Header_Renderer::link( $c, $arrow, $this->link_attrs( 'tk_bh_link', $c->link ) ) . '</div>'
-				. ( $items ? Header_Renderer::options( $items, 'tabs', true, '' !== $c->title ? $c->title : __( 'دسته‌بندی‌ها', 'tekto-core' ), 'tk-sh__tabs' ) : '' )
+				. ( $items ? Header_Renderer::options( $items, 'tabs', ! $archive, '' !== $c->title ? $c->title : __( 'دسته‌بندی‌ها', 'tekto-core' ), 'tk-sh__tabs', ! $archive ) : '' )
 				. '</div>';
 
 			if ( $this->is_edit_mode() && $c->show_tabs && ! $items ) {

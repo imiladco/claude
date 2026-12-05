@@ -122,4 +122,61 @@ final class Tabs {
 
 		return $items;
 	}
+
+	/** دستهٔ صفحهٔ آرشیو فعلی اگر از طبقه‌بندی همین سربرگ باشد */
+	public static function archive_term( Config $c ) {
+		$term = Loop_Filter::archive_term();
+
+		return $term && $term->taxonomy === $c->taxonomy ? $term : null;
+	}
+
+	/** نشانی تب «همه» در صفحهٔ دسته: تنظیم ویجت یا برگهٔ نوشته‌ها */
+	public static function all_url( Config $c ): string {
+		if ( '' !== $c->archive_all ) {
+			return $c->archive_all;
+		}
+		$link = get_post_type_archive_link( 'post' );
+
+		return is_string( $link ) && '' !== $link ? $link : home_url( '/' );
+	}
+
+	/**
+	 * گزینه‌های صفحهٔ دسته: هر تب لینک سادهٔ صفحهٔ دستهٔ خودش (بدون ایجکس)،
+	 * «همه» به برگهٔ بلاگ. تب فعال همین دسته یا نزدیک‌ترین والدش در تب‌ها.
+	 *
+	 * @param object $term دستهٔ صفحه
+	 */
+	public static function archive_items( Config $c, array $terms, $term ): array {
+		$ids    = array_column( $terms, 'id' );
+		$active = (int) $term->term_id;
+		if ( ! in_array( $active, $ids, true ) ) {
+			$active = 0;
+			foreach ( (array) get_ancestors( (int) $term->term_id, $term->taxonomy, 'taxonomy' ) as $parent ) {
+				if ( in_array( (int) $parent, $ids, true ) ) {
+					$active = (int) $parent;
+					break;
+				}
+			}
+		}
+
+		$items = [];
+		if ( $c->show_all ) {
+			$items[] = [
+				'label'   => '' !== $c->all_text ? $c->all_text : __( 'همه دسته ها', 'tekto-core' ),
+				'url'     => self::all_url( $c ),
+				'filters' => [],
+				'active'  => false,
+			];
+		}
+		foreach ( $terms as $t ) {
+			$items[] = [
+				'label'   => $t['label'] . ( $c->show_count ? ' (' . Jalali::digits( (string) $t['count'] ) . ')' : '' ),
+				'url'     => $t['link'],
+				'filters' => [],
+				'active'  => $t['id'] === $active,
+			];
+		}
+
+		return $items;
+	}
 }

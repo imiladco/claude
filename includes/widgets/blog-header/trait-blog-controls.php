@@ -195,6 +195,28 @@ trait Blog_Controls {
 			'description' => esc_html__( 'نشانی صفحه دستهٔ انتخاب‌شده را نگه می‌دارد؛ قابل اشتراک و با رفرش همان دسته باز می‌شود.', 'tekto-core' ),
 		] );
 
+		$this->add_control( 'archive_heading', [
+			'label'     => esc_html__( 'در صفحهٔ دسته‌بندی', 'tekto-core' ),
+			'type'      => Controls_Manager::HEADING,
+			'separator' => 'before',
+		] );
+
+		$this->add_control( 'archive_help', [
+			'type'            => Controls_Manager::RAW_HTML,
+			'raw'             => esc_html__( 'همین سربرگ و Loop Grid را در قالب آرشیو دسته‌ها هم بگذارید: Loop Grid فقط نوشته‌های همان دسته را نشان می‌دهد، تب همان دسته فعال است و کلیک روی تب‌ها (بدون ایجکس) به صفحهٔ دستهٔ دیگر می‌رود.', 'tekto-core' ),
+			'content_classes' => 'elementor-descriptor',
+		] );
+
+		$this->add_control( 'archive_all', [
+			'label'       => esc_html__( 'نشانی تب «همه» در صفحهٔ دسته', 'tekto-core' ),
+			'type'        => Controls_Manager::URL,
+			'dynamic'     => [ 'active' => true ],
+			'options'     => false,
+			'label_block' => true,
+			'placeholder' => esc_html__( 'خالی = برگهٔ نوشته‌ها (تنظیمات خواندن)', 'tekto-core' ),
+			'condition'   => [ 'show_tabs' => 'yes', 'show_all' => 'yes' ],
+		] );
+
 		$this->end_controls_section();
 	}
 }

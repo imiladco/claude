@@ -72,13 +72,14 @@ final class Header_Renderer {
 	 * @param array<int,array{label:string,url?:string,filters:array,active?:bool}> $items
 	 * @param string $variant tabs | pills
 	 * @param bool   $sync    false = گزینه‌ها لینک ساده‌اند (اگر url دارند)
+	 * @param bool   $fallback بدون گزینهٔ فعال، اولی فعال شود
 	 */
-	public static function options( array $items, string $variant, bool $sync, string $label, string $extra_class = '' ): string {
+	public static function options( array $items, string $variant, bool $sync, string $label, string $extra_class = '', bool $fallback = true ): string {
 		if ( ! $items ) {
 			return '';
 		}
 
-		$active_index = 0;
+		$active_index = $fallback ? 0 : -1;
 		foreach ( array_values( $items ) as $i => $item ) {
 			if ( ! empty( $item['active'] ) ) {
 				$active_index = $i;

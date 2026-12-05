@@ -130,6 +130,8 @@ final class Loop_Filter {
 		$requested = self::requested( $_GET ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only filter.
 		if ( isset( $requested[ $query_id ] ) ) {
 			self::apply( $query, $requested[ $query_id ] );
+		} else {
+			self::scope_archive( $query );
 		}
 		List_Search::scope_query( $query ); // لوپ گرید با کوئری سفارشی در قالب آرشیو دسته‌ها
 		List_Search::apply_all( $query );
@@ -219,6 +221,72 @@ final class Loop_Filter {
 		}
 
 		return function_exists( 'is_taxonomy_viewable' ) && ! is_taxonomy_viewable( $term->taxonomy ) ? null : $term;
+	}
+
+	/**
+	 * دستهٔ صفحهٔ آرشیو (دسته/برچسب/طبقه‌بندی نوشته) برای لوپ گریدی که کوئری
+	 * سفارشی دارد؛ همان کاری که برای دسته‌های محصول می‌شود. اگر کوئری خودش
+	 * شرطی روی همان طبقه‌بندی دارد، فهرست ثابت post__in است یا نوع نوشته‌اش
+	 * به آن طبقه‌بندی نمی‌خورد، دست نمی‌خورد. طبقه‌بندی‌های محصول با List_Search.
+	 *
+	 * @return \WP_Term|object|null دستهٔ اعمال‌شده
+	 */
+	public static function scope_archive( $query ) {
+		$term = self::archive_term();
+		if ( ! $term || ! is_object( $query ) || ! method_exists( $query, 'get' ) || ! method_exists( $query, 'set' ) ) {
+			return null;
+		}
+		if ( in_array( $term->taxonomy, List_Terms::taxonomies(), true ) || ! apply_filters( 'tekto_core/loop/archive_scope', true, $term, $query ) ) {
+			return null;
+		}
+		if ( $query->get( 'post__in' ) ) {
+			return null;
+		}
+
+		$types = $query->get( 'post_type' );
+		$types = '' === $types || null === $types || [] === $types ? [ 'post' ] : (array) $types;
+		$tax   = get_taxonomy( $term->taxonomy );
+		if ( ! $tax || ( ! in_array( 'any', $types, true ) && ! array_intersect( $types, (array) $tax->object_type ) ) ) {
+			return null;
+		}
+
+		$vars = [ 'category' === $term->taxonomy ? 'cat' : '', 'category' === $term->taxonomy ? 'category_name' : '', 'post_tag' === $term->taxonomy ? 'tag' : '', 'post_tag' === $term->taxonomy ? 'tag_id' : '', is_string( $tax->query_var ) ? $tax->query_var : '' ];
+		foreach ( array_filter( $vars ) as $var ) {
+			if ( $query->get( $var ) ) {
+				return null;
+			}
+		}
+		$existing = $query->get( 'tax_query' );
+		if ( is_array( $existing ) && self::has_taxonomy( $existing, $term->taxonomy ) ) {
+			return null;
+		}
+
+		self::apply( $query, $term );
+
+		return $term;
+	}
+
+	/** دستهٔ صفحهٔ آرشیو فعلی (هر طبقه‌بندی عمومی) یا null */
+	public static function archive_term() {
+		$o = function_exists( 'get_queried_object' ) ? get_queried_object() : null;
+		if ( ! is_object( $o ) || ! isset( $o->term_id, $o->taxonomy ) ) {
+			return null;
+		}
+
+		return self::term( (int) $o->term_id );
+	}
+
+	private static function has_taxonomy( array $tax_query, string $tax ): bool {
+		foreach ( $tax_query as $key => $clause ) {
+			if ( 'relation' === $key || ! is_array( $clause ) ) {
+				continue;
+			}
+			if ( ( $clause['taxonomy'] ?? '' ) === $tax || ( ! isset( $clause['taxonomy'] ) && self::has_taxonomy( $clause, $tax ) ) ) {
+				return true;
+			}
+		}
+
+		return false;
 	}
 
 	/** @param \WP_Query $query */

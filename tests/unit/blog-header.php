@@ -90,3 +90,70 @@ test( 'loop filter: request params become the loop grid query category', functio
 	$_GET = [];
 	T::true( isset( $GLOBALS['wp_actions']['elementor/query/tekto_blog'] ), 'hooked on the documented Elementor Pro query hook' );
 } );
+
+function bh_query( array $vars = [] ) {
+	return new class( $vars ) {
+		public $vars;
+		public function __construct( $v ) { $this->vars = $v; }
+		public function get( $k ) { return $this->vars[ $k ] ?? ''; }
+		public function set( $k, $v ) { $this->vars[ $k ] = $v; }
+	};
+}
+
+test( 'blog header on a category page: plain links, that category active, «all» to the blog page, no ajax', function () {
+	bh_terms();
+	$GLOBALS['wp_queried'] = $GLOBALS['wp_term_data'][54];
+	$html = bh_render();
+	T::contains( '<a class="tk-sh__option tk-sh__tab is-active" href="https://shop.test/product-category/54/" aria-current="page">', $html );
+	T::contains( '<a class="tk-sh__option tk-sh__tab" href="https://shop.test/post/">', $html, '«all» = posts page' );
+	T::not_contains( 'role="tablist"', $html );
+	T::not_contains( 'data-filters', $html );
+	T::not_contains( '&quot;loop&quot;', $html, 'loop.js does not intercept' );
+	T::contains( '&quot;archive&quot;:true', $html );
+
+	$html = bh_render( [ 'archive_all' => [ 'url' => 'https://shop.test/blog/' ] ] );
+	T::contains( 'href="https://shop.test/blog/"', $html );
+
+	// subcategory not in the tabs → its parent tab is active
+	$GLOBALS['wp_queried'] = $GLOBALS['wp_term_data'][52];
+	T::contains( 'tk-sh__tab is-active" href="https://shop.test/product-category/51/"', bh_render( [ 'only_top' => 'yes' ] ) );
+	// unrelated category → nothing active (not «all»)
+	test_term( 60, 'دیگر' );
+	$GLOBALS['wp_term_data'][60]->taxonomy = 'category';
+	$GLOBALS['wp_queried'] = $GLOBALS['wp_term_data'][60];
+	T::not_contains( 'is-active', bh_render( [ 'source' => 'manual', 'categories' => [ 50, 54 ] ] ) );
+	// another taxonomy's archive (tag page with a category header) keeps ajax tabs
+	test_term( 61, 'برچسب' );
+	$GLOBALS['wp_term_data'][61]->taxonomy = 'post_tag';
+	$GLOBALS['wp_queried'] = $GLOBALS['wp_term_data'][61];
+	T::contains( 'role="tablist"', bh_render() );
+	$GLOBALS['wp_queried'] = null;
+} );
+
+test( 'loop filter on a category page: custom loop grid query shows that category; filter param and own conditions win', function () {
+	bh_terms();
+	$GLOBALS['wp_queried'] = $GLOBALS['wp_term_data'][51];
+	$q = bh_query( [ 'post_type' => 'post' ] );
+	Loop_Filter::prepare( $q, 'tekto_blog' );
+	T::eq( [ [ 'taxonomy' => 'category', 'field' => 'term_id', 'terms' => [ 51 ], 'include_children' => true ] ], $q->vars['tax_query'] );
+
+	$q = bh_query( [ 'post_type' => 'post', 'tax_query' => [ [ 'taxonomy' => 'post_tag', 'terms' => [ 3 ] ] ] ] );
+	Loop_Filter::prepare( $q, 'tekto_blog' );
+	T::eq( 'AND', $q->vars['tax_query']['relation'], 'combined with the query’s own conditions' );
+
+	$_GET = [ 'tkf_tekto_blog' => '54' ];
+	$q = bh_query( [ 'post_type' => 'post' ] );
+	Loop_Filter::prepare( $q, 'tekto_blog' );
+	$_GET = [];
+	T::eq( [ 54 ], $q->vars['tax_query'][0]['terms'], 'an explicit filter replaces the page category' );
+
+	foreach ( [ [ 'cat' => 51 ], [ 'category_name' => 'x' ], [ 'post__in' => [ 1 ] ], [ 'post_type' => 'product' ], [ 'tax_query' => [ [ 'taxonomy' => 'category', 'terms' => [ 9 ] ] ] ] ] as $vars ) {
+		$q = bh_query( $vars + [ 'post_type' => 'post' ] );
+		T::eq( null, Loop_Filter::scope_archive( $q ), 'untouched: ' . json_encode( $vars ) );
+	}
+	T::true( null !== Loop_Filter::scope_archive( bh_query( [] ) ), 'empty post type = post' );
+
+	$GLOBALS['wp_queried'] = (object) [ 'ID' => 5, 'post_type' => 'page' ];
+	T::eq( null, Loop_Filter::scope_archive( bh_query( [ 'post_type' => 'post' ] ) ), 'not on a regular page' );
+	$GLOBALS['wp_queried'] = null;
+} );
