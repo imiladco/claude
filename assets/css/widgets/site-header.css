@@ -2194,6 +2194,83 @@ html.tk-hd-lock body {
 	animation-delay: 120ms;
 }
 
+/*
+ * بازشدن سبد پُر: سر، سطرها پله‌ای (عکس با فنر، بعد تعداد و قیمت)، جمع
+ * که از پایین می‌غلتد و دکمهٔ پرداخت که با یک برق رد می‌شود. is-enter را
+ * اسکریپت فقط برای بازشدن تازه می‌گذارد، پس کم/زیاد کردن تعداد و سطر
+ * تازه (is-new) دوباره این نمایش را پخش نمی‌کنند.
+ */
+.tk-hd__cart-pop.is-enter .tk-hd__cart-title {
+	animation: tk-hd-slide .5s var( --tk-hd-ease ) 40ms both;
+}
+
+.tk-hd__cart-pop.is-enter .tk-hd__pill {
+	animation: tk-hd-pop .55s var( --tk-hd-spring ) 120ms both;
+}
+
+.tk-hd__cart-pop.is-enter .tk-hd__line {
+	--tk-hd-d: 330ms;
+}
+
+.tk-hd__cart-pop.is-enter .tk-hd__line:nth-child( 1 ) { --tk-hd-d: 70ms; }
+.tk-hd__cart-pop.is-enter .tk-hd__line:nth-child( 2 ) { --tk-hd-d: 135ms; }
+.tk-hd__cart-pop.is-enter .tk-hd__line:nth-child( 3 ) { --tk-hd-d: 200ms; }
+.tk-hd__cart-pop.is-enter .tk-hd__line:nth-child( 4 ) { --tk-hd-d: 265ms; }
+
+.tk-hd__cart-pop.is-enter .tk-hd__line:not( .is-new ):not( .is-leaving ) {
+	animation: tk-hd-cart-line .55s var( --tk-hd-ease ) var( --tk-hd-d ) both;
+}
+
+.tk-hd__cart-pop.is-enter .tk-hd__line:not( .is-new ):not( .is-leaving ) .tk-hd__thumb {
+	animation: tk-hd-cart-thumb .6s var( --tk-hd-spring ) calc( var( --tk-hd-d ) + 60ms ) both;
+}
+
+.tk-hd__cart-pop.is-enter .tk-hd__line:not( .is-new ):not( .is-leaving ) :is( .tk-hd__qty, .tk-hd__line-price ) {
+	animation: tk-hd-fade .45s ease calc( var( --tk-hd-d ) + 150ms ) both;
+}
+
+.tk-hd__cart-pop.is-enter .tk-hd__cart-foot {
+	animation: tk-hd-rise .5s var( --tk-hd-ease ) 300ms both;
+}
+
+.tk-hd__cart-pop.is-enter .tk-hd__total-value > * {
+	animation: tk-hd-roll-up .55s var( --tk-hd-ease ) 400ms both;
+}
+
+.tk-hd__cart-pop.is-enter .tk-hd__go {
+	animation: tk-hd-cart-go .6s var( --tk-hd-spring ) 380ms both;
+}
+
+.tk-hd__cart-pop.is-enter .tk-hd__go::after {
+	animation: tk-hd-cart-shine .9s var( --tk-hd-ease ) 750ms both;
+}
+
+.tk-hd__total-value {
+	overflow: hidden; /* رقم جمع از پایین وارد می‌شود، بیرون کادرش دیده نشود */
+	vertical-align: bottom;
+}
+
+.tk-hd__total-value > * {
+	display: inline-block;
+}
+
+@keyframes tk-hd-cart-line {
+	from { opacity: 0; transform: translateY( 16px ); filter: blur( 2px ); }
+}
+
+@keyframes tk-hd-cart-thumb {
+	from { opacity: 0; transform: scale( .55 ) rotate( -8deg ); }
+}
+
+@keyframes tk-hd-cart-go {
+	from { opacity: 0; transform: translateY( 10px ) scale( .9 ); }
+}
+
+@keyframes tk-hd-cart-shine {
+	from { transform: translateX( 110% ); }
+	to { transform: translateX( -110% ); }
+}
+
 /* ---------- منوی حساب (کشویی و پنل پایین) ---------- */
 
 .tk-hd__acc-pop.is-in .tk-hd__menu-user,

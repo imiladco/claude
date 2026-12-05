@@ -84,6 +84,12 @@
 			if ( el.hidden ) {
 				el.hidden = false;
 				void el.offsetWidth; // eslint-disable-line no-void
+				// فقط بازشدن تازه: نمایش پله‌ای محتوا (سبد) یک بار، نه با هر تغییر بعدی
+				clearTimeout( el.tkEnter );
+				el.classList.add( 'is-enter' );
+				el.tkEnter = setTimeout( function () {
+					el.classList.remove( 'is-enter' );
+				}, 1400 );
 			}
 			el.classList.add( 'is-in' );
 			return;
@@ -92,6 +98,8 @@
 			return;
 		}
 		el.classList.remove( 'is-in' );
+		clearTimeout( el.tkEnter );
+		el.classList.remove( 'is-enter' );
 		var done = function () {
 			el.hidden = true;
 			el.classList.remove( 'is-out' );

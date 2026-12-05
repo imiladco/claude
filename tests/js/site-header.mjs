@@ -308,12 +308,14 @@ t( 'cart & account dropdowns: hover opens with caret, click mode toggles, outsid
 	await tick( 100 );
 	assert.equal( q( w, '.tk-hd__cart-pop' ).hidden, false );
 	assert.equal( q( w, '[data-tk-hd-cart-btn]' ).getAttribute( 'aria-expanded' ), 'true' );
+	assert.ok( q( w, '.tk-hd__cart-pop' ).classList.contains( 'is-enter' ), 'fresh open plays the cart entrance' );
 	const acc = q( w, '[data-tk-hd-acc-btn]' );
 	const ev = new w.MouseEvent( 'click', { bubbles: true, cancelable: true } );
 	acc.dispatchEvent( ev );
 	assert.ok( ev.defaultPrevented );
 	assert.equal( q( w, '.tk-hd__acc-pop' ).hidden, false );
 	assert.equal( q( w, '.tk-hd__cart-pop' ).hidden, true, 'only one open' );
+	assert.equal( q( w, '.tk-hd__cart-pop' ).classList.contains( 'is-enter' ), false, 'entrance flag cleared on close' );
 	q( w, '#page' ).click();
 	assert.equal( q( w, '.tk-hd__acc-pop' ).hidden, true );
 } );
