@@ -295,6 +295,10 @@ trait Controls {
 		$this->add_control( 'mp_cart', $sw( esc_html__( 'دکمهٔ سبد خرید', 'tekto-core' ), 'yes', [ 'condition' => $c ] ) );
 		$this->add_control( 'mp_user', $sw( esc_html__( 'دکمهٔ حساب کاربری', 'tekto-core' ), '', [ 'condition' => $c ] ) );
 		$this->add_control( 'mp_logo', $sw( esc_html__( 'لوگو در وسط', 'tekto-core' ), '', [ 'condition' => $c ] ) );
+		$this->add_control( 'mp_sticky', $sw( esc_html__( 'چسبیدن بالای صفحه هنگام اسکرول', 'tekto-core' ), 'yes', [
+			'condition'   => $c,
+			'description' => esc_html__( 'با اسکرول، نوار بالای صفحه ثابت می‌ماند (ارتفاع ۴۸، خط ممتد زیرش؛ از تب استایل ← «حالت چسبیده»). منوی بخش‌ها درست زیرش می‌چسبد.', 'tekto-core' ),
+		] ) );
 
 		/* فروشگاه */
 		$this->add_control( 'ma_h', [ 'label' => esc_html__( 'فروشگاه، دسته‌ها و جستجوی محصول', 'tekto-core' ), 'type' => Controls_Manager::HEADING, 'separator' => 'before' ] );

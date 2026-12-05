@@ -562,6 +562,17 @@ trait Style_Controls {
 		/* لوگو */
 		$this->kit_heading( 'st_plogo_h', esc_html__( 'لوگو (محصول تکی)', 'tekto-core' ) );
 		$this->kit_slider( 'st_plogo_w', esc_html__( 'عرض لوگو', 'tekto-core' ), $w, '--tk-hd-plogo: {{SIZE}}{{UNIT}};', 40, 240 );
+
+		/* چسبیده هنگام اسکرول — فقط در این حالت، به‌جای کادر «سطر» */
+		$on = [ 'condition' => [ 'm_product' => 'compact', 'mp_sticky' => 'yes' ] ];
+		$this->kit_heading( 'st_stick_h', esc_html__( 'حالت چسبیده (هنگام اسکرول، محصول تکی)', 'tekto-core' ) );
+		$this->add_control( 'st_stick_note', $on + [ 'type' => Controls_Manager::RAW_HTML, 'raw' => esc_html__( 'فقط وقتی صفحه اسکرول شده و نوار بالای صفحه چسبیده اعمال می‌شود؛ نوار تمام‌عرض است.', 'tekto-core' ), 'content_classes' => 'elementor-descriptor' ] );
+		$this->kit_slider( 'st_stick_hh', esc_html__( 'ارتفاع', 'tekto-core' ), $w, '--tk-hd-st-h: {{SIZE}}{{UNIT}};', 32, 120, [ 'px' ], $on );
+		$this->kit_slider( 'st_stick_px', esc_html__( 'فاصلهٔ داخلی کناری', 'tekto-core' ), $w, '--tk-hd-st-px: {{SIZE}}{{UNIT}};', 0, 64, [ 'px' ], $on );
+		$this->kit_color( 'st_stick_bg', esc_html__( 'پس‌زمینه', 'tekto-core' ), $w, '--tk-hd-st-bg', $on );
+		$this->kit_slider( 'st_stick_bw', esc_html__( 'ضخامت خط پایین (۰ = بدون خط)', 'tekto-core' ), $w, '--tk-hd-st-bw: {{SIZE}}{{UNIT}};', 0, 6, [ 'px' ], $on );
+		$this->kit_color( 'st_stick_bc', esc_html__( 'رنگ خط پایین', 'tekto-core' ), $w, '--tk-hd-st-bc', $on );
+		$this->kit_shadow( 'st_stick_sh', $w, '--tk-hd-st-shadow', esc_html__( 'سایه', 'tekto-core' ) );
 		$this->end_controls_section();
 	}
 

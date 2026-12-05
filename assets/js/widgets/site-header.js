@@ -213,6 +213,7 @@
 		this.bindCart();
 		this.bindRotate();
 		this.bindNav();
+		this.bindStick();
 		this.bindBack();
 		this.bindYield();
 
@@ -1817,6 +1818,46 @@
 				}
 			} );
 		}, { passive: true } );
+	};
+
+	/* ================= نوار محصول: چسبیدن بالای صفحه با اسکرول ================= */
+
+	/**
+	 * از لحظه‌ای که هدر از بالای صفحه بالاتر رفت، نوار موبایل محصول fixed و
+	 * تمام‌عرض می‌شود (اندازه‌های «حالت چسبیده»: ۴۸ پیکسل، خط ممتد زیر)؛ خود
+	 * ویجت قدِ قبلی‌اش را نگه می‌دارد تا صفحه نپرد. هم‌زمان (نه در فریم بعد)
+	 * روی html کلاس tk-hd-is-stuck و رویداد tekto:header-stick، تا «منوی
+	 * بخش‌ها» در همان فریم درست زیرش بنشیند. sticky خودِ CSS کار نمی‌کرد:
+	 * ظرف هدر هم‌قد خودش است.
+	 */
+	Header.prototype.bindStick = function () {
+		var bar = this.root.querySelector( '.tk-hd__bar--product' );
+		if ( ! bar || ! this.cfg.stick ) {
+			return;
+		}
+		var root = this.root;
+		var doc = document.documentElement;
+		var on = false;
+		var check = function () {
+			var want = ( window.pageYOffset || 0 ) > 0 && root.getBoundingClientRect().top < 0 && window.getComputedStyle( bar ).display !== 'none';
+			if ( want === on ) {
+				return;
+			}
+			if ( want ) {
+				root.style.minHeight = root.offsetHeight + 'px';
+			}
+			on = want;
+			bar.classList.toggle( 'is-stuck', on );
+			root.classList.toggle( 'is-stuck', on );
+			if ( ! on ) {
+				root.style.minHeight = '';
+			}
+			doc.classList.toggle( 'tk-hd-is-stuck', on );
+			window.dispatchEvent( new CustomEvent( 'tekto:header-stick', { detail: { stuck: on } } ) );
+		};
+		window.addEventListener( 'scroll', check, { passive: true } );
+		window.addEventListener( 'resize', check );
+		check();
 	};
 
 	/* ================= ✕ نوار محصول/فروشگاه: صفحهٔ قبلی مرورگر ================= */

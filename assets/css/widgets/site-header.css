@@ -1555,6 +1555,53 @@ button.tk-hd__row {
 
 /* ---------- نوار موبایل محصول تکی و فروشگاه (طرح) ---------- */
 
+/*
+ * چسبیده هنگام اسکرول (نوار محصول؛ اسکریپت is-stuck می‌گذارد): تمام‌عرض
+ * بالای صفحه با ارتفاع، فاصلهٔ کناری و خط پایینِ «حالت چسبیده». وزن بالاتر
+ * از کادر «سطر» تب استایل، چون فقط همین حالت این اندازه‌ها را دارد.
+ */
+.tk-hd {
+	--tk-hd-st-h: 48px;
+	--tk-hd-st-px: 16px;
+	--tk-hd-st-bw: 1px;
+	--tk-hd-st-bc: #e7e4e7;
+}
+
+.tk-hd .tk-hd__bar--m.is-stuck[class] {
+	position: fixed;
+	z-index: var( --tk-hd-st-z, 990 );
+	top: 0;
+	right: 0;
+	left: 0;
+	justify-content: center;
+	width: auto;
+	max-width: none;
+	height: var( --tk-hd-st-h );
+	margin: 0;
+	padding: 0 var( --tk-hd-st-px );
+	border: 0;
+	border-bottom: var( --tk-hd-st-bw ) solid var( --tk-hd-st-bc );
+	border-radius: 0;
+	background: var( --tk-hd-st-bg, var( --tk-hd-surface ) );
+	box-shadow: var( --tk-hd-st-shadow, none );
+}
+
+/* نوار مدیریت وردپرس بالای صفحه ثابت است (زیر ۶۰۰ پیکسل با صفحه می‌رود) */
+.admin-bar .tk-hd .tk-hd__bar--m.is-stuck[class] {
+	top: var( --wp-admin--admin-bar--height, 32px );
+}
+
+@media (max-width: 600px) {
+	.admin-bar .tk-hd .tk-hd__bar--m.is-stuck[class] {
+		top: 0;
+	}
+}
+
+.tk-hd .tk-hd__bar--m.is-stuck .tk-hd__prow {
+	min-height: 0;
+	height: 100%;
+}
+
 .tk-hd__prow {
 	display: flex;
 	align-items: center;

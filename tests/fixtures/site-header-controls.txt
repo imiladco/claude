@@ -125,6 +125,7 @@ mp_search
 mp_cart
 mp_user
 mp_logo
+mp_sticky
 ma_h
 m_archive
 ma_text
@@ -661,6 +662,14 @@ st_pfield_border_h
 st_pfield_shadow_h
 st_plogo_h
 st_plogo_w
+st_stick_h
+st_stick_note
+st_stick_hh
+st_stick_px
+st_stick_bg
+st_stick_bw
+st_stick_bc
+st_stick_sh
 st_nav
 st_nav_bg
 st_nav_c

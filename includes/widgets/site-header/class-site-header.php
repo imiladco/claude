@@ -442,6 +442,7 @@ class Site_Header extends Widget_Base {
 					'cart'   => $yes( 'mp_cart' ) && $cart,
 					'user'   => $yes( 'mp_user', '' ) && $account,
 					'logo'   => $yes( 'mp_logo', '' ),
+					'sticky' => $yes( 'mp_sticky' ),
 				],
 				'a'         => [
 					'cart' => $yes( 'ma_cart', '' ) && $cart,
@@ -641,6 +642,8 @@ class Site_Header extends Widget_Base {
 			'fmt'   => $c['fmt'],
 			'motion' => $c['motion'],
 			'nav'   => [ 'autohide' => $c['mobile']['autohide'] ],
+			// نوار موبایل محصول: چسبیدن بالای صفحه با اسکرول (در ویرایشگر نه)
+			'stick' => 'product' === $c['mobile']['layout'] && ! empty( $c['mobile']['p']['sticky'] ) && ! $c['edit'],
 			'texts' => [
 				'error' => __( 'خطا در جستجو؛ دوباره تلاش کنید.', 'tekto-core' ),
 			],

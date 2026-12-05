@@ -110,6 +110,8 @@
 			}
 		};
 		window.addEventListener( 'scroll', onScroll, { passive: true } );
+		// هدر سایت چسبید/رها شد: جای نوار همان لحظه زیرش
+		window.addEventListener( 'tekto:header-stick', onScroll );
 		window.addEventListener( 'resize', function () {
 			self.collect();
 			onScroll();
