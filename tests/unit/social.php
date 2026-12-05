@@ -149,3 +149,27 @@ test( 'social save: toggle button for the page product, pressed state from the w
 	T::true( in_array( 'save', Networks::shareable(), true ), 'save offered in share mode' );
 	unset( $_COOKIE['tekto_wishlist'] );
 } );
+
+test( 'social: fill full width = equal items; frame hover styling owns its colours', function () {
+	$log = [];
+	foreach ( widget_log( new \Tekto_Core\Widgets\Social\Social() ) as $c ) {
+		$log[ $c[1] ] = $c;
+	}
+	$fill = $log['item_fill'];
+	T::eq( 'responsive', $fill[0] );
+	T::contains( '--tk-social-item-basis: 0%; --tk-social-first-grow: 1; --tk-social-link-flex: 1 1 0%;', $fill[2]['selectors_dictionary']['fill'], 'every item (first too) grows from 0 → equal widths' );
+	T::contains( '--tk-social-link-flex: 0 0 auto;', $fill[2]['selectors_dictionary']['auto'] );
+	T::eq( [ '{{WRAPPER}} .tk-social' => '--tk-social-link-h: {{SIZE}}{{UNIT}};' ], $log['item_min_height'][2]['selectors'] );
+
+	T::eq( [ '{{SELECTOR}}' => '--tk-social-edge: {{VALUE}};' ], $log['frame_border'][2]['fields_options']['color']['selectors'], 'border colour is a variable, so hover can change it and never drops it' );
+	foreach ( [ 'frame_tab_normal', 'frame_tab_hover', 'frame_tab_active', 'frame_bg_hover', 'frame_edge_color_hover', 'frame_shadow_hover' ] as $k ) {
+		T::true( isset( $log[ $k ] ), $k );
+	}
+	$names = array_keys( $log );
+	T::true( array_search( 'frame_bg_hover', $names, true ) > array_search( 'section_style_frame', $names, true ), 'frame colours live in the frame section' );
+
+	$css = file_get_contents( TEKTO_CORE_PATH . 'assets/css/widgets/social.css' );
+	T::contains( 'flex-basis: var(--tk-social-item-basis, auto);', $css );
+	T::contains( 'flex: var(--tk-social-link-flex, 0 0 auto);', $css );
+	T::contains( 'border-color: var(--tk-social-edge-hover, var(--tk-social-edge, transparent));', $css );
+} );

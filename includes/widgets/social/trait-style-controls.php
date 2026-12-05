@@ -68,6 +68,30 @@ trait Style_Controls {
 			'selectors'            => [ '{{WRAPPER}} .tk-social' => '{{VALUE}}' ],
 		] );
 
+		$this->add_responsive_control( 'item_fill', [
+			'label'                => esc_html__( 'عرض آیتم‌ها', 'tekto-core' ),
+			'type'                 => Controls_Manager::CHOOSE,
+			'description'          => esc_html__( '«پر کردن کل عرض»: همهٔ آیتم‌ها هم‌عرض می‌شوند و کل عرض ویجت را پر می‌کنند؛ با قاب و «حداقل ارتفاع» کارت‌های بزرگ آیکون می‌سازد.', 'tekto-core' ),
+			'options'              => [
+				'auto' => [ 'title' => esc_html__( 'به اندازهٔ آیکون', 'tekto-core' ), 'icon' => 'eicon-shrink' ],
+				'fill' => [ 'title' => esc_html__( 'پر کردن کل عرض (هم‌عرض)', 'tekto-core' ), 'icon' => 'eicon-grow' ],
+			],
+			'selectors_dictionary' => [
+				'auto' => '--tk-social-item-basis: auto; --tk-social-first-grow: 0; --tk-social-link-flex: 0 0 auto; --tk-social-items: center;',
+				'fill' => '--tk-social-grow: 1; --tk-social-item-basis: 0%; --tk-social-first-grow: 1; --tk-social-link-flex: 1 1 0%; --tk-social-items: stretch; --tk-social-justify: flex-start;',
+			],
+			'selectors'            => [ '{{WRAPPER}} .tk-social' => '{{VALUE}}' ],
+		] );
+
+		$this->add_responsive_control( 'item_min_height', [
+			'label'       => esc_html__( 'حداقل ارتفاع هر آیتم', 'tekto-core' ),
+			'type'        => Controls_Manager::SLIDER,
+			'size_units'  => [ 'px', 'em' ],
+			'range'       => [ 'px' => [ 'min' => 0, 'max' => 400 ] ],
+			'description' => esc_html__( 'آیکون وسط کادر می‌ماند.', 'tekto-core' ),
+			'selectors'   => [ '{{WRAPPER}} .tk-social' => '--tk-social-link-h: {{SIZE}}{{UNIT}};' ],
+		] );
+
 		$this->add_responsive_control( 'gap', [
 			'label'       => esc_html__( 'فاصله', 'tekto-core' ),
 			'type'        => Controls_Manager::SLIDER,
@@ -147,7 +171,7 @@ trait Style_Controls {
 			'active' => [ esc_html__( 'ذخیره‌شده', 'tekto-core' ), '--tk-social-on', '--tk-social-bg-on', '--tk-social-edge-on' ],
 		];
 
-		foreach ( $vars as $state => [ $label, $color, $bg, $edge ] ) {
+		foreach ( $vars as $state => [ $label, $color ] ) {
 			$suffix = 'normal' === $state ? '' : '_' . $state;
 
 			$this->start_controls_tab( 'icon_tab_' . $state, [ 'label' => $label ] );
@@ -166,22 +190,16 @@ trait Style_Controls {
 				'selectors' => [ '{{WRAPPER}} .tk-social__link' => $color . ': {{VALUE}};' ],
 			] );
 
-			$this->add_control( 'frame_bg' . $suffix, [
-				'label'     => esc_html__( 'پس‌زمینهٔ قاب', 'tekto-core' ),
-				'type'      => Controls_Manager::COLOR,
-				'selectors' => [ '{{WRAPPER}} .tk-social__link' => $bg . ': {{VALUE}};' ],
-			] );
-
-			$this->add_control( 'frame_edge_color' . $suffix, [
-				'label'     => esc_html__( 'رنگ حاشیهٔ قاب', 'tekto-core' ),
-				'type'      => Controls_Manager::COLOR,
-				'selectors' => [ '{{WRAPPER}} .tk-social__link' => $edge . ': {{VALUE}};' ],
-			] );
-
 			$this->end_controls_tab();
 		}
 
 		$this->end_controls_tabs();
+
+		$this->add_control( 'frame_colors_note', [
+			'type'            => Controls_Manager::RAW_HTML,
+			'raw'             => esc_html__( 'رنگ پس‌زمینه و حاشیهٔ کادر (عادی/هاور/ذخیره‌شده): بخش «قاب آیکون».', 'tekto-core' ),
+			'content_classes' => 'elementor-descriptor',
+		] );
 
 		$this->add_control( 'hover_animation', [
 			'label'        => esc_html__( 'انیمیشن هاور', 'tekto-core' ),
@@ -250,21 +268,59 @@ trait Style_Controls {
 			'condition'  => [ 'shape' => 'rounded' ],
 		] );
 
+		// رنگ حاشیه به متغیر می‌رود (نه border-color مستقیم) تا هاور و
+		// ذخیره‌شده بتوانند عوضش کنند و در هاور بی‌رنگ نشود
 		$this->add_group_control( Group_Control_Border::get_type(), [
-			'name'     => 'frame_border',
-			'selector' => '{{WRAPPER}} .tk-social__link',
+			'name'           => 'frame_border',
+			'selector'       => '{{WRAPPER}} .tk-social__link',
+			'fields_options' => [
+				'color' => [ 'selectors' => [ '{{SELECTOR}}' => '--tk-social-edge: {{VALUE}};' ] ],
+			],
 		] );
 
-		$this->add_group_control( Group_Control_Box_Shadow::get_type(), [
-			'name'     => 'frame_shadow',
-			'selector' => '{{WRAPPER}} .tk-social__link',
-		] );
+		$this->start_controls_tabs( 'frame_tabs', [ 'separator' => 'before' ] );
 
-		$this->add_group_control( Group_Control_Box_Shadow::get_type(), [
-			'name'     => 'frame_shadow_hover',
-			'label'    => esc_html__( 'سایهٔ هاور', 'tekto-core' ),
-			'selector' => self::hover(),
-		] );
+		$states = [
+			'normal' => [ esc_html__( 'عادی', 'tekto-core' ), '--tk-social-bg', '--tk-social-edge' ],
+			'hover'  => [ esc_html__( 'هاور', 'tekto-core' ), '--tk-social-bg-hover', '--tk-social-edge-hover' ],
+			'active' => [ esc_html__( 'ذخیره‌شده', 'tekto-core' ), '--tk-social-bg-on', '--tk-social-edge-on' ],
+		];
+
+		foreach ( $states as $state => [ $label, $bg, $edge ] ) {
+			$suffix = 'normal' === $state ? '' : '_' . $state;
+
+			$this->start_controls_tab( 'frame_tab_' . $state, [ 'label' => $label ] );
+
+			$this->add_control( 'frame_bg' . $suffix, [
+				'label'     => esc_html__( 'پس‌زمینهٔ کادر', 'tekto-core' ),
+				'type'      => Controls_Manager::COLOR,
+				'selectors' => [ '{{WRAPPER}} .tk-social__link' => $bg . ': {{VALUE}};' ],
+			] );
+
+			$this->add_control( 'frame_edge_color' . $suffix, [
+				'label'       => esc_html__( 'رنگ حاشیهٔ کادر', 'tekto-core' ),
+				'type'        => Controls_Manager::COLOR,
+				'description' => 'normal' === $state ? esc_html__( 'حاشیه با «نوع حاشیه» بالا دیده می‌شود.', 'tekto-core' ) : '',
+				'selectors'   => [ '{{WRAPPER}} .tk-social__link' => $edge . ': {{VALUE}};' ],
+			] );
+
+			if ( 'normal' === $state ) {
+				$this->add_group_control( Group_Control_Box_Shadow::get_type(), [
+					'name'     => 'frame_shadow',
+					'selector' => '{{WRAPPER}} .tk-social__link',
+				] );
+			} elseif ( 'hover' === $state ) {
+				$this->add_group_control( Group_Control_Box_Shadow::get_type(), [
+					'name'     => 'frame_shadow_hover',
+					'label'    => esc_html__( 'سایهٔ هاور', 'tekto-core' ),
+					'selector' => self::hover(),
+				] );
+			}
+
+			$this->end_controls_tab();
+		}
+
+		$this->end_controls_tabs();
 
 		$this->end_controls_section();
 	}
