@@ -324,7 +324,7 @@
 	transition: opacity .2s;
 }
 
-/* بدون جاوااسکریپت: دکمهٔ اعمال؛ با جاوااسکریپت سوییچ خودش اعمال می‌کند */
+/* دکمهٔ اعمال فقط برای حالت بدون جاوااسکریپت؛ با JS سوییچ خودش اعمال می‌کند */
 .tk-lt .tk-lt__apply {
 	padding: 6px 14px;
 	border: 1px solid #e7e4e7;
@@ -335,8 +335,8 @@
 	cursor: pointer;
 }
 
-.tk-lt.is-js .tk-lt__apply {
-	display: none;
+.tk-lt .tk-lt__apply {
+	display: none; /* بدون JS: استایل <noscript> هدر نشانش می‌دهد */
 }
 
 /*

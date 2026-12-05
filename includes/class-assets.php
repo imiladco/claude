@@ -100,6 +100,19 @@ final class Assets {
 	public function hook(): void {
 		add_action( 'elementor/frontend/after_register_styles', [ $this, 'register_styles' ] );
 		add_action( 'elementor/frontend/after_register_scripts', [ $this, 'register_scripts' ] );
+		add_action( 'wp_head', [ self::class, 'noscript' ], 99 );
+	}
+
+	/**
+	 * دکمه‌های «اعمال» فیلتر فوری و سوییچ‌ها در CSS از اول پنهان‌اند تا
+	 * پیش از اجرای اسکریپت لحظه‌ای دیده نشوند؛ فقط وقتی جاوااسکریپت خاموش
+	 * است برمی‌گردند تا فرم بدون آن هم ارسال شود.
+	 */
+	public static function noscript(): void {
+		if ( is_admin() ) {
+			return;
+		}
+		echo '<noscript><style id="tekto-noscript">.tk-pf.tk-pf--apply-instant .tk-pf__apply,.tk-lt .tk-lt__apply{display:inline-flex!important}</style></noscript>' . "\n";
 	}
 
 	public function register_styles(): void {
