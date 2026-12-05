@@ -29,6 +29,7 @@ final class Widgets_Manager {
 		Widgets\Icon_Header\Icon_Header::class       => [],
 		Widgets\Icon_Box\Icon_Box::class             => [],
 		Widgets\Icon_Boxes\Icon_Boxes::class         => [],
+		Widgets\Tab_Slider\Tab_Slider::class         => [ 'nested-elements' ],
 		Widgets\Breadcrumb\Breadcrumb::class         => [],
 		Widgets\Social\Social::class                 => [],
 		Widgets\Post_Showcase\Post_Showcase::class   => [ 'jet-engine' ],

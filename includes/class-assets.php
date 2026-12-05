@@ -27,6 +27,7 @@ final class Assets {
 		'tekto-product-list'   => 'assets/css/widgets/product-list.css',
 		'tekto-icon-box'       => 'assets/css/widgets/icon-box.css',
 		'tekto-icon-boxes'     => 'assets/css/widgets/icon-boxes.css',
+		'tekto-tab-slider'     => 'assets/css/widgets/tab-slider.css',
 		'tekto-breadcrumb'     => 'assets/css/widgets/breadcrumb.css',
 		'tekto-social'         => 'assets/css/widgets/social.css',
 		'tekto-post-showcase'  => 'assets/css/widgets/post-showcase.css',
@@ -67,6 +68,7 @@ final class Assets {
 		'tekto-section-header' => [ 'assets/js/widgets/section-header.js', [] ],
 		'tekto-brands'         => [ 'assets/js/widgets/brands.js', [] ],
 		'tekto-category-showcase' => [ 'assets/js/widgets/category-showcase.js', [] ],
+		'tekto-tab-slider'     => [ 'assets/js/widgets/tab-slider.js', [] ],
 		'tekto-product-list'   => [ 'assets/js/widgets/product-list.js', [] ],
 		'tekto-breadcrumb'     => [ 'assets/js/widgets/breadcrumb.js', [] ],
 		'tekto-wishlist'       => [ 'assets/js/wishlist.js', [] ],
@@ -102,6 +104,13 @@ final class Assets {
 		add_action( 'elementor/frontend/after_register_styles', [ $this, 'register_styles' ] );
 		add_action( 'elementor/frontend/after_register_scripts', [ $this, 'register_scripts' ] );
 		add_action( 'wp_head', [ self::class, 'noscript' ], 99 );
+		add_action( 'elementor/editor/before_enqueue_scripts', [ $this, 'editor_scripts' ], 20 );
+	}
+
+	/** ثبت عنصرهای تودرتو (اسلایدر تب‌دار) در ویرایشگر؛ بعد از nested-elements خود المنتور */
+	public function editor_scripts(): void {
+		// وابستگی در زمان چاپ حل می‌شود؛ المنتورِ بدون nested-elements این را چاپ نمی‌کند
+		wp_enqueue_script( 'tekto-editor-tab-slider', TEKTO_CORE_URL . 'assets/js/editor/tab-slider.js', [ 'nested-elements', 'jquery' ], self::version( 'assets/js/editor/tab-slider.js' ), true );
 	}
 
 	/**
@@ -113,7 +122,7 @@ final class Assets {
 		if ( is_admin() ) {
 			return;
 		}
-		echo '<noscript><style>.tk-pf.tk-pf--apply-instant .tk-pf__apply,.tk-lt .tk-lt__apply{display:inline-flex!important}.tk-cats.is-armed .tk-cats__item{opacity:1!important;transform:none!important;animation:none!important}.tk-ct.is-clamped .tk-ct__clip{max-height:none!important;-webkit-mask-image:none!important;mask-image:none!important}.tk-ct .tk-ct__more{display:none!important}</style></noscript>' . "\n";
+		echo '<noscript><style>.tk-pf.tk-pf--apply-instant .tk-pf__apply,.tk-lt .tk-lt__apply{display:inline-flex!important}.tk-cats.is-armed .tk-cats__item{opacity:1!important;transform:none!important;animation:none!important}.tk-ct.is-clamped .tk-ct__clip{max-height:none!important;-webkit-mask-image:none!important;mask-image:none!important}.tk-ct .tk-ct__more{display:none!important}.tk-ts .tk-ts__track{display:block!important}.tk-ts .tk-ts__slide{visibility:visible!important;margin-bottom:16px}.tk-ts .tk-ts__tabs-wrap,.tk-ts .tk-ts__arrows,.tk-ts .tk-ts__dots{display:none!important}</style></noscript>' . "\n";
 	}
 
 	public function register_styles(): void {

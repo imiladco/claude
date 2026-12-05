@@ -1,0 +1,1002 @@
+/**
+ * ویجت اسلایدر تب‌دار — پیش‌فرض‌های طرح.
+ *
+ * دسکتاپ: ردیف تب‌های دایره‌ای هلویی پخش در کل عرض، فعال = دایرهٔ سفید با
+ * حلقهٔ گرادیانی نارنجی ← سبز؛ زیرش کادر کرم گوشه‌گرد اسلاید با دو فلش
+ * سفید در گوشهٔ پایین چپ.
+ * موبایل: تب‌های کوچک‌تر در ردیف اسکرولی، بدون فلش، نقطه‌ها زیر کادر
+ * (نقطهٔ فعال قرص نارنجی، نقطه‌های دور ریزتر).
+ *
+ * همه چیز متغیر است: کنترل‌های واکنش‌گرای المنتور فقط متغیرهای --tk-ts-*
+ * را با نقاط شکست خودِ سایت عوض می‌کنند؛ مدیاکوئری‌های این فایل فقط
+ * پیش‌فرض‌اند برای وقتی CSS المنتور نیست.
+ *
+ * حرکت‌ها:
+ *  - جابه‌جایی: keyframeهای tk-ts-in-* / tk-ts-out-* روی transform؛ جهت از
+ *    --tk-ts-x (۱ = ورود از راست) که اسکریپت می‌گذارد. کشیدن با انگشت روی
+ *    ویژگی جدای translate است تا با انیمیشن قاطی نشود.
+ *  - محتوا: ویجت‌های داخل کانتینر با is-fresh پله‌ای وارد می‌شوند؛ ترتیب از
+ *    nth-child کانتینر و ویجت (بی‌نیاز از اسکریپت).
+ *  - زمان: span.tk-ts__clock هم‌زمان با حلقهٔ تب و نقطهٔ فعال انیمیت می‌شود؛
+ *    پایانش = اسلاید بعد. توقف = animation-play-state همه با هم.
+ */
+
+@property --tk-ts-sweep {
+	syntax: "<angle>";
+	inherits: false;
+	initial-value: 360deg;
+}
+
+.tk-ts {
+	--tk-ts-accent: #ff491a;
+
+	/* چیدمان */
+	--tk-ts-space: 56px;
+	--tk-ts-dots-space: 20px;
+
+	/* ردیف تب‌ها */
+	--tk-ts-tabs-display: block;
+	--tk-ts-tabs-order: -1;
+	--tk-ts-tabs-justify: space-between;
+	--tk-ts-tabs-gap: 24px;
+	--tk-ts-tabs-pad: 6px;
+	--tk-ts-tabs-edge: 0px;
+	--tk-ts-fade: 32px;
+	--tk-ts-fs: var(--tk-ts-fade);
+	--tk-ts-fe: var(--tk-ts-fade);
+	--tk-ts-to: to right;
+
+	/* دایرهٔ تب */
+	--tk-ts-size: 100px;
+	--tk-ts-tile-r: 50%;
+	--tk-ts-tile-bg: #fff5f0;
+	--tk-ts-tile-bc: transparent;
+	--tk-ts-tile-bw: 0px;
+	--tk-ts-img-w: 84%;
+	--tk-ts-img-h: 84%;
+	--tk-ts-is: -6%;
+	--tk-ts-ib: -8%;
+	--tk-ts-fit: contain;
+	--tk-ts-op: left bottom;
+	--tk-ts-zoom: 1.08;
+	--tk-ts-lift: -4px;
+
+	/* حلقهٔ فعال: گرادیان طرح */
+	--tk-ts-ring-stops: #ff491a -106.55%, #fb2c36 -9.92%, #fe9a00 38.4%, #00bc7d 86.71%;
+	--tk-ts-ring-a: 77.53deg;
+	--tk-ts-ring-w: 2px;
+	--tk-ts-ring-gap: 3px;
+	--tk-ts-ring-track: #f1eced;
+	--tk-ts-ring-fill: #fff;
+
+	/* نام */
+	--tk-ts-name: #79697b;
+	--tk-ts-name-a: #0c090c;
+	--tk-ts-name-gap: 18px;
+
+	/* کادر اسلاید */
+	--tk-ts-panel-bg: #fffaeb;
+	--tk-ts-radius: 16px;
+	--tk-ts-min-h: 0px;
+	--tk-ts-slide-justify: center;
+
+	/* فلش‌ها: گوشهٔ پایین پایان (در راست‌به‌چپ = چپ) */
+	--tk-ts-arrows-display: flex;
+	--tk-ts-arrows-pos: absolute;
+	--tk-ts-arrows-align: flex-end;
+	--tk-ts-arrows-justify: flex-end;
+	--tk-ts-arrow: 56px;
+	--tk-ts-arrow-icon: 20px;
+	--tk-ts-arrow-gap: 14px;
+	--tk-ts-arrow-x: 48px;
+	--tk-ts-arrow-y: 48px;
+	--tk-ts-arrow-r: 10px;
+
+	/* نقطه‌ها */
+	--tk-ts-dots-display: none;
+	--tk-ts-dots-pos: static;
+	--tk-ts-dots-justify: center;
+	--tk-ts-dot: 8px;
+	--tk-ts-dot-w: 24px;
+	--tk-ts-dot-gap: 8px;
+	--tk-ts-dot-c: #ebe9eb;
+	--tk-ts-dot-a: var(--tk-ts-accent);
+	--tk-ts-dot-track: color-mix(in srgb, var(--tk-ts-dot-a) 22%, #fff);
+
+	/* حرکت (مدت، منحنی و تأخیر را ویجت روی همین عنصر می‌نویسد) */
+	--tk-ts-speed: 700ms;
+	--tk-ts-ease: cubic-bezier(0.22, 0.8, 0.24, 1);
+	--tk-ts-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+	--tk-ts-delay: 6000ms;
+	--tk-ts-stagger: 90ms;
+	--tk-ts-x: -1;
+	--tk-ts-cl: 0%;
+	--tk-ts-cr: 100%;
+
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+}
+
+[dir="rtl"] .tk-ts,
+.rtl .tk-ts {
+	--tk-ts-op: right bottom;
+	--tk-ts-to: to left;
+}
+
+/* ================= ردیف تب‌ها ================= */
+
+.tk-ts__tabs-wrap {
+	position: relative;
+	order: var(--tk-ts-tabs-order);
+	display: var(--tk-ts-tabs-display);
+	min-width: 0;
+	margin-block: var(--tk-ts-tabs-mt, 0px) var(--tk-ts-tabs-mb, var(--tk-ts-space));
+}
+
+.tk-ts .tk-ts__tabs {
+	display: flex;
+	flex-wrap: nowrap;
+	justify-content: var(--tk-ts-tabs-justify);
+	align-items: flex-start;
+	gap: var(--tk-ts-tabs-gap);
+	margin: 0;
+	padding: var(--tk-ts-tabs-pad) var(--tk-ts-tabs-edge);
+	overflow-x: auto;
+	overflow-y: hidden;
+	overscroll-behavior-x: contain;
+	scroll-padding-inline: var(--tk-ts-tabs-edge);
+	scrollbar-width: none;
+	-webkit-overflow-scrolling: touch;
+}
+
+.tk-ts .tk-ts__tabs::-webkit-scrollbar {
+	display: none;
+}
+
+/* وقتی جا نمی‌شود، «وسط/پخش» اولین تب را پشت لبه پنهان نکند */
+.tk-ts__tabs-wrap.is-scrollable .tk-ts__tabs {
+	justify-content: flex-start;
+}
+
+.tk-ts__tabs-wrap.is-scrollable {
+	-webkit-mask-image: linear-gradient(var(--tk-ts-to), transparent 0, #000 var(--tk-ts-fs), #000 calc(100% - var(--tk-ts-fe)), transparent 100%);
+	mask-image: linear-gradient(var(--tk-ts-to), transparent 0, #000 var(--tk-ts-fs), #000 calc(100% - var(--tk-ts-fe)), transparent 100%);
+}
+
+.tk-ts__tabs-wrap.is-at-start {
+	--tk-ts-fs: 0px;
+}
+
+.tk-ts__tabs-wrap.is-at-end {
+	--tk-ts-fe: 0px;
+}
+
+/* دوکلاسه و کامل تا استایل سراسری دکمهٔ پوسته/کیت المنتور نشت نکند */
+.tk-ts .tk-ts__tab {
+	--tk-ts-cur-bg: var(--tk-ts-tile-bg);
+	--tk-ts-cur-name: var(--tk-ts-name);
+	--tk-ts-cur-gap: 0px;
+
+	position: relative;
+	display: flex;
+	flex: 0 0 auto;
+	flex-direction: column;
+	align-items: center;
+	gap: var(--tk-ts-name-gap);
+	min-width: 0;
+	min-height: 0;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	border-radius: 0;
+	background: none;
+	box-shadow: none;
+	color: inherit;
+	font: inherit;
+	letter-spacing: inherit;
+	text-transform: none;
+	text-decoration: none;
+	cursor: pointer;
+	-webkit-appearance: none;
+	appearance: none;
+	-webkit-tap-highlight-color: transparent;
+}
+
+.tk-ts .tk-ts__tab:focus {
+	outline: none;
+}
+
+.tk-ts .tk-ts__tab:focus-visible .tk-ts__tile {
+	box-shadow: 0 0 0 3px #fff, 0 0 0 5px var(--tk-ts-accent);
+}
+
+@media (hover: hover) {
+	.tk-ts .tk-ts__tab:hover {
+		--tk-ts-cur-bg: var(--tk-ts-tile-h-bg, var(--tk-ts-tile-bg));
+		--tk-ts-cur-name: var(--tk-ts-name-h, var(--tk-ts-name-a));
+	}
+
+	.tk-ts .tk-ts__tab:hover .tk-ts__tile {
+		transform: translateY(var(--tk-ts-lift));
+	}
+
+	.tk-ts .tk-ts__tab:hover .tk-ts__img {
+		opacity: 1;
+		filter: grayscale(0%);
+		scale: var(--tk-ts-zoom);
+	}
+}
+
+.tk-ts .tk-ts__tab:active .tk-ts__tile {
+	transform: scale(0.94);
+	transition-duration: 120ms;
+}
+
+.tk-ts .tk-ts__tab.is-active {
+	--tk-ts-cur-bg: var(--tk-ts-ring-fill);
+	--tk-ts-cur-name: var(--tk-ts-name-a);
+	--tk-ts-cur-gap: calc(var(--tk-ts-ring-w) + var(--tk-ts-ring-gap));
+	cursor: default;
+}
+
+/* ---------- دایره و حلقه ---------- */
+
+.tk-ts__tile {
+	position: relative;
+	display: block;
+	flex: none;
+	width: var(--tk-ts-size);
+	max-width: 100%;
+	aspect-ratio: 1;
+	border-radius: var(--tk-ts-tile-r);
+	isolation: isolate;
+	transition: transform 320ms var(--tk-ts-ease), box-shadow 200ms ease;
+}
+
+/*
+ * حلقه: دیسک گرادیانی (::before) که ماسک مخروطی فقط بخشِ «گذشته» را نشان
+ * می‌دهد، روی دیسک مسیر (پس‌زمینهٔ خودِ کاشی فعال)، زیر دیسک پرکننده
+ * (::after). بدون mask-composite؛ سافاری با آن روی لبهٔ گرد تکه می‌انداخت.
+ */
+.tk-ts__tile::before,
+.tk-ts__tile::after {
+	position: absolute;
+	z-index: 0;
+	border-radius: inherit;
+	content: "";
+	opacity: 0;
+	pointer-events: none;
+	transform: scale(0.86);
+	transition: opacity 360ms var(--tk-ts-ease), transform 360ms var(--tk-ts-ease);
+}
+
+.tk-ts__tile::before {
+	--tk-ts-sweep: 360deg;
+	inset: 0;
+	background: linear-gradient(var(--tk-ts-ring-a), var(--tk-ts-ring-stops));
+	-webkit-mask-image: conic-gradient(#000 var(--tk-ts-sweep), transparent 0);
+	mask-image: conic-gradient(#000 var(--tk-ts-sweep), transparent 0);
+}
+
+.tk-ts__tile::after {
+	inset: var(--tk-ts-ring-w);
+	background: var(--tk-ts-ring-fill);
+}
+
+.tk-ts__tab.is-active .tk-ts__tile {
+	background: var(--tk-ts-ring-track);
+}
+
+.tk-ts__tab.is-active .tk-ts__tile::before,
+.tk-ts__tab.is-active .tk-ts__tile::after {
+	opacity: 1;
+	transform: none;
+}
+
+/* بدون پخش خودکار: حلقه با فعال شدن یک بار دور خودش کشیده می‌شود */
+.tk-ts .tk-ts__tab.is-active .tk-ts__tile::before {
+	animation: tk-ts-draw calc(var(--tk-ts-speed) * 1.1) var(--tk-ts-ease) both;
+}
+
+/* با پخش خودکار: حلقه هم‌زمان با زمان اسلاید پر می‌شود */
+.tk-ts.has-autoplay.tk-ts--progress-ring .tk-ts__tab.is-active .tk-ts__tile::before,
+.tk-ts.has-autoplay.tk-ts--progress-both .tk-ts__tab.is-active .tk-ts__tile::before {
+	animation: tk-ts-draw var(--tk-ts-delay) linear both;
+}
+
+/* توقف: هم‌وزن‌تر از قواعد بالا (که با shorthand وضعیت پخش را running می‌کنند) */
+.tk-ts.has-autoplay.is-paused[class] .tk-ts__tab.is-active .tk-ts__tile::before,
+.tk-ts.has-autoplay.is-paused[class] .tk-ts__dot.is-active .tk-ts__dot-fill,
+.tk-ts.is-paused .tk-ts__clock {
+	animation-play-state: paused;
+}
+
+@keyframes tk-ts-draw {
+	from {
+		--tk-ts-sweep: 0deg;
+	}
+
+	to {
+		--tk-ts-sweep: 360deg;
+	}
+}
+
+.tk-ts__media {
+	position: absolute;
+	inset: var(--tk-ts-cur-gap);
+	z-index: 1;
+	display: block;
+	box-sizing: border-box;
+	overflow: hidden;
+	border: var(--tk-ts-tile-bw) solid var(--tk-ts-tile-bc);
+	border-radius: inherit;
+	background: var(--tk-ts-cur-bg);
+	transform: translateZ(0); /* سافاری: بریدن تصویرِ ترنسفرم‌شده با گردی */
+	transition: inset 360ms var(--tk-ts-ease), background-color 300ms ease, box-shadow 300ms ease;
+}
+
+.tk-ts .tk-ts__img {
+	position: absolute;
+	bottom: var(--tk-ts-ib);
+	inset-inline-start: var(--tk-ts-is);
+	display: block;
+	width: var(--tk-ts-img-w);
+	max-width: none;
+	height: var(--tk-ts-img-h);
+	margin: 0;
+	padding: 0;
+	border: 0;
+	border-radius: 0;
+	box-shadow: none;
+	object-fit: var(--tk-ts-fit);
+	object-position: var(--tk-ts-op);
+	opacity: var(--tk-ts-img-op, 1);
+	filter: grayscale(var(--tk-ts-gray, 0%));
+	transform-origin: var(--tk-ts-op);
+	transition: scale 320ms var(--tk-ts-ease), filter 300ms ease, opacity 300ms ease;
+	pointer-events: none;
+	user-select: none;
+}
+
+.tk-ts__tab.is-active .tk-ts__img {
+	opacity: 1;
+	filter: grayscale(0%);
+}
+
+/* تب تازه‌فعال: تصویر با فنر کوچکی بالا می‌پرد */
+.tk-ts__tab.is-fresh .tk-ts__img {
+	animation: var(--tk-ts-pop-name, tk-ts-img-pop) 720ms var(--tk-ts-ease) both;
+}
+
+@keyframes tk-ts-img-pop {
+	0% {
+		transform: none;
+	}
+
+	35% {
+		transform: translateY(-9%) scale(1.1);
+	}
+
+	62% {
+		transform: translateY(2%) scale(0.98);
+	}
+
+	100% {
+		transform: none;
+	}
+}
+
+@keyframes tk-ts-img-tilt {
+	0%,
+	100% {
+		transform: none;
+	}
+
+	30% {
+		transform: rotate(-9deg) scale(1.06);
+	}
+
+	60% {
+		transform: rotate(5deg);
+	}
+}
+
+.tk-ts__ph {
+	position: absolute;
+	inset: 0;
+	display: grid;
+	place-items: center;
+	color: var(--tk-ts-accent);
+	font-size: calc(var(--tk-ts-size) * 0.4);
+	font-weight: 800;
+	line-height: 1;
+	opacity: 0.5;
+}
+
+/* ---------- نام ---------- */
+
+.tk-ts .tk-ts__name {
+	display: -webkit-box;
+	max-width: var(--tk-ts-name-w, none);
+	overflow: hidden;
+	color: var(--tk-ts-cur-name);
+	font-size: 16px;
+	font-weight: 500;
+	line-height: 1.6;
+	text-align: center;
+	overflow-wrap: anywhere;
+	transition: color 300ms ease;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: var(--tk-ts-lines, 1);
+	line-clamp: var(--tk-ts-lines, 1);
+}
+
+/* ================= صحنه و اسلایدها ================= */
+
+.tk-ts__stage {
+	position: relative;
+	order: 1;
+	min-width: 0;
+}
+
+.tk-ts__viewport {
+	position: relative;
+	overflow: hidden;
+	border-radius: var(--tk-ts-radius);
+	isolation: isolate;
+	transform: translateZ(0); /* سافاری: بریدن فرزندان انیمیت‌شده با گردی */
+	touch-action: pan-y pinch-zoom;
+}
+
+.tk-ts__track {
+	display: grid;
+	grid-template-areas: "slide";
+	grid-template-columns: minmax(0, 1fr);
+	min-height: var(--tk-ts-min-h);
+}
+
+/*
+ * همهٔ اسلایدها در یک خانهٔ گرید روی هم‌اند: قد صحنه = بلندترین اسلاید، پس
+ * صفحه با جابه‌جایی نمی‌پرد. فقط فعال (و در حال خروج) دیده می‌شود.
+ */
+.tk-ts .tk-ts__slide {
+	position: relative;
+	z-index: 0;
+	display: flex;
+	flex-direction: column;
+	justify-content: var(--tk-ts-slide-justify);
+	grid-area: slide;
+	box-sizing: border-box;
+	min-width: 0;
+	border: 0 solid transparent;
+	border-radius: var(--tk-ts-radius);
+	background-color: var(--tk-ts-slide-bg, var(--tk-ts-panel-bg));
+	visibility: hidden;
+	pointer-events: none;
+	backface-visibility: hidden;
+}
+
+.tk-ts .tk-ts__slide > .e-con,
+.tk-ts .tk-ts__slide > .elementor-element {
+	flex: 1 1 auto;
+	width: 100%;
+	max-width: 100%;
+}
+
+.tk-ts .tk-ts__slide.is-active {
+	z-index: 2;
+	visibility: visible;
+	pointer-events: auto;
+}
+
+.tk-ts .tk-ts__slide.is-leaving {
+	z-index: 1;
+	visibility: visible;
+}
+
+.tk-ts.is-dragging .tk-ts__slide.is-active {
+	user-select: none;
+}
+
+.tk-ts.is-dragging .tk-ts__viewport {
+	cursor: grabbing;
+}
+
+.tk-ts .tk-ts__slide.is-snapping {
+	transition: translate 380ms var(--tk-ts-spring);
+}
+
+/* ---------- افکت‌ها ---------- */
+
+.tk-ts .tk-ts__slide.is-entering {
+	animation: var(--tk-ts-in) var(--tk-ts-speed) var(--tk-ts-ease) both;
+}
+
+.tk-ts .tk-ts__slide.is-leaving {
+	animation: var(--tk-ts-out) var(--tk-ts-speed) var(--tk-ts-ease) both;
+}
+
+/* کشویی با عمق: تازه از کنار روی قبلی می‌لغزد، قبلی آرام‌تر عقب می‌رود و تیره می‌شود */
+.tk-ts--fx-slide {
+	--tk-ts-in: tk-ts-slide-in;
+	--tk-ts-out: tk-ts-slide-out;
+}
+
+.tk-ts--fx-slide .tk-ts__slide.is-entering {
+	box-shadow: 0 0 48px rgb(12 9 12 / 0.12);
+}
+
+@keyframes tk-ts-slide-in {
+	from {
+		transform: translate3d(calc(var(--tk-ts-x) * 100%), 0, 0);
+	}
+
+	to {
+		transform: none;
+	}
+}
+
+@keyframes tk-ts-slide-out {
+	to {
+		transform: translate3d(calc(var(--tk-ts-x) * -28%), 0, 0) scale(0.96);
+		filter: brightness(0.86);
+	}
+}
+
+/* محو نرم: تازه روی قبلی پدیدار می‌شود (بدون افت به شفافیت وسط کار) */
+.tk-ts--fx-fade {
+	--tk-ts-in: tk-ts-fade-in;
+	--tk-ts-out: tk-ts-fade-out;
+}
+
+@keyframes tk-ts-fade-in {
+	from {
+		opacity: 0;
+		transform: scale(1.025);
+	}
+
+	to {
+		opacity: 1;
+		transform: none;
+	}
+}
+
+@keyframes tk-ts-fade-out {
+	to {
+		transform: scale(0.985);
+	}
+}
+
+/* پرده: تازه از سمتی که می‌آید باز می‌شود، قبلی کمی هم‌جهت عقب می‌رود */
+.tk-ts--fx-curtain {
+	--tk-ts-in: tk-ts-curtain-in;
+	--tk-ts-out: tk-ts-curtain-out;
+}
+
+@keyframes tk-ts-curtain-in {
+	from {
+		clip-path: inset(0 var(--tk-ts-cr) 0 var(--tk-ts-cl) round var(--tk-ts-radius));
+		transform: translate3d(calc(var(--tk-ts-x) * 6%), 0, 0);
+	}
+
+	to {
+		clip-path: inset(0 0 0 0 round var(--tk-ts-radius));
+		transform: none;
+	}
+}
+
+@keyframes tk-ts-curtain-out {
+	to {
+		transform: translate3d(calc(var(--tk-ts-x) * -14%), 0, 0);
+		filter: brightness(0.82);
+	}
+}
+
+/* زوم سینمایی: تازه از نزدیک عقب می‌آید، قبلی دور و محو می‌شود */
+.tk-ts--fx-zoom {
+	--tk-ts-in: tk-ts-zoom-in;
+	--tk-ts-out: tk-ts-zoom-out;
+}
+
+@keyframes tk-ts-zoom-in {
+	from {
+		opacity: 0;
+		transform: scale(1.14);
+	}
+
+	to {
+		opacity: 1;
+		transform: none;
+	}
+}
+
+@keyframes tk-ts-zoom-out {
+	to {
+		opacity: 0;
+		transform: scale(0.9);
+	}
+}
+
+/* ---------- ورود محتوای اسلاید ---------- */
+
+/*
+ * ترتیب ورود = جای کانتینر داخلی (‏×۲) + جای ویجت در کانتینرش؛ متغیرها
+ * ارث می‌رسند، پس بدون اسکریپت ستون متن پیش از ستون تصویر می‌آید و
+ * داخل هر ستون از بالا به پایین.
+ */
+.tk-ts__slide .e-con > :nth-child(2),
+.tk-ts__slide .e-con-inner > :nth-child(2) { --tk-ts-k: 1; }
+.tk-ts__slide .e-con > :nth-child(3),
+.tk-ts__slide .e-con-inner > :nth-child(3) { --tk-ts-k: 2; }
+.tk-ts__slide .e-con > :nth-child(4),
+.tk-ts__slide .e-con-inner > :nth-child(4) { --tk-ts-k: 3; }
+.tk-ts__slide .e-con > :nth-child(5),
+.tk-ts__slide .e-con-inner > :nth-child(5) { --tk-ts-k: 4; }
+.tk-ts__slide .e-con > :nth-child(n + 6),
+.tk-ts__slide .e-con-inner > :nth-child(n + 6) { --tk-ts-k: 5; }
+
+.tk-ts__slide > .e-con > .e-con:nth-child(2),
+.tk-ts__slide > .e-con > .e-con-inner > .e-con:nth-child(2) { --tk-ts-c: 2; }
+.tk-ts__slide > .e-con > .e-con:nth-child(n + 3),
+.tk-ts__slide > .e-con > .e-con-inner > .e-con:nth-child(n + 3) { --tk-ts-c: 4; }
+
+.tk-ts__slide.is-fresh .elementor-widget {
+	--tk-ts-wait: calc(var(--tk-ts-speed) * 0.3 + (var(--tk-ts-c, 0) + var(--tk-ts-k, 0)) * var(--tk-ts-stagger));
+}
+
+/*
+ * فقط translate/scale/rotate جدا (نه transform) و پرشدن backwards: بعد از
+ * پایان هیچ چیزی روی ویجت نمی‌ماند تا ترنسفرم، شفافیت و افکت‌های حرکتیِ
+ * خودِ ویجت در المنتور دست‌نخورده بمانند.
+ */
+.tk-ts--content-rise .tk-ts__slide.is-fresh .elementor-widget {
+	animation: tk-ts-rise calc(var(--tk-ts-speed) + 200ms) var(--tk-ts-ease) var(--tk-ts-wait) backwards;
+}
+
+.tk-ts--content-blur .tk-ts__slide.is-fresh .elementor-widget {
+	animation: tk-ts-mist calc(var(--tk-ts-speed) + 300ms) var(--tk-ts-ease) var(--tk-ts-wait) backwards;
+}
+
+.tk-ts--content-zoom .tk-ts__slide.is-fresh .elementor-widget {
+	animation: tk-ts-grow calc(var(--tk-ts-speed) + 200ms) var(--tk-ts-spring) var(--tk-ts-wait) backwards;
+}
+
+/* تصویرها از سمت حرکت با کمی چرخش و مه شناور وارد می‌شوند */
+.tk-ts--content-rise .tk-ts__slide.is-fresh .elementor-widget-image,
+.tk-ts--content-blur .tk-ts__slide.is-fresh .elementor-widget-image {
+	animation: tk-ts-float-in calc(var(--tk-ts-speed) + 500ms) var(--tk-ts-ease) var(--tk-ts-wait) backwards;
+}
+
+@keyframes tk-ts-rise {
+	from {
+		opacity: 0;
+		translate: 0 28px;
+	}
+}
+
+@keyframes tk-ts-mist {
+	from {
+		opacity: 0;
+		filter: blur(12px);
+		translate: 0 12px;
+		scale: 0.97;
+	}
+}
+
+@keyframes tk-ts-grow {
+	from {
+		opacity: 0;
+		scale: 0.82;
+	}
+}
+
+@keyframes tk-ts-float-in {
+	from {
+		opacity: 0;
+		filter: blur(6px);
+		translate: calc(var(--tk-ts-x) * 64px) 18px;
+		rotate: calc(var(--tk-ts-x) * 6deg);
+		scale: 0.92;
+	}
+
+	60% {
+		opacity: 1;
+		filter: blur(0);
+	}
+}
+
+/* ---------- ورود هنگام بارگذاری (فقط CSS) ---------- */
+
+.tk-ts--intro .tk-ts__tab {
+	animation: tk-ts-tab-in 640ms var(--tk-ts-spring) both;
+	animation-delay: calc(min(var(--i, 0), 12) * 55ms);
+}
+
+@keyframes tk-ts-tab-in {
+	from {
+		opacity: 0;
+		transform: translate3d(0, 14px, 0) scale(0.86);
+	}
+
+	to {
+		opacity: 1;
+		transform: none;
+	}
+}
+
+/* ================= فلش‌ها ================= */
+
+.tk-ts__arrows {
+	position: var(--tk-ts-arrows-pos);
+	inset: 0;
+	z-index: 4;
+	display: var(--tk-ts-arrows-display);
+	justify-content: var(--tk-ts-arrows-justify);
+	align-items: var(--tk-ts-arrows-align);
+	gap: var(--tk-ts-arrow-gap);
+	padding: var(--tk-ts-arrow-y) var(--tk-ts-arrow-x);
+	pointer-events: none;
+}
+
+.tk-ts .tk-ts__arrow {
+	position: relative;
+	display: grid;
+	place-items: center;
+	flex: none;
+	width: var(--tk-ts-arrow);
+	height: var(--tk-ts-arrow);
+	min-height: 0;
+	margin: 0;
+	padding: 0;
+	border: 1px solid transparent;
+	border-radius: var(--tk-ts-arrow-r);
+	background: #fff;
+	box-shadow: 0 8px 24px rgb(12 9 12 / 0.06);
+	color: #0c090c;
+	font-size: var(--tk-ts-arrow-icon);
+	line-height: 1;
+	cursor: pointer;
+	pointer-events: auto;
+	-webkit-appearance: none;
+	appearance: none;
+	transition: transform 200ms var(--tk-ts-ease), opacity 200ms ease, background-color 200ms ease, color 200ms ease, border-color 200ms ease, box-shadow 200ms ease;
+}
+
+.tk-ts .tk-ts__arrow:hover {
+	box-shadow: 0 12px 28px rgb(12 9 12 / 0.12);
+}
+
+.tk-ts .tk-ts__arrow:active {
+	transform: scale(0.9);
+	transition-duration: 100ms;
+}
+
+.tk-ts .tk-ts__arrow:focus {
+	outline: none;
+}
+
+.tk-ts .tk-ts__arrow:focus-visible {
+	outline: 2px solid var(--tk-ts-accent);
+	outline-offset: 2px;
+}
+
+.tk-ts .tk-ts__arrow:disabled {
+	opacity: 0.4;
+	cursor: default;
+	transform: none;
+}
+
+.tk-ts__arrow .tk-icon {
+	display: inline-flex;
+	width: 1em;
+	height: 1em;
+	transition: transform 260ms var(--tk-ts-spring);
+}
+
+.tk-ts__arrow svg {
+	width: 1em;
+	height: 1em;
+}
+
+/* آیکون به سمتی که اشاره می‌کند تکان می‌خورد (آیکون‌ها فیزیکی‌اند: قبلی ←راست، بعدی ←چپ) */
+@media (hover: hover) {
+	.tk-ts .tk-ts__arrow--prev:hover:not(:disabled) .tk-icon {
+		transform: translateX(3px);
+	}
+
+	.tk-ts .tk-ts__arrow--next:hover:not(:disabled) .tk-icon {
+		transform: translateX(-3px);
+	}
+}
+
+.tk-ts__arrow.is-pulse .tk-icon {
+	animation: tk-ts-nudge 420ms var(--tk-ts-spring);
+}
+
+@keyframes tk-ts-nudge {
+	40% {
+		transform: scale(0.7);
+	}
+}
+
+/* ================= نقطه‌ها ================= */
+
+.tk-ts__dots {
+	position: var(--tk-ts-dots-pos);
+	inset-inline: 0;
+	bottom: var(--tk-ts-dots-space);
+	z-index: 4;
+	order: 2;
+	display: var(--tk-ts-dots-display);
+	justify-content: var(--tk-ts-dots-justify);
+	align-items: center;
+	gap: var(--tk-ts-dot-gap);
+	margin-top: var(--tk-ts-dots-space);
+	pointer-events: none;
+}
+
+.tk-ts .tk-ts__dot {
+	position: relative;
+	display: block;
+	flex: none;
+	width: var(--tk-ts-dot);
+	height: var(--tk-ts-dot);
+	min-height: 0;
+	margin: 0;
+	padding: 0;
+	overflow: hidden;
+	border: 0;
+	border-radius: 999px;
+	background: var(--tk-ts-dot-c);
+	box-shadow: none;
+	cursor: pointer;
+	pointer-events: auto;
+	-webkit-appearance: none;
+	appearance: none;
+	transition: width 420ms var(--tk-ts-ease), background-color 300ms ease, scale 420ms var(--tk-ts-ease);
+}
+
+/* ناحیهٔ لمس بزرگ‌تر از خود نقطه */
+.tk-ts .tk-ts__dot::before {
+	position: absolute;
+	inset: -10px -4px;
+	content: "";
+}
+
+.tk-ts--dots-dynamic .tk-ts__dot {
+	scale: max(0.55, 1 - max(0, var(--d, 0) - 2) * 0.3);
+}
+
+@media (hover: hover) {
+	.tk-ts .tk-ts__dot:hover {
+		background: var(--tk-ts-dot-h, color-mix(in srgb, var(--tk-ts-dot-a) 40%, var(--tk-ts-dot-c)));
+	}
+}
+
+.tk-ts .tk-ts__dot:focus {
+	outline: none;
+}
+
+.tk-ts .tk-ts__dot:focus-visible {
+	outline: 2px solid var(--tk-ts-accent);
+	outline-offset: 3px;
+}
+
+.tk-ts .tk-ts__dot.is-active {
+	width: var(--tk-ts-dot-w);
+	background: var(--tk-ts-dot-a);
+	cursor: default;
+}
+
+.tk-ts__dot-fill {
+	position: absolute;
+	inset: 0;
+	border-radius: inherit;
+	background: var(--tk-ts-dot-a);
+	opacity: 0;
+	transform-origin: right center;
+}
+
+[dir="ltr"] .tk-ts__dot-fill {
+	transform-origin: left center;
+}
+
+.tk-ts.has-autoplay.tk-ts--progress-dots .tk-ts__dot.is-active,
+.tk-ts.has-autoplay.tk-ts--progress-both .tk-ts__dot.is-active {
+	background: var(--tk-ts-dot-track);
+}
+
+.tk-ts.has-autoplay.tk-ts--progress-dots .tk-ts__dot.is-active .tk-ts__dot-fill,
+.tk-ts.has-autoplay.tk-ts--progress-both .tk-ts__dot.is-active .tk-ts__dot-fill {
+	opacity: 1;
+	animation: tk-ts-fill var(--tk-ts-delay) linear both;
+}
+
+@keyframes tk-ts-fill {
+	from {
+		transform: scaleX(0);
+	}
+
+	to {
+		transform: none;
+	}
+}
+
+/* ================= ساعت پخش خودکار ================= */
+
+.tk-ts__clock {
+	position: absolute;
+	width: 0;
+	height: 0;
+	overflow: hidden;
+	visibility: hidden;
+	pointer-events: none;
+}
+
+.tk-ts__clock.is-running {
+	animation: tk-ts-clock var(--tk-ts-delay) linear both;
+}
+
+@keyframes tk-ts-clock {
+	from {
+		opacity: 0;
+	}
+
+	to {
+		opacity: 1;
+	}
+}
+
+/* ================= پیش‌فرض‌های طرح بدون CSS المنتور ================= */
+
+@media (max-width: 1024px) {
+	.tk-ts {
+		--tk-ts-tabs-justify: flex-start;
+		--tk-ts-size: 80px;
+		--tk-ts-space: 40px;
+		--tk-ts-arrows-display: none;
+		--tk-ts-dots-display: flex;
+	}
+}
+
+@media (max-width: 767px) {
+	.tk-ts {
+		--tk-ts-size: 64px;
+		--tk-ts-tabs-gap: 20px;
+		--tk-ts-name-gap: 10px;
+		--tk-ts-space: 32px;
+		--tk-ts-dots-space: 16px;
+		--tk-ts-radius: 12px;
+	}
+
+	.tk-ts .tk-ts__name {
+		font-size: 14px;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.tk-ts *:not(.tk-ts__clock),
+	.tk-ts *::before,
+	.tk-ts *::after {
+		transition-duration: 1ms !important;
+		animation: none !important;
+	}
+}
+
+@media print {
+	.tk-ts__track {
+		display: block;
+	}
+
+	.tk-ts .tk-ts__slide {
+		visibility: visible;
+		break-inside: avoid;
+	}
+
+	.tk-ts__arrows,
+	.tk-ts__dots {
+		display: none;
+	}
+}

@@ -123,3 +123,14 @@ Plugin::$instance->documents = new class() {
 		return new class( $GLOBALS['el_docs'][ $id ] ) { private $d; public function __construct( $d ) { $this->d = $d; } public function get_elements_data() { return $this->d; } };
 	}
 };
+
+namespace Elementor\Modules\NestedElements\Base;
+
+/** ویجت تودرتو: فرزندان (کانتینرها) را تست با children می‌دهد */
+abstract class Widget_Nested_Base extends \Elementor\Widget_Base {
+	public $children = [];
+	public function get_children() { return $this->children; }
+	public function print_child( $index ) {
+		if ( isset( $this->children[ $index ] ) ) { $this->children[ $index ]->print_element(); }
+	}
+}
