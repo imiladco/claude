@@ -43,9 +43,9 @@
 	--tk-cats-act-bc: var(--tk-cats-accent);
 	--tk-cats-act-gap: 0px;
 	--tk-cats-act-bg: var(--tk-cats-bg);
-	--tk-cats-ring-1: #ff491a;
-	--tk-cats-ring-2: #00bc7d;
-	--tk-cats-ring-a: 135deg;
+	/* حلقهٔ طرح: چهاررنگ نارنجی ← قرمز ← زرد ← سبز */
+	--tk-cats-ring-stops: #ff491a -106.55%, #fb2c36 -9.92%, #fe9a00 38.4%, #00bc7d 86.71%;
+	--tk-cats-ring-a: 77.53deg;
 	--tk-cats-ring-w: 2px;
 	--tk-cats-ring-gap: 2px;
 
@@ -249,7 +249,7 @@ a.tk-cats__link {
 	z-index: 2;
 	padding: var(--tk-cats-ring-w);
 	border-radius: inherit;
-	background: linear-gradient(calc(var(--tk-cats-ring-a) + var(--tk-cats-spin)), var(--tk-cats-ring-1), var(--tk-cats-ring-2));
+	background: linear-gradient(calc(var(--tk-cats-ring-a) + var(--tk-cats-spin)), var(--tk-cats-ring-stops));
 	content: "";
 	opacity: 0;
 	pointer-events: none;

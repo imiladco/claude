@@ -109,13 +109,28 @@ trait Style_Controls {
 			'raw'             => esc_html__( 'وقتی «نشان آیتم فعال» = حلقهٔ گرادیانی (پیش‌فرض موبایل طرح).', 'tekto-core' ),
 			'content_classes' => 'elementor-descriptor',
 		] );
-		$this->kit_color( 'ring_c1', esc_html__( 'رنگ شروع', 'tekto-core' ), $r, '--tk-cats-ring-1' );
-		$this->kit_color( 'ring_c2', esc_html__( 'رنگ پایان', 'tekto-core' ), $r, '--tk-cats-ring-2' );
+		$this->add_control( 'ring_preset', [
+			'label'                => esc_html__( 'رنگ حلقه', 'tekto-core' ),
+			'type'                 => Controls_Manager::SELECT,
+			'default'              => 'design',
+			'options'              => [
+				'design' => esc_html__( 'گرادیان طرح (نارنجی، قرمز، زرد، سبز)', 'tekto-core' ),
+				'custom' => esc_html__( 'دو رنگ دلخواه', 'tekto-core' ),
+			],
+			'selectors_dictionary' => [
+				'design' => '--tk-cats-ring-stops: #ff491a -106.55%, #fb2c36 -9.92%, #fe9a00 38.4%, #00bc7d 86.71%;',
+				'custom' => '--tk-cats-ring-stops: var(--tk-cats-ring-1, #ff491a), var(--tk-cats-ring-2, #00bc7d);',
+			],
+			'selectors'            => [ $r => '{{VALUE}}' ],
+		] );
+		$this->kit_color( 'ring_c1', esc_html__( 'رنگ شروع', 'tekto-core' ), $r, '--tk-cats-ring-1', [ 'condition' => [ 'ring_preset' => 'custom' ] ] );
+		$this->kit_color( 'ring_c2', esc_html__( 'رنگ پایان', 'tekto-core' ), $r, '--tk-cats-ring-2', [ 'condition' => [ 'ring_preset' => 'custom' ] ] );
 		$this->add_control( 'ring_angle', [
 			'label'      => esc_html__( 'زاویه', 'tekto-core' ),
 			'type'       => Controls_Manager::SLIDER,
 			'size_units' => [ 'deg' ],
-			'range'      => [ 'deg' => [ 'min' => 0, 'max' => 360 ] ],
+			'default'    => [ 'size' => 77.53, 'unit' => 'deg' ],
+			'range'      => [ 'deg' => [ 'min' => 0, 'max' => 360, 'step' => 0.01 ] ],
 			'selectors'  => [ $r => '--tk-cats-ring-a: {{SIZE}}deg;' ],
 		] );
 		$this->kit_slider( 'ring_w', esc_html__( 'ضخامت حلقه', 'tekto-core' ), $r, '--tk-cats-ring-w: {{SIZE}}{{UNIT}};', 1, 8 );

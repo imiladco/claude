@@ -89,6 +89,7 @@ a_weight
 a_shadow
 section_style_ring
 ring_help
+ring_preset
 ring_c1
 ring_c2
 ring_angle
