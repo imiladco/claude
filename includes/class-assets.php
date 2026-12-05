@@ -26,6 +26,7 @@ final class Assets {
 		'tekto-category-showcase' => 'assets/css/widgets/category-showcase.css',
 		'tekto-product-list'   => 'assets/css/widgets/product-list.css',
 		'tekto-icon-box'       => 'assets/css/widgets/icon-box.css',
+		'tekto-icon-boxes'     => 'assets/css/widgets/icon-boxes.css',
 		'tekto-breadcrumb'     => 'assets/css/widgets/breadcrumb.css',
 		'tekto-social'         => 'assets/css/widgets/social.css',
 		'tekto-post-showcase'  => 'assets/css/widgets/post-showcase.css',

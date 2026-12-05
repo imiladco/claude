@@ -23,8 +23,12 @@ final class Renderer {
 
 	private const DESC_TAGS = [ 'br' => [], 'strong' => [], 'b' => [], 'em' => [], 'i' => [], 'span' => [ 'class' => [], 'style' => [] ], 'mark' => [], 'small' => [], 'u' => [] ];
 
-	/** @param array<string,string> $link_attrs ویژگی‌های آمادهٔ لینک (href, target, rel) */
-	public static function render( Config $c, array $link_attrs ): string {
+	/**
+	 * @param array<string,string> $link_attrs ویژگی‌های آمادهٔ لینک (href, target, rel)
+	 * @param string[]             $extra      کلاس‌های افزوده (آیتم «باکس‌های آیکون»)
+	 * @param string               $attrs      ویژگی‌های آمادهٔ افزوده، با فاصلهٔ اول (role…)
+	 */
+	public static function render( Config $c, array $link_attrs, array $extra = [], string $attrs = '' ): string {
 		$media = self::media( $c );
 		$body  = self::title( $c, $link_attrs ) . self::description( $c );
 
@@ -41,7 +45,9 @@ final class Renderer {
 			$classes[] = Config::AREA_BOX === $c->link_area ? 'is-link-box' : 'is-link-title';
 		}
 
-		return '<div class="' . esc_attr( implode( ' ', $classes ) ) . '">'
+		$classes = array_merge( $classes, $extra );
+
+		return '<div class="' . esc_attr( implode( ' ', $classes ) ) . '"' . $attrs . '>'
 			. ( '' !== $media ? '<div class="tk-ib__media">' . $media . '</div>' : '' )
 			. ( '' !== $body ? '<div class="tk-ib__body">' . $body . '</div>' : '' )
 			. '</div>';

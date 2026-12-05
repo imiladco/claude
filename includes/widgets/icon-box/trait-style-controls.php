@@ -27,6 +27,19 @@ trait Style_Controls {
 		$this->register_desc_style();
 	}
 
+	/**
+	 * «باکس‌های آیکون» (تکرارشونده) همین تب را برای هر آیتم بازمی‌گیرد. آن‌جا
+	 * نوع آیکون و متن‌ها در هر آیتم جداست، پس شرط‌های وابسته به آن‌ها برداشته
+	 * می‌شود؛ عرض/جای باکس و هم‌قدی را چیدمان فهرست تعیین می‌کند.
+	 */
+	protected function ib_list(): bool {
+		return false;
+	}
+
+	private function ib_when( array $condition ): array {
+		return $this->ib_list() ? [] : $condition;
+	}
+
 	/** حالت هاور کل باکس (با فوکوس صفحه‌کلید هم) */
 	private static function hover( string $inner = '' ): string {
 		return '{{WRAPPER}} .tk-ib:hover' . $inner . ', {{WRAPPER}} .tk-ib:focus-within' . $inner;
@@ -36,7 +49,7 @@ trait Style_Controls {
 
 	private function register_layout_style(): void {
 		$this->start_controls_section( 'section_style_layout', [
-			'label' => esc_html__( 'چیدمان (فلکس)', 'tekto-core' ),
+			'label' => $this->ib_list() ? esc_html__( 'چیدمان داخل هر آیتم (فلکس)', 'tekto-core' ) : esc_html__( 'چیدمان (فلکس)', 'tekto-core' ),
 			'tab'   => Controls_Manager::TAB_STYLE,
 		] );
 
@@ -159,30 +172,32 @@ trait Style_Controls {
 			'separator' => 'before',
 		] );
 
-		$this->add_responsive_control( 'box_width', [
-			'label'      => esc_html__( 'عرض باکس', 'tekto-core' ),
-			'type'       => Controls_Manager::SLIDER,
-			'size_units' => [ 'px', '%', 'vw' ],
-			'range'      => [ 'px' => [ 'min' => 80, 'max' => 1200 ], '%' => [ 'min' => 10, 'max' => 100 ] ],
-			'selectors'  => [ '{{WRAPPER}} .tk-ib' => 'width: {{SIZE}}{{UNIT}};' ],
-		] );
+		if ( ! $this->ib_list() ) {
+			$this->add_responsive_control( 'box_width', [
+				'label'      => esc_html__( 'عرض باکس', 'tekto-core' ),
+				'type'       => Controls_Manager::SLIDER,
+				'size_units' => [ 'px', '%', 'vw' ],
+				'range'      => [ 'px' => [ 'min' => 80, 'max' => 1200 ], '%' => [ 'min' => 10, 'max' => 100 ] ],
+				'selectors'  => [ '{{WRAPPER}} .tk-ib' => 'width: {{SIZE}}{{UNIT}};' ],
+			] );
 
-		$this->add_responsive_control( 'box_position', [
-			'label'                => esc_html__( 'جای باکس', 'tekto-core' ),
-			'type'                 => Controls_Manager::CHOOSE,
-			'description'          => esc_html__( 'وقتی عرض باکس از ستون کمتر است.', 'tekto-core' ),
-			'options'              => [
-				'start'  => [ 'title' => esc_html__( 'راست', 'tekto-core' ), 'icon' => 'eicon-h-align-right' ],
-				'center' => [ 'title' => esc_html__( 'وسط', 'tekto-core' ), 'icon' => 'eicon-h-align-center' ],
-				'end'    => [ 'title' => esc_html__( 'چپ', 'tekto-core' ), 'icon' => 'eicon-h-align-left' ],
-			],
-			'selectors_dictionary' => [
-				'start'  => 'margin-inline-start: 0; margin-inline-end: auto;',
-				'center' => 'margin-inline: auto;',
-				'end'    => 'margin-inline-start: auto; margin-inline-end: 0;',
-			],
-			'selectors'            => [ '{{WRAPPER}} .tk-ib' => '{{VALUE}}' ],
-		] );
+			$this->add_responsive_control( 'box_position', [
+				'label'                => esc_html__( 'جای باکس', 'tekto-core' ),
+				'type'                 => Controls_Manager::CHOOSE,
+				'description'          => esc_html__( 'وقتی عرض باکس از ستون کمتر است.', 'tekto-core' ),
+				'options'              => [
+					'start'  => [ 'title' => esc_html__( 'راست', 'tekto-core' ), 'icon' => 'eicon-h-align-right' ],
+					'center' => [ 'title' => esc_html__( 'وسط', 'tekto-core' ), 'icon' => 'eicon-h-align-center' ],
+					'end'    => [ 'title' => esc_html__( 'چپ', 'tekto-core' ), 'icon' => 'eicon-h-align-left' ],
+				],
+				'selectors_dictionary' => [
+					'start'  => 'margin-inline-start: 0; margin-inline-end: auto;',
+					'center' => 'margin-inline: auto;',
+					'end'    => 'margin-inline-start: auto; margin-inline-end: 0;',
+				],
+				'selectors'            => [ '{{WRAPPER}} .tk-ib' => '{{VALUE}}' ],
+			] );
+		}
 
 		$this->add_responsive_control( 'min_height', [
 			'label'      => esc_html__( 'حداقل ارتفاع', 'tekto-core' ),
@@ -192,13 +207,15 @@ trait Style_Controls {
 			'selectors'  => [ '{{WRAPPER}} .tk-ib' => 'min-height: {{SIZE}}{{UNIT}};' ],
 		] );
 
-		$this->add_control( 'full_height', [
-			'label'        => esc_html__( 'هم‌قد با ستون', 'tekto-core' ),
-			'type'         => Controls_Manager::SWITCHER,
-			'description'  => esc_html__( 'چند باکس کنار هم در یک ردیف هم‌ارتفاع می‌شوند.', 'tekto-core' ),
-			'return_value' => 'yes',
-			'selectors'    => [ '{{WRAPPER}}, {{WRAPPER}} > .elementor-widget-container, {{WRAPPER}} .tk-ib' => 'height: 100%;' ],
-		] );
+		if ( ! $this->ib_list() ) {
+			$this->add_control( 'full_height', [
+				'label'        => esc_html__( 'هم‌قد با ستون', 'tekto-core' ),
+				'type'         => Controls_Manager::SWITCHER,
+				'description'  => esc_html__( 'چند باکس کنار هم در یک ردیف هم‌ارتفاع می‌شوند.', 'tekto-core' ),
+				'return_value' => 'yes',
+				'selectors'    => [ '{{WRAPPER}}, {{WRAPPER}} > .elementor-widget-container, {{WRAPPER}} .tk-ib' => 'height: 100%;' ],
+			] );
+		}
 
 		$this->add_responsive_control( 'body_size', [
 			'label'                => esc_html__( 'عرض بخش متن', 'tekto-core' ),
@@ -242,7 +259,7 @@ trait Style_Controls {
 
 	private function register_box_style(): void {
 		$this->start_controls_section( 'section_style_box', [
-			'label' => esc_html__( 'باکس', 'tekto-core' ),
+			'label' => $this->ib_list() ? esc_html__( 'هر آیتم', 'tekto-core' ) : esc_html__( 'باکس', 'tekto-core' ),
 			'tab'   => Controls_Manager::TAB_STYLE,
 		] );
 
@@ -339,7 +356,7 @@ trait Style_Controls {
 		$this->start_controls_section( 'section_style_icon', [
 			'label'     => esc_html__( 'آیکون', 'tekto-core' ),
 			'tab'       => Controls_Manager::TAB_STYLE,
-			'condition' => [ 'media_type!' => 'none' ],
+			'condition' => $this->ib_when( [ 'media_type!' => 'none' ] ),
 		] );
 
 		$this->add_responsive_control( 'icon_size', [
@@ -355,7 +372,7 @@ trait Style_Controls {
 			'type'      => Controls_Manager::SLIDER,
 			'range'     => [ 'px' => [ 'min' => 0.5, 'max' => 3, 'step' => 0.05 ] ],
 			'selectors' => [ '{{WRAPPER}} .tk-ib__icon svg' => 'stroke-width: {{SIZE}};' ],
-			'condition' => [ 'media_type' => 'design' ],
+			'condition' => $this->ib_when( [ 'media_type' => 'design' ] ),
 		] );
 
 		$this->add_control( 'icon_rotate', [
@@ -372,7 +389,7 @@ trait Style_Controls {
 			'size_units' => [ 'px', '%' ],
 			'range'      => [ 'px' => [ 'min' => 0, 'max' => 120 ] ],
 			'selectors'  => [ '{{WRAPPER}} .tk-ib__image' => 'border-radius: {{SIZE}}{{UNIT}};' ],
-			'condition'  => [ 'media_type' => 'image' ],
+			'condition'  => $this->ib_when( [ 'media_type' => 'image' ] ),
 		] );
 
 		$this->add_control( 'icon_hover_animation', [
@@ -452,7 +469,7 @@ trait Style_Controls {
 				'label'     => esc_html__( 'رنگ آیکون', 'tekto-core' ),
 				'type'      => Controls_Manager::COLOR,
 				'selectors' => [ $icon => 'color: {{VALUE}};' ],
-				'condition' => [ 'media_type!' => 'image' ],
+				'condition' => $this->ib_when( [ 'media_type!' => 'image' ] ),
 			] );
 
 			$this->add_control( 'icon_accent' . $suffix, [
@@ -460,7 +477,7 @@ trait Style_Controls {
 				'type'        => Controls_Manager::COLOR,
 				'description' => 'normal' === $state ? esc_html__( 'بخش دوم آیکون‌های دورنگ طرح (تیک سپر، دکمه‌های کارت…).', 'tekto-core' ) : '',
 				'selectors'   => [ $icon => '--tk-icon-accent: {{VALUE}};' ],
-				'condition'   => [ 'media_type' => 'design' ],
+				'condition'   => $this->ib_when( [ 'media_type' => 'design' ] ),
 			] );
 
 			$this->add_group_control( Group_Control_Background::get_type(), [
@@ -504,7 +521,7 @@ trait Style_Controls {
 		$this->start_controls_section( 'section_style_' . $p, [
 			'label'     => $label,
 			'tab'       => Controls_Manager::TAB_STYLE,
-			'condition' => $condition,
+			'condition' => $this->ib_when( $condition ),
 		] );
 
 		$this->add_responsive_control( $p . '_display', [
