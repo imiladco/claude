@@ -491,6 +491,24 @@ trait Style_Controls {
 		], [ 'color', 'bg', 'border', 'shadow' ], '', [ 'border' => '--tk-hd-row-bc: {{VALUE}};' ] );
 		$this->end_controls_section();
 
+		/* نوار موبایل محصول تکی و فروشگاه */
+		$this->kit_section( 'st_pbar', esc_html__( 'نوار موبایل محصول و فروشگاه', 'tekto-core' ), [] );
+		$this->kit_slider( 'st_pbar_h', esc_html__( 'حداقل ارتفاع', 'tekto-core' ), $w, '--tk-hd-prow-h: {{SIZE}}{{UNIT}};', 40, 120 );
+		$this->kit_slider( 'st_pbar_g', esc_html__( 'فاصلهٔ جستجو و سبد', 'tekto-core' ), $w, '--tk-hd-pstart-gap: {{SIZE}}{{UNIT}};', 0, 48 );
+		$this->kit_slider( 'st_pbar_is', esc_html__( 'اندازهٔ آیکون سبد', 'tekto-core' ), $w, '--tk-hd-picon: {{SIZE}}{{UNIT}};', 16, 56 );
+		$this->kit_slider( 'st_pbar_ss', esc_html__( 'اندازهٔ آیکون جستجو', 'tekto-core' ), $w, '--tk-hd-psearch: {{SIZE}}{{UNIT}};', 16, 56 );
+		$this->kit_color( 'st_pbar_c', esc_html__( 'رنگ آیکون‌ها', 'tekto-core' ), $w, '--tk-hd-pbtn-c' );
+		$this->kit_color( 'st_pbar_hc', esc_html__( 'رنگ آیکون‌ها (هاور)', 'tekto-core' ), $w, '--tk-hd-pbtn-hc' );
+		$this->kit_color( 'st_pbar_dot', esc_html__( 'رنگ نقطهٔ سبد', 'tekto-core' ), $w, '--tk-hd-dot-c' );
+		$this->kit_slider( 'st_pbar_ds', esc_html__( 'اندازهٔ نقطهٔ سبد', 'tekto-core' ), $w, '--tk-hd-dot: {{SIZE}}{{UNIT}};', 4, 24 );
+		$this->kit_heading( 'st_back_h', esc_html__( 'دکمهٔ بازگشت (✕)', 'tekto-core' ) );
+		$this->kit_slider( 'st_back_s', esc_html__( 'اندازه', 'tekto-core' ), $w, '--tk-hd-back-s: {{SIZE}}{{UNIT}};', 16, 56 );
+		$this->kit_color( 'st_back_c', esc_html__( 'رنگ', 'tekto-core' ), $w, '--tk-hd-back-c' );
+		$this->kit_color( 'st_back_hc', esc_html__( 'رنگ (هاور)', 'tekto-core' ), $w, '--tk-hd-back-hc' );
+		$this->kit_heading( 'st_pfield_h', esc_html__( 'فیلد جستجوی فروشگاه', 'tekto-core' ) );
+		$this->kit_slider( 'st_pfield_hh', esc_html__( 'ارتفاع فیلد', 'tekto-core' ), $w, '--tk-hd-field-m: {{SIZE}}{{UNIT}};', 36, 96 );
+		$this->end_controls_section();
+
 		/* نوار پایین */
 		$this->kit_section( 'st_nav', esc_html__( 'نوار پایین موبایل', 'tekto-core' ), [ 'nav' => 'yes' ] );
 		$n = self::sx( $p, '.tk-hd__nav' );

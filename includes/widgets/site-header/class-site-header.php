@@ -78,6 +78,9 @@ class Site_Header extends Widget_Base {
 		'trash'       => [ 'trash', 'cart', false ],
 		'cart_empty'  => [ '', 'cart', true ],
 		'logout'      => [ 'logout', 'account', true ],
+		'back'        => [ 'x', 'mobile', false ],
+		'm_cart'      => [ '', 'mobile', false ],
+		'm_search'    => [ 'search', 'mobile', false ],
 		'nav_home'    => [ 'home', 'nav', false ],
 		'nav_cats'    => [ 'apps', 'nav', false ],
 		'nav_cart'    => [ '', 'nav', false ],
@@ -345,14 +348,25 @@ class Site_Header extends Widget_Base {
 		}
 
 		/* موبایل */
-		$nav = [];
-		if ( $yes( 'nav' ) ) {
+		$page = self::page_type( $ctx, $edit ? $t( 'm_preview' ) : null );
+		$hide = $s['nav_hide'] ?? [ 'product' ];
+		$hide = is_array( $hide ) ? array_map( 'strval', $hide ) : [];
+		$nav  = [];
+		if ( $yes( 'nav' ) && ! in_array( $page, $hide, true ) ) {
 			foreach ( [ 'home', 'cats', 'cart', 'account' ] as $k ) {
 				if ( ! $yes( 'nav_' . $k ) || ( 'cats' === $k && ( ! $cats || ! $cats['mobile'] ) ) || ( 'cart' === $k && ! $cart ) || ( 'account' === $k && ! $account ) ) {
 					continue;
 				}
 				$nav[ $k ] = $t( 'nav_' . $k . '_label' );
 			}
+		}
+
+		/* چیدمان نوار موبایل این صفحه (طرح: محصول = سبد/جستجو/بازگشت؛ آرشیو = جستجو/بازگشت) */
+		$layout = 'default';
+		if ( 'product' === $page && 'default' !== $t( 'm_product', 'compact' ) ) {
+			$layout = 'product';
+		} elseif ( 'archive' === $page && 'default' !== $t( 'm_archive', 'search' ) && $search ) {
+			$layout = 'archive';
 		}
 
 		$state = $edit ? $t( 'editor_state' ) : '';
@@ -365,6 +379,7 @@ class Site_Header extends Widget_Base {
 			'bp'      => $bp,
 			'bp_px'   => (int) ( \Tekto_Core\Support\Responsive::devices()[ $bp ] ?? ( 'mobile' === $bp ? 767 : 1024 ) ),
 			'home'    => $home,
+			'page'    => $page,
 			'logo'    => $logo,
 			'cats'    => $cats,
 			'search'  => $search,
@@ -374,6 +389,7 @@ class Site_Header extends Widget_Base {
 			'motion'  => $yes( 'motion' ),
 			'icons'   => self::ui_icons( $s, [
 				'cart_empty'  => $cart ? $cart['icon'] : '',
+				'm_cart'      => $cart ? ( $cart['icon'] ?: Icons::design( 'store' ) ) : '',
 				'nav_cart'    => $cart ? ( $cart['icon'] ?: Icons::design( 'store' ) ) : '',
 				'nav_account' => $account ? ( $account['icon'] ?: Icons::design( 'user' ) ) : '',
 			] ),
@@ -385,8 +401,79 @@ class Site_Header extends Widget_Base {
 				'search'    => $yes( 'm_search' ) && $search,
 				'nav'       => $nav,
 				'autohide'  => $nav && $yes( 'nav_autohide' ),
+				'layout'    => $layout,
+				'back'      => 'default' === $layout ? '' : ( $edit ? '#' : self::back_url( $page, $home, $shop ) ),
 			],
 		];
+	}
+
+	/**
+	 * نوع صفحه برای چیدمان موبایل: product (محصول تکی)، archive (فروشگاه،
+	 * دسته/برچسب/ویژگی محصول، جستجوی محصول) یا '' (بقیه).
+	 * در ویرایشگر صفحه‌ای در کار نیست؛ «پیش‌نمایش حالت» تعیینش می‌کند.
+	 */
+	public static function page_type( array $ctx = [], ?string $preview = null ): string {
+		if ( isset( $ctx['page'] ) ) {
+			return in_array( $ctx['page'], [ 'product', 'archive' ], true ) ? $ctx['page'] : '';
+		}
+		if ( null !== $preview ) {
+			return in_array( $preview, [ 'product', 'archive' ], true ) ? $preview : '';
+		}
+		if ( function_exists( 'is_product' ) && is_product() ) {
+			return 'product';
+		}
+		if ( ( function_exists( 'is_shop' ) && is_shop() ) || ( function_exists( 'is_product_taxonomy' ) && is_product_taxonomy() ) ) {
+			return 'archive';
+		}
+		if ( function_exists( 'is_search' ) && is_search() && function_exists( 'get_query_var' ) && in_array( 'product', (array) get_query_var( 'post_type' ), true ) ) {
+			return 'archive';
+		}
+
+		return '';
+	}
+
+	/**
+	 * مقصد ✕ وقتی صفحهٔ قبلی از همین سایت نیست (ورود مستقیم، لینک بیرونی):
+	 * محصول ← دستهٔ اصلی‌اش (یا فروشگاه)؛ دسته ← دستهٔ والد (یا فروشگاه)؛ فروشگاه ← خانه.
+	 */
+	public static function back_url( string $page, string $home, string $shop ): string {
+		$q = function_exists( 'get_queried_object' ) ? get_queried_object() : null;
+		if ( 'product' === $page ) {
+			$id    = is_object( $q ) && ! empty( $q->ID ) ? (int) $q->ID : 0;
+			$terms = $id && function_exists( 'get_the_terms' ) ? get_the_terms( $id, 'product_cat' ) : [];
+			if ( is_array( $terms ) && $terms ) {
+				// عمیق‌ترین دسته (زیردسته) نزدیک‌ترین صفحهٔ قبلی محتمل است
+				usort( $terms, static function ( $a, $b ) {
+					$depth = static function ( $t ): int {
+						return function_exists( 'get_ancestors' ) ? count( (array) get_ancestors( (int) $t->term_id, 'product_cat', 'taxonomy' ) ) : 0;
+					};
+
+					return $depth( $b ) <=> $depth( $a );
+				} );
+				$link = get_term_link( $terms[0] );
+				if ( is_string( $link ) && '' !== $link ) {
+					return $link;
+				}
+			}
+
+			return $shop;
+		}
+		if ( is_object( $q ) && ! empty( $q->term_id ) ) {
+			$parent = ! empty( $q->parent ) && function_exists( 'get_term' ) ? get_term( (int) $q->parent, (string) $q->taxonomy ) : null;
+			if ( is_object( $parent ) && ! empty( $parent->term_id ) ) {
+				$link = get_term_link( $parent );
+				if ( is_string( $link ) && '' !== $link ) {
+					return $link;
+				}
+			}
+
+			return $shop;
+		}
+		if ( function_exists( 'is_search' ) && is_search() ) {
+			return $shop;
+		}
+
+		return $home;
 	}
 
 	/** قالب ذخیره‌شدهٔ منتشرشدهٔ المنتور (نه کیت سایت) */

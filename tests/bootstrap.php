@@ -47,6 +47,10 @@ final class T {
 	public static function not_contains( string $needle, string $haystack, string $message = '' ): void {
 		self::eq( false, false !== strpos( $haystack, $needle ), $message . ' — «' . $needle . '» NOT in output' );
 	}
+
+	public static function match( string $pattern, string $haystack, string $message = '' ): void {
+		self::true( 1 === preg_match( $pattern, $haystack ), $message ?: 'no match for ' . $pattern . ' in ' . substr( $haystack, 0, 4000 ) );
+	}
 }
 
 /** @var array<string,callable> */

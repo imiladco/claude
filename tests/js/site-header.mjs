@@ -23,16 +23,16 @@ function php( code ) {
 	` ], { encoding: 'utf8' } );
 }
 
-function markup( settings = {}, edit = true, user = false ) {
-	return php( `echo hd_render( json_decode( '${ JSON.stringify( settings ) }', true ), ${ edit ? 'true' : 'false' }, [ 'user' => ${ user ? 'hd_user()' : 'null' } ] );` );
+function markup( settings = {}, edit = true, user = false, page = null ) {
+	return php( `echo hd_render( json_decode( '${ JSON.stringify( settings ) }', true ), ${ edit ? 'true' : 'false' }, [ 'user' => ${ user ? 'hd_user()' : 'null' }${ page !== null ? `, 'page' => '${ page }'` : '' } ] );` );
 }
 
 const tick = ( ms = 0 ) => new Promise( ( r ) => setTimeout( r, ms ) );
 
 const windows = [];
 
-function setup( { settings = {}, edit = true, user = false, mobile = false, history = null, cfg = null, cart = null, items = [], cookie = '', css = '' } = {} ) {
-	const dom = new JSDOM( `<head><style>${ css }</style></head><body><main id="page"></main>${ markup( settings, edit, user ) }</body>`, { runScripts: 'outside-only', url: 'https://shop.test/', virtualConsole: quiet } );
+function setup( { settings = {}, edit = true, user = false, mobile = false, history = null, cfg = null, cart = null, items = [], cookie = '', css = '', page = null, referrer = undefined, url = 'https://shop.test/' } = {} ) {
+	const dom = new JSDOM( `<head><style>${ css }</style></head><body><main id="page"></main>${ markup( settings, edit, user, page ) }</body>`, { runScripts: 'outside-only', url, referrer: referrer || undefined, virtualConsole: quiet } );
 	const w = dom.window;
 	windows.push( w );
 	w.matchMedia = ( q ) => ( { matches: mobile && q.includes( 'max-width' ), addEventListener() {} } );
@@ -502,6 +502,69 @@ t( 'mobile nav: hides on scroll down, returns on scroll up', async () => {
 	assert.ok( nav.classList.contains( 'is-away' ) );
 	await scroll( 300 );
 	assert.ok( ! nav.classList.contains( 'is-away' ) );
+} );
+
+t( 'product bar ✕: same-site previous page → history.back(); direct visit → follows the fallback link', async () => {
+	const go = ( referrer, len = 3 ) => {
+		const w = setup( { edit: false, mobile: true, page: 'product', referrer, url: 'https://shop.test/product/x/' } );
+		w.backs = 0;
+		w.history.back = () => {
+			w.backs++;
+			w.dispatchEvent( new w.PopStateEvent( 'popstate' ) );
+		};
+		Object.defineProperty( w.history, 'length', { value: len, configurable: true } );
+		const a = q( w, '[data-tk-hd-back]' );
+		const e = new w.MouseEvent( 'click', { bubbles: true, cancelable: true } );
+		a.dispatchEvent( e );
+		return { w, a, prevented: e.defaultPrevented };
+	};
+	let r = go( 'https://shop.test/product-category/mm/' );
+	assert.equal( r.prevented, true );
+	assert.equal( r.w.backs, 1 );
+	assert.ok( r.a.classList.contains( 'is-going' ) );
+	r.w.dispatchEvent( new r.w.Event( 'pageshow' ) );
+	assert.ok( ! r.a.classList.contains( 'is-going' ), 'bfcache return resets the state' );
+	r = go( 'https://google.com/search?q=x' );
+	assert.equal( r.prevented, false, 'external referrer → fallback href' );
+	assert.equal( r.w.backs, 0 );
+	r = go( '' );
+	assert.equal( r.prevented, false, 'direct visit → fallback href' );
+	r = go( 'https://shop.test/product-category/mm/', 1 );
+	assert.equal( r.prevented, false, 'new tab (no history) → fallback href' );
+	assert.equal( r.a.getAttribute( 'href' ), 'https://shop.test/shop/' );
+} );
+
+t( 'product bar: cart dot follows the cart count; no bottom nav', () => {
+	const w = setup( { edit: false, mobile: true, page: 'product' } );
+	const dot = q( w, '.tk-hd__dot' );
+	assert.equal( dot.hidden, true );
+	assert.equal( q( w, '.tk-hd__nav' ), null );
+	const paint = ( n ) => q( w, '.tk-hd' ).tkHd.paintCount( n );
+	paint( 2 );
+	assert.equal( dot.hidden, false );
+	assert.equal( dot.textContent, '', 'dot has no number' );
+	assert.equal( dot.getAttribute( 'data-n' ), '2' );
+	paint( 0 );
+	assert.equal( dot.hidden, true );
+} );
+
+t( 'bottom nav steps aside while another layer locks the page (filter sheet…), exports its top edge', async () => {
+	const w = setup( { edit: false, mobile: true, css: '.tk-hd__nav{display:flex}' } );
+	const nav = q( w, '.tk-hd__nav' );
+	const html = w.document.documentElement;
+	assert.ok( html.classList.contains( 'tk-hd-has-nav' ) );
+	assert.ok( /^\d+px$/.test( html.style.getPropertyValue( '--tk-hd-nav-top' ) ) );
+	html.style.overflow = 'hidden'; // پنل فیلتر موبایل
+	await tick( 5 );
+	assert.ok( nav.classList.contains( 'is-yield' ) );
+	html.style.overflow = '';
+	await tick( 5 );
+	assert.ok( ! nav.classList.contains( 'is-yield' ) );
+	// لایهٔ خود هدر (منوی دسته‌ها) نوار را لازم دارد
+	q( w, '.tk-hd__nav [data-tk-hd-open="cats"]' ).click();
+	await tick( 5 );
+	assert.ok( html.classList.contains( 'tk-hd-lock' ) );
+	assert.ok( ! nav.classList.contains( 'is-yield' ) );
 } );
 
 for ( const [ name, fn ] of tests ) {

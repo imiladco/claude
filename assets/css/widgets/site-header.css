@@ -1553,6 +1553,108 @@ button.tk-hd__row {
 	height: 1px;
 }
 
+/* ---------- نوار موبایل محصول تکی و فروشگاه (طرح) ---------- */
+
+.tk-hd__prow {
+	display: flex;
+	align-items: center;
+	gap: var( --tk-hd-prow-gap, 12px );
+	min-height: var( --tk-hd-prow-h, 56px );
+}
+
+.tk-hd__ptools {
+	display: flex;
+	align-items: center;
+	gap: var( --tk-hd-pstart-gap, 6px );
+	min-width: 0;
+	margin-inline-start: auto;
+}
+
+.tk-hd__ptools .tk-hd__sep {
+	height: var( --tk-hd-psep-h, 14px );
+}
+
+/* دکمه‌های بی‌کادر طرح (سبد، جستجو، ✕) */
+.tk-hd__pbtn {
+	position: relative;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	flex: none;
+	width: var( --tk-hd-pbtn, 40px );
+	height: var( --tk-hd-pbtn, 40px );
+	border-radius: var( --tk-hd-r-s );
+	--tk-hd-b-c: var( --tk-hd-pbtn-c, var( --tk-hd-text ) );
+	--tk-hd-a-c: var( --tk-hd-b-c );
+	color: var( --tk-hd-b-c );
+	transition: color .2s, background-color .2s, transform .35s var( --tk-hd-spring, ease );
+}
+
+button.tk-hd__pbtn:where(:not(.tk-hd__banner--tpl *)) {
+	width: var( --tk-hd-pbtn, 40px );
+	height: var( --tk-hd-pbtn, 40px );
+}
+
+.tk-hd__pbtn:hover {
+	--tk-hd-b-c: var( --tk-hd-pbtn-hc, var( --tk-hd-pbtn-c, var( --tk-hd-text ) ) );
+}
+
+.tk-hd__pbtn:active {
+	transform: scale( .88 );
+	transition-duration: .08s;
+}
+
+.tk-hd__pbtn-icon {
+	font-size: var( --tk-hd-picon, 28px );
+}
+
+.tk-hd__psearch .tk-hd__pbtn-icon {
+	font-size: var( --tk-hd-psearch, 27px );
+}
+
+/* ✕ هم‌تراز لبهٔ محتوا: فضای خالی دور آیکون بیرون می‌زند */
+.tk-hd__back {
+	margin-inline-start: -6px;
+	--tk-hd-b-c: var( --tk-hd-back-c, var( --tk-hd-muted ) );
+}
+
+.tk-hd__back:hover {
+	--tk-hd-b-c: var( --tk-hd-back-hc, var( --tk-hd-text ) );
+}
+
+.tk-hd__back-icon {
+	font-size: var( --tk-hd-back-s, 30px );
+}
+
+.tk-hd__back.is-going {
+	opacity: .5;
+}
+
+/* نقطهٔ «سبد کالا دارد» روی گوشهٔ بالای انتهای آیکون (چپ در فارسی؛ طرح) */
+.tk-hd__dot {
+	position: absolute;
+	top: calc( 50% - var( --tk-hd-picon, 28px ) * .375 - var( --tk-hd-dot, 7px ) * .3 );
+	inset-inline-end: calc( 50% - var( --tk-hd-picon, 28px ) * .375 );
+	width: var( --tk-hd-dot, 7px );
+	height: var( --tk-hd-dot, 7px );
+	border-radius: 50%;
+	background: var( --tk-hd-dot-c, var( --tk-hd-ok ) );
+	box-shadow: 0 0 0 2px var( --tk-hd-dot-ring, var( --tk-hd-surface ) );
+	pointer-events: none;
+}
+
+.tk-hd__dot[hidden] {
+	display: none;
+}
+
+/* فروشگاه: فیلد جستجو تمام‌عرض + ✕ (هم‌قد فیلد پنجرهٔ جستجو تا باز شدنش نپرد) */
+.tk-hd__bar--archive .tk-hd__field--m {
+	flex: 1;
+	min-width: 0;
+	width: auto;
+	height: var( --tk-hd-field-m, 56px );
+}
+
 /* ---------- قفل اسکرول ---------- */
 
 html.tk-hd-lock,
@@ -2392,9 +2494,28 @@ html.tk-hd-lock body {
 	animation: tk-hd-nav-in .7s var( --tk-hd-ease ) .2s backwards;
 }
 
-.tk-hd__nav.is-away {
+.tk-hd__nav.is-away,
+.tk-hd__nav.is-yield {
 	transform: translateY( calc( 100% + 48px ) );
 	opacity: 0;
+}
+
+/* زیر لایهٔ دیگری (پنل فیلتر…) کنار رفته: کلیک‌پذیر نماند */
+.tk-hd__nav.is-yield {
+	pointer-events: none;
+	transition-duration: .35s, .2s;
+}
+
+.tk-hd__dot:not([hidden]) {
+	animation: tk-hd-pop .45s var( --tk-hd-spring ) backwards;
+}
+
+.tk-hd__dot.is-bump {
+	animation: tk-hd-dot-bump .5s var( --tk-hd-spring );
+}
+
+@keyframes tk-hd-dot-bump {
+	40% { transform: scale( 1.5 ); }
 }
 
 @keyframes tk-hd-nav-in {

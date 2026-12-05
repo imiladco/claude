@@ -129,6 +129,9 @@ final class Renderer {
 		if ( $c['mobile']['nav'] ) {
 			$classes[] = 'tk-hd--has-nav';
 		}
+		if ( 'default' !== $c['mobile']['layout'] ) {
+			$classes[] = 'tk-hd--m-' . $c['mobile']['layout'];
+		}
 		if ( empty( $c['motion'] ) ) {
 			$classes[] = 'tk-hd--still';
 		}
@@ -425,6 +428,12 @@ final class Renderer {
 		$c = $this->c;
 		$m = $c['mobile'];
 		$a = $c['account'];
+		if ( 'product' === $m['layout'] ) {
+			return $this->bar_product();
+		}
+		if ( 'archive' === $m['layout'] ) {
+			return '<div class="tk-hd__bar tk-hd__bar--m tk-hd__bar--archive"><div class="tk-hd__prow">' . $this->back() . $this->field( 'm' ) . '</div></div>';
+		}
 
 		$right = $m['menu'] ? '<button type="button" class="tk-hd__btn tk-hd__menu-btn" aria-label="' . esc_attr__( 'دسته‌بندی کالاها', 'tekto-core' ) . '" aria-haspopup="dialog" aria-controls="' . esc_attr( $this->uid ) . '-dlg" data-tk-hd-open="cats">' . self::ic( $m['menu_icon'], 'tk-hd__btn-icon' ) . '</button>' : '<span class="tk-hd__slot"></span>';
 		$left  = '';
@@ -442,6 +451,35 @@ final class Renderer {
 		}
 
 		return $html . '</div>';
+	}
+
+	/**
+	 * نوار موبایل محصول تکی (طرح): ✕ بازگشت، و در انتها جستجو و سبد با نقطهٔ «کالا دارد».
+	 */
+	private function bar_product(): string {
+		$c     = $this->c;
+		$tools = [];
+		if ( $c['search'] ) {
+			$tools[] = '<button type="button" class="tk-hd__pbtn tk-hd__psearch" aria-label="' . esc_attr__( 'جستجو', 'tekto-core' ) . '" aria-haspopup="dialog" aria-controls="' . esc_attr( $this->uid ) . '-dlg" data-tk-hd-open="search">'
+				. $this->ui( 'm_search', 'tk-hd__pbtn-icon' ) . '</button>';
+		}
+		if ( $c['cart'] ) {
+			$n       = $this->count( $c['cart']['view'] );
+			$tools[] = '<a class="tk-hd__pbtn tk-hd__mcart" href="' . esc_url( $c['cart']['url'] ) . '" aria-label="' . esc_attr__( 'سبد خرید', 'tekto-core' ) . '">'
+				. $this->ui( 'm_cart', 'tk-hd__pbtn-icon' )
+				. '<span class="tk-hd__dot" data-tk-hd-count data-dot data-n="' . (int) $n . '" aria-hidden="true"' . ( $n ? '' : ' hidden' ) . '></span>'
+				. '</a>';
+		}
+
+		// ✕ در ابتدای سطر (راست در فارسی)؛ جستجو و سبد در انتها
+		return '<div class="tk-hd__bar tk-hd__bar--m tk-hd__bar--product"><div class="tk-hd__prow">' . $this->back()
+			. ( $tools ? '<div class="tk-hd__ptools">' . implode( self::sep(), $tools ) . '</div>' : '' ) . '</div></div>';
+	}
+
+	/** ✕ = صفحهٔ قبلی مرورگر (اسکریپت)؛ href مقصد جایگزین است */
+	private function back(): string {
+		return '<a class="tk-hd__pbtn tk-hd__back" href="' . esc_url( (string) $this->c['mobile']['back'] ) . '" aria-label="' . esc_attr__( 'بازگشت', 'tekto-core' ) . '" data-tk-hd-back>'
+			. $this->ui( 'back', 'tk-hd__back-icon' ) . '</a>';
 	}
 
 	/** دکمهٔ حساب موبایل: مهمان = لینک ورود؛ واردشده = پنل پایین */

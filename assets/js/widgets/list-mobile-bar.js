@@ -94,12 +94,20 @@
 	Bar.prototype.fixed = function () {
 		var root = this.root;
 		var bar = root.querySelector( '.tk-mb__bar' );
+		var html = document.documentElement;
 		var pad = function () {
 			var visible = window.getComputedStyle( root ).display !== 'none';
-			document.body.style.paddingBottom = visible && bar ? bar.offsetHeight + 'px' : '';
+			var h = visible && bar ? bar.offsetHeight : 0;
+			// نوار پایین هدر: فضای کامل (حتی اگر الان با اسکرول کنار رفته) تا صفحه نپرد
+			if ( h && html.classList.contains( 'tk-hd-has-nav' ) ) {
+				var navTop = parseFloat( html.style.getPropertyValue( '--tk-hd-nav-top' ) ) || 0;
+				h = h - ( parseFloat( window.getComputedStyle( bar ).paddingBottom ) || 0 ) + 12 + navTop;
+			}
+			document.body.style.paddingBottom = h ? Math.ceil( h ) + 'px' : '';
 		};
 		pad();
 		window.addEventListener( 'resize', pad );
+		document.addEventListener( 'tekto:bottom-ui', pad );
 		if ( ! root.classList.contains( 'tk-mb--smart' ) ) {
 			return;
 		}

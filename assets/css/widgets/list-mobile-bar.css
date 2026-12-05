@@ -774,6 +774,20 @@
 	transition: transform .35s var(--tk-mb-ease);
 }
 
+/*
+ * با نوار پایین هدر: همین نوار زمینهٔ هر دو می‌شود؛ دکمه‌ها بالای نوار پایین
+ * و نوار پایین در فضای پایینی همین نوار (هدر لبهٔ بالای آن را می‌دهد).
+ * نوار پایین که با اسکرول کنار رفت، این نوار هم جمع می‌شود.
+ */
+html.tk-hd-has-nav .tk-mb.tk-mb--fixed .tk-mb__bar {
+	padding-bottom: calc( 12px + var( --tk-hd-nav-top, 0px ) );
+	transition: transform .35s var(--tk-mb-ease), padding-bottom .5s var(--tk-mb-ease);
+}
+
+html.tk-hd-has-nav.tk-hd-nav-away .tk-mb.tk-mb--fixed .tk-mb__bar {
+	padding-bottom: calc(12px + env(safe-area-inset-bottom));
+}
+
 .tk-mb.tk-mb--fixed.is-hidden-bar .tk-mb__bar {
 	transform: translateY(110%);
 }

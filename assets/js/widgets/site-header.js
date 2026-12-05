@@ -205,6 +205,8 @@
 		this.bindCart();
 		this.bindRotate();
 		this.bindNav();
+		this.bindBack();
+		this.bindYield();
 
 		document.addEventListener( 'keydown', function ( e ) {
 			if ( e.key === 'Escape' ) {
@@ -294,6 +296,20 @@
 		document.body.style.setProperty( '--tk-hd-nav-space', space + 'px' );
 		if ( this.dlg ) {
 			this.dlg.style.setProperty( '--tk-hd-nav-space', space + 'px' );
+		}
+		/*
+		 * برای نوارهای ثابت پایین دیگر (نوار فیلتر موبایل): لبهٔ بالای نوار پایین
+		 * از کف صفحه، تا محتوایشان بالای آن بنشیند و پشتش پنهان نشود.
+		 */
+		var html = document.documentElement;
+		var top = shown ? Math.ceil( this.nav.offsetHeight + ( parseFloat( window.getComputedStyle( this.nav ).bottom ) || 0 ) ) : 0;
+		var had = html.style.getPropertyValue( '--tk-hd-nav-top' );
+		html.style.setProperty( '--tk-hd-nav-top', top + 'px' );
+		html.classList.toggle( 'tk-hd-has-nav', shown );
+		if ( had !== top + 'px' ) {
+			try {
+				document.dispatchEvent( new CustomEvent( 'tekto:bottom-ui', { detail: { nav: top } } ) );
+			} catch ( e ) {}
 		}
 	};
 
@@ -1298,6 +1314,14 @@
 		var prev = this.lastCount;
 		this.lastCount = n;
 		this.counters().forEach( function ( el ) {
+			// نقطهٔ «کالا دارد» (نوار محصول): بی‌عدد؛ فقط با سبد خالی پنهان
+			if ( el.hasAttribute( 'data-dot' ) ) {
+				if ( el.hidden !== ! n ) {
+					el.hidden = ! n;
+				}
+				el.setAttribute( 'data-n', String( n ) );
+				return;
+			}
 			if ( el.textContent !== text ) {
 				el.textContent = text;
 				el.classList.remove( 'is-bump' );
@@ -1765,9 +1789,91 @@
 				var doc = document.documentElement;
 				var end = window.innerHeight + y >= doc.scrollHeight - 24;
 				var away = dy > 0 && y > 120 && ! end && ! doc.classList.contains( 'tk-hd-lock' );
-				self.nav.classList.toggle( 'is-away', away );
+				if ( self.nav.classList.contains( 'is-away' ) !== away ) {
+					self.nav.classList.toggle( 'is-away', away );
+					doc.classList.toggle( 'tk-hd-nav-away', away );
+				}
 			} );
 		}, { passive: true } );
+	};
+
+	/* ================= ✕ نوار محصول/فروشگاه: صفحهٔ قبلی مرورگر ================= */
+
+	/** صفحهٔ قبلی همین سایت است (نه ورود مستقیم، لینک بیرونی یا زبانهٔ تازه) */
+	function canGoBack() {
+		var ref = document.referrer;
+		if ( ! ref || ! window.history || window.history.length < 2 ) {
+			return false;
+		}
+		try {
+			var u = new URL( ref );
+			return u.origin === window.location.origin && u.href.split( '#' )[ 0 ] !== window.location.href.split( '#' )[ 0 ];
+		} catch ( e ) {
+			return false;
+		}
+	}
+
+	Header.prototype.bindBack = function () {
+		var self = this;
+		each( this.root.querySelectorAll( '[data-tk-hd-back]' ), function ( a ) {
+			a.addEventListener( 'click', function ( e ) {
+				if ( self.cfg.edit ) {
+					e.preventDefault();
+					return;
+				}
+				if ( e.metaKey || e.ctrlKey || e.shiftKey || e.button > 0 || ! canGoBack() ) {
+					return; // href = دستهٔ محصول / دستهٔ والد / فروشگاه
+				}
+				e.preventDefault();
+				a.classList.add( 'is-going' );
+				var href = a.href;
+				var left = false;
+				var gone = function () {
+					left = true;
+				};
+				window.addEventListener( 'pagehide', gone, { once: true } );
+				window.addEventListener( 'popstate', gone, { once: true } );
+				window.history.back();
+				// مرورگری که برگشت را نادیده گرفت (تاریخچهٔ بریده): مقصد جایگزین
+				setTimeout( function () {
+					if ( ! left ) {
+						window.location.href = href;
+					}
+				}, 700 );
+			} );
+		} );
+		// برگشت از bfcache: حالت «در حال رفتن» نماند
+		window.addEventListener( 'pageshow', function () {
+			each( self.root.querySelectorAll( '[data-tk-hd-back].is-going' ), function ( a ) {
+				a.classList.remove( 'is-going' );
+			} );
+		} );
+	};
+
+	/*
+	 * هماهنگی با لایه‌های دیگر سایت (پنل فیلتر و ترتیب موبایل، پنجره‌های
+	 * قالب…): هر لایه‌ای که اسکرول صفحه را قفل کند، نوار پایین کنار می‌رود و
+	 * با بسته شدنش برمی‌گردد. لایه‌های خود هدر (tk-hd-lock) نوار را لازم دارند.
+	 */
+	Header.prototype.bindYield = function () {
+		var nav = this.nav;
+		if ( ! nav || this.cfg.edit || ! window.MutationObserver ) {
+			return;
+		}
+		var html = document.documentElement;
+		var check = function () {
+			var locked = ( html.style.overflow === 'hidden' || ( document.body && document.body.style.overflow === 'hidden' ) ) && ! html.classList.contains( 'tk-hd-lock' );
+			if ( nav.classList.contains( 'is-yield' ) !== locked ) {
+				nav.classList.toggle( 'is-yield', locked );
+				html.classList.toggle( 'tk-hd-nav-yield', locked );
+			}
+		};
+		var mo = new MutationObserver( check );
+		mo.observe( html, { attributes: true, attributeFilter: [ 'style', 'class' ] } );
+		if ( document.body ) {
+			mo.observe( document.body, { attributes: true, attributeFilter: [ 'style' ] } );
+		}
+		check();
 	};
 
 	/* ================= حالت‌های ویرایشگر ================= */
