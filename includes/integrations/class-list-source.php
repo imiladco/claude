@@ -159,6 +159,11 @@ final class List_Source {
 		if ( ! $id || empty( self::$jet[ $id ] ) ) {
 			return;
 		}
+		if ( isset( $query->final_query ) && is_array( $query->final_query ) ) {
+			// قالب مشترک فروشگاه و دسته‌ها: کوئری فقط محصولات دستهٔ همین صفحه
+			$wc = false !== strpos( (string) ( $query->query_type ?? '' ), 'wc' );
+			$query->final_query = List_Search::scope_args( $query->final_query, $wc );
+		}
 		if ( List_Search::has_conditions() && isset( $query->final_query ) && is_array( $query->final_query ) ) {
 			$query->final_query = List_Search::apply_args( $query->final_query ); // به WP_Query همان کوئری می‌رسد
 		}
@@ -202,7 +207,7 @@ final class List_Source {
 	public static function jet_ids( array $elements ): array {
 		$out = [];
 		foreach ( $elements as $el ) {
-			if ( in_array( $el['widgetType'] ?? '', [ 'tekto-loop-pagination', 'tekto-product-search', 'tekto-product-filter', 'tekto-price-filter' ], true ) && self::JET === ( $el['settings']['source'] ?? '' ) ) {
+			if ( in_array( $el['widgetType'] ?? '', [ 'tekto-loop-pagination', 'tekto-product-search', 'tekto-product-filter', 'tekto-price-filter', 'tekto-list-toggles', 'tekto-list-sort', 'tekto-list-mobile-bar' ], true ) && self::JET === ( $el['settings']['source'] ?? '' ) ) {
 				$id = absint( $el['settings']['jet_query'] ?? 0 );
 				if ( $id ) {
 					$out[ $id ] = $id;

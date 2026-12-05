@@ -243,6 +243,93 @@ final class List_Search {
 		return $args;
 	}
 
+	/* ---------------- دستهٔ صفحه برای فهرست‌های کوئری‌دار ---------------- */
+
+	/**
+	 * شرط «دسته (یا برچسب/برند/ویژگی) همین صفحهٔ آرشیو» برای tax_query.
+	 *
+	 * فهرست‌هایی که کوئری خودشان را دارند (Query Builder جت‌انجین، Loop Grid
+	 * با کوئری سفارشی) در قالب آرشیو مشترک فروشگاه و دسته‌ها نمی‌دانند در
+	 * کدام دسته‌اند و همهٔ محصولات را نشان می‌دادند. null بیرون از آرشیو
+	 * طبقه‌بندی محصول، یا وقتی با فیلتر tekto_core/list/page_scope خاموش شده.
+	 */
+	public static function page_clause(): ?array {
+		$o = function_exists( 'get_queried_object' ) ? get_queried_object() : null;
+		if ( ! is_object( $o ) || ! isset( $o->term_id, $o->taxonomy ) || ! in_array( $o->taxonomy, List_Terms::taxonomies(), true ) ) {
+			return null;
+		}
+		if ( ! apply_filters( 'tekto_core/list/page_scope', true, $o ) ) {
+			return null;
+		}
+
+		return [ 'taxonomy' => (string) $o->taxonomy, 'field' => 'term_id', 'terms' => [ (int) $o->term_id ], 'include_children' => true ];
+	}
+
+	/**
+	 * دستهٔ صفحه روی آرگومان‌های WP_Query یک فهرست محصول. کوئری‌ای که خودش
+	 * شرطی روی همان طبقه‌بندی دارد (مثلاً ماکروی «ترم جاری» جت‌انجین یا
+	 * product_cat در متغیرها) یا فهرست ثابت post__in دست نمی‌خورد.
+	 */
+	public static function scope_args( array $args, bool $wc = false ): array {
+		$clause = self::page_clause();
+		if ( ! $clause || ! empty( $args['post__in'] ) || ! empty( $args['include'] ) ) {
+			return $args;
+		}
+		if ( ! $wc ) {
+			$type = $args['post_type'] ?? '';
+			if ( ! ( 'product' === $type || ( is_array( $type ) && in_array( 'product', $type, true ) ) ) ) {
+				return $args;
+			}
+		}
+		$tax = $clause['taxonomy'];
+		if ( ! empty( $args[ $tax ] ) || ( 'product_cat' === $tax && ( ! empty( $args['product_cat_id'] ) || ( $wc && ! empty( $args['category'] ) ) ) ) || ( $wc && 'product_tag' === $tax && ! empty( $args['tag'] ) ) ) {
+			return $args;
+		}
+		$existing = isset( $args['tax_query'] ) && is_array( $args['tax_query'] ) ? $args['tax_query'] : [];
+		if ( self::has_taxonomy( $existing, $tax ) ) {
+			return $args;
+		}
+		// دستهٔ صفحه اول، شرط‌های خود کوئری (با relation خودشان) دست‌نخورده کنارش
+		$args['tax_query'] = $existing ? [ 'relation' => 'AND', $clause, $existing ] : [ 'relation' => 'AND', $clause ]; // phpcs:ignore WordPress.DB.SlowDBQuery
+
+		return $args;
+	}
+
+	/** همان، روی یک WP_Query پیش از اجرا */
+	public static function scope_query( $query ): void {
+		if ( ! is_object( $query ) || ! method_exists( $query, 'get' ) || ! method_exists( $query, 'set' ) ) {
+			return;
+		}
+		$clause = self::page_clause();
+		if ( ! $clause ) {
+			return;
+		}
+		$tax  = $clause['taxonomy'];
+		$args = [
+			'post_type' => $query->get( 'post_type' ),
+			'post__in'  => $query->get( 'post__in' ),
+			'tax_query' => $query->get( 'tax_query' ), // phpcs:ignore WordPress.DB.SlowDBQuery
+			$tax        => $query->get( $tax ),
+		];
+		$scoped = self::scope_args( $args );
+		if ( $scoped['tax_query'] !== $args['tax_query'] ) {
+			$query->set( 'tax_query', $scoped['tax_query'] );
+		}
+	}
+
+	private static function has_taxonomy( array $tax_query, string $tax ): bool {
+		foreach ( $tax_query as $key => $clause ) {
+			if ( 'relation' === $key || ! is_array( $clause ) ) {
+				continue;
+			}
+			if ( ( $clause['taxonomy'] ?? '' ) === $tax || ( ! isset( $clause['taxonomy'] ) && self::has_taxonomy( $clause, $tax ) ) ) {
+				return true;
+			}
+		}
+
+		return false;
+	}
+
 	/** همهٔ شرط‌ها روی یک WP_Query (یا هر شیئی با get/set) */
 	public static function apply_all( $query ): void {
 		if ( ! is_object( $query ) || ! method_exists( $query, 'set' ) ) {

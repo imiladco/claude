@@ -131,6 +131,7 @@ final class Loop_Filter {
 		if ( isset( $requested[ $query_id ] ) ) {
 			self::apply( $query, $requested[ $query_id ] );
 		}
+		List_Search::scope_query( $query ); // لوپ گرید با کوئری سفارشی در قالب آرشیو دسته‌ها
 		List_Search::apply_all( $query );
 
 		if ( ! empty( self::$paginated[ $query_id ] ) ) {
