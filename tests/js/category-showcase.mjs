@@ -127,6 +127,8 @@ const tests = {
 	'entrance: armed until visible; skipped with reduced motion or when turned off'() {
 		const t = page( { count: 4 } );
 		assert.ok( t.root.classList.contains( 'is-armed' ) );
+		assert.ok( t.root.classList.contains( 'is-watching' ), 'script took over: no CSS fallback reveal' );
+		assert.match( markup( { count: 4 } ), /tk-cats--in-fade-up[^"]* is-armed"/, 'server arms it before any script' );
 		assert.equal( t.root.classList.contains( 'is-in' ), false );
 		t.observers[ 0 ].fire();
 		assert.ok( t.root.classList.contains( 'is-in' ) );

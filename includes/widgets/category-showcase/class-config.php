@@ -126,6 +126,9 @@ final class Config {
 	/** @var string */
 	public $entrance = 'fade-up';
 
+	/** در ویرایشگر المنتور: ورود از اول آماده نمی‌شود (محتوا همیشه دیده شود) */
+	public $editing = false;
+
 	/** @var bool */
 	public $arrows = true;
 

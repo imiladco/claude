@@ -43,7 +43,8 @@ test( 'category showcase: design defaults — top-level categories as tiles', fu
 	cs_terms();
 	$html = cs_render();
 	T::eq( [ 'الکترونیک', 'ابزار' ], cs_names( $html ), 'top level, WooCommerce order, no default/empty category' );
-	T::contains( 'class="tk-cats tk-cats--hover-zoom tk-cats--in-fade-up tk-cats--fade"', $html );
+	T::contains( 'class="tk-cats tk-cats--hover-zoom tk-cats--in-fade-up tk-cats--fade is-armed"', $html, 'entrance armed from the first paint, not after the script' );
+	T::contains( 'class="tk-cats tk-cats--hover-zoom tk-cats--in-fade-up tk-cats--fade"', cs_render( [], true ), 'editor: never hidden' );
 	T::contains( '<ul class="tk-cats__list" role="list" aria-label="دسته‌بندی‌ها">', $html );
 	T::contains( '<li class="tk-cats__item" style="--i:0"><a class="tk-cats__link" href="https://shop.test/product-category/10/"><span class="tk-cats__tile"><span class="tk-cats__media"><img src="https://shop.test/logo-501-medium.png" class="tk-cats__img" alt="" loading="lazy" decoding="async"></span></span><span class="tk-cats__text"><span class="tk-cats__name">الکترونیک</span></span></a></li>', $html );
 	T::contains( 'tk-cats__arrow--prev" aria-label="دسته‌های قبلی" hidden>', $html, 'arrows wait for the script to find overflow' );
@@ -283,7 +284,7 @@ test( 'category showcase: JetEngine Listing template per category, page $post un
 	$GLOBALS['post'] = $page;
 	$html = cs_render( [ 'template' => 'listing', 'listing_id' => '950' ] );
 	T::contains( '<li class="tk-cats__item tk-cats__item--listing" style="--i:0"><div class="elementor elementor-950">card t10</div></li>', $html );
-	T::contains( 'class="tk-cats tk-cats--hover-zoom tk-cats--in-fade-up tk-cats--fade tk-cats--listing"', $html );
+	T::contains( 'class="tk-cats tk-cats--hover-zoom tk-cats--in-fade-up tk-cats--fade tk-cats--listing is-armed"', $html );
 	T::eq( [ [ 950, 't10', 1 ], [ 950, 't11', 1 ] ], $GLOBALS['el_rendered'], 'term is the JetEngine object; global $post stays the page' );
 	T::eq( null, $GLOBALS['jet_current'], 'current object restored' );
 } );

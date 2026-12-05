@@ -508,6 +508,22 @@ a.tk-cats__link {
 	opacity: 0;
 }
 
+/*
+ * is-armed از سرور می‌آید (پنهان از اولین نقاشی). اگر اسکریپت هیچ‌وقت
+ * اجرا نشد، آیتم‌ها بعد از چند ثانیه خودشان دیده می‌شوند؛ اسکریپت با
+ * is-watching این پشتیبان را برمی‌دارد. بدون JS: استایل <noscript> هدر.
+ */
+.tk-cats.is-armed:not(.is-watching):not(.is-in) .tk-cats__item {
+	animation: tk-cats-reveal 1ms 4s forwards;
+}
+
+@keyframes tk-cats-reveal {
+	to {
+		opacity: 1;
+		transform: none;
+	}
+}
+
 .tk-cats--in-fade-up.is-armed .tk-cats__item {
 	transform: translateY(14px);
 }

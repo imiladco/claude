@@ -225,9 +225,10 @@
 	Cats.prototype.entrance = function () {
 		var self = this;
 		if ( ! this.cfg.entrance || reduced() || editing() || typeof window.IntersectionObserver !== 'function' ) {
+			this.el.classList.remove( 'is-armed' ); // سرور آماده‌اش کرده؛ بدون انیمیشن، محتوا همان اول دیده شود
 			return;
 		}
-		this.el.classList.add( 'is-armed' );
+		this.el.classList.add( 'is-armed', 'is-watching' );
 		this.io = new window.IntersectionObserver( function ( entries ) {
 			entries.forEach( function ( entry ) {
 				if ( entry.isIntersecting ) {
@@ -251,7 +252,7 @@
 		if ( this.io ) {
 			this.io.disconnect();
 		}
-		[ 'is-scrollable', 'is-at-start', 'is-at-end', 'is-draggable', 'is-dragging', 'is-armed', 'is-in' ].forEach( function ( c ) {
+		[ 'is-scrollable', 'is-at-start', 'is-at-end', 'is-draggable', 'is-dragging', 'is-armed', 'is-watching', 'is-in' ].forEach( function ( c ) {
 			this.el.classList.remove( c );
 		}, this );
 	};

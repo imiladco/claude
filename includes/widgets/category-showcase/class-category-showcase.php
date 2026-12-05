@@ -64,6 +64,7 @@ class Category_Showcase extends Widget_Base {
 	private function render_showcase(): void {
 		$c     = Config::from_settings( $this->get_settings_for_display() );
 		$edit  = $this->is_edit_mode();
+		$c->editing = $edit;
 		$items = Source::items( $c, $edit );
 
 		if ( ! $items ) {

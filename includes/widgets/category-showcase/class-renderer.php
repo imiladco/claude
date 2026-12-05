@@ -43,6 +43,12 @@ final class Renderer {
 		if ( $c->listing_id ) {
 			$classes[] = 'tk-cats--listing';
 		}
+		// ورود از همان اولین نقاشی آماده است تا آیتم‌ها پیش از اجرای اسکریپت
+		// دیده نشوند و بعد دوباره با انیمیشن نیایند. اسکریپت اگر نتواند انیمیشن
+		// را اجرا کند (کاهش حرکت، مرورگر قدیمی) این کلاس را برمی‌دارد.
+		if ( 'none' !== $c->entrance && ! $c->editing ) {
+			$classes[] = 'is-armed';
+		}
 
 		$label = '' !== $c->label ? $c->label : __( 'دسته‌بندی‌ها', 'tekto-core' );
 		$html  = '<div class="' . esc_attr( implode( ' ', $classes ) ) . '" data-tk-cats="' . esc_attr( (string) wp_json_encode( $c->script() ) ) . '">';
