@@ -38,6 +38,9 @@ final class List_Search {
 		add_filter( 'wp_robots', [ self::class, 'robots' ] );
 		// Listing Grid جت‌انجین که کوئری خودش را می‌سازد (Use as Archive خاموش، یا ساخت دوباره)
 		add_filter( 'jet-engine/listing/grid/posts-query-args', [ self::class, 'jet_listing_args' ], 20, 3 );
+		// تعداد در هر صفحهٔ کوئری اصلی = Posts number همان Listing Grid
+		add_filter( 'loop_shop_per_page', [ self::class, 'shop_per_page' ], 30 );
+		add_action( 'shutdown', [ self::class, 'save_per_page' ] );
 	}
 
 	/** این درخواست صفحهٔ فروشگاهی با جستجوست؟ (فیلتر request آن را علامت زده) */
@@ -64,6 +67,7 @@ final class List_Search {
 		// نمی‌شناخت و در صفحهٔ دسته همهٔ محصولات را نشان می‌داد (و با کوئری
 		// اصلی که صفحه‌بندی از آن خوانده می‌شود ناهماهنگ بود)
 		$args = self::scope_args( $args );
+		self::remember_per_page( $args );
 		if ( ! self::marked() ) {
 			return $args;
 		}
@@ -248,6 +252,64 @@ final class List_Search {
 		}
 
 		return $args;
+	}
+
+	/* ---------------- هم‌اندازه کردن کوئری اصلی با Listing Grid ---------------- */
+
+	public const PER_PAGE_OPTION = 'tekto_core_listing_per_page';
+
+	/** @var int بزرگ‌ترین Posts number فهرست محصول همین درخواست */
+	private static $per_page = 0;
+
+	/**
+	 * Listing Grid با کوئری خودش (Use as Archive خاموش) تعداد در هر صفحهٔ
+	 * خودش را دارد، ولی صفحه‌بندی، شمارش «… کالا» و خودِ وردپرس (صفحهٔ ۲ به
+	 * بعد؛ وگرنه ۴۰۴) با کوئری اصلی کار می‌کنند که تعدادش را ووکامرس می‌دهد.
+	 * Posts number فهرست اصلی صفحهٔ فروشگاه/دسته یادداشت می‌شود و از
+	 * درخواست بعد کوئری اصلی هم همان‌قدر می‌گیرد.
+	 */
+	public static function remember_per_page( array $args ): void {
+		if ( ! empty( $args['post__in'] ) || 'rand' === ( $args['orderby'] ?? '' ) ) {
+			return;
+		}
+		$type = $args['post_type'] ?? '';
+		if ( ! ( 'product' === $type || ( is_array( $type ) && in_array( 'product', $type, true ) ) ) ) {
+			return;
+		}
+		$shop = function_exists( 'is_shop' ) && is_shop();
+		if ( ! $shop && ! self::page_clause() ) {
+			return;
+		}
+		$n = (int) ( $args['posts_per_page'] ?? 0 );
+		if ( $n > 0 && $n <= 200 ) {
+			self::$per_page = max( self::$per_page, $n );
+		}
+	}
+
+	public static function save_per_page(): void {
+		if ( self::$per_page > 0 && self::$per_page !== (int) get_option( self::PER_PAGE_OPTION, 0 ) && function_exists( 'update_option' ) ) {
+			update_option( self::PER_PAGE_OPTION, self::$per_page, true );
+		}
+	}
+
+	/** @param int $per_page تعداد ووکامرس (ستون × ردیف) */
+	public static function shop_per_page( $per_page ) {
+		if ( ! apply_filters( 'tekto_core/list/sync_per_page', true ) ) {
+			return $per_page;
+		}
+		$listing = (int) get_option( self::PER_PAGE_OPTION, 0 );
+
+		return $listing > 0 ? $listing : $per_page;
+	}
+
+	/** برای تست */
+	public static function reset_per_page(): void {
+		self::$per_page = 0;
+	}
+
+	/** Posts number یادداشت‌شدهٔ Listing Grid (صفر = هنوز نه) */
+	public static function listing_per_page(): int {
+		return (int) get_option( self::PER_PAGE_OPTION, 0 );
 	}
 
 	/* ---------------- دستهٔ صفحه برای فهرست‌های کوئری‌دار ---------------- */

@@ -292,6 +292,9 @@ function wp_reset_test_state(): void {
 	if ( class_exists( '\\Tekto_Core\\Integrations\\List_Terms', false ) ) {
 		\Tekto_Core\Integrations\List_Terms::reset();
 	}
+	if ( class_exists( '\\Tekto_Core\\Integrations\\List_Search', false ) ) {
+		\Tekto_Core\Integrations\List_Search::reset_per_page();
+	}
 	$GLOBALS['wp_cron'] = [];
 	$GLOBALS['wp_shortcodes'] = [];
 	$GLOBALS['wp_doing_filters'] = [];

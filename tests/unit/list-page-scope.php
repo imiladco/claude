@@ -111,3 +111,26 @@ test( 'page scope: JetEngine Listing Grid with its own posts query follows the c
 	$GLOBALS['wp_queried'] = null;
 	T::eq( [ 'post_type' => 'product' ], List_Search::jet_listing_args( [ 'post_type' => 'product' ], null, [] ) );
 } );
+
+test( 'per page: main shop query takes the Listing Grid Posts number (no 404 on page 2, pagination matches)', function () {
+	$GLOBALS['wp_is']['shop'] = true;
+	T::eq( 16, List_Search::shop_per_page( 16 ), 'nothing learned yet → WooCommerce value' );
+
+	List_Search::jet_listing_args( [ 'post_type' => 'product', 'posts_per_page' => 4, 'post__in' => [ 1, 2, 3, 4 ] ], null, [] );
+	List_Search::jet_listing_args( [ 'post_type' => 'product', 'posts_per_page' => 6, 'orderby' => 'rand' ], null, [] );
+	List_Search::jet_listing_args( [ 'post_type' => 'post', 'posts_per_page' => 30 ], null, [] );
+	List_Search::jet_listing_args( [ 'post_type' => 'product', 'posts_per_page' => 9 ], null, [] );
+	List_Search::save_per_page();
+	T::eq( 9, List_Search::listing_per_page(), 'fixed lists, random carousels and blog lists ignored' );
+	T::eq( 9, List_Search::shop_per_page( 16 ) );
+
+	add_filter( 'tekto_core/list/sync_per_page', function () { return false; } );
+	T::eq( 16, List_Search::shop_per_page( 16 ) );
+} );
+
+test( 'per page: product listings outside shop/category pages are not learned', function () {
+	$GLOBALS['wp_queried'] = (object) [ 'ID' => 3, 'post_type' => 'page' ];
+	List_Search::jet_listing_args( [ 'post_type' => 'product', 'posts_per_page' => 5 ], null, [] );
+	List_Search::save_per_page();
+	T::eq( 0, List_Search::listing_per_page() );
+} );

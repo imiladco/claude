@@ -112,6 +112,10 @@ final class List_Source {
 			}
 			if ( $pages['total'] < 2 ) {
 				$per = is_object( $wp_query ) && method_exists( $wp_query, 'get' ) ? (int) $wp_query->get( 'posts_per_page' ) : 0;
+				if ( List_Search::listing_per_page() > 0 ) {
+					/* translators: 1: items, 2: per page */
+					return sprintf( __( 'فقط یک صفحه: این صفحه %1$d مورد دارد و هر صفحه %2$d مورد (همان Posts number در Listing Grid). برای دیدن صفحه‌بندی حتی با یک صفحه، «پنهان وقتی یک صفحه است» را خاموش کنید.', 'tekto-core' ), $pages['items'], $per );
+				}
 				/* translators: 1: items, 2: per page */
 				return sprintf( __( 'فقط یک صفحه: %1$d مورد در این صفحه، %2$d مورد در هر صفحه. تعداد در هر صفحه را ووکامرس تعیین می‌کند (نمایش › سفارشی‌سازی › ووکامرس › کاتالوگ محصول: ستون × ردیف)، نه «Posts number» در Listing Grid. برای دیدن صفحه‌بندی حتی با یک صفحه، «پنهان وقتی یک صفحه است» را خاموش کنید.', 'tekto-core' ), $pages['items'], $per );
 			}
