@@ -193,6 +193,10 @@
 				return;
 			}
 			e.preventDefault();
+			// تیتر داخل متنِ بسته‌شده («مشاهده بیشتر»)؟ اول باز شود، بعد جایش خوانده شود
+			try {
+				t.dispatchEvent( new window.CustomEvent( 'tekto:reveal', { bubbles: true } ) );
+			} catch ( err ) {}
 			var reduce = window.matchMedia && window.matchMedia( '(prefers-reduced-motion: reduce)' ).matches;
 			var top = t.getBoundingClientRect().top + window.pageYOffset - ( self.cfg.offset || 0 );
 			window.scrollTo( { top: Math.max( 0, top ), behavior: reduce ? 'auto' : 'smooth' } );

@@ -372,14 +372,18 @@ trait Style_Controls {
 	/* ---------------- مشاهده بیشتر ---------------- */
 
 	private function style_toggle(): void {
-		$this->section( 'section_style_toggle', esc_html__( 'دکمهٔ «مشاهده بیشتر»', 'tekto-core' ), [ 'collapse' => 'yes' ] );
+		$this->section( 'section_style_toggle', esc_html__( 'باز و بسته و دکمهٔ «مشاهده بیشتر»', 'tekto-core' ), [ 'collapse' => 'yes' ] );
 
-		$this->color( 'fade_color', esc_html__( 'رنگ محو انتهای متن', 'tekto-core' ), '--tk-ct-fade' );
-		$this->size( 'fade_height', esc_html__( 'ارتفاع محو', 'tekto-core' ), '--tk-ct-fade-h', 0, 300 );
-
-		$this->typo( 'toggle_typography', '{{WRAPPER}} .tk-ct__toggle' );
-		$this->color( 'toggle_color', esc_html__( 'رنگ', 'tekto-core' ), '--tk-ct-toggle' );
-		$this->color( 'toggle_hover', esc_html__( 'رنگ هاور', 'tekto-core' ), '--tk-ct-toggle-hover' );
+		$this->add_control( 'toggle_style', [
+			'label'   => esc_html__( 'ظاهر دکمه', 'tekto-core' ),
+			'type'    => Controls_Manager::SELECT,
+			'default' => 'link',
+			'options' => [
+				'link'   => esc_html__( 'متن و فلش (طرح)', 'tekto-core' ),
+				'button' => esc_html__( 'دکمهٔ قاب‌دار', 'tekto-core' ),
+				'bar'    => esc_html__( 'میله با خط دو طرف', 'tekto-core' ),
+			],
+		] );
 
 		$this->add_responsive_control( 'toggle_align', [
 			'label'     => esc_html__( 'جا', 'tekto-core' ),
@@ -390,7 +394,50 @@ trait Style_Controls {
 				'flex-end'   => [ 'title' => esc_html__( 'چپ', 'tekto-core' ), 'icon' => 'eicon-h-align-left' ],
 			],
 			'selectors' => [ '{{WRAPPER}} .tk-ct' => '--tk-ct-toggle-align: {{VALUE}};' ],
+			'condition' => [ 'toggle_style!' => 'bar' ],
 		] );
+
+		$this->size( 'toggle_space', esc_html__( 'فاصله از متن', 'tekto-core' ), '--tk-ct-toggle-space', 0, 80 );
+
+		$this->heading( 'heading_toggle_motion', esc_html__( 'محو انتها و حرکت', 'tekto-core' ) );
+		$this->size( 'fade_height', esc_html__( 'ارتفاع محو انتهای متن', 'tekto-core' ), '--tk-ct-fade-h', 0, 300 );
+		$this->add_control( 'fade_note', [
+			'type'            => Controls_Manager::RAW_HTML,
+			'raw'             => esc_html__( 'محو با ماسک شفاف است و روی هر پس‌زمینه‌ای (رنگی، تصویر) درست دیده می‌شود.', 'tekto-core' ),
+			'content_classes' => 'elementor-descriptor',
+		] );
+		$this->add_control( 'toggle_duration', [
+			'label'      => esc_html__( 'مدت باز و بسته شدن', 'tekto-core' ),
+			'type'       => Controls_Manager::SLIDER,
+			'size_units' => [ 'ms' ],
+			'range'      => [ 'ms' => [ 'min' => 0, 'max' => 1500, 'step' => 50 ] ],
+			'selectors'  => [ '{{WRAPPER}} .tk-ct' => '--tk-ct-dur: {{SIZE}}ms;' ],
+		] );
+
+		$this->heading( 'heading_toggle_button', esc_html__( 'دکمه', 'tekto-core' ) );
+		$this->typo( 'toggle_typography', '{{WRAPPER}} .tk-ct__toggle' );
+		$this->size( 'toggle_icon_size', esc_html__( 'اندازهٔ فلش', 'tekto-core' ), '--tk-ct-toggle-icon', 8, 40 );
+		$this->size( 'toggle_gap', esc_html__( 'فاصلهٔ متن و فلش', 'tekto-core' ), '--tk-ct-toggle-gap', 0, 30 );
+
+		$this->add_responsive_control( 'toggle_padding', [
+			'label'      => esc_html__( 'فاصلهٔ داخلی', 'tekto-core' ),
+			'type'       => Controls_Manager::DIMENSIONS,
+			'size_units' => [ 'px', 'em' ],
+			'selectors'  => [ '{{WRAPPER}} .tk-ct__toggle' => 'padding: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};' ],
+		] );
+
+		$this->size( 'toggle_radius', esc_html__( 'گردی گوشه‌ها', 'tekto-core' ), '--tk-ct-toggle-r', 0, 60 );
+		$this->size( 'toggle_border_w', esc_html__( 'ضخامت قاب', 'tekto-core' ), '--tk-ct-toggle-bw', 0, 6 );
+
+		$this->start_controls_tabs( 'toggle_tabs' );
+		foreach ( [ '' => esc_html__( 'عادی', 'tekto-core' ), '_hover' => esc_html__( 'هاور', 'tekto-core' ) ] as $state => $label ) {
+			$this->start_controls_tab( 'toggle_tab' . ( $state ?: '_normal' ), [ 'label' => $label ] );
+			$this->color( '' === $state ? 'toggle_color' : 'toggle_hover', esc_html__( 'رنگ', 'tekto-core' ), '--tk-ct-toggle' . str_replace( '_', '-', $state ) ); // نام‌های قدیمی: تنظیم ذخیره‌شده بماند
+			$this->color( 'toggle_bg' . $state, esc_html__( 'پس‌زمینه', 'tekto-core' ), '--tk-ct-toggle-bg' . str_replace( '_', '-', $state ) );
+			$this->color( 'toggle_bc' . $state, esc_html__( 'رنگ قاب / خط', 'tekto-core' ), '--tk-ct-toggle-bc' . str_replace( '_', '-', $state ) );
+			$this->end_controls_tab();
+		}
+		$this->end_controls_tabs();
 
 		$this->end_controls_section();
 	}

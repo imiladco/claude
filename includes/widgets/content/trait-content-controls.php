@@ -124,7 +124,7 @@ trait Content_Controls {
 		$this->add_control( 'collapse', [
 			'label'       => esc_html__( 'فعال', 'tekto-core' ),
 			'type'        => Controls_Manager::SWITCHER,
-			'description' => esc_html__( 'متن بلند تا یک ارتفاع نشان داده می‌شود و با دکمه باز می‌شود؛ متن کوتاه دکمه نمی‌گیرد.', 'tekto-core' ),
+			'description' => esc_html__( 'متن بلند تا «ارتفاع بسته» نشان داده می‌شود و با دکمه باز می‌شود. اگر متن فقط کمی بلندتر باشد (کمتر از حدود دو خط) بسته نمی‌شود و دکمه نمی‌گیرد.', 'tekto-core' ),
 		] );
 
 		$this->add_responsive_control( 'collapse_height', [
@@ -132,6 +132,7 @@ trait Content_Controls {
 			'type'       => Controls_Manager::SLIDER,
 			'size_units' => [ 'px', 'vh' ],
 			'range'      => [ 'px' => [ 'min' => 80, 'max' => 1200 ] ],
+			'description' => esc_html__( 'خالی = ۴۲۰ پیکسل. برای هر دستگاه جدا.', 'tekto-core' ),
 			'selectors'  => [ '{{WRAPPER}} .tk-ct' => '--tk-ct-collapse: {{SIZE}}{{UNIT}};' ],
 			'condition'  => [ 'collapse' => 'yes' ],
 		] );
@@ -144,9 +145,10 @@ trait Content_Controls {
 		] );
 
 		$this->add_control( 'show_less', [
-			'label'     => esc_html__( 'دکمهٔ بستن بعد از باز شدن', 'tekto-core' ),
-			'type'      => Controls_Manager::SWITCHER,
-			'default'   => 'yes',
+			'label'       => esc_html__( 'دکمهٔ بستن بعد از باز شدن', 'tekto-core' ),
+			'type'        => Controls_Manager::SWITCHER,
+			'default'     => 'yes',
+			'description' => esc_html__( 'خاموش = بعد از باز شدن دکمه محو می‌شود و متن باز می‌ماند.', 'tekto-core' ),
 			'condition' => [ 'collapse' => 'yes' ],
 		] );
 

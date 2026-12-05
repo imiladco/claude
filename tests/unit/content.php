@@ -64,12 +64,24 @@ test( 'content: sources — product short description, excerpt, custom, empty', 
 	T::contains( 'tk-editor-notice', ct_render( [], true ) );
 } );
 
-test( 'content: collapse markup with accessible toggle', function () {
+test( 'content: collapse markup — clip window, toggle row, armed from the first paint', function () {
 	ct_post( CT_ARTICLE );
 	$html = ct_render( [ 'collapse' => 'yes', 'more_text' => 'ادامه', 'less_text' => 'کمتر' ] );
-	T::contains( '<div class="tk-ct is-collapsible" data-tk-ct="{&quot;more&quot;:&quot;ادامه&quot;,&quot;less&quot;:&quot;کمتر&quot;,&quot;showLess&quot;:true}">', $html );
-	T::contains( '<button type="button" class="tk-ct__toggle" aria-expanded="false" aria-controls="tk-ct-w123" hidden><span class="tk-ct__toggle-text">ادامه</span>', $html );
-	T::contains( '<div class="tk-ct__fade" aria-hidden="true"></div>', $html );
+	T::contains( '<div class="tk-ct is-collapsible is-clamped tk-ct--toggle-link" data-tk-ct="{&quot;more&quot;:&quot;ادامه&quot;,&quot;less&quot;:&quot;کمتر&quot;,&quot;showLess&quot;:true}"><div class="tk-ct__clip"><div class="tk-ct__body" id="tk-ct-w123">', $html );
+	T::contains( '</div></div><div class="tk-ct__more"><button type="button" class="tk-ct__toggle" aria-expanded="false" aria-controls="tk-ct-w123"><span class="tk-ct__toggle-text">ادامه</span><span class="tk-icon tk-ct__toggle-icon" aria-hidden="true"><svg', $html );
+	T::false( strpos( $html, 'tk-ct__fade' ) !== false, 'fade is a mask on the clip, no overlay element' );
+	T::false( strpos( $html, ' hidden>' ) !== false, 'button visible before JS (long text is the common case); JS hides it for short text' );
+
+	T::contains( 'tk-ct--toggle-bar', ct_render( [ 'collapse' => 'yes', 'toggle_style' => 'bar' ] ) );
+	T::contains( 'tk-ct--toggle-link', ct_render( [ 'collapse' => 'yes', 'toggle_style' => 'evil' ] ) );
+
+	$plain = ct_render();
+	T::contains( '<div class="tk-ct"><div class="tk-ct__body" id="tk-ct-w123">', $plain );
+	T::false( strpos( $plain, 'tk-ct__clip' ) !== false || strpos( $plain, 'data-tk-ct' ) !== false, 'no collapse → no window, no script hook' );
+
+	ob_start();
+	\Tekto_Core\Assets::noscript();
+	T::contains( '.tk-ct.is-clamped .tk-ct__clip{max-height:none!important', ob_get_clean(), 'full text without JavaScript' );
 } );
 
 test( 'content: slugs, nested-safe tables, no recursion', function () {

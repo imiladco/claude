@@ -8,10 +8,16 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * HTML:
  *
- *   div.tk-ct[.is-collapsible][data-tk-ct]
- *     div.tk-ct__body#…   ← محتوای غنی (تیتر، پاراگراف، جدول، گالری…)
- *     div.tk-ct__fade
- *     button.tk-ct__toggle[aria-expanded][aria-controls]
+ *   div.tk-ct[.is-collapsible.is-clamped.tk-ct--toggle-{style}][data-tk-ct]
+ *     div.tk-ct__clip              ← پنجرهٔ باز و بسته (ارتفاع و محو انتها روی این)
+ *       div.tk-ct__body#…          ← محتوای غنی؛ خودش هیچ‌وقت بریده نمی‌شود، پس
+ *                                    اندازه‌اش همیشه ارتفاع واقعی متن است
+ *     div.tk-ct__more              ← ردیف دکمه
+ *       button.tk-ct__toggle[aria-expanded][aria-controls] > span.tk-ct__toggle-text + آیکون
+ *
+ * is-clamped از سرور می‌آید تا متن بلند از اولین نقاشی بسته باشد (بدون پرش
+ * بعد از اجرای اسکریپت)؛ اسکریپت اگر متن کوتاه بود برش و دکمه را برمی‌دارد.
+ * بدون جاوااسکریپت استایل <noscript> هدر متن کامل را نشان می‌دهد.
  */
 final class Renderer {
 
@@ -21,17 +27,18 @@ final class Renderer {
 		}
 
 		$body_id = 'tk-ct-' . sanitize_html_class( $uid );
-		$classes = 'tk-ct' . ( $c->collapse ? ' is-collapsible' : '' );
-		$data    = $c->collapse ? ' data-tk-ct="' . esc_attr( (string) wp_json_encode( [ 'more' => $c->more_text, 'less' => $c->less_text, 'showLess' => $c->show_less ] ) ) . '"' : '';
 
-		$out = '<div class="' . $classes . '"' . $data . '><div class="tk-ct__body" id="' . esc_attr( $body_id ) . '">' . $html . '</div>';
-
-		if ( $c->collapse ) {
-			$out .= '<div class="tk-ct__fade" aria-hidden="true"></div>'
-				. '<button type="button" class="tk-ct__toggle" aria-expanded="false" aria-controls="' . esc_attr( $body_id ) . '" hidden>'
-				. '<span class="tk-ct__toggle-text">' . esc_html( $c->more_text ) . '</span>' . $icon . '</button>';
+		if ( ! $c->collapse ) {
+			return '<div class="tk-ct"><div class="tk-ct__body" id="' . esc_attr( $body_id ) . '">' . $html . '</div></div>';
 		}
 
-		return $out . '</div>';
+		$data = (string) wp_json_encode( [ 'more' => $c->more_text, 'less' => $c->less_text, 'showLess' => $c->show_less ] );
+
+		return '<div class="tk-ct is-collapsible is-clamped tk-ct--toggle-' . esc_attr( $c->toggle_style ) . '" data-tk-ct="' . esc_attr( $data ) . '">'
+			. '<div class="tk-ct__clip"><div class="tk-ct__body" id="' . esc_attr( $body_id ) . '">' . $html . '</div></div>'
+			. '<div class="tk-ct__more">'
+			. '<button type="button" class="tk-ct__toggle" aria-expanded="false" aria-controls="' . esc_attr( $body_id ) . '">'
+			. '<span class="tk-ct__toggle-text">' . esc_html( $c->more_text ) . '</span>' . $icon . '</button>'
+			. '</div></div>';
 	}
 }

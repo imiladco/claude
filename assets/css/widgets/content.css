@@ -61,11 +61,21 @@
 	--tk-ct-hr-w: 1px;
 	--tk-ct-hr-gap: 32px;
 	--tk-ct-collapse: 420px;
-	--tk-ct-fade: #fff;
 	--tk-ct-fade-h: 96px;
 	--tk-ct-toggle: #ff491a;
 	--tk-ct-toggle-hover: #0c090c;
 	--tk-ct-toggle-align: center;
+	--tk-ct-dur: 550ms;
+	--tk-ct-ease: cubic-bezier(.22, .8, .24, 1);
+	--tk-ct-toggle-space: 12px;
+	--tk-ct-toggle-icon: 16px;
+	--tk-ct-toggle-gap: 6px;
+	--tk-ct-toggle-r: 0px;
+	--tk-ct-toggle-bw: 0px;
+	--tk-ct-toggle-bg: transparent;
+	--tk-ct-toggle-bg-hover: var(--tk-ct-toggle-bg);
+	--tk-ct-toggle-bc: transparent;
+	--tk-ct-toggle-bc-hover: var(--tk-ct-toggle-bc);
 	position: relative;
 }
 
@@ -615,69 +625,213 @@
 
 /* ---------- باز و بسته ---------- */
 
-.tk-ct.is-collapsible.is-clamped .tk-ct__body {
+/*
+ * پنجرهٔ .tk-ct__clip بریده می‌شود، نه خودِ متن؛ پس اندازهٔ .tk-ct__body
+ * همیشه ارتفاع واقعی متن است و اندازه‌گیری اسکریپت هیچ‌وقت با برش خودش
+ * دور نمی‌زند. محو انتها ماسک است (نه لایهٔ رنگی): روی هر پس‌زمینه درست.
+ * --tk-ct-veil طول محو است و با @property نرم به صفر می‌رسد.
+ */
+@property --tk-ct-veil {
+	syntax: "<length>";
+	inherits: true;
+	initial-value: 0px;
+}
+
+.tk-ct .tk-ct__clip {
+	position: relative;
+	--tk-ct-veil: 0px;
+	transition: max-height var(--tk-ct-dur) var(--tk-ct-ease), --tk-ct-veil calc(var(--tk-ct-dur) * .8) ease;
+}
+
+.tk-ct.is-clamped .tk-ct__clip {
 	max-height: var(--tk-ct-collapse);
 	overflow: hidden;
+	-webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - var(--tk-ct-veil)), transparent);
+	mask-image: linear-gradient(to bottom, #000 calc(100% - var(--tk-ct-veil)), transparent);
 }
 
-.tk-ct .tk-ct__fade {
-	display: none;
+.tk-ct.is-clamped:not(.is-open) .tk-ct__clip {
+	--tk-ct-veil: var(--tk-ct-fade-h);
 }
 
-.tk-ct.is-clamped:not(.is-open) .tk-ct__fade {
-	position: absolute;
-	inset-inline: 0;
-	bottom: var(--tk-ct-toggle-h, 48px);
-	display: block;
-	height: var(--tk-ct-fade-h);
-	background: linear-gradient(to bottom, rgba(255, 255, 255, 0), var(--tk-ct-fade));
-	pointer-events: none;
-}
-
-.tk-ct.is-open .tk-ct__body {
+/* باز: ارتفاع را اسکریپت نرم تا اندازهٔ متن می‌برد و بعد آزاد می‌کند */
+.tk-ct.is-open .tk-ct__clip {
 	max-height: none;
 }
 
+/* اندازه‌گیری ارتفاع بسته در اسکریپت */
+.tk-ct .tk-ct__probe {
+	position: absolute;
+	width: 0;
+	height: 0;
+	max-height: var(--tk-ct-collapse);
+	overflow: hidden;
+	visibility: hidden;
+	pointer-events: none;
+}
+
+/* ---------- ردیف دکمه ---------- */
+
+.tk-ct .tk-ct__more {
+	display: flex;
+	justify-content: var(--tk-ct-toggle-align);
+	align-items: center;
+	gap: 16px;
+	padding-top: var(--tk-ct-toggle-space);
+	transition: opacity .3s, transform .3s var(--tk-ct-ease);
+}
+
+/* متن کوتاه یا بعد از باز شدن بدون «بستن» */
+.tk-ct:not(.is-clamped) .tk-ct__more,
+.tk-ct .tk-ct__more[hidden] {
+	display: none;
+}
+
+.tk-ct .tk-ct__more.is-leaving {
+	opacity: 0;
+	transform: translateY(-6px);
+}
+
+.tk-ct .tk-ct__toggle {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: var(--tk-ct-toggle-gap);
+	min-height: 40px;
+	margin: 0;
+	padding: 8px 4px;
+	border: var(--tk-ct-toggle-bw) solid var(--tk-ct-toggle-bc);
+	border-radius: var(--tk-ct-toggle-r);
+	font-family: inherit;
+	font-size: 15px;
+	font-weight: 600;
+	line-height: 1.4;
+	letter-spacing: inherit;
+	cursor: pointer;
+	transition: color .2s, background-color .2s, border-color .2s, transform .35s cubic-bezier(.34, 1.56, .64, 1);
+}
+
+/* خنثی کردن استایل دکمهٔ قالب (فقط رنگ‌ها؛ اندازه و تایپوگرافی دست کنترل‌ها) */
 .tk-ct .tk-ct__toggle,
 .tk-ct .tk-ct__toggle:hover,
 .tk-ct .tk-ct__toggle:focus {
-	display: flex;
-	align-items: center;
-	justify-content: var(--tk-ct-toggle-align);
-	gap: 6px;
-	width: 100%;
-	min-height: 48px;
-	margin: 0;
-	padding: 12px 0 0;
-	border: 0;
-	background: transparent;
+	background: var(--tk-ct-toggle-bg);
 	box-shadow: none;
 	color: var(--tk-ct-toggle);
-	font: inherit;
-	font-weight: 600;
-	cursor: pointer;
+	text-decoration: none;
+	text-transform: none;
 }
 
 .tk-ct .tk-ct__toggle:hover,
 .tk-ct .tk-ct__toggle:focus-visible {
+	border-color: var(--tk-ct-toggle-bc-hover);
+	background: var(--tk-ct-toggle-bg-hover);
 	color: var(--tk-ct-toggle-hover);
 }
 
-.tk-ct .tk-ct__toggle[hidden] {
-	display: none;
+.tk-ct .tk-ct__toggle:active {
+	transform: scale(.96);
 }
 
 .tk-ct .tk-ct__toggle:focus:not(:focus-visible) {
 	outline: none;
 }
 
+.tk-ct .tk-ct__toggle-text {
+	display: inline-block;
+}
+
+/* عوض شدن «مشاهده بیشتر» ↔ «بستن»: متن تازه از پایین می‌آید */
+.tk-ct .tk-ct__toggle-text.is-swap {
+	animation: tk-ct-swap .35s var(--tk-ct-ease);
+}
+
+@keyframes tk-ct-swap {
+	from { opacity: 0; transform: translateY(6px); }
+}
+
 .tk-ct .tk-ct__toggle-icon {
-	transform: rotate(-90deg);
-	transition: transform .25s;
+	font-size: var(--tk-ct-toggle-icon);
+	transition: transform var(--tk-ct-dur) var(--tk-ct-ease);
 }
 
 .tk-ct.is-open .tk-ct__toggle-icon {
-	transform: rotate(90deg);
+	transform: rotate(180deg);
+}
+
+/* بسته: فلش آرام به پایین اشاره می‌کند (فقط با هاور، نه همیشه) */
+.tk-ct:not(.is-open) .tk-ct__toggle:hover .tk-ct__toggle-icon {
+	animation: tk-ct-nudge .9s ease-in-out infinite;
+}
+
+@keyframes tk-ct-nudge {
+	50% { transform: translateY(3px); }
+}
+
+/* ظاهر «دکمهٔ قاب‌دار» (:where تا کنترل‌های المنتور همیشه غالب باشند) */
+.tk-ct:where(.tk-ct--toggle-button) {
+	--tk-ct-toggle-r: 999px;
+	--tk-ct-toggle-bw: 1px;
+	--tk-ct-toggle-bc: #e7e4e7;
+	--tk-ct-toggle-bc-hover: var(--tk-ct-toggle);
+	--tk-ct-toggle-bg: #fff;
+	--tk-ct-toggle-hover: var(--tk-ct-toggle);
+}
+
+.tk-ct:where(.tk-ct--toggle-button) .tk-ct__toggle {
+	padding: 10px 22px;
+}
+
+/* ظاهر «میله با خط دو طرف»: ——— مشاهده بیشتر ⌄ ——— */
+.tk-ct.tk-ct--toggle-bar .tk-ct__more {
+	justify-content: center;
+}
+
+.tk-ct.tk-ct--toggle-bar .tk-ct__more::before,
+.tk-ct.tk-ct--toggle-bar .tk-ct__more::after {
+	flex: 1 1 0;
+	height: 0;
+	border-top: max(1px, var(--tk-ct-toggle-bw)) solid var(--tk-ct-toggle-bc);
+	content: "";
+	transition: border-color .2s;
+}
+
+.tk-ct:where(.tk-ct--toggle-bar) {
+	--tk-ct-toggle-bc: #e7e4e7;
+}
+
+.tk-ct.tk-ct--toggle-bar .tk-ct__toggle {
+	border-width: 0;
+}
+
+.tk-ct.tk-ct--toggle-bar .tk-ct__more:hover::before,
+.tk-ct.tk-ct--toggle-bar .tk-ct__more:hover::after {
+	border-color: var(--tk-ct-toggle-bc-hover);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.tk-ct .tk-ct__clip,
+	.tk-ct .tk-ct__toggle-icon,
+	.tk-ct .tk-ct__more {
+		transition-duration: 1ms !important;
+	}
+
+	.tk-ct .tk-ct__toggle-text.is-swap,
+	.tk-ct .tk-ct__toggle:hover .tk-ct__toggle-icon {
+		animation: none !important;
+	}
+}
+
+@media print {
+	.tk-ct.is-clamped .tk-ct__clip {
+		max-height: none !important;
+		-webkit-mask-image: none;
+		mask-image: none;
+	}
+
+	.tk-ct .tk-ct__more {
+		display: none !important;
+	}
 }
 
 @media (max-width: 767px) {

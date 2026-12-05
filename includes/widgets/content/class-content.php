@@ -74,7 +74,7 @@ class Content extends Widget_Base {
 					$html = Box::insert( $html, Box::render( $post, $suggest['box'] ), $suggest['rule'] );
 				}
 			}
-			$out  = Renderer::render( $c, $html, $this->get_id(), Icons::wrap( Icons::design( 'chevron-left' ), 'tk-ct__toggle-icon' ) );
+			$out  = Renderer::render( $c, $html, $this->get_id(), Icons::wrap( Icons::design( 'chevron-down' ), 'tk-ct__toggle-icon' ) );
 
 			if ( '' === $out && $this->is_edit_mode() ) {
 				$this->editor_notice( __( 'محتوایی برای نمایش پیدا نشد. ویجت را در قالب نوشته/محصول بگذارید یا «متن دلخواه» را انتخاب کنید.', 'tekto-core' ) );

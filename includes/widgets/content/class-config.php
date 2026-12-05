@@ -32,6 +32,9 @@ final class Config {
 	public $less_text = '';
 	public $show_less = true;
 
+	/** @var string link | button | bar — ظاهر دکمه */
+	public $toggle_style = 'link';
+
 	public $empty_text = '';
 
 	public static function from_settings( array $s ): self {
@@ -56,6 +59,7 @@ final class Config {
 		$c->more_text = trim( (string) ( $s['more_text'] ?? '' ) ) ?: __( 'مشاهده بیشتر', 'tekto-core' );
 		$c->less_text = trim( (string) ( $s['less_text'] ?? '' ) ) ?: __( 'بستن', 'tekto-core' );
 		$c->show_less = $on( 'show_less', true );
+		$c->toggle_style = in_array( $s['toggle_style'] ?? '', [ 'link', 'button', 'bar' ], true ) ? $s['toggle_style'] : 'link';
 
 		$c->empty_text = trim( (string) ( $s['empty_text'] ?? '' ) );
 
