@@ -642,7 +642,7 @@
 	width: var(--tk-co-radio);
 	height: var(--tk-co-radio);
 	margin-top: 2px;
-	border: 2px solid #c9c2c9;
+	border: var(--tk-co-radio-bw, 2px) solid var(--tk-co-radio-off, #c9c2c9);
 	border-radius: 50%;
 	color: var(--tk-co-accent);
 	transition: border-color .2s;
@@ -662,6 +662,7 @@
 .tk-co .tk-co__opt.is-checked .tk-co__radio,
 .tk-co .tk-co__opt-input:checked + .tk-co__opt-label .tk-co__radio,
 .tk-co .tk-co__addr.is-active .tk-co__radio {
+	border-width: var(--tk-co-radio-bw-on, 2px);
 	border-color: currentColor;
 }
 
@@ -1531,8 +1532,8 @@
 }
 
 .tk-co .tk-co__submit--bar {
-	flex: 0 0 52%;
-	min-height: 50px;
+	flex: 0 0 var(--tk-co-bar-btn, 52%);
+	min-height: var(--tk-co-bar-btn-h, 50px);
 }
 
 .tk-co .tk-co__bar-toggle {
@@ -1710,7 +1711,7 @@
 		font-size: 16px;
 	}
 
-	.tk-co .tk-co__card,
+	.tk-co .tk-co__card:not(.tk-co__address),
 	.tk-co .tk-co__side > .tk-co__sec,
 	.tk-co .tk-co__place {
 		margin: 0 !important;
@@ -1719,10 +1720,6 @@
 		border-top: var(--tk-co-sep) solid var(--tk-co-sep-c) !important;
 		border-radius: 0;
 		background: #fff;
-	}
-
-	.tk-co .tk-co__address {
-		border-top: 0 !important;
 	}
 
 	.tk-co .tk-co__fields > * {
@@ -1848,6 +1845,9 @@
 		--tk-co-filled: var(--tk-co-text);
 		--tk-co-req-filled: #fe9a00;
 		--tk-co-bar-btn: 146px;
+		--tk-co-bar-btn-h: 48px;
+		--tk-co-radio-bw: 1px;
+		--tk-co-radio-off: var(--tk-co-line);
 	}
 
 	.tk-co .tk-co__head {
@@ -1871,11 +1871,11 @@
 		font-weight: 600;
 	}
 
-	/* کادر تحویل‌گیرنده و نشانی */
+	/* کادر تحویل‌گیرنده و نشانی (کنترل‌های «کارت‌ها» در حالت موبایل روی همین) */
 	.tk-co .tk-co__address.tk-co__card {
-		margin: 16px 16px 32px !important;
-		padding: 15px !important;
-		border: 1px solid var(--tk-co-line) !important;
+		margin: var(--tk-co-m-card-m, 16px 16px 32px);
+		padding: 15px;
+		border: 1px solid var(--tk-co-line);
 		border-radius: 12px;
 	}
 
@@ -1905,8 +1905,8 @@
 		background-color: #fff;
 	}
 
-	.tk-co .tk-co__input:not(:focus):not(:placeholder-shown),
-	.tk-co .tk-co__field.is-filled .tk-co__input:not(:focus) {
+	.tk-co .tk-co__input:where(:not(:focus):not(:placeholder-shown)),
+	.tk-co .tk-co__field.is-filled .tk-co__input:where(:not(:focus)) {
 		border-color: var(--tk-co-filled);
 	}
 
@@ -1920,13 +1920,12 @@
 		font-size: 14px;
 	}
 
-	.tk-co .tk-co__input:not(:focus):not(:placeholder-shown) + .tk-co__label,
-	.tk-co .tk-co__field.is-filled:not(:focus-within) .tk-co__label {
+	.tk-co .tk-co__input:where(:not(:focus):not(:placeholder-shown)) + .tk-co__label,
+	.tk-co .tk-co__field.is-filled:where(:not(:focus-within)) .tk-co__label {
 		color: var(--tk-co-filled);
 	}
 
-	.tk-co .tk-co__input:not(:placeholder-shown) + .tk-co__label .tk-co__req,
-	.tk-co .tk-co__field.is-filled .tk-co__label .tk-co__req {
+	.tk-co :where(.tk-co__input:not(:placeholder-shown) + .tk-co__label, .tk-co__field.is-filled .tk-co__label) .tk-co__req {
 		color: var(--tk-co-req-filled);
 	}
 
@@ -1971,14 +1970,6 @@
 
 	.tk-co .tk-co__radio {
 		margin-top: 0;
-		border-width: 1px;
-		border-color: var(--tk-co-line);
-	}
-
-	.tk-co .tk-co__opt.is-checked .tk-co__radio,
-	.tk-co .tk-co__opt-input:checked + .tk-co__opt-label .tk-co__radio,
-	.tk-co .tk-co__addr.is-active .tk-co__radio {
-		border-width: 2px;
 	}
 
 	/* کد تخفیف */
@@ -2071,8 +2062,6 @@
 	}
 
 	.tk-co .tk-co__submit--bar {
-		flex: 0 0 var(--tk-co-bar-btn);
-		min-height: 48px;
 		font-weight: 500;
 	}
 }

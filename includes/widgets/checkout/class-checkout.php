@@ -280,6 +280,7 @@ class Checkout extends Widget_Base {
 		/* کارت‌ها */
 		$this->kit_section( 'st_cards', esc_html__( 'کارت‌ها (تحویل گیرنده، سبد، ستون کناری)', 'tekto-core' ) );
 		$this->kit_box( 'st_card', $card . ', ' . $side );
+		$this->kit_dims( 'st_mcard_m', esc_html__( 'فاصلهٔ بیرونی کادر تحویل گیرنده (موبایل)', 'tekto-core' ), $w, '--tk-co-m-card-m', [ 'px' ], [ 'description' => esc_html__( 'طرح: ۱۶ از کناره‌ها و ۳۲ تا جداکنندهٔ پایین. گردی، حاشیه و فاصلهٔ داخلی این کادر در موبایل را با کنترل‌های بالا در حالت موبایل بدهید.', 'tekto-core' ) ] );
 		$this->kit_heading( 'st_sec_h', esc_html__( 'بخش‌های موبایل (ارسال، تخفیف، پرداخت، خلاصه)', 'tekto-core' ) );
 		$this->kit_dims( 'st_sec_pad', esc_html__( 'فاصلهٔ داخلی هر بخش', 'tekto-core' ), $w, '--tk-co-sec-pad', [ 'px' ] );
 		$this->kit_slider( 'st_sec_sep', esc_html__( 'ضخامت جداکننده', 'tekto-core' ), $w, '--tk-co-sep: {{SIZE}}{{UNIT}};', 0, 16 );
@@ -294,6 +295,7 @@ class Checkout extends Widget_Base {
 		$this->kit_typo( 'st_head_typo', $w . ' .tk-co__title', esc_html__( 'سرتیتر «ارسال و پرداخت»', 'tekto-core' ) );
 		$this->kit_color( 'st_head_c', esc_html__( 'رنگ سرتیتر', 'tekto-core' ), $w . ' .tk-co__head' );
 		$this->kit_slider( 'st_back', esc_html__( 'اندازهٔ آیکون بازگشت', 'tekto-core' ), $w . ' .tk-co__back', 'font-size', 10, 48 );
+		$this->kit_color( 'st_back_c', esc_html__( 'رنگ آیکون بازگشت', 'tekto-core' ), $w . ' .tk-co__head .tk-co__back' );
 		$this->kit_box( 'st_headbox', $w . ' .tk-co__head' );
 		$this->kit_heading( 'st_sec_t_h', esc_html__( 'عنوان بخش‌ها', 'tekto-core' ) );
 		$this->kit_typo( 'st_sec_typo', $w . ' .tk-co__sec-title' );
@@ -301,6 +303,8 @@ class Checkout extends Widget_Base {
 		$this->kit_slider( 'st_sec_gap', esc_html__( 'فاصله تا محتوا', 'tekto-core' ), $w, '--tk-co-title-gap: {{SIZE}}{{UNIT}};', 0, 60 );
 		$this->kit_slider( 'st_title_icon', esc_html__( 'اندازهٔ آیکون عنوان سبد', 'tekto-core' ), $w . ' .tk-co__title-icon', 'font-size', 10, 48 );
 		$this->kit_color( 'st_title_icon_c', esc_html__( 'رنگ آیکون عنوان سبد', 'tekto-core' ), $w . ' .tk-co__title-icon' );
+		$this->kit_slider( 'st_fold', esc_html__( 'اندازهٔ فلش باز و بسته (موبایل)', 'tekto-core' ), $w . ' .tk-co__fold-btn', 'font-size', 10, 40 );
+		$this->kit_color( 'st_fold_c', esc_html__( 'رنگ فلش باز و بسته', 'tekto-core' ), $w . ' .tk-co__fold-btn' );
 		$this->kit_typo( 'st_fhead_typo', $w . ' .tk-co__fields-head', esc_html__( 'عنوان میان فیلدها', 'tekto-core' ) );
 		$this->kit_color( 'st_fhead_c', esc_html__( 'رنگ عنوان میان فیلدها', 'tekto-core' ), $w . ' .tk-co__fields-head' );
 		$this->kit_heading( 'st_corner_h', esc_html__( 'دکمهٔ گوشه', 'tekto-core' ) );
@@ -336,6 +340,10 @@ class Checkout extends Widget_Base {
 		}
 		$this->end_controls_tabs();
 		$this->kit_color( 'st_req_c', esc_html__( 'رنگ ستارهٔ الزامی', 'tekto-core' ), $w . ' .tk-co__req', 'color', [ 'separator' => 'before' ] );
+		$this->kit_color( 'st_req_on_c', esc_html__( 'رنگ ستاره در فیلد پرشده', 'tekto-core' ), $f . '.is-filled .tk-co__req, ' . $in . ':not(:placeholder-shown) + .tk-co__label .tk-co__req' );
+		$this->kit_slider( 'st_chev', esc_html__( 'اندازهٔ فلش لیست کشویی', 'tekto-core' ), $w . ' .tk-co__chevron', 'font-size', 10, 32 );
+		$this->kit_color( 'st_chev_c', esc_html__( 'رنگ فلش لیست کشویی', 'tekto-core' ), $w . ' .tk-co__chevron' );
+		$this->kit_color( 'st_chev_on_c', esc_html__( 'رنگ فلش (پرشده)', 'tekto-core' ), $f . '.is-filled .tk-co__chevron' );
 		$this->kit_color( 'st_label_bg', esc_html__( 'پس‌زمینهٔ برچسب شناور', 'tekto-core' ), $w, '--tk-co-label-bg', [ 'description' => esc_html__( 'هم‌رنگ پس‌زمینهٔ کارت', 'tekto-core' ) ] );
 		$this->kit_typo( 'st_err_typo', $w . ' .checkout-inline-error-message', esc_html__( 'پیام خطا', 'tekto-core' ) );
 		$this->end_controls_section();
@@ -398,6 +406,9 @@ class Checkout extends Widget_Base {
 		}
 		$this->end_controls_tabs();
 		$this->kit_slider( 'st_radio', esc_html__( 'اندازهٔ رادیو', 'tekto-core' ), $w, '--tk-co-radio: {{SIZE}}{{UNIT}};', 12, 32, [ 'px' ], [ 'separator' => 'before' ] );
+		$this->kit_slider( 'st_radio_bw', esc_html__( 'ضخامت حاشیهٔ رادیو', 'tekto-core' ), $w, '--tk-co-radio-bw: {{SIZE}}{{UNIT}};', 0, 6 );
+		$this->kit_slider( 'st_radio_bw_on', esc_html__( 'ضخامت حاشیهٔ رادیو (انتخاب‌شده)', 'tekto-core' ), $w, '--tk-co-radio-bw-on: {{SIZE}}{{UNIT}};', 0, 6 );
+		$this->kit_color( 'st_radio_off', esc_html__( 'رنگ رادیو انتخاب‌نشده', 'tekto-core' ), $w, '--tk-co-radio-off' );
 		$this->kit_typo( 'st_opt_name', $w . ' .tk-co__opt-name', esc_html__( 'نام', 'tekto-core' ) );
 		$this->kit_color( 'st_opt_name_c', esc_html__( 'رنگ نام', 'tekto-core' ), $w . ' .tk-co__opt-name' );
 		$this->kit_typo( 'st_opt_desc', $w . ' .tk-co__opt-desc', esc_html__( 'توضیح / زمان تحویل', 'tekto-core' ) );
@@ -453,7 +464,8 @@ class Checkout extends Widget_Base {
 		/* نوار موبایل و کشو */
 		$this->kit_section( 'st_bar', esc_html__( 'نوار پایین و کشوی موبایل', 'tekto-core' ), [ 'bar' => 'yes' ] );
 		$this->kit_box( 'st_bar', $bar );
-		$this->kit_slider( 'st_bar_btn_w', esc_html__( 'عرض دکمه', 'tekto-core' ), $w . ' .tk-co__submit--bar', 'flex-basis', 20, 100, [ '%' ] );
+		$this->kit_slider( 'st_bar_btn_w', esc_html__( 'عرض دکمه', 'tekto-core' ), $w, '--tk-co-bar-btn: {{SIZE}}{{UNIT}};', 60, 360, [ 'px', '%' ] );
+		$this->kit_slider( 'st_bar_btn_h', esc_html__( 'ارتفاع دکمه', 'tekto-core' ), $w, '--tk-co-bar-btn-h: {{SIZE}}{{UNIT}};', 32, 80 );
 		$this->kit_typo( 'st_bar_count', $w . ' .tk-co__bar-count', esc_html__( 'متن تعداد', 'tekto-core' ) );
 		$this->kit_color( 'st_bar_count_c', esc_html__( 'رنگ متن تعداد', 'tekto-core' ), $w . ' .tk-co__bar-count' );
 		$this->kit_typo( 'st_bar_total', $w . ' .tk-co__bar-total .tk-co__amount', esc_html__( 'مبلغ', 'tekto-core' ) );
