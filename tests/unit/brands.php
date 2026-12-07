@@ -142,3 +142,8 @@ test( 'brands: logo fills the box (width/height/padding) keeping its ratio, them
 	$width = array_values( array_filter( widget_log( new \Tekto_Core\Widgets\Brands\Brands() ), function ( $e ) { return 'item_width' === $e[1]; } ) );
 	T::eq( [ '{{WRAPPER}} .tk-brands__item' => 'width: {{SIZE}}{{UNIT}};' ], $width[0][2]['selectors'] ?? null );
 } );
+
+test( 'brands: viewport keeps the widget width even with Elementor swiper css (auto margins in the editor)', function () {
+	$css = (string) file_get_contents( TEKTO_CORE_PATH . 'assets/css/widgets/brands.css' );
+	T::true( (bool) preg_match( '/\.tk-brands \.tk-brands__viewport \{[^}]*width: 100%;[^}]*min-width: 0;[^}]*margin: 0;[^}]*overflow: hidden;/s', $css ) );
+} );

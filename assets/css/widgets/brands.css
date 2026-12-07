@@ -106,8 +106,19 @@ body:not(.rtl) .tk-brands__arrow-icon.is-design svg {
 
 /* ---------- اسلایدر (هستهٔ لازم سوایپر + محو لبه‌ها) ---------- */
 
-.tk-brands__viewport {
+/*
+ * دوکلاسه و با عرض صریح: CSS سوایپرِ المنتور (در ویرایشگر و هر صفحه‌ای که
+ * کاروسل دیگری دارد) به .swiper حاشیهٔ خودکار چپ/راست می‌دهد؛ در ستون فلکس
+ * این کشیده شدن را خنثی و عرض نما را به اندازهٔ همهٔ اسلایدها می‌کند.
+ */
+.tk-brands .tk-brands__viewport {
 	position: relative;
+	box-sizing: border-box;
+	width: 100%;
+	min-width: 0;
+	max-width: 100%;
+	margin: 0;
+	padding: 0;
 	overflow: hidden;
 	-webkit-mask-image: linear-gradient(to right, transparent 0, #000 var(--tk-brands-fade), #000 calc(100% - var(--tk-brands-fade)), transparent 100%);
 	mask-image: linear-gradient(to right, transparent 0, #000 var(--tk-brands-fade), #000 calc(100% - var(--tk-brands-fade)), transparent 100%);
