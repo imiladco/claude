@@ -49,6 +49,7 @@ arrow_border
 arrow_radius
 section_style_items
 item_height
+item_width
 logo_max_height
 logo_max_width
 item_padding

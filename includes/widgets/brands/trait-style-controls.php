@@ -188,6 +188,15 @@ trait Style_Controls {
 			'selectors'  => [ '{{WRAPPER}} .tk-brands__item' => 'height: {{SIZE}}{{UNIT}};' ],
 		] );
 
+		$this->add_responsive_control( 'item_width', [
+			'label'       => esc_html__( 'عرض کادر', 'tekto-core' ),
+			'type'        => Controls_Manager::SLIDER,
+			'size_units'  => [ 'px', '%' ],
+			'range'       => [ 'px' => [ 'min' => 40, 'max' => 400 ], '%' => [ 'min' => 10, 'max' => 100 ] ],
+			'description' => esc_html__( 'خالی = تمام عرض هر اسلاید (بیشتر از عرض اسلاید نمی‌شود؛ برای کادر پهن‌تر «تعداد در نما» را کم کنید). لوگو کل فضای کادر منهای فاصلهٔ داخلی را با حفظ نسبت پر می‌کند.', 'tekto-core' ),
+			'selectors'   => [ '{{WRAPPER}} .tk-brands__item' => 'width: {{SIZE}}{{UNIT}};' ],
+		] );
+
 		$this->add_responsive_control( 'logo_max_height', [
 			'label'      => esc_html__( 'حداکثر ارتفاع لوگو', 'tekto-core' ),
 			'type'       => Controls_Manager::SLIDER,
@@ -202,6 +211,7 @@ trait Style_Controls {
 			'size_units' => [ '%', 'px' ],
 			'range'      => [ '%' => [ 'min' => 10, 'max' => 100 ], 'px' => [ 'min' => 20, 'max' => 400 ] ],
 			'selectors'  => [ '{{WRAPPER}} .tk-brands__logo' => 'max-width: {{SIZE}}{{UNIT}};' ],
+			'description' => esc_html__( 'اختیاری؛ خالی = لوگو تا لبهٔ فاصلهٔ داخلی کادر.', 'tekto-core' ),
 		] );
 
 		$this->add_responsive_control( 'item_padding', [

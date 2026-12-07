@@ -140,12 +140,19 @@ body:not(.rtl) .tk-brands__arrow-icon.is-design svg {
 
 /* ---------- هر برند ---------- */
 
+/*
+ * هر برند یک کادر است (عرض/ارتفاع/فاصلهٔ داخلی از تب استایل)؛ لوگو با
+ * object-fit: contain کل فضای باقی‌مانده را با حفظ نسبت پر می‌کند.
+ */
 .tk-brands__item {
 	display: flex;
 	align-items: center;
 	justify-content: center;
 	box-sizing: border-box;
+	width: 100%;
+	max-width: 100%;
 	height: 64px;
+	margin-inline: auto;
 	padding: 12px 20px;
 	border: 1px solid transparent;
 	border-radius: 6px;
@@ -155,13 +162,22 @@ body:not(.rtl) .tk-brands__arrow-icon.is-design svg {
 	transition: border-color 0.35s ease, background-color 0.35s ease, box-shadow 0.35s ease;
 }
 
-.tk-brands__logo {
+/* دوکلاسه: بر «.elementor img { height: auto }» پوسته/المنتور غلبه کند */
+.tk-brands .tk-brands__logo {
 	display: block;
-	width: auto;
+	flex: 0 0 auto;
+	box-sizing: border-box;
+	width: 100%;
 	max-width: 100%;
-	height: auto;
-	max-height: 40px;
+	height: 100%;
+	max-height: 100%;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	border-radius: 0;
+	box-shadow: none;
 	object-fit: contain;
+	object-position: center;
 	filter: grayscale(var(--tk-brands-gray));
 	opacity: var(--tk-brands-opacity);
 	transition: filter 0.35s ease, opacity 0.35s ease;
@@ -213,9 +229,5 @@ body:not(.rtl) .tk-brands__arrow-icon.is-design svg {
 	.tk-brands__item {
 		height: 56px;
 		padding: 10px 14px;
-	}
-
-	.tk-brands__logo {
-		max-height: 32px;
 	}
 }

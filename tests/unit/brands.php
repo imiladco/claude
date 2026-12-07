@@ -132,3 +132,13 @@ test( 'brands controls: balanced, unique, fixture, Config keys exist', function 
 		T::true( isset( $names[ $key ] ), "Config reads unknown setting {$key}" );
 	}
 } );
+
+test( 'brands: logo fills the box (width/height/padding) keeping its ratio, theme img rules lose', function () {
+	$css = (string) file_get_contents( TEKTO_CORE_PATH . 'assets/css/widgets/brands.css' );
+	T::true( (bool) preg_match( '/\.tk-brands \.tk-brands__logo \{[^}]*width: 100%;[^}]*height: 100%;[^}]*max-height: 100%;[^}]*object-fit: contain;/s', $css ) );
+	T::not_contains( 'max-height: 40px', $css );
+	T::not_contains( 'max-height: 32px', $css );
+	T::true( (bool) preg_match( '/\.tk-brands__item \{[^}]*width: 100%;[^}]*max-width: 100%;[^}]*height: 64px;/s', $css ) );
+	$width = array_values( array_filter( widget_log( new \Tekto_Core\Widgets\Brands\Brands() ), function ( $e ) { return 'item_width' === $e[1]; } ) );
+	T::eq( [ '{{WRAPPER}} .tk-brands__item' => 'width: {{SIZE}}{{UNIT}};' ], $width[0][2]['selectors'] ?? null );
+} );
