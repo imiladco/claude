@@ -54,8 +54,9 @@ class Checkout extends Widget_Base {
 		return [ 'tekto-cart-store', 'tekto-checkout' ];
 	}
 
-	private function icon_control( string $id, string $label, string $design_label, array $condition = [] ): void {
-		$this->add_control( $id . '_type', [ 'label' => $label, 'type' => Controls_Manager::SELECT, 'default' => Icons::DESIGN, 'options' => [ Icons::DESIGN => $design_label, Icons::CUSTOM => esc_html__( 'دلخواه', 'tekto-core' ), Icons::NONE => esc_html__( 'بدون آیکون', 'tekto-core' ) ], 'condition' => $condition ] );
+	private function icon_control( string $id, string $label, string $design_label, array $condition = [], bool $none = true, string $note = '' ): void {
+		$options = [ Icons::DESIGN => $design_label, Icons::CUSTOM => esc_html__( 'دلخواه', 'tekto-core' ) ] + ( $none ? [ Icons::NONE => esc_html__( 'بدون آیکون', 'tekto-core' ) ] : [] );
+		$this->add_control( $id . '_type', [ 'label' => $label, 'type' => Controls_Manager::SELECT, 'default' => Icons::DESIGN, 'options' => $options, 'condition' => $condition ] + ( '' !== $note ? [ 'description' => $note ] : [] ) );
 		$this->add_control( $id, [ 'label' => esc_html__( 'انتخاب آیکون', 'tekto-core' ), 'type' => Controls_Manager::ICONS, 'skin' => 'inline', 'label_block' => false, 'condition' => $condition + [ $id . '_type' => Icons::CUSTOM ] ] );
 	}
 
@@ -110,6 +111,7 @@ class Checkout extends Widget_Base {
 		$this->add_control( 'head_text', $text( esc_html__( 'متن سرتیتر', 'tekto-core' ), esc_html__( 'ارسال و پرداخت', 'tekto-core' ), [ 'condition' => $h ] ) );
 		$this->icon_control( 'back_icon', esc_html__( 'آیکون بازگشت', 'tekto-core' ), esc_html__( 'فلش (طرح)', 'tekto-core' ), $h );
 		$this->add_control( 'back_url', [ 'label' => esc_html__( 'لینک بازگشت', 'tekto-core' ), 'type' => Controls_Manager::URL, 'dynamic' => [ 'active' => true ], 'description' => esc_html__( 'خالی = سبد خرید', 'tekto-core' ), 'condition' => $h ] );
+		$this->icon_control( 'chevron_icon', esc_html__( 'آیکون فلش', 'tekto-core' ), esc_html__( 'فلش رو به پایین (طرح)', 'tekto-core' ), [], false, esc_html__( 'لیست‌های کشویی، بخش‌های تاشوی موبایل و نوار پایین. آیکون دلخواه رو به پایین باشد؛ در حالت باز خودش می‌چرخد.', 'tekto-core' ) );
 		$this->end_controls_section();
 
 		/* ---------- تحویل گیرنده ---------- */
@@ -589,7 +591,7 @@ class Checkout extends Widget_Base {
 				'plus'    => Icons::wrap( Icons::design( 'plus' ), 'tk-co__svg' ),
 				'minus'   => Icons::wrap( Icons::design( 'minus' ), 'tk-co__svg' ),
 				'trash'   => Icons::wrap( Icons::design( 'trash' ), 'tk-co__svg' ),
-				'chevron' => Icons::wrap( Icons::design( 'chevron-down' ), 'tk-co__svg' ),
+				'chevron' => Icons::wrap( $this->icon( $s, 'chevron_icon', 'chevron-down' ) ?: Icons::design( 'chevron-down' ), 'tk-co__svg' ),
 				'close'   => Icons::wrap( Icons::design( 'x' ), 'tk-co__svg' ),
 				'card'    => $this->icon( $s, 'pay_icon', 'credit-card' ),
 			],

@@ -269,6 +269,10 @@
 	color: var(--tk-co-text);
 }
 
+.tk-co .tk-co__fold-btn:focus:not(:focus-visible) {
+	outline: 0;
+}
+
 /* ---------- فیلدها ---------- */
 
 .tk-co .tk-co__fields {

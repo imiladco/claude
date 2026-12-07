@@ -6,6 +6,8 @@ head_text
 back_icon_type
 back_icon
 back_url
+chevron_icon_type
+chevron_icon
 section_fields
 receiver_title
 fields

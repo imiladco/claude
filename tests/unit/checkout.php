@@ -517,3 +517,15 @@ test( 'checkout flow: fragments filter only with the widget ref and never breaks
 	$_POST = [];
 	Config::reset();
 } );
+
+test( 'checkout widget: chevron icon setting — design by default, custom icon in every arrow, «none» falls back to the design arrow', function () {
+	$design = co_cfg()['icons']['chevron'];
+	T::contains( 'tk-co__svg', $design );
+	T::contains( '<svg', $design );
+	$custom = co_cfg( [ 'chevron_icon_type' => 'custom', 'chevron_icon' => [ 'value' => 'fas fa-angle-down', 'library' => 'fa-solid' ] ] )['icons']['chevron'];
+	T::not_contains( $design, $custom );
+	T::contains( 'tk-co__svg', $custom );
+	T::eq( $design, co_cfg( [ 'chevron_icon_type' => 'none' ] )['icons']['chevron'] );
+	$html = co_render( [ 'chevron_icon_type' => 'custom', 'chevron_icon' => [ 'value' => 'fas fa-angle-down', 'library' => 'fa-solid' ] ] );
+	T::true( substr_count( $html, $custom ) >= 3, 'select, folds and bar use it' );
+} );
