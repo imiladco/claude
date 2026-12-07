@@ -1829,6 +1829,252 @@
 		margin: 12px 16px;
 		width: auto;
 	}
+
+	/*
+	 * طرح موبایل (۳۹۳px): سرتیتر ساده، تحویل‌گیرنده در کادر گرد با فاصلهٔ
+	 * ۱۶ از لبه‌ها، میان بخش‌ها خط ۲px تمام‌عرض، بخش‌ها ۳۲px بالا و پایین،
+	 * فیلدها ۴۸px با زمینهٔ #FAFAFA، گزینه‌ها ۱۲/۱۶ و نوار پایین بی‌سایه.
+	 */
+	.tk-co {
+		--tk-co-fh: 48px;
+		--tk-co-fgap-y: 16px;
+		--tk-co-thumb: 96px;
+		--tk-co-sep: 2px;
+		--tk-co-sep-c: var(--tk-co-line);
+		--tk-co-sec-pad: 32px 16px;
+		--tk-co-title-gap: 24px;
+		--tk-co-item-pad: 22px;
+		--tk-co-field-bg: #fafafa;
+		--tk-co-filled: var(--tk-co-text);
+		--tk-co-req-filled: #fe9a00;
+		--tk-co-bar-btn: 146px;
+	}
+
+	.tk-co .tk-co__head {
+		gap: 8px;
+		padding: 12px 16px;
+		border-bottom: 0;
+	}
+
+	.tk-co .tk-co__head .tk-co__title {
+		font-size: 16px;
+		font-weight: 600;
+	}
+
+	.tk-co .tk-co__head .tk-co__back {
+		color: var(--tk-co-muted);
+	}
+
+	.tk-co .tk-co__sec-title,
+	.tk-co .tk-co__fields-head {
+		font-size: 16px;
+		font-weight: 600;
+	}
+
+	/* کادر تحویل‌گیرنده و نشانی */
+	.tk-co .tk-co__address.tk-co__card {
+		margin: 16px 16px 32px !important;
+		padding: 15px !important;
+		border: 1px solid var(--tk-co-line) !important;
+		border-radius: 12px;
+	}
+
+	.tk-co .tk-co__fields-head {
+		margin: 8px 0;
+	}
+
+	/* فیلدها: خالی با زمینهٔ روشن؛ پرشده با حاشیه و برچسب تیره و ستارهٔ نارنجی */
+	/* پدینگ «.woocommerce form .form-row select» (0.9em 1.1em) متن ۴۸px را می‌بُرد */
+	.tk-co .tk-co__fields .tk-co__field .tk-co__input:not(textarea) {
+		padding: 0 var(--tk-co-fpad);
+		line-height: calc(var(--tk-co-fh) - 2px);
+	}
+
+	.tk-co .tk-co__fields .tk-co__field select.tk-co__select {
+		padding-left: 40px;
+	}
+
+	.tk-co .tk-co__input {
+		background-color: var(--tk-co-field-bg);
+		font-size: 14px;
+	}
+
+	.tk-co .tk-co__input:focus,
+	.tk-co .tk-co__input:not(:placeholder-shown),
+	.tk-co .tk-co__field.is-filled .tk-co__input {
+		background-color: #fff;
+	}
+
+	.tk-co .tk-co__input:not(:focus):not(:placeholder-shown),
+	.tk-co .tk-co__field.is-filled .tk-co__input:not(:focus) {
+		border-color: var(--tk-co-filled);
+	}
+
+	.tk-co .tk-co__req {
+		color: inherit;
+	}
+
+	.tk-co .tk-co__input:not(:placeholder-shown) + .tk-co__label,
+	.tk-co .tk-co__field.is-filled .tk-co__label,
+	.tk-co .tk-co__field.is-select:focus-within .tk-co__label {
+		font-size: 14px;
+	}
+
+	.tk-co .tk-co__input:not(:focus):not(:placeholder-shown) + .tk-co__label,
+	.tk-co .tk-co__field.is-filled:not(:focus-within) .tk-co__label {
+		color: var(--tk-co-filled);
+	}
+
+	.tk-co .tk-co__input:not(:placeholder-shown) + .tk-co__label .tk-co__req,
+	.tk-co .tk-co__field.is-filled .tk-co__label .tk-co__req {
+		color: var(--tk-co-req-filled);
+	}
+
+	.tk-co .tk-co__chevron {
+		left: 12px;
+		font-size: 20px;
+	}
+
+	.tk-co .tk-co__field.is-filled .tk-co__chevron {
+		color: var(--tk-co-filled);
+	}
+
+	/* گزینه‌های ارسال و پرداخت */
+	.tk-co .tk-co__opts {
+		gap: 16px;
+	}
+
+	.tk-co .tk-co__opt,
+	.tk-co .tk-co__opt-input:focus-visible + .tk-co__opt-label {
+		border-radius: 8px;
+	}
+
+	.tk-co .tk-co__opt-label {
+		align-items: center;
+		gap: 16px;
+		padding: 11px 16px;
+	}
+
+	.tk-co .tk-co__opt-body {
+		gap: 6px;
+	}
+
+	.tk-co .tk-co__opt-name {
+		font-size: 16px;
+		font-weight: 600;
+	}
+
+	.tk-co .tk-co__tag {
+		font-size: 13px;
+		font-weight: 400;
+	}
+
+	.tk-co .tk-co__radio {
+		margin-top: 0;
+		border-width: 1px;
+		border-color: var(--tk-co-line);
+	}
+
+	.tk-co .tk-co__opt.is-checked .tk-co__radio,
+	.tk-co .tk-co__opt-input:checked + .tk-co__opt-label .tk-co__radio,
+	.tk-co .tk-co__addr.is-active .tk-co__radio {
+		border-width: 2px;
+	}
+
+	/* کد تخفیف */
+	.tk-co .tk-co__coupon .tk-co__sec-head {
+		margin-bottom: var(--tk-co-title-gap);
+	}
+
+	.tk-co .tk-co__coupon-box {
+		min-height: 48px;
+		padding: 0 16px;
+	}
+
+	.tk-co .tk-co__coupon-input {
+		height: 46px;
+		padding: 0;
+	}
+
+	.tk-co .tk-co__coupon-apply {
+		height: 46px;
+		padding: 0;
+	}
+
+	.tk-co .tk-co__coupon-apply:hover,
+	.tk-co .tk-co__coupon-apply:focus {
+		background: transparent;
+		opacity: .8;
+	}
+
+	/* تاشوها: باز = رو به بالا */
+	.tk-co .tk-co__fold-btn {
+		width: 24px;
+		height: 24px;
+		color: var(--tk-co-muted);
+	}
+
+	.tk-co .tk-co__fold-btn:hover,
+	.tk-co .tk-co__fold-btn:focus {
+		color: var(--tk-co-muted);
+	}
+
+	.tk-co .tk-co__fold.is-open .tk-co__fold-btn {
+		transform: rotate(180deg);
+	}
+
+	.tk-co .tk-co__fold:not(.is-open) .tk-co__fold-btn {
+		transform: none;
+	}
+
+	/* خلاصهٔ سفارش: عکس و نام، قیمت در ردیف پایین سمت چپ */
+	.tk-co .tk-co__item {
+		grid-template-areas: "thumb info" "buy buy";
+		gap: 8px 20px;
+	}
+
+	.tk-co .tk-co__item.no-thumb {
+		grid-template-areas: "info" "buy";
+	}
+
+	.tk-co .tk-co__info {
+		padding-top: 0;
+	}
+
+	.tk-co .tk-co__name {
+		font-size: 16px;
+		font-weight: 600;
+	}
+
+	.tk-co .tk-co__meta {
+		margin-top: 6px;
+		font-size: 14px;
+	}
+
+	.tk-co .tk-co__price {
+		gap: 8px;
+	}
+
+	.tk-co .tk-co__now .tk-co__amount,
+	.tk-co .tk-co__bar-total .tk-co__amount {
+		font-size: 18px;
+	}
+
+	.tk-co .tk-co__currency {
+		font-size: 14px;
+	}
+
+	/* نوار پایین */
+	.tk-co .tk-co__bar {
+		padding: 14px 16px;
+		box-shadow: none;
+	}
+
+	.tk-co .tk-co__submit--bar {
+		flex: 0 0 var(--tk-co-bar-btn);
+		min-height: 48px;
+		font-weight: 500;
+	}
 }
 
 /* ---------- ویرایشگر: پیش‌نمایش کشو ---------- */
