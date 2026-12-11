@@ -139,3 +139,4 @@ function capture_sms(): void {
 	} );
 }
 function last_code(): string { $l = end( $GLOBALS['sms'] ); return (string) ( $l['vars']['code'] ?? '' ); }
+function wp_date( $f, $ts = null ) { return date( $f, $ts ?? time() ); }

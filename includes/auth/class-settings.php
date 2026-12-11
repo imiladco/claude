@@ -111,7 +111,7 @@ final class Settings {
 	}
 
 	public static function sanitize( $input ): array {
-		$input = is_array( $input ) ? wp_unslash( $input ) : [];
+		$input = is_array( $input ) ? $input : [];
 		$out   = self::defaults();
 
 		foreach ( self::NUMBERS as $key => $rule ) {

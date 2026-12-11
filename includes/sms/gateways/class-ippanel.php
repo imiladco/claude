@@ -28,6 +28,10 @@ class Ippanel extends Gateway {
 		];
 	}
 
+	public function placeholder( string $name, int $index ): string {
+		return '%' . $name . '%';
+	}
+
 	public function send( Message $message, array $config ): Result {
 		$url = add_query_arg(
 			[

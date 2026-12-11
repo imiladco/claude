@@ -85,7 +85,7 @@ final class Settings {
 
 	/** پاک‌سازی ورودی فرم مدیریت */
 	public static function sanitize( $input ): array {
-		$input = is_array( $input ) ? wp_unslash( $input ) : [];
+		$input = is_array( $input ) ? $input : [];
 		$old   = self::get();
 		$ids   = array_keys( Registry::all() );
 

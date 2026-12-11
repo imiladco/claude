@@ -48,6 +48,33 @@ class Payamak_Panel extends Gateway {
 		];
 	}
 
+	public function param_style(): string {
+		return 'ordered';
+	}
+
+	public function placeholder( string $name, int $index ): string {
+		return '{' . $index . '}';
+	}
+
+	/** اعتبار پنل (GetCredit) */
+	public function check( array $config ): ?Result {
+		$res = $this->http(
+			'POST',
+			'https://rest.payamak-panel.com/api/SendSMS/GetCredit',
+			[ 'body' => [ 'username' => (string) $config['username'], 'password' => (string) $config['password'] ] ]
+		);
+		if ( $res instanceof Result ) {
+			return $res;
+		}
+		$data = self::json( $res['body'] );
+		if ( is_array( $data ) && 1 === (int) ( $data['RetStatus'] ?? 0 ) ) {
+			/* translators: %s: credit */
+			return Result::ok( $res['body'], sprintf( __( 'اتصال برقرار است. اعتبار پنل: %s', 'darvazeh' ), number_format( (float) $data['Value'], 0 ) ) );
+		}
+		$value = is_array( $data ) ? (string) ( $data['Value'] ?? '' ) : '';
+		return Result::fail( 'rejected', self::ERRORS[ $value ] ?? __( 'نام کاربری یا رمز عبور پذیرفته نشد.', 'darvazeh' ), $res['body'] );
+	}
+
 	public function params_help(): string {
 		return __( 'این سامانه فقط ترتیب متغیرها را می‌شناسد: هر خط یک متغیر، به همان ترتیب {0}، {1}… در متن الگو. مثلاً برای «کد شما {0}» فقط code.', 'darvazeh' );
 	}

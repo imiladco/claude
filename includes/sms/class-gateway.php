@@ -29,9 +29,17 @@ abstract class Gateway {
 	/** @var string */
 	protected $label;
 
-	public function __construct( string $id, string $label ) {
+	/** @var string نشانی سایت سامانه (برای پیوند «ورود به پنل») */
+	protected $site;
+
+	public function __construct( string $id, string $label, string $site = '' ) {
 		$this->id    = $id;
 		$this->label = $label;
+		$this->site  = $site;
+	}
+
+	public function site(): string {
+		return $this->site;
 	}
 
 	public function id(): string {
@@ -62,6 +70,37 @@ abstract class Gateway {
 	/** توضیح نحوهٔ نوشتن متغیرها برای همین سامانه */
 	public function params_help(): string {
 		return __( 'نام متغیرهای الگو را هر کدام در یک خط بنویسید؛ مثلاً code. اگر نام متغیر در سامانه فرق دارد: نام‌در‌سامانه=متغیر، مثل otp=code.', 'darvazeh' );
+	}
+
+	/**
+	 * نحوهٔ نام‌گذاری متغیرهای الگو در این سامانه:
+	 *   named   نام آزاد (code، name…)
+	 *   ordered فقط ترتیب مهم است ({0}، {1}…)
+	 *   slots   نام‌های ثابت سامانه (مثل token، token2 کاوه‌نگار) — slots()
+	 */
+	public function param_style(): string {
+		return 'named';
+	}
+
+	/** @return string[] */
+	public function slots(): array {
+		return [];
+	}
+
+	/**
+	 * شکل متغیر در متن الگوی پنل همین سامانه، برای «متن پیشنهادی الگو».
+	 * رشتهٔ خالی یعنی نحو این سامانه معلوم نیست.
+	 */
+	public function placeholder( string $name, int $index ): string {
+		return '';
+	}
+
+	/**
+	 * بررسی اتصال (و اعتبار باقی‌مانده) بدون ارسال پیامک.
+	 * null یعنی این سامانه چنین امکانی ندارد.
+	 */
+	public function check( array $config ): ?Result {
+		return null;
 	}
 
 	abstract public function send( Message $message, array $config ): Result;
@@ -103,6 +142,11 @@ abstract class Gateway {
 			'code' => (int) wp_remote_retrieve_response_code( $response ),
 			'body' => (string) wp_remote_retrieve_body( $response ),
 		];
+	}
+
+	/** «۱۲٬۳۴۵ ریال» */
+	protected static function money( float $amount, string $unit ): string {
+		return number_format( $amount ) . ' ' . $unit;
 	}
 
 	/** @return array<string,mixed>|null */

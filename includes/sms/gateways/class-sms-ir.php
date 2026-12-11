@@ -20,6 +20,24 @@ class Sms_Ir extends Gateway {
 		];
 	}
 
+	public function placeholder( string $name, int $index ): string {
+		return '#' . strtoupper( $name ) . '#';
+	}
+
+	public function check( array $config ): ?Result {
+		$res = $this->http( 'GET', 'https://api.sms.ir/v1/credit', [ 'headers' => [ 'Accept' => 'application/json', 'x-api-key' => (string) $config['api_key'] ] ] );
+		if ( $res instanceof Result ) {
+			return $res;
+		}
+		$data = self::json( $res['body'] );
+		if ( is_array( $data ) && 1 === (int) ( $data['status'] ?? 0 ) ) {
+			/* translators: %s: credit */
+			return Result::ok( $res['body'], sprintf( __( 'اتصال برقرار است. اعتبار: %s پیامک', 'darvazeh' ), number_format( (float) ( $data['data'] ?? 0 ), 0 ) ) );
+		}
+		$text = is_array( $data ) ? (string) ( $data['message'] ?? '' ) : '';
+		return Result::fail( 'rejected', '' !== $text ? $text : __( 'کلید API پذیرفته نشد.', 'darvazeh' ), $res['body'] );
+	}
+
 	public function params_hint(): string {
 		return 'CODE=code';
 	}

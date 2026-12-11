@@ -27,6 +27,7 @@ final class Plugin {
 
 		add_action( 'init', [ self::class, 'textdomain' ] );
 		Auth\Rest::hook();
+		Admin\Api::hook();
 
 		if ( is_admin() ) {
 			Admin\Page::hook();

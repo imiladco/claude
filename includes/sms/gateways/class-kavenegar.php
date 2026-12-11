@@ -29,6 +29,32 @@ class Kavenegar extends Gateway {
 		];
 	}
 
+	public function param_style(): string {
+		return 'slots';
+	}
+
+	public function slots(): array {
+		return self::TOKENS;
+	}
+
+	public function placeholder( string $name, int $index ): string {
+		return '%' . $name;
+	}
+
+	public function check( array $config ): ?Result {
+		$res = $this->http( 'GET', sprintf( 'https://api.kavenegar.com/v1/%s/account/info.json', rawurlencode( (string) $config['api_key'] ) ) );
+		if ( $res instanceof Result ) {
+			return $res;
+		}
+		$data = self::json( $res['body'] );
+		if ( is_array( $data ) && 200 === (int) ( $data['return']['status'] ?? 0 ) ) {
+			/* translators: %s: credit in rials */
+			return Result::ok( $res['body'], sprintf( __( 'اتصال برقرار است. اعتبار: %s ریال', 'darvazeh' ), number_format( (float) ( $data['entries']['remaincredit'] ?? 0 ), 0 ) ) );
+		}
+		$text = is_array( $data ) ? (string) ( $data['return']['message'] ?? '' ) : '';
+		return Result::fail( 'rejected', '' !== $text ? $text : __( 'کلید API پذیرفته نشد.', 'darvazeh' ), $res['body'] );
+	}
+
 	public function params_hint(): string {
 		return 'token=code';
 	}
