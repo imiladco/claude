@@ -41,6 +41,37 @@ class Payamak_Panel extends Gateway {
 		'35'  => 'شماره گیرنده در لیست سیاه مخابرات است.',
 	];
 
+	private const CLASSES = [
+		'6'     => Result::TRANSIENT,
+		'11'    => Result::TRANSIENT,
+		'0'     => Result::ACCOUNT,
+		'2'     => Result::ACCOUNT,
+		'3'     => Result::ACCOUNT,
+		'4'     => Result::ACCOUNT,
+		'10'    => Result::ACCOUNT,
+		'12'    => Result::ACCOUNT,
+		'-1'    => Result::ACCOUNT,
+		'-111'  => Result::ACCOUNT,
+		'-1011' => Result::ACCOUNT,
+		'-1099' => Result::ACCOUNT,
+		'-108'  => Result::ACCOUNT,
+		'16'    => Result::RECIPIENT,
+		'18'    => Result::RECIPIENT,
+		'35'    => Result::RECIPIENT,
+	];
+
+	public static function classify( string $value ): string {
+		return self::CLASSES[ $value ] ?? Result::CONFIG;
+	}
+
+	/**
+	 * شناسهٔ ارسال (recId) عددی بزرگ است و کدهای خطا عددهای کوچک؛ طول شناسه
+	 * ثابت نیست (شرط قبلی «بیشتر از ۱۵ رقم» ارسال موفق را خطا می‌گرفت).
+	 */
+	public static function is_rec_id( string $value ): bool {
+		return 1 === preg_match( '/^\d{4,}$/', $value ) && ! isset( self::ERRORS[ $value ] );
+	}
+
 	public function fields(): array {
 		return [
 			'username' => [ 'label' => __( 'نام کاربری پنل', 'darvazeh' ), 'type' => 'text' ],
@@ -69,10 +100,10 @@ class Payamak_Panel extends Gateway {
 		$data = self::json( $res['body'] );
 		if ( is_array( $data ) && 1 === (int) ( $data['RetStatus'] ?? 0 ) ) {
 			/* translators: %s: credit */
-			return Result::ok( $res['body'], sprintf( __( 'اتصال برقرار است. اعتبار پنل: %s', 'darvazeh' ), number_format( (float) $data['Value'], 0 ) ) );
+			return Result::ok( '', 0, sprintf( __( 'اتصال برقرار است. اعتبار پنل: %s', 'darvazeh' ), number_format( (float) $data['Value'], 0 ) ) );
 		}
 		$value = is_array( $data ) ? (string) ( $data['Value'] ?? '' ) : '';
-		return Result::fail( 'rejected', self::ERRORS[ $value ] ?? __( 'نام کاربری یا رمز عبور پذیرفته نشد.', 'darvazeh' ), $res['body'] );
+		return Result::fail( self::classify( $value ), $value, self::ERRORS[ $value ] ?? __( 'نام کاربری یا رمز عبور پذیرفته نشد.', 'darvazeh' ), $res['body'] );
 	}
 
 	public function params_help(): string {
@@ -100,16 +131,15 @@ class Payamak_Panel extends Gateway {
 		$data  = self::json( $res['body'] );
 		$value = is_array( $data ) ? (string) ( $data['Value'] ?? '' ) : '';
 
-		// شناسهٔ ارسال موفق عددی طولانی است؛ مقدارهای کوتاه کد خطا هستند
-		if ( is_array( $data ) && 1 === (int) ( $data['RetStatus'] ?? 0 ) && strlen( $value ) > 15 ) {
-			return Result::ok( $res['body'] );
+		if ( is_array( $data ) && 1 === (int) ( $data['RetStatus'] ?? 0 ) && self::is_rec_id( $value ) ) {
+			return Result::ok( $value );
 		}
 
 		if ( isset( self::ERRORS[ $value ] ) ) {
-			return Result::fail( 'rejected', self::ERRORS[ $value ], $res['body'] );
+			return Result::fail( self::classify( $value ), $value, self::ERRORS[ $value ], $res['body'] );
 		}
 
 		$text = is_array( $data ) ? (string) ( $data['StrRetStatus'] ?? '' ) : '';
-		return '' !== $text ? Result::fail( 'rejected', $text, $res['body'] ) : self::http_fail( $res );
+		return '' !== $text ? Result::fail( self::classify( $value ), '' !== $value ? $value : 'rejected', $text, $res['body'] ) : self::http_fail( $res );
 	}
 }

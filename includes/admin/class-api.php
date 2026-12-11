@@ -35,7 +35,6 @@ final class Api {
 			'settings'  => 'save',
 			'test'      => 'test',
 			'check'     => 'check',
-			'import'    => 'import',
 			'log/clear' => 'clear_log',
 		];
 		foreach ( $routes as $route => $method ) {
@@ -71,7 +70,8 @@ final class Api {
 			$config = Sms_Settings::gateway( $id );
 			foreach ( $gateway->fields() as $key => $field ) {
 				if ( 'secret' === $field['type'] ) {
-					$secrets[ $id ][ $key ] = '' !== (string) $config[ $key ];
+					// فقط «دارد/ندارد»؛ مقدار راز هرگز به مرورگر نمی‌رود
+					$secrets[ $id ][ $key ] = Sms_Settings::managed( $id, $key ) ? 'managed' : '' !== (string) $config[ $key ];
 					$config[ $key ]         = '';
 				}
 			}
@@ -79,6 +79,7 @@ final class Api {
 		}
 
 		$auth                = Auth_Settings::all();
+		$auth['daily_budget'] = Auth_Settings::int( 'daily_budget' );
 		$auth['admin_phone'] = '' !== (string) $auth['admin_phone'] ? Phone::local( (string) $auth['admin_phone'] ) : '';
 
 		return [
@@ -94,9 +95,13 @@ final class Api {
 	private static function use_draft( \WP_REST_Request $request ): void {
 		$sms = $request->get_param( 'sms' );
 		if ( is_array( $sms ) ) {
-			$clean = Sms_Settings::sanitize( $sms );
+			$clean   = Sms_Settings::sanitize( $sms );
+			$secrets = Sms_Settings::sanitize_secrets( $sms );
 			add_filter( 'pre_option_' . Sms_Settings::OPTION, static function () use ( $clean ) {
 				return $clean;
+			} );
+			add_filter( 'pre_option_' . Sms_Settings::SECRETS, static function () use ( $secrets ) {
+				return $secrets;
 			} );
 		}
 		$auth = $request->get_param( 'auth' );
@@ -118,9 +123,13 @@ final class Api {
 			return new \WP_Error( 'bad_request', __( 'درخواست نامعتبر است.', 'darvazeh' ), [ 'status' => 400 ] );
 		}
 
-		update_option( Sms_Settings::OPTION, Sms_Settings::sanitize( $sms ), true );
-		update_option( Auth_Settings::OPTION, Auth_Settings::sanitize( $auth ), true );
+		Sms_Settings::save( $sms );
+		update_option( Auth_Settings::OPTION, Auth_Settings::sanitize( $auth ), false );
 		Auth_Settings::flush();
+		\Darvazeh\Support\Ip::reset();
+		if ( 'arvan' === Auth_Settings::get( 'proxy' ) ) {
+			\Darvazeh\Support\Ip::refresh_arvan();
+		}
 
 		return rest_ensure_response( self::state() );
 	}
@@ -139,8 +148,7 @@ final class Api {
 			return new \WP_Error( 'bad_request', __( 'درخواست نامعتبر است.', 'darvazeh' ), [ 'status' => 400 ] );
 		}
 
-		$length = Auth_Settings::int( 'code_length' );
-		$code   = (string) random_int( 10 ** ( $length - 1 ), 10 ** $length - 1 );
+		$code   = \Darvazeh\Auth\Otp::generate();
 		$vars   = Events::vars( Phone::local( $phone ), wp_get_current_user(), [ 'code' => $code ] );
 		$result = Sender::via( $id, $event, Phone::local( $phone ), $vars );
 		Log::add( $event, Phone::local( $phone ), $result );
@@ -158,23 +166,13 @@ final class Api {
 		}
 		$config = Sms_Settings::gateway( $id );
 		if ( ! $gateway->ready( $config ) ) {
-			return rest_ensure_response( self::result( Result::fail( 'not_configured', __( 'اول اطلاعات اتصال را کامل کنید.', 'darvazeh' ) ) ) );
+			return rest_ensure_response( self::result( Result::fail( Result::CONFIG, 'not_configured', __( 'اول اطلاعات اتصال را کامل کنید.', 'darvazeh' ) ) ) );
 		}
 		$result = $gateway->check( $config );
 		if ( null === $result ) {
-			$result = Result::fail( 'unsupported', __( 'این سامانه بررسی اعتبار ندارد؛ با ارسال آزمایشی امتحان کنید.', 'darvazeh' ) );
+			$result = Result::fail( Result::CONFIG, 'unsupported', __( 'این سامانه بررسی اعتبار ندارد؛ با ارسال آزمایشی امتحان کنید.', 'darvazeh' ) );
 		}
 		return rest_ensure_response( self::result( $result ) );
-	}
-
-	public static function import( \WP_REST_Request $request ) {
-		$sms  = $request->get_param( 'sms' );
-		$auth = $request->get_param( 'auth' );
-		$out  = Ehraz::import( is_array( $sms ) ? $sms : [], is_array( $auth ) ? $auth : [] );
-		if ( null === $out ) {
-			return new \WP_Error( 'not_found', __( 'تنظیماتی از افزونهٔ «احراز» پیدا نشد.', 'darvazeh' ), [ 'status' => 404 ] );
-		}
-		return rest_ensure_response( $out );
 	}
 
 	public static function clear_log() {
@@ -185,6 +183,7 @@ final class Api {
 	private static function result( Result $result ): array {
 		return [
 			'ok'      => $result->ok,
+			'class'   => $result->class,
 			'code'    => $result->code,
 			'message' => $result->message,
 			'raw'     => $result->raw,

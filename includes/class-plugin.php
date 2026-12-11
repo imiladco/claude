@@ -13,6 +13,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  *   \Darvazeh\Auth\Rest::url( 'start' )            نشانی REST برای فرم‌ها
  *   \Darvazeh\Sms\Sender::send( $event, $phone, $vars )  ارسال پیامک
  *   \Darvazeh\Plugin::ready()                       آمادهٔ ورود با پیامک است؟
+ *   \Darvazeh\Data\Phones::phone( $user_id )         شمارهٔ تأییدشدهٔ کاربر
  */
 final class Plugin {
 
@@ -26,6 +27,11 @@ final class Plugin {
 		self::$booted = true;
 
 		add_action( 'init', [ self::class, 'textdomain' ] );
+		Data\Schema::hook();
+		Data\Phones::hook();
+		Support\Ip::hook();
+		add_action( 'darvazeh_weekly', [ self::class, 'maintenance' ] );
+		add_filter( 'cron_schedules', [ self::class, 'schedules' ] );
 		Auth\Rest::hook();
 		Admin\Api::hook();
 
@@ -34,6 +40,41 @@ final class Plugin {
 		}
 
 		do_action( 'darvazeh_loaded' );
+	}
+
+	public static function activate( $network_wide = false ): void {
+		if ( is_multisite() && $network_wide ) {
+			foreach ( get_sites( [ 'fields' => 'ids', 'number' => 0 ] ) as $id ) {
+				switch_to_blog( (int) $id );
+				Data\Schema::install();
+				restore_current_blog();
+			}
+		} else {
+			Data\Schema::install();
+		}
+		if ( ! wp_next_scheduled( 'darvazeh_weekly' ) ) {
+			wp_schedule_event( time() + HOUR_IN_SECONDS, 'weekly', 'darvazeh_weekly' );
+		}
+	}
+
+	public static function deactivate(): void {
+		wp_clear_scheduled_hook( 'darvazeh_weekly' );
+	}
+
+	/** وردپرس ۶٫۲ زمان‌بندی هفتگی را دارد؛ این فقط برای افزونه‌ای است که حذفش کرده باشد */
+	public static function schedules( array $schedules ): array {
+		if ( ! isset( $schedules['weekly'] ) ) {
+			$schedules['weekly'] = [ 'interval' => WEEK_IN_SECONDS, 'display' => 'Once Weekly' ];
+		}
+		return $schedules;
+	}
+
+	/** پاک‌سازی دوره‌ای؛ اصل پاک‌سازی تنبل و روی نوشتن‌های خود افزونه است */
+	public static function maintenance(): void {
+		if ( Data\Schema::installed() ) {
+			Data\Tokens::prune();
+			Sms\Log::prune();
+		}
 	}
 
 	public static function textdomain(): void {
@@ -47,6 +88,9 @@ final class Plugin {
 	 */
 	public static function problems(): array {
 		$out      = [];
+		if ( ! Data\Schema::installed() ) {
+			return [ __( 'جدول‌های دروازه ساخته نشده‌اند؛ میزبان اجازهٔ ساخت جدول نمی‌دهد یا ارتقا هنوز اجرا نشده. تا رفع این مشکل ورود با پیامک خاموش است.', 'darvazeh' ) ];
+		}
 		$settings = Sms\Settings::get();
 		$id       = (string) $settings['gateway'];
 		$gateway  = Sms\Registry::get( $id );

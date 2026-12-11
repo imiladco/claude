@@ -1,21 +1,21 @@
 <?php
 namespace Darvazeh\Auth;
 
+use Darvazeh\Data\Tokens;
+
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
 /**
- * کد یکبارمصرف.
+ * کد یکبارمصرف روی انبار اتمی Tokens.
  *
- * - کد هرگز خام ذخیره نمی‌شود (HMAC با نمک سایت) و با hash_equals مقایسه می‌شود.
- * - انقضا واقعاً بررسی می‌شود؛ کد پس از استفادهٔ موفق پاک می‌شود.
- * - هر کد تعداد محدودی حدس دارد؛ بعد از آن باطل می‌شود (حدس‌زدن ۵ رقم بی‌فایده).
- * - فاصلهٔ «ارسال دوباره» و سقف ارسال ساعتی برای هر شماره (مقابله با
- *   پیامک‌بمباران و هزینه‌تراشی).
- * - هر کد به «هدف» گره خورده: کد ورود برای بازیابی رمز کار نمی‌کند.
- *
- * ذخیره در یک transient کوتاه‌عمر؛ جدولی ساخته نمی‌شود.
+ * - کد هرگز خام ذخیره نمی‌شود (HMAC با نمک سایت، گره‌خورده به هدف و شماره)
+ *   و با hash_equals مقایسه می‌شود.
+ * - دو کد آخر معتبرند: پیامک دیررسِ کد اول بعد از «ارسال دوباره» هنوز کار
+ *   می‌کند. شمارندهٔ حدس بین آن‌ها مشترک است و با ارسال تازه صفر نمی‌شود.
+ * - حدس اشتباه علاوه بر چالش، در شمارندهٔ ۲۴ ساعتهٔ همان شماره هم ثبت
+ *   می‌شود؛ ۱۰ اشتباه یعنی ورود پیامکی آن شماره تا فردا بسته است.
  */
 final class Otp {
 
@@ -27,107 +27,81 @@ final class Otp {
 	public const EXPIRED = 'expired';
 	public const LOCKED  = 'locked';
 	public const MISSING = 'missing';
+	public const BLOCKED = 'blocked';
+	public const FORMAT  = 'format';
 
-	private static function key( string $purpose, string $phone ): string {
-		return 'dvz_otp_' . substr( hash( 'sha256', $purpose . '|' . $phone ), 0, 32 );
-	}
-
-	private static function hash( string $code, string $purpose, string $phone ): string {
-		return hash_hmac( 'sha256', $purpose . '|' . $phone . '|' . $code, wp_salt( 'auth' ) );
-	}
-
-	/** @return array<string,mixed>|null */
-	private static function read( string $purpose, string $phone ): ?array {
-		$data = get_transient( self::key( $purpose, $phone ) );
-		return is_array( $data ) ? $data : null;
-	}
-
-	/** ثانیه تا مجاز شدن ارسال دوباره (۰ یعنی همین حالا) */
-	public static function cooldown( string $purpose, string $phone ): int {
-		$data = self::read( $purpose, $phone );
-		if ( ! $data ) {
-			return 0;
-		}
-		return max( 0, (int) $data['sent'] + Settings::int( 'resend_after' ) - time() );
-	}
-
-	/** کد فعلی هنوز معتبر است؟ (برای برگرداندن کاربر به مرحلهٔ کد بدون ارسال تازه) */
-	public static function active( string $purpose, string $phone ): bool {
-		$data = self::read( $purpose, $phone );
-		return $data && (int) $data['exp'] > time() && (int) $data['tries'] < Settings::int( 'max_tries' );
-	}
-
-	/** ثانیه تا انقضای کد فعلی */
-	public static function ttl( string $purpose, string $phone ): int {
-		$data = self::read( $purpose, $phone );
-		return $data ? max( 0, (int) $data['exp'] - time() ) : 0;
+	private static function kind( string $purpose ): int {
+		return self::RESET === $purpose ? Tokens::RESET : Tokens::AUTH;
 	}
 
 	/**
-	 * کد تازه بساز و ذخیره کن. فاصلهٔ ارسال و سقف ساعتی را رعایت می‌کند.
+	 * کد تازه بساز و ثبت کن. فاصلهٔ ارسال، قفل حدس و سقف ساعتی شماره رعایت می‌شود.
 	 *
 	 * @return array{ok:bool,code?:string,error?:string,wait?:int}
 	 */
 	public static function issue( string $purpose, string $phone ): array {
-		$wait = self::cooldown( $purpose, $phone );
-		if ( $wait > 0 ) {
-			return [ 'ok' => false, 'error' => 'cooldown', 'wait' => $wait ];
+		if ( self::blocked( $phone ) ) {
+			return [ 'ok' => false, 'error' => 'blocked', 'wait' => Tokens::wait( 'phone_fail', $phone ) ];
+		}
+		// صدور اتمی است، پس هم‌زمانی روی یک شماره بیشتر از یک ارسال نمی‌خرد؛
+		// خواندن ساده پیش از آن کافی است
+		if ( Tokens::count( 'phone_send', $phone ) >= Policy::get( 'phone_hourly' ) ) {
+			return [ 'ok' => false, 'error' => 'phone_limit', 'wait' => Tokens::wait( 'phone_send', $phone ) ];
 		}
 
-		if ( ! Throttle::hit( 'phone', $phone, Settings::int( 'phone_hourly' ), HOUR_IN_SECONDS ) ) {
-			return [ 'ok' => false, 'error' => 'phone_limit', 'wait' => Throttle::wait( 'phone', $phone ) ];
+		$code = self::generate();
+		$kind = self::kind( $purpose );
+		$done = Tokens::issue( $kind, $phone, Tokens::code_hash( $code, $kind, $phone ), Policy::get( 'ttl' ), Policy::cooldowns(), Policy::get( 'tries' ) );
+		if ( ! $done['ok'] ) {
+			return [ 'ok' => false, 'error' => $done['reason'], 'wait' => (int) $done['wait'] ];
 		}
 
-		$length = Settings::int( 'code_length' );
-		$code   = '';
-		for ( $i = 0; $i < $length; $i++ ) {
-			$code .= (string) random_int( $i ? 0 : 1, 9 );
-		}
-		$code = (string) apply_filters( 'darvazeh_otp_code', $code, $purpose, $phone );
-
-		$ttl    = Settings::int( 'code_ttl' );
-		$resend = Settings::int( 'resend_after' );
-		set_transient(
-			self::key( $purpose, $phone ),
-			[
-				'h'     => self::hash( $code, $purpose, $phone ),
-				'exp'   => time() + $ttl,
-				'sent'  => time(),
-				'tries' => 0,
-			],
-			max( $ttl, $resend ) + 60
-		);
-
+		Tokens::hit( 'phone_send', $phone, HOUR_IN_SECONDS );
 		return [ 'ok' => true, 'code' => $code ];
 	}
 
-	/** کد صادرشده را باطل کن (مثلاً وقتی پیامک ارسال نشد) */
+	public static function generate(): string {
+		$length = Policy::get( 'length' );
+		$code   = (string) random_int( 1, 9 );
+		for ( $i = 1; $i < $length; $i++ ) {
+			$code .= (string) random_int( 0, 9 );
+		}
+		return $code;
+	}
+
+	/** @return array{expires_in:int,resend_in:int,locked:bool,sends:int}|null */
+	public static function state( string $purpose, string $phone ): ?array {
+		return Tokens::challenge( self::kind( $purpose ), $phone, Policy::cooldowns(), Policy::get( 'tries' ) );
+	}
+
 	public static function revoke( string $purpose, string $phone ): void {
-		delete_transient( self::key( $purpose, $phone ) );
+		Tokens::revoke( self::kind( $purpose ), $phone );
 	}
 
 	public static function verify( string $purpose, string $phone, string $code ): string {
-		$code = preg_replace( '/\D/', '', Phone::latin_digits( $code ) );
-		$data = self::read( $purpose, $phone );
-
-		if ( ! $data ) {
-			return self::MISSING;
+		if ( self::blocked( $phone ) ) {
+			return self::BLOCKED;
 		}
-		if ( (int) $data['exp'] <= time() ) {
-			return self::EXPIRED;
-		}
-		if ( (int) $data['tries'] >= Settings::int( 'max_tries' ) ) {
-			return self::LOCKED;
+		$code = (string) preg_replace( '/\D/', '', Phone::latin_digits( $code ) );
+		if ( strlen( $code ) !== Policy::get( 'length' ) ) {
+			// چیزی دربارهٔ کد درست لو نمی‌دهد، پس حدس شمرده نمی‌شود
+			return self::FORMAT;
 		}
 
-		if ( '' !== $code && hash_equals( (string) $data['h'], self::hash( $code, $purpose, $phone ) ) ) {
-			self::revoke( $purpose, $phone );
-			return self::OK;
+		$kind   = self::kind( $purpose );
+		$status = Tokens::verify( $kind, $phone, Tokens::code_hash( $code, $kind, $phone ), Policy::get( 'tries' ) );
+
+		if ( self::INVALID === $status ) {
+			Tokens::hit( 'phone_fail', $phone, DAY_IN_SECONDS );
+			$state = self::state( $purpose, $phone );
+			if ( $state && $state['locked'] ) {
+				return self::LOCKED;
+			}
 		}
+		return $status;
+	}
 
-		$data['tries'] = (int) $data['tries'] + 1;
-		set_transient( self::key( $purpose, $phone ), $data, max( 60, (int) $data['exp'] - time() + 60 ) );
-
-		return $data['tries'] >= Settings::int( 'max_tries' ) ? self::LOCKED : self::INVALID;
+	public static function blocked( string $phone ): bool {
+		return Tokens::count( 'phone_fail', $phone ) >= Policy::get( 'phone_fails' );
 	}
 }

@@ -15,7 +15,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 class Raygan extends Gateway {
 
-	public const ENDPOINT = 'http://smspanel.trez.ir/SendMessageWithCode.ashx';
+	public const ENDPOINT = 'https://smspanel.trez.ir/SendMessageWithCode.ashx';
 
 	public function mode(): string {
 		return self::TEXT;
@@ -50,6 +50,6 @@ class Raygan extends Gateway {
 			return Result::ok( $body );
 		}
 
-		return Result::fail( 'rejected', sprintf( /* translators: %s: gateway reply */ __( 'سامانه پیام را نپذیرفت (پاسخ: %s).', 'darvazeh' ), '' !== $body ? $body : (string) $res['code'] ), $body );
+		return Result::fail( Result::CONFIG, 'rejected', sprintf( /* translators: %s: gateway reply */ __( 'سامانه پیام را نپذیرفت (پاسخ: %s).', 'darvazeh' ), '' !== $body ? $body : (string) $res['code'] ), $body );
 	}
 }

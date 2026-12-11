@@ -23,7 +23,7 @@ final class Registry {
 				new Gateways\Payamak_Panel( 'melipayamak', __( 'ملی پیامک', 'darvazeh' ), 'https://www.melipayamak.com' ),
 				new Gateways\Payamak_Panel( 'farapayamak', __( 'فراپیامک', 'darvazeh' ), 'https://farapayamak.ir' ),
 				new Gateways\Sms_Ir( 'sms_ir', 'sms.ir', 'https://sms.ir' ),
-				new Gateways\Ippanel( 'ippanel', __( 'IPPanel', 'darvazeh' ), 'https://ippanel.com' ),
+				new Gateways\Ippanel_Edge( 'ippanel', __( 'IPPanel', 'darvazeh' ), 'https://ippanel.com' ),
 				new Gateways\Ippanel( 'farazsms', __( 'فراز اس ام اس', 'darvazeh' ), 'https://farazsms.com' ),
 				new Gateways\Ippanel( 'max_sms', __( 'مکث اس ام اس', 'darvazeh' ) ),
 				new Gateways\Kavenegar( 'kavenegar', __( 'کاوه نگار', 'darvazeh' ), 'https://kavenegar.com' ),

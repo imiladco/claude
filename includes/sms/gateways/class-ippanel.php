@@ -10,11 +10,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * سامانه‌های بر پایهٔ IPPanel: خود IPPanel، فراز اس‌ام‌اس، مکث، مدیر پیامک،
- * رنگینه، panelsmspro و هر پنل دیگری که روی IPPanel است.
- *
- * ارسال الگو با نام کاربری/رمز پنل. پاسخ موفق فقط یک عدد (شناسهٔ ارسال)
- * است؛ هر چیز دیگری متن خطای سامانه است.
+ * API قدیمی IPPanel (ippanel.com/patterns/pattern) برای پنل‌های سفید
+ * (white-label) که هنوز روی آن هستند: مدیر پیامک، رنگینه، panelsmspro و…
+ * خود IPPanel روی Edge است (Ippanel_Edge). فراز اس‌ام‌اس به ایران‌پیامک و
+ * مکث احتمالاً به زیرساخت پنلچی رفته‌اند؛ درایور اختصاصی آن‌ها در مرحلهٔ
+ * سامانه‌ها نوشته می‌شود. نام کاربری و رمز در بدنهٔ POST می‌رود، نه در نشانی.
  */
 class Ippanel extends Gateway {
 
@@ -33,19 +33,20 @@ class Ippanel extends Gateway {
 	}
 
 	public function send( Message $message, array $config ): Result {
-		$url = add_query_arg(
+		$res = $this->http(
+			'POST',
+			self::ENDPOINT,
 			[
-				'username'     => (string) $config['username'],
-				'password'     => (string) $config['password'],
-				'from'         => (string) $config['from'],
-				'to'           => wp_json_encode( [ $message->to ] ),
-				'input_data'   => wp_json_encode( (object) $message->values ),
-				'pattern_code' => $message->pattern,
-			],
-			self::ENDPOINT
+				'body' => [
+					'username'     => (string) $config['username'],
+					'password'     => (string) $config['password'],
+					'from'         => (string) $config['from'],
+					'to'           => wp_json_encode( [ $message->to ] ),
+					'input_data'   => wp_json_encode( (object) $message->values ),
+					'pattern_code' => $message->pattern,
+				],
+			]
 		);
-
-		$res = $this->http( 'POST', $url );
 		if ( $res instanceof Result ) {
 			return $res;
 		}
@@ -55,7 +56,7 @@ class Ippanel extends Gateway {
 			return Result::ok( $body );
 		}
 
-		return Result::fail( 'rejected', self::error_text( $body ) ?: __( 'سامانه پیام را نپذیرفت.', 'darvazeh' ), $body );
+		return Result::fail( Result::CONFIG, 'rejected', self::error_text( $body ) ?: __( 'سامانه پیام را نپذیرفت.', 'darvazeh' ), $body );
 	}
 
 	/** پاسخ خطا معمولاً به شکل ["کد","متن"] است */

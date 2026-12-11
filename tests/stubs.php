@@ -38,6 +38,8 @@ function reset_state(): void {
 	$_SERVER['REMOTE_ADDR'] = '5.6.7.8';
 	\Darvazeh\Sms\Registry::reset();
 	\Darvazeh\Auth\Settings::flush();
+	\Darvazeh\Auth\Policy::flush();
+	\Darvazeh\Support\Ip::reset();
 }
 
 function __( $t, $d = '' ) { return $t; }
@@ -47,6 +49,12 @@ function add_filter( $hook, $cb ) { $GLOBALS['filters'][ $hook ][] = $cb; }
 function add_action( $hook, $cb ) { $GLOBALS['filters'][ 'action:' . $hook ][] = $cb; }
 function do_action( $hook, ...$args ) { $GLOBALS['actions_fired'][] = $hook; foreach ( $GLOBALS['filters'][ 'action:' . $hook ] ?? [] as $cb ) { $cb( ...$args ); } }
 function get_option( $k, $d = false ) { return $GLOBALS['opts'][ $k ] ?? $d; }
+function get_site_option( $k, $d = false ) { return $GLOBALS['opts'][ 'site:' . $k ] ?? $d; }
+function remove_action( $hook, $cb ) { return true; }
+function wp_cache_delete( $k, $g = '' ) { return true; }
+function user_can( $u, $cap ) { return ! empty( $u->caps[ $cap ] ); }
+function is_multisite() { return false; }
+function remove_filter( $hook, $cb ) { return true; }
 function update_option( $k, $v, $autoload = null ) { $GLOBALS['opts'][ $k ] = $v; return true; }
 function delete_option( $k ) { unset( $GLOBALS['opts'][ $k ] ); return true; }
 function get_transient( $k ) { return $GLOBALS['tr'][ $k ] ?? false; }
@@ -75,7 +83,10 @@ function sanitize_key( $k ) { return preg_replace( '/[^a-z0-9_\-]/', '', strtolo
 function absint( $v ) { return abs( (int) $v ); }
 function wp_unslash( $v ) { return $v; }
 function esc_url_raw( $u ) { return (string) $u; }
-function get_role( $r ) { return in_array( $r, [ 'customer', 'subscriber', 'editor', 'administrator' ], true ) ? (object) [] : null; }
+function get_role( $r ) {
+	$caps = [ 'customer' => [ 'read' => true ], 'subscriber' => [ 'read' => true ], 'editor' => [ 'edit_others_posts' => true ], 'administrator' => [ 'manage_options' => true ] ];
+	return isset( $caps[ $r ] ) ? (object) [ 'capabilities' => $caps[ $r ] ] : null;
+}
 function is_ssl() { return true; }
 function is_email( $e ) { return (bool) filter_var( $e, FILTER_VALIDATE_EMAIL ); }
 function wp_generate_password( $len = 12, $special = true ) { return substr( bin2hex( random_bytes( 32 ) ), 0, $len ); }

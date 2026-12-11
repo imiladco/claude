@@ -117,30 +117,84 @@ abstract class Gateway {
 
 	/* ---------------- ابزار مشترک ---------------- */
 
+	/** سقف زمان اتصال (ثانیه) */
+	public const CONNECT_TIMEOUT = 5;
+
+	/** سقف زمان هر سامانه (ثانیه) */
+	public const TIMEOUT = 8;
+
+	/** @var float|null مهلت کل این درخواست (microtime)؛ Sender تنظیم می‌کند */
+	public static $deadline = null;
+
 	/**
 	 * درخواست HTTP با API وردپرس (پراکسی، SSL و فیلترهای سایت رعایت می‌شود).
 	 *
-	 * @return array{code:int,body:string}|Result  Result فقط وقتی اتصال برقرار نشد
+	 * فقط HTTPS: کلید پنل و شمارهٔ کاربر روی HTTP ساده لو می‌رود. زمان اتصال
+	 * ۵ ثانیه، هر سامانه ۸ ثانیه و کل ارسال (با پشتیبان) ۱۲ ثانیه؛ کاربر پشت
+	 * فرم بیشتر از این منتظر نمی‌ماند.
+	 *
+	 * @return array{code:int,body:string,ms:int}|Result  Result وقتی پاسخی نیامد
 	 */
 	protected function http( string $method, string $url, array $args = [] ) {
+		if ( 0 !== stripos( $url, 'https://' ) ) {
+			return Result::fail( Result::CONFIG, 'insecure', __( 'نشانی سامانه HTTPS نیست؛ ارسال انجام نشد.', 'darvazeh' ) );
+		}
+
+		$timeout = self::TIMEOUT;
+		if ( null !== self::$deadline ) {
+			$left = self::$deadline - microtime( true );
+			if ( $left < 1 ) {
+				return Result::fail( Result::TRANSIENT, 'deadline', __( 'زمان ارسال تمام شد.', 'darvazeh' ) );
+			}
+			$timeout = min( $timeout, $left );
+		}
+
 		$args = array_merge(
 			[
-				'method'  => $method,
-				'timeout' => 15,
-				'headers' => [],
+				'method'      => $method,
+				'timeout'     => $timeout,
+				'headers'     => [],
+				'redirection' => 0,
+				'sslverify'   => true,
 			],
 			$args
 		);
+		$args['timeout'] = min( (float) $args['timeout'], $timeout );
 
+		$connect = static function ( $handle ) {
+			if ( defined( 'CURLOPT_CONNECTTIMEOUT' ) ) {
+				curl_setopt( $handle, CURLOPT_CONNECTTIMEOUT, self::CONNECT_TIMEOUT );
+			}
+		};
+		add_action( 'http_api_curl', $connect );
+		$started  = microtime( true );
 		$response = wp_remote_request( $url, apply_filters( 'darvazeh_sms_http_args', $args, $this->id, $url ) );
+		$ms       = (int) round( ( microtime( true ) - $started ) * 1000 );
+		remove_action( 'http_api_curl', $connect );
 
 		if ( is_wp_error( $response ) ) {
-			return Result::fail( 'http', sprintf( /* translators: %s: error */ __( 'اتصال به سامانه برقرار نشد: %s', 'darvazeh' ), $response->get_error_message() ) );
+			$text = $response->get_error_message();
+			// timeout بعد از اتصال یعنی درخواست رفته و شاید پیامک فرستاده شده باشد
+			$class = preg_match( '/cURL error 28|timed out/i', $text ) && ! preg_match( '/(Connection|Resolving) timed out|connect/i', $text )
+				? Result::AMBIGUOUS
+				: Result::TRANSIENT;
+			$result          = Result::fail( $class, 'http', sprintf( /* translators: %s: error */ __( 'اتصال به سامانه برقرار نشد: %s', 'darvazeh' ), self::scrub( $text ) ) );
+			$result->latency = $ms;
+			return $result;
+		}
+
+		$code = (int) wp_remote_retrieve_response_code( $response );
+		$body = (string) wp_remote_retrieve_body( $response );
+		if ( $code >= 200 && $code < 300 && '' === trim( $body ) ) {
+			$result          = Result::fail( Result::AMBIGUOUS, 'empty', __( 'سامانه پاسخ خالی داد؛ معلوم نیست پیامک ارسال شده یا نه.', 'darvazeh' ) );
+			$result->latency = $ms;
+			return $result;
 		}
 
 		return [
-			'code' => (int) wp_remote_retrieve_response_code( $response ),
-			'body' => (string) wp_remote_retrieve_body( $response ),
+			'code' => $code,
+			'body' => $body,
+			'ms'   => $ms,
 		];
 	}
 
@@ -155,8 +209,24 @@ abstract class Gateway {
 		return is_array( $data ) ? $data : null;
 	}
 
+	/** کلاس خطا از روی کد HTTP، وقتی سامانه کد خودش را نداد */
+	protected static function http_class( int $code ): string {
+		if ( 429 === $code || $code >= 500 || 0 === $code ) {
+			return Result::TRANSIENT;
+		}
+		if ( 401 === $code || 402 === $code || 403 === $code ) {
+			return Result::ACCOUNT;
+		}
+		return Result::CONFIG;
+	}
+
 	/** خطای HTTP بدون پیام مشخص */
 	protected static function http_fail( array $res ): Result {
-		return Result::fail( 'rejected', sprintf( /* translators: %d: HTTP status */ __( 'سامانه درخواست را نپذیرفت (کد %d).', 'darvazeh' ), $res['code'] ), $res['body'] );
+		return Result::fail( self::http_class( (int) $res['code'] ), 'http_' . (int) $res['code'], sprintf( /* translators: %d: HTTP status */ __( 'سامانه درخواست را نپذیرفت (کد %d).', 'darvazeh' ), $res['code'] ), $res['body'] );
+	}
+
+	/** کلید و رمز از متن خطا پاک می‌شود (کاوه‌نگار کلید را در نشانی دارد) */
+	public static function scrub( string $text ): string {
+		return (string) preg_replace( [ '#(/v1/)[^/\s]+#', '/(password|apikey|api_key|token)=[^&\s]+/i' ], [ '$1***', '$1=***' ], $text );
 	}
 }

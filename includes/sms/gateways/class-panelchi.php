@@ -50,10 +50,10 @@ class Panelchi extends Gateway {
 		$failed = is_array( $data ) && ( ( isset( $data['success'] ) && ! $data['success'] ) || ! empty( $data['error'] ) || ! empty( $data['errors'] ) );
 
 		if ( $res['code'] >= 200 && $res['code'] < 300 && ! $failed ) {
-			return Result::ok( $res['body'] );
+			return Result::ok();
 		}
 
 		$text = is_array( $data ) ? (string) ( $data['message'] ?? ( is_string( $data['error'] ?? null ) ? $data['error'] : '' ) ) : '';
-		return '' !== $text ? Result::fail( 'rejected', $text, $res['body'] ) : self::http_fail( $res );
+		return '' !== $text ? Result::fail( Result::CONFIG, 'rejected', $text, $res['body'] ) : self::http_fail( $res );
 	}
 }

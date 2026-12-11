@@ -58,12 +58,6 @@
 		admin_new_user: 'کاربر جدید در {site_name}: {phone}',
 	};
 
-	var PRESETS = {
-		easy: { label: 'آسان‌گیر', desc: 'تجربهٔ روان، محدودیت کمتر', v: { code_length: 4, code_ttl: 300, resend_after: 45, max_tries: 5, phone_hourly: 10, ip_hourly: 40, lock_fails: 20 } },
-		balanced: { label: 'متعادل', desc: 'پیشنهاد برای بیشتر فروشگاه‌ها', v: { code_length: 5, code_ttl: 120, resend_after: 60, max_tries: 5, phone_hourly: 5, ip_hourly: 20, lock_fails: 10 } },
-		strict: { label: 'سخت‌گیر', desc: 'حداکثر امنیت و صرفه‌جویی در اعتبار', v: { code_length: 6, code_ttl: 90, resend_after: 90, max_tries: 3, phone_hourly: 3, ip_hourly: 10, lock_fails: 5 } },
-	};
-
 	/* ================= ابزار ================= */
 
 	function clone( o ) {
@@ -439,7 +433,7 @@
 				return '<li class="' + ( st.done ? 'is-done' : '' ) + '"><span class="dvz-step-mark">' + ( st.done ? icon( 'check' ) : fa( i + 1 ) ) + '</span><div><strong>' + st.label + '</strong><small>' + h( st.desc ) + '</small></div>' + ( st.done ? '' : '<button type="button" class="dvz-btn is-soft is-sm" data-go="' + st.go + '">انجام بده</button>' ) + '</li>';
 			} ).join( '' ) + '</ol>';
 
-		var ehraz = D.ehraz && ! state.sms.gateway ? '<div class="dvz-banner">' + icon( 'import' ) + '<div><strong>تنظیمات افزونهٔ «احراز» پیدا شد</strong><span>سامانه، کلیدها، الگوها و تنظیمات ورود را با یک کلیک منتقل کنید؛ پیش از ذخیره می‌توانید بازبینی کنید.</span></div><button type="button" class="dvz-btn is-primary is-sm" data-action="import">انتقال</button></div>' : '';
+		var ehraz = '';
 
 		var tiles =
 			tile( 'ارسال در ۳۰ روز', fa( sent + fail ), fail ? fa( fail ) + ' ناموفق' : 'بدون خطا', 'send' ) +
@@ -524,7 +518,7 @@
 			html += connection( state.sms.backup, 'پشتیبان' );
 		}
 		if ( ! state.sms.gateway ) {
-			html += '<div class="dvz-empty">' + icon( 'antenna' ) + '<strong>هنوز سامانه‌ای انتخاب نشده</strong><span>' + fa( D.gateways.length ) + ' سامانهٔ ایرانی پشتیبانی می‌شود.</span><button type="button" class="dvz-btn is-primary" data-action="pick" data-slot="gateway">انتخاب سامانه</button>' + ( D.ehraz ? '<button type="button" class="dvz-link" data-action="import">یا انتقال از افزونهٔ «احراز»</button>' : '' ) + '</div>';
+			html += '<div class="dvz-empty">' + icon( 'antenna' ) + '<strong>هنوز سامانه‌ای انتخاب نشده</strong><span>' + fa( D.gateways.length ) + ' سامانهٔ ایرانی پشتیبانی می‌شود.</span><button type="button" class="dvz-btn is-primary" data-action="pick" data-slot="gateway">انتخاب سامانه</button>'  + '</div>';
 		}
 		return html;
 	}
@@ -845,8 +839,7 @@
 			[ 'code', 'فقط کد پیامکی', 'ساده‌ترین تجربه؛ کاربر هیچ رمزی لازم ندارد.', 'message' ],
 			[ 'password', 'رمز عبور', 'کاربر ثبت‌شده با رمز وارد می‌شود؛ ثبت‌نام و بازیابی رمز با کد.', 'key' ],
 			[ 'both', 'هر دو', 'کاربر هر وقت بخواهد بین کد و رمز جابه‌جا می‌شود.', 'swap' ],
-		] ) + ( method === 'both' ? '<div class="dvz-row"><div><strong>برای کاربر ثبت‌شده اول کدام نمایش داده شود؟</strong><small>کاربر جدید همیشه با کد ثبت‌نام می‌کند.</small></div>' + segmented( 'auth.priority', [ [ 'code', 'کد پیامکی' ], [ 'password', 'رمز عبور' ] ] ) + '</div>' : '' ) +
-			'<div class="dvz-row"><div><strong>مرا به خاطر بسپار</strong><small>' + ( { always: 'کاربر ۱۴ روز وارد می‌ماند.', checkbox: 'گزینهٔ «مرا به خاطر بسپار» در فرم نمایش داده می‌شود.', never: 'با بستن مرورگر، کاربر خارج می‌شود.' }[ state.auth.remember ] ) + '</small></div>' + segmented( 'auth.remember', [ [ 'always', 'همیشه' ], [ 'checkbox', 'انتخاب کاربر' ], [ 'never', 'هرگز' ] ] ) + '</div>' );
+		] ) + ( method === 'both' ? '<div class="dvz-row"><div><strong>برای کاربر ثبت‌شده اول کدام نمایش داده شود؟</strong><small>کاربر جدید همیشه با کد ثبت‌نام می‌کند.</small></div>' + segmented( 'auth.priority', [ [ 'code', 'کد پیامکی' ], [ 'password', 'رمز عبور' ] ] ) + '</div>' : '' )  );
 
 		var regRows = [ [ 'first_name', 'نام' ], [ 'last_name', 'نام خانوادگی' ], [ 'email', 'ایمیل' ], [ 'password', 'رمز عبور' ] ].map( function ( f ) {
 			return '<div class="dvz-row"><strong>' + f[ 1 ] + '</strong>' + segmented( 'auth.reg_' + f[ 0 ], [ [ 'off', 'نپرس' ], [ 'optional', 'اختیاری' ], [ 'required', 'الزامی' ] ], true ) + '</div>';
@@ -857,9 +850,11 @@
 			return [ r.id, r.label ];
 		} ) );
 		html += card( 'حساب کاربری تازه', '<div class="dvz-grid">' +
-			field( 'نام کاربری', select( 'auth.username', [ [ 'phone', 'شمارهٔ موبایل (۰۹…)' ], [ 'random', 'تصادفی (user_…)' ] ] ), 'نام کاربری فقط در پیشخوان دیده می‌شود.' ) +
-			field( 'نقش', select( 'auth.role', roles ), 'برای امنیت، نقش مدیر قابل انتخاب نیست.' ) +
-			'</div>' );
+			field( 'نقش', select( 'auth.role', roles ), 'نقش‌هایی که کار مدیریتی می‌کنند قابل انتخاب نیستند.' ) +
+			'</div><div class="dvz-note is-soft">' + icon( 'info' ) + '<span>نام کاربری تصادفی ساخته می‌شود و شماره هرگز نام نمایشی نیست؛ نام کاربری در نشانی صفحهٔ نویسنده دیده می‌شود. کاربر ۱۴ روز وارد می‌ماند.</span></div>' );
+
+		html += card( 'قوانین سایت', '<div class="dvz-row"><div><strong>اطلاع از قوانین</strong><small>متن «ورود یعنی پذیرش قوانین» زیر فرم نمایش داده و نسخهٔ قوانین با زمان ثبت‌نام در حساب کاربر ذخیره می‌شود.</small></div>' + segmented( 'auth.terms_mode', [ [ 'none', 'نمایش نده' ], [ 'notice', 'نمایش و ثبت' ] ] ) + '</div>' +
+			( state.auth.terms_mode === 'notice' ? '<div class="dvz-grid">' + field( 'نشانی صفحهٔ قوانین', input( 'auth.terms_url', 'dir="ltr" type="url" placeholder="https://"' ), '' ) + field( 'نسخهٔ قوانین', input( 'auth.terms_version', 'dir="ltr"' ), 'با تغییر قوانین، نسخه را عوض کنید.' ) + '</div>' : '' ) );
 
 		html += card( 'پس از ورود', '<div class="dvz-grid">' + redirectControl( 'redirect_login', 'انتقال پس از ورود' ) + redirectControl( 'redirect_register', 'انتقال پس از ثبت‌نام' ) + '</div>' );
 		return html;
@@ -867,52 +862,30 @@
 
 	/* ================= امنیت ================= */
 
-	var LIMITS = [
-		[ 'code_length', 'طول کد', 'رقم', 'کد کوتاه‌تر راحت‌تر وارد می‌شود؛ بلندتر سخت‌تر حدس زده می‌شود.' ],
-		[ 'code_ttl', 'اعتبار کد', 'sec', 'پس از این مدت کد باطل می‌شود.' ],
-		[ 'resend_after', 'فاصلهٔ ارسال دوباره', 'sec', 'کاربر تا این زمان نمی‌تواند کد تازه بخواهد.' ],
-		[ 'max_tries', 'حدس مجاز برای هر کد', 'بار', 'پس از این تعداد ورود اشتباه، کد باطل می‌شود.' ],
-		[ 'phone_hourly', 'سقف پیامک به هر شماره', 'در ساعت', 'جلوی مزاحمت و پیامک‌بمباران یک شماره را می‌گیرد.' ],
-		[ 'ip_hourly', 'سقف پیامک از هر IP', 'در ساعت', 'جلوی خالی شدن اعتبار پنل با ربات را می‌گیرد.' ],
-		[ 'lock_fails', 'قفل پس از تلاش ناموفق', 'بار در ۱۵ دقیقه', 'کد یا رمز اشتباه پیاپی، آن IP را موقتاً قفل می‌کند.' ],
-	];
-
-	function preset() {
-		var match = 'custom';
-		Object.keys( PRESETS ).forEach( function ( k ) {
-			var ok = Object.keys( PRESETS[ k ].v ).every( function ( key ) {
-				return Number( state.auth[ key ] ) === PRESETS[ k ].v[ key ];
-			} );
-			if ( ok ) {
-				match = k;
-			}
-		} );
-		return match;
-	}
-
-	function securitySummary() {
-		var a = state.auth;
-		return 'کد ' + fa( a.code_length ) + ' رقمی است و ' + duration( a.code_ttl ) + ' اعتبار دارد. کاربر هر ' + duration( a.resend_after ) + ' می‌تواند کد تازه بخواهد و برای هر کد ' + fa( a.max_tries ) + ' بار فرصت دارد. به هر شماره حداکثر ' + fa( a.phone_hourly ) + ' و از هر IP حداکثر ' + fa( a.ip_hourly ) + ' پیامک در ساعت فرستاده می‌شود؛ ' + fa( a.lock_fails ) + ' تلاش ناموفق در ۱۵ دقیقه یعنی قفل موقت.';
-	}
-
 	function viewSecurity() {
-		var current = preset();
-		var presets = '<div class="dvz-presets">' + Object.keys( PRESETS ).map( function ( k ) {
-			return '<button type="button" class="dvz-preset' + ( current === k ? ' is-on' : '' ) + '" data-action="preset" data-preset="' + k + '"><strong>' + PRESETS[ k ].label + '</strong><small>' + PRESETS[ k ].desc + '</small>' + ( k === 'balanced' ? '<em>پیش‌فرض</em>' : '' ) + '</button>';
-		} ).join( '' ) + '<div class="dvz-preset is-custom' + ( current === 'custom' ? ' is-on' : '' ) + '"><strong>سفارشی</strong><small>' + ( current === 'custom' ? 'عددها را دستی تغییر داده‌اید' : 'هر عدد را جداگانه تنظیم کنید' ) + '</small></div></div>';
-
-		var rows = LIMITS.map( function ( l ) {
-			var key = l[ 0 ];
-			var range = D.numbers[ key ];
-			var v = Number( state.auth[ key ] );
-			return '<div class="dvz-limit"><div class="dvz-limit-text"><strong>' + l[ 1 ] + '</strong><small>' + l[ 3 ] + '</small></div>' +
-				'<div class="dvz-limit-ctl"><input type="range" min="' + range[ 1 ] + '" max="' + range[ 2 ] + '" step="' + ( l[ 2 ] === 'sec' ? 15 : 1 ) + '" value="' + v + '" data-bind="auth.' + key + '" data-num style="--v:' + ( ( v - range[ 1 ] ) / ( range[ 2 ] - range[ 1 ] ) * 100 ) + '%">' +
-				'<div class="dvz-stepper"><button type="button" data-action="step" data-key="' + key + '" data-d="-1" aria-label="کمتر">−</button><output data-out="' + key + '">' + ( l[ 2 ] === 'sec' ? duration( v ) : fa( v ) + ' <small>' + l[ 2 ] + '</small>' ) + '</output><button type="button" data-action="step" data-key="' + key + '" data-d="1" aria-label="بیشتر">+</button></div></div></div>';
+		var p = D.policy;
+		var b = D.budget;
+		var rules = [
+			[ 'کد تأیید', fa( p.length ) + ' رقمی، با ' + duration( p.ttl ) + ' اعتبار' ],
+			[ 'حدس مجاز', fa( p.tries ) + ' بار برای هر شماره؛ با ارسال دوباره صفر نمی‌شود' ],
+			[ 'ارسال دوباره', p.cooldowns.map( duration ).join( ' ← ' ) + '؛ دو کد آخر هر دو معتبرند' ],
+			[ 'سقف هر شماره', fa( p.phone_hourly ) + ' کد در ساعت؛ ' + fa( p.phone_fails ) + ' حدس اشتباه یعنی ورود با کد تا ۲۴ ساعت بسته' ],
+			[ 'سقف هر IP', fa( p.ip_hourly ) + ' کد در ساعت؛ اپراتورها IP مشترک دارند، پس سخاوتمندانه است' ],
+		].map( function ( r ) {
+			return '<div class="dvz-row"><strong>' + r[ 0 ] + '</strong><span>' + r[ 1 ] + '</span></div>';
 		} ).join( '' );
 
-		return pageHead( 'امنیت و محدودیت', 'محافظت از حساب‌ها و اعتبار پنل پیامک.' ) +
-			card( 'حالت آماده', presets, { desc: 'یکی را انتخاب کنید یا عددها را خودتان تنظیم کنید.' } ) +
-			card( 'جزئیات', rows + '<div class="dvz-note is-soft" data-sec-summary>' + icon( 'shield' ) + '<span>' + securitySummary() + '</span></div>' );
+		var proxy = state.auth.proxy;
+		var cdn = D.cdn ? '<div class="dvz-note is-warn">' + icon( 'alert' ) + '<span>درخواست‌ها از ' + ( D.cdn === 'arvan' ? 'آروان‌کلاد' : 'کلودفلر' ) + ' می‌رسند ولی این گزینه خاموش است؛ همهٔ کاربران یک IP به نظر می‌آیند و سقف IP کل سایت را می‌بندد.</span></div>' : '';
+
+		return pageHead( 'امنیت', 'محافظت از حساب‌ها و اعتبار پنل پیامک.' ) +
+			card( 'سقف روزانهٔ پیامک', '<div class="dvz-grid">' + field( 'کد ثبت‌نام در روز', input( 'auth.daily_budget', 'type="number" dir="ltr" min="' + D.numbers.daily_budget[ 1 ] + '" max="' + D.numbers.daily_budget[ 2 ] + '"' ), 'بیشتر از این، ثبت‌نام تا فردا مکث می‌کند و مشتری‌های فعلی همچنان وارد می‌شوند. سه برابر این عدد، همهٔ ارسال‌ها متوقف و به مدیر ایمیل زده می‌شود.' ) +
+				'<div class="dvz-stat-sm"><strong>' + fa( b.register ) + ' <small>از ' + fa( b.limit ) + '</small></strong><span>کد ثبت‌نام امروز</span><strong>' + fa( b.any ) + ' <small>از ' + fa( b.hard ) + '</small></strong><span>همهٔ ارسال‌های امروز</span></div></div>',
+				{ desc: 'دفاع اصلی در برابر پیامک‌پمپاژ: ربات‌ها با شماره‌های تصادفی ثبت‌نام می‌کنند و اعتبار پنل را خالی می‌کنند.' } ) +
+			card( 'حساب‌های مدیریتی', '<div class="dvz-row"><div><strong>ورود مدیر، ویرایشگر و مدیر فروشگاه</strong><small>' + ( state.auth.staff_login === 'off' ? 'این حساب‌ها فقط از صفحهٔ ورود وردپرس وارد می‌شوند.' : 'بعد از کد پیامکی، رمز حساب هم پرسیده می‌شود. با تعویض سیم‌کارت نمی‌شود وارد پیشخوان شد.' ) + '</small></div>' + segmented( 'auth.staff_login', [ [ 'password', 'کد + رمز' ], [ 'off', 'فقط wp-login' ] ] ) + '</div>' ) +
+			card( 'CDN و پراکسی', cdn + '<div class="dvz-row"><div><strong>سایت پشت CDN است؟</strong><small>IP واقعی کاربر فقط از رنج‌های رسمی همان CDN پذیرفته می‌شود؛ سرآیند جعلی بی‌اثر است.</small></div>' + segmented( 'auth.proxy', [ [ 'none', 'نه' ], [ 'arvan', 'آروان' ], [ 'cloudflare', 'کلودفلر' ], [ 'custom', 'دیگر' ] ] ) + '</div>' +
+				( proxy === 'custom' ? '<div class="dvz-grid">' + field( 'سرآیند IP', input( 'auth.proxy_header', 'dir="ltr" placeholder="X-Real-IP"' ), '' ) + field( 'رنج‌های مورد اعتماد', '<textarea dir="ltr" rows="3" data-bind="auth.proxy_ranges" placeholder="10.0.0.0/8">' + h( state.auth.proxy_ranges || '' ) + '</textarea>', 'هر خط یک رنج CIDR' ) + '</div>' : '' ) ) +
+			card( 'قواعد ثابت', rules, { desc: 'این عددها نتیجهٔ بررسی امنیتی‌اند و از پیشخوان تغییر نمی‌کنند؛ توسعه‌دهنده با فیلتر darvazeh_policy و در بازهٔ امن تغییرشان می‌دهد.' } );
 	}
 
 	/* ================= گزارش ================= */
@@ -938,28 +911,23 @@
 				( r.ok ? '' : '<div class="dvz-log-detail"><strong>' + h( r.m ) + '</strong>' + ( r.r ? '<code dir="ltr">' + h( r.r ) + '</code>' : '' ) + '</div>' ) + '</details>';
 		} ).join( '' ) + '</div>' : '<div class="dvz-empty-sm">' + ( log.length ? 'موردی با این فیلتر نیست.' : 'هنوز پیامکی فرستاده نشده است.' ) + '</div>';
 
-		return pageHead( 'گزارش ارسال', fa( D.logLimit ) + ' ارسال آخر نگه داشته می‌شود. کد تأیید هرگز ذخیره نمی‌شود و شماره‌ها نیمه‌پنهان‌اند.', log.length ? '<button type="button" class="dvz-btn is-ghost is-danger" data-action="clear-log">' + icon( 'trash' ) + 'پاک کردن</button>' : '' ) +
+		return pageHead( 'گزارش ارسال', 'ارسال‌های ' + fa( D.logDays ) + ' روز اخیر. کد تأیید و کلید پنل هرگز ذخیره نمی‌شود و شماره‌ها نیمه‌پنهان‌اند.', log.length ? '<button type="button" class="dvz-btn is-ghost is-danger" data-action="clear-log">' + icon( 'trash' ) + 'پاک کردن</button>' : '' ) +
 			card( '', '<div class="dvz-log-tools">' + filters + '</div>' + table, { cls: 'is-flush' } );
 	}
 
 	/* ================= پیشرفته ================= */
 
 	function viewAdvanced() {
-		var keys = String( state.auth.extra_keys || '' ).split( /\s+/ ).filter( Boolean );
-		var chips = '<div class="dvz-chips-input" data-chips>' + keys.map( function ( k, i ) {
-			return '<span class="dvz-chip">' + h( k ) + '<button type="button" data-action="chip-del" data-i="' + i + '" aria-label="حذف">×</button></span>';
-		} ).join( '' ) + '<input type="text" dir="ltr" placeholder="' + ( keys.length ? '' : 'مثلاً my_mobile — Enter' ) + '" data-chip-input></div>';
+		var html = pageHead( 'پیشرفته', 'سازگاری با ووکامرس و نگهداری داده‌ها.' );
+		if ( D.woo ) {
+			html += card( 'ووکامرس', toggle( 'auth.woo_sync', 'هم‌گام‌سازی با ووکامرس', 'شماره و نام کاربر در اطلاعات صورت‌حساب هم ثبت شود تا در تسویه‌حساب از نو پرسیده نشود.' ) +
+				toggle( 'auth.link_billing', 'اتصال مشتری‌های قبلی', 'مشتری‌ای که پیش از دروازه با همین شماره خرید کرده، بعد از تأیید کد وارد همان حساب قبلی می‌شود؛ فقط اگر یک حساب غیرمدیریتی این شماره را دارد و در ۲۴ ماه اخیر سفارش تکمیل‌شده با همین شماره داشته است. شمارهٔ صورت‌حساب به‌تنهایی کافی نیست، چون هر کسی می‌تواند آن را در حسابش بنویسد.' ) );
+		}
 
-		var html = pageHead( 'پیشرفته', 'سازگاری با کاربران و افزونه‌های قبلی، و نگهداری داده‌ها.' );
-		html += card( 'کاربران قبلی سایت', toggle( 'auth.legacy_keys', 'شناختن شماره‌های ذخیره‌شدهٔ قبلی', 'مشتری قدیمی با همان شماره‌ای که در ووکامرس یا افزونهٔ قبلی (دیجیتس، احراز…) داشته، وارد حساب خودش می‌شود — نه حساب تازه. پس از اولین ورود، شمارهٔ تأییدشده ثبت می‌شود.', 'data-rerender' ) +
-			( state.auth.legacy_keys ? field( 'کلیدهای دیگر متای شماره', chips, 'اگر شماره را با کلید دیگری در متای کاربر ذخیره کرده‌اید.' ) : '' ) +
-			( D.woo ? toggle( 'auth.woo_sync', 'هم‌گام‌سازی با ووکامرس', 'شماره و نام کاربر در اطلاعات صورت‌حساب هم ثبت شود تا در تسویه‌حساب از نو پرسیده نشود.' ) : '' ) );
+		html += card( 'حذف افزونه', toggle( 'auth.delete_data', 'پاک کردن همهٔ داده‌ها هنگام حذف', 'جدول‌ها، تنظیمات، کلیدها و گزارش‌ها در همهٔ سایت‌های شبکه پاک می‌شوند.', 'data-rerender' ) +
+			( state.auth.delete_data ? toggle( 'auth.keep_phones', 'شمارهٔ تأییدشدهٔ کاربران بماند', 'شماره روی حساب کاربر (متای darvazeh_phone) می‌ماند تا نصب دوباره حساب تکراری نسازد.' ) : '' ), { cls: 'is-danger-zone' } );
 
-		html += card( 'انتقال از افزونهٔ «احراز»', '<div class="dvz-row"><div><strong>' + ( D.ehraz ? 'تنظیمات «احراز» روی این سایت پیدا شد' : 'تنظیماتی از «احراز» پیدا نشد' ) + '</strong><small>سامانه‌ها، کلیدها، الگوها، متغیرها و تنظیمات ورود منتقل می‌شوند. پیش از ذخیره می‌توانید همه را بازبینی کنید.</small></div><button type="button" class="dvz-btn is-soft" data-action="import"' + ( D.ehraz ? '' : ' disabled' ) + '>' + icon( 'import' ) + 'انتقال</button></div>' );
-
-		html += card( 'حذف افزونه', toggle( 'auth.delete_data', 'پاک کردن همهٔ داده‌ها هنگام حذف', 'تنظیمات، گزارش‌ها و داده‌های موقت پاک می‌شوند. شمارهٔ تأییدشدهٔ کاربران عمداً نگه داشته می‌شود.' ), { cls: 'is-danger-zone' } );
-
-		html += '<details class="dvz-card dvz-dev"><summary>' + icon( 'sliders' ) + 'برای توسعه‌دهندگان</summary><p>فرم ورود از این مسیرهای REST استفاده می‌کند (همه POST، فضای نام <code>darvazeh/v1</code>): <code>start</code>، <code>code</code>، <code>verify</code>، <code>password</code>، <code>register</code>، <code>forgot</code>، <code>reset</code>.</p><p>هوک‌ها: <code>darvazeh_sms_gateways</code>، <code>darvazeh_sms_pre_send</code>، <code>darvazeh_sms_sent</code>، <code>darvazeh_redirect</code>، <code>darvazeh_user_registered</code>، <code>darvazeh_phone_meta_keys</code>، <code>darvazeh_client_ip</code>.</p></details>';
+		html += '<details class="dvz-card dvz-dev"><summary>' + icon( 'sliders' ) + 'برای توسعه‌دهندگان</summary><p>فرم ورود از این مسیرهای REST استفاده می‌کند (همه POST، فضای نام <code>darvazeh/v1</code>): <code>start</code>، <code>code</code>، <code>verify</code>، <code>password</code>، <code>staff</code>، <code>register</code>، <code>forgot</code>، <code>reset</code>؛ با سرآیند <code>X-Darvazeh: 1</code>.</p><p>هوک‌ها: <code>darvazeh_sms_gateways</code>، <code>darvazeh_sms_pre_send</code>، <code>darvazeh_sms_sent</code>، <code>darvazeh_pre_login</code>، <code>darvazeh_redirect</code>، <code>darvazeh_user_registered</code>، <code>darvazeh_policy</code>، <code>darvazeh_privileged_caps</code>، <code>darvazeh_client_ip</code>.</p><p>کلید سامانه در wp-config: <code>define( \'DARVAZEH_SECRET_KAVENEGAR_API_KEY\', \'…\' );</code></p></details>';
 		return html;
 	}
 
@@ -980,10 +948,6 @@
 		var bubble = main.querySelector( '[data-preview]' );
 		if ( bubble && GW[ ui.msgGateway ] ) {
 			bubble.textContent = previewText( GW[ ui.msgGateway ], ui.msgEvent ).text || '…';
-		}
-		var sec = main.querySelector( '[data-sec-summary] span' );
-		if ( sec ) {
-			sec.textContent = securitySummary();
 		}
 		var reg = main.querySelector( '[data-reg-summary] span' );
 		if ( reg ) {
@@ -1020,26 +984,13 @@
 		}
 		set( path, v );
 
-		if ( el.hasAttribute( 'data-num' ) ) {
-			var key = path.split( '.' )[ 1 ];
-			var range = D.numbers[ key ];
-			el.style.setProperty( '--v', ( ( v - range[ 1 ] ) / ( range[ 2 ] - range[ 1 ] ) ) * 100 + '%' );
-			var out = root.querySelector( '[data-out="' + key + '"]' );
-			var def = LIMITS.filter( function ( l ) {
-				return l[ 0 ] === key;
-			} )[ 0 ];
-			out.innerHTML = def[ 2 ] === 'sec' ? duration( v ) : fa( v ) + ' <small>' + def[ 2 ] + '</small>';
-			root.querySelectorAll( '.dvz-preset' ).forEach( function ( p ) {
-				p.classList.toggle( 'is-on', ( p.getAttribute( 'data-preset' ) || 'custom' ) === preset() );
-			} );
-		}
 		if ( el.hasAttribute( 'data-rerender' ) || el.type === 'radio' && el.closest( '.dvz-options' ) ) {
 			render();
 			return;
 		}
 		if ( el.type === 'radio' || el.type === 'checkbox' ) {
 			// برچسب‌های وابسته (مرا به خاطر بسپار…)
-			if ( /^auth\.(remember|login_method|priority)$|^auth\.reg_/.test( path ) ) {
+			if ( /^auth\.(login_method|priority|terms_mode|proxy|staff_login)$|^auth\.reg_/.test( path ) ) {
 				var y = window.scrollY;
 				render();
 				window.scrollTo( 0, y );
@@ -1292,25 +1243,6 @@
 			} ).then( function () {
 				btn.disabled = false;
 			} );
-		},
-		preset: function ( btn ) {
-			var p = PRESETS[ btn.getAttribute( 'data-preset' ) ];
-			Object.keys( p.v ).forEach( function ( k ) {
-				state.auth[ k ] = p.v[ k ];
-			} );
-			render();
-		},
-		step: function ( btn ) {
-			var key = btn.getAttribute( 'data-key' );
-			var range = D.numbers[ key ];
-			var def = LIMITS.filter( function ( l ) {
-				return l[ 0 ] === key;
-			} )[ 0 ];
-			var stepSize = def[ 2 ] === 'sec' ? 15 : 1;
-			var v = Math.max( range[ 1 ], Math.min( range[ 2 ], Number( state.auth[ key ] ) + stepSize * Number( btn.getAttribute( 'data-d' ) ) ) );
-			var el = root.querySelector( '[data-bind="auth.' + key + '"]' );
-			el.value = v;
-			onBind( el );
 		},
 		'clear-log': function () {
 			if ( ! window.confirm( 'همهٔ گزارش‌ها و آمار ارسال پاک شود؟' ) ) {

@@ -1,7 +1,10 @@
 <?php
 namespace Darvazeh\Admin;
 
+use Darvazeh\Auth\Budget;
+use Darvazeh\Auth\Policy;
 use Darvazeh\Auth\Settings as Auth_Settings;
+use Darvazeh\Support\Ip;
 use Darvazeh\Sms\Events;
 use Darvazeh\Sms\Log;
 use Darvazeh\Sms\Registry;
@@ -145,11 +148,21 @@ final class Page {
 				'variables' => $variables,
 				'numbers'   => Auth_Settings::NUMBERS,
 				'defaults'  => Auth_Settings::defaults(),
+				'policy'    => [
+					'length'       => Policy::get( 'length' ),
+					'ttl'          => Policy::get( 'ttl' ),
+					'tries'        => Policy::get( 'tries' ),
+					'cooldowns'    => Policy::cooldowns(),
+					'phone_hourly' => Policy::get( 'phone_hourly' ),
+					'phone_fails'  => Policy::get( 'phone_fails' ),
+					'ip_hourly'    => Policy::get( 'ip_hourly' ),
+				],
+				'budget'    => Budget::today(),
+				'cdn'       => Ip::unconfigured_cdn(),
 				'pages'     => $pages,
 				'roles'     => $roles,
 				'woo'       => class_exists( 'WooCommerce' ),
-				'ehraz'     => Ehraz::available(),
-				'logLimit'  => Log::LIMIT,
+				'logDays'   => Log::days(),
 				'site'      => [ 'name' => $vars['site_name'], 'url' => home_url( '/' ) ],
 				'me'        => [ 'phone' => (string) get_user_meta( $user->ID, 'billing_phone', true ) ],
 			]
@@ -168,6 +181,6 @@ final class Page {
 	/** خانوادهٔ فنی سامانه (برای برچسب «بر پایهٔ IPPanel») */
 	private static function family( $gateway ): string {
 		$class = get_class( $gateway );
-		return \Darvazeh\Sms\Gateways\Ippanel::class === $class && 'ippanel' !== $gateway->id() ? 'IPPanel' : '';
+		return \Darvazeh\Sms\Gateways\Ippanel::class === $class ? 'IPPanel' : '';
 	}
 }

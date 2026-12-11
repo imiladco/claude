@@ -15,7 +15,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 class Parsgreen extends Gateway {
 
-	public const BASE = 'http://sms.parsgreen.ir/Apiv2/Message/';
+	public const BASE = 'https://sms.parsgreen.ir/Apiv2/Message/';
 
 	public function mode(): string {
 		return self::TEXT;
@@ -65,10 +65,10 @@ class Parsgreen extends Gateway {
 
 		$json = self::json( $res['body'] );
 		if ( is_array( $json ) && ! empty( $json['R_Success'] ) ) {
-			return Result::ok( $res['body'] );
+			return Result::ok();
 		}
 
 		$text = is_array( $json ) ? (string) ( $json['R_Message'] ?? '' ) : '';
-		return '' !== $text ? Result::fail( 'rejected', $text, $res['body'] ) : self::http_fail( $res );
+		return '' !== $text ? Result::fail( Result::CONFIG, 'rejected', $text, $res['body'] ) : self::http_fail( $res );
 	}
 }

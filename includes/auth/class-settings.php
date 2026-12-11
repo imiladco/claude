@@ -1,82 +1,80 @@
 <?php
 namespace Darvazeh\Auth;
 
-use Darvazeh\Sms\Log;
-
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
 /**
- * تنظیمات ورود (گزینهٔ darvazeh_auth). همهٔ عددها بازهٔ امن دارند تا
- * تنظیم اشتباه (کد ۲ رقمی، اعتبار یک‌روزه، حدس نامحدود) ممکن نباشد.
+ * تنظیمات ورود (گزینهٔ darvazeh_auth، بدون autoload).
+ *
+ * عددهای امنیتی (طول کد، عمر کد، تعداد حدس، فاصلهٔ ارسال) اینجا نیستند؛
+ * در Policy ثابت‌اند و فقط با فیلتر و در بازهٔ امن تغییر می‌کنند. مدیر
+ * فقط تصمیم‌هایی را می‌گیرد که واقعاً مال اوست.
  */
 final class Settings {
 
 	public const OPTION = 'darvazeh_auth';
 
+	public const CHOICES = [
+		'login_method'   => [ 'code', 'password', 'both' ],
+		'priority'       => [ 'code', 'password' ],
+		'reg_first_name' => [ 'off', 'optional', 'required' ],
+		'reg_last_name'  => [ 'off', 'optional', 'required' ],
+		'reg_email'      => [ 'off', 'optional', 'required' ],
+		'reg_password'   => [ 'off', 'optional', 'required' ],
+		// نقش‌های مدیریتی: «password» یعنی بعد از کد رمز هم لازم است؛
+		// «off» یعنی اصلاً با پیامک وارد نمی‌شوند و به wp-login می‌روند
+		'staff_login'    => [ 'password', 'off' ],
+		'proxy'          => [ 'none', 'cloudflare', 'arvan', 'custom' ],
+		'terms_mode'     => [ 'none', 'notice' ],
+	];
+
+	public const FLAGS = [ 'woo_sync', 'link_billing', 'welcome_register', 'welcome_login', 'admin_notify', 'delete_data', 'keep_phones' ];
+
 	/** کلید => [پیش‌فرض، کمینه، بیشینه] */
 	public const NUMBERS = [
-		'code_length'  => [ 5, 4, 8 ],
-		'code_ttl'     => [ 120, 60, 900 ],
-		'resend_after' => [ 60, 30, 600 ],
-		'max_tries'    => [ 5, 3, 10 ],
-		'phone_hourly' => [ 5, 2, 30 ],
-		'ip_hourly'    => [ 20, 5, 200 ],
-		'lock_fails'   => [ 10, 5, 50 ],
+		// سقف روزانهٔ کد ثبت‌نام؛ بیشتر از آن ثبت‌نام تا فردا مکث می‌کند و ورود ادامه دارد
+		'daily_budget' => [ 300, 20, 100000 ],
 	];
-
-	public const CHOICES = [
-		'login_method'      => [ 'code', 'password', 'both' ],
-		'priority'          => [ 'code', 'password' ],
-		'reg_first_name'    => [ 'off', 'optional', 'required' ],
-		'reg_last_name'     => [ 'off', 'optional', 'required' ],
-		'reg_email'         => [ 'off', 'optional', 'required' ],
-		'reg_password'      => [ 'off', 'optional', 'required' ],
-		'username'          => [ 'phone', 'random' ],
-		'remember'          => [ 'always', 'checkbox', 'never' ],
-	];
-
-	public const FLAGS = [ 'legacy_keys', 'woo_sync', 'welcome_register', 'welcome_login', 'admin_notify', 'delete_data' ];
 
 	/** @var array|null */
 	private static $cache = null;
 
 	public static function defaults(): array {
-		$out = [];
-		foreach ( self::NUMBERS as $key => $rule ) {
-			$out[ $key ] = $rule[0];
-		}
-		return array_merge(
-			$out,
-			[
-				'login_method'      => 'code',
-				'priority'          => 'code',
-				'reg_first_name'    => 'off',
-				'reg_last_name'     => 'off',
-				'reg_email'         => 'off',
-				'reg_password'      => 'off',
-				'username'          => 'phone',
-				'remember'          => 'always',
-				'role'              => '',
-				'legacy_keys'       => '1',
-				'extra_keys'        => '',
-				'woo_sync'          => '1',
-				'welcome_register'  => '',
-				'welcome_login'     => '',
-				'admin_notify'      => '',
-				'admin_phone'       => '',
-				'redirect_login'    => '',
-				'redirect_register' => '',
-				'delete_data'       => '',
-			]
-		);
+		return [
+			'login_method'      => 'code',
+			'priority'          => 'code',
+			'reg_first_name'    => 'off',
+			'reg_last_name'     => 'off',
+			'reg_email'         => 'off',
+			'reg_password'      => 'off',
+			'staff_login'       => 'password',
+			'proxy'             => 'none',
+			'proxy_header'      => '',
+			'proxy_ranges'      => '',
+			'terms_mode'        => 'none',
+			'terms_url'         => '',
+			'terms_version'     => '1',
+			'daily_budget'      => 300,
+			'role'              => '',
+			'woo_sync'          => '1',
+			'link_billing'      => '',
+			'welcome_register'  => '',
+			'welcome_login'     => '',
+			'admin_notify'      => '',
+			'admin_phone'       => '',
+			'redirect_login'    => '',
+			'redirect_register' => '',
+			'delete_data'       => '',
+			'keep_phones'       => '1',
+		];
 	}
 
 	public static function all(): array {
 		if ( null === self::$cache ) {
 			$saved       = get_option( self::OPTION, [] );
-			self::$cache = array_merge( self::defaults(), is_array( $saved ) ? $saved : [] );
+			self::$cache = array_merge( self::defaults(), is_array( $saved ) ? array_intersect_key( $saved, self::defaults() ) : [] );
 		}
 		return self::$cache;
 	}
@@ -125,39 +123,37 @@ final class Settings {
 			}
 		}
 		foreach ( self::FLAGS as $key ) {
-			$out[ $key ] = empty( $input[ $key ] ) ? '' : '1';
-		}
-
-		$role        = sanitize_key( (string) ( $input['role'] ?? '' ) );
-		$out['role'] = '' !== $role && function_exists( 'get_role' ) && get_role( $role ) && 'administrator' !== $role ? $role : '';
-
-		$keys = [];
-		foreach ( preg_split( '/[\s,]+/', (string) ( $input['extra_keys'] ?? '' ) ) as $k ) {
-			$k = sanitize_key( $k );
-			if ( '' !== $k ) {
-				$keys[] = $k;
+			if ( array_key_exists( $key, $input ) ) {
+				$out[ $key ] = empty( $input[ $key ] ) ? '' : '1';
 			}
 		}
-		$out['extra_keys'] = implode( "\n", array_unique( $keys ) );
 
-		$admin              = Phone::normalize( (string) ( $input['admin_phone'] ?? '' ) );
-		$out['admin_phone'] = $admin;
+		// نقش کاربر تازه: هرگز نقشی که کار مدیریتی می‌کند
+		$role        = sanitize_key( (string) ( $input['role'] ?? '' ) );
+		$out['role'] = '' !== $role && function_exists( 'get_role' ) && ( $object = get_role( $role ) ) && ! Gate::privileged_caps( (array) ( $object->capabilities ?? [] ) ) ? $role : '';
 
-		foreach ( [ 'redirect_login', 'redirect_register' ] as $key ) {
-			$out[ $key ] = esc_url_raw( trim( (string) ( $input[ $key ] ?? '' ) ) );
+		$out['admin_phone'] = Phone::normalize( (string) ( $input['admin_phone'] ?? '' ) );
+
+		foreach ( [ 'redirect_login', 'redirect_register', 'terms_url' ] as $key ) {
+			$out[ $key ] = esc_url_raw( trim( (string) ( $input[ $key ] ?? '' ) ), [ 'http', 'https' ] );
+		}
+		$out['terms_version'] = substr( sanitize_text_field( (string) ( $input['terms_version'] ?? '1' ) ), 0, 20 ) ?: '1';
+
+		$header              = preg_replace( '/[^A-Za-z0-9\-]/', '', (string) ( $input['proxy_header'] ?? '' ) );
+		$out['proxy_header'] = substr( (string) $header, 0, 64 );
+		$ranges              = [];
+		foreach ( preg_split( '/[\s,]+/', (string) ( $input['proxy_ranges'] ?? '' ), -1, PREG_SPLIT_NO_EMPTY ) as $range ) {
+			[ $net ] = explode( '/', $range );
+			if ( false !== @inet_pton( $net ) ) {
+				$ranges[] = $range;
+			}
+		}
+		$out['proxy_ranges'] = implode( "\n", array_slice( array_unique( $ranges ), 0, 200 ) );
+		if ( 'custom' === $out['proxy'] && ( '' === $out['proxy_header'] || '' === $out['proxy_ranges'] ) ) {
+			$out['proxy'] = 'none';
 		}
 
 		self::flush();
 		return $out;
-	}
-
-	/** پاک‌سازی کامل هنگام حذف افزونه (اگر مدیر خواسته باشد) */
-	public static function uninstall(): void {
-		global $wpdb;
-		delete_option( self::OPTION );
-		delete_option( \Darvazeh\Sms\Settings::OPTION );
-		Log::clear();
-		// transientهای کد/بلیت/شمارنده (عمرشان کوتاه است؛ این فقط برای تمیزی کامل است)
-		$wpdb->query( "DELETE FROM {$wpdb->options} WHERE option_name LIKE '\\_transient\\_dvz\\_%' OR option_name LIKE '\\_transient\\_timeout\\_dvz\\_%'" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 	}
 }
