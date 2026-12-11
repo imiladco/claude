@@ -1,0 +1,86 @@
+<?php
+namespace Darvazeh;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/**
+ * سیم‌کشی افزونه. منطق در Auth (ورود)، Sms (سامانه‌ها) و Admin (پیشخوان) است.
+ *
+ * API عمومی برای افزونه‌ها/ویجت‌های دیگر:
+ *   \Darvazeh\Auth\Flow::start( $phone ) …         مرحله‌های ورود
+ *   \Darvazeh\Auth\Rest::url( 'start' )            نشانی REST برای فرم‌ها
+ *   \Darvazeh\Sms\Sender::send( $event, $phone, $vars )  ارسال پیامک
+ *   \Darvazeh\Plugin::ready()                       آمادهٔ ورود با پیامک است؟
+ */
+final class Plugin {
+
+	/** @var bool */
+	private static $booted = false;
+
+	public static function boot(): void {
+		if ( self::$booted ) {
+			return;
+		}
+		self::$booted = true;
+
+		add_action( 'init', [ self::class, 'textdomain' ] );
+		Auth\Rest::hook();
+
+		if ( is_admin() ) {
+			Admin\Page::hook();
+		}
+
+		do_action( 'darvazeh_loaded' );
+	}
+
+	public static function textdomain(): void {
+		load_plugin_textdomain( 'darvazeh', false, dirname( plugin_basename( DARVAZEH_FILE ) ) . '/languages' );
+	}
+
+	/**
+	 * کمبودهای راه‌اندازی (برای نمایش در پیشخوان و تصمیم ویجت‌ها).
+	 *
+	 * @return string[] خالی یعنی آماده
+	 */
+	public static function problems(): array {
+		$out      = [];
+		$settings = Sms\Settings::get();
+		$id       = (string) $settings['gateway'];
+		$gateway  = Sms\Registry::get( $id );
+
+		if ( ! $gateway ) {
+			return [ __( 'سامانهٔ پیامک اصلی انتخاب نشده است.', 'darvazeh' ) ];
+		}
+		if ( ! $gateway->ready( Sms\Settings::gateway( $id ) ) ) {
+			/* translators: %s: gateway */
+			$out[] = sprintf( __( 'اطلاعات اتصال «%s» کامل نیست.', 'darvazeh' ), $gateway->label() );
+		}
+
+		$needed = [ Sms\Events::LOGIN_OTP, Sms\Events::REGISTER_OTP ];
+		if ( 'code' !== Auth\Settings::get( 'login_method' ) ) {
+			$needed[] = Sms\Events::RESET_OTP;
+		}
+		foreach ( [ 'welcome_register' => Sms\Events::WELCOME_REGISTER, 'welcome_login' => Sms\Events::WELCOME_LOGIN, 'admin_notify' => Sms\Events::ADMIN_NEW_USER ] as $flag => $event ) {
+			if ( Auth\Settings::on( $flag ) ) {
+				$needed[] = $event;
+			}
+		}
+		foreach ( $needed as $event ) {
+			if ( ! Sms\Settings::event_ready( $id, $event ) ) {
+				/* translators: %s: SMS event */
+				$out[] = sprintf( __( 'پیامک «%s» تنظیم نشده است.', 'darvazeh' ), Sms\Events::all()[ $event ]['label'] );
+			}
+		}
+		if ( Auth\Settings::on( 'admin_notify' ) && '' === (string) Auth\Settings::get( 'admin_phone' ) ) {
+			$out[] = __( 'شمارهٔ مدیر برای اطلاع ثبت‌نام وارد نشده است.', 'darvazeh' );
+		}
+
+		return $out;
+	}
+
+	public static function ready(): bool {
+		return ! self::problems();
+	}
+}

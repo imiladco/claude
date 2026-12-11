@@ -1,0 +1,88 @@
+<?php
+namespace Darvazeh\Sms\Gateways;
+
+use Darvazeh\Sms\Gateway;
+use Darvazeh\Sms\Message;
+use Darvazeh\Sms\Result;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/**
+ * ملی‌پیامک و فراپیامک (زیرساخت payamak-panel).
+ *
+ * ارسال با «خط خدماتی اشتراکی» (BaseServiceNumber): شناسهٔ متن (bodyId) و
+ * مقدار متغیرها به ترتیب، جداشده با «;». نسخهٔ REST به افزونهٔ SOAP روی
+ * هاست نیاز ندارد.
+ */
+class Payamak_Panel extends Gateway {
+
+	public const ENDPOINT = 'https://rest.payamak-panel.com/api/SendSMS/BaseServiceNumber';
+
+	/** پیام‌های شناخته‌شدهٔ مقدار منفی/کوچک Value */
+	private const ERRORS = [
+		'-10' => 'متغیرها شامل لینک هستند.',
+		'-7'  => 'خطا در شماره فرستنده؛ با پشتیبانی تماس بگیرید.',
+		'-6'  => 'خطای داخلی سامانه.',
+		'-5'  => 'متن ارسالی با متغیرهای الگو هم‌خوانی ندارد.',
+		'-4'  => 'کد متن (bodyId) معتبر نیست یا هنوز تأیید نشده.',
+		'-3'  => 'خط ارسالی در سیستم تعریف نشده.',
+		'-2'  => 'محدودیت تعداد شماره.',
+		'-1'  => 'دسترسی ارسال با این وب‌سرویس غیرفعال است.',
+		'0'   => 'نام کاربری یا رمز عبور اشتباه است.',
+		'2'   => 'اعتبار کافی نیست.',
+		'6'   => 'سامانه در حال به‌روزرسانی است.',
+		'7'   => 'متن حاوی کلمهٔ فیلترشده است.',
+		'9'   => 'ارسال از خطوط عمومی از طریق وب‌سرویس ممکن نیست.',
+		'10'  => 'کاربر فعال نیست.',
+		'11'  => 'پیام ارسال نشد.',
+		'12'  => 'مدارک کاربر کامل نیست.',
+		'35'  => 'شماره گیرنده در لیست سیاه مخابرات است.',
+	];
+
+	public function fields(): array {
+		return [
+			'username' => [ 'label' => __( 'نام کاربری پنل', 'darvazeh' ), 'type' => 'text' ],
+			'password' => [ 'label' => __( 'رمز عبور یا کلید API پنل', 'darvazeh' ), 'type' => 'secret' ],
+		];
+	}
+
+	public function params_help(): string {
+		return __( 'این سامانه فقط ترتیب متغیرها را می‌شناسد: هر خط یک متغیر، به همان ترتیب {0}، {1}… در متن الگو. مثلاً برای «کد شما {0}» فقط code.', 'darvazeh' );
+	}
+
+	public function send( Message $message, array $config ): Result {
+		$res = $this->http(
+			'POST',
+			self::ENDPOINT,
+			[
+				'body' => [
+					'username' => (string) $config['username'],
+					'password' => (string) $config['password'],
+					'text'     => implode( ';', array_values( $message->values ) ),
+					'to'       => $message->to,
+					'bodyId'   => $message->pattern,
+				],
+			]
+		);
+		if ( $res instanceof Result ) {
+			return $res;
+		}
+
+		$data  = self::json( $res['body'] );
+		$value = is_array( $data ) ? (string) ( $data['Value'] ?? '' ) : '';
+
+		// شناسهٔ ارسال موفق عددی طولانی است؛ مقدارهای کوتاه کد خطا هستند
+		if ( is_array( $data ) && 1 === (int) ( $data['RetStatus'] ?? 0 ) && strlen( $value ) > 15 ) {
+			return Result::ok( $res['body'] );
+		}
+
+		if ( isset( self::ERRORS[ $value ] ) ) {
+			return Result::fail( 'rejected', self::ERRORS[ $value ], $res['body'] );
+		}
+
+		$text = is_array( $data ) ? (string) ( $data['StrRetStatus'] ?? '' ) : '';
+		return '' !== $text ? Result::fail( 'rejected', $text, $res['body'] ) : self::http_fail( $res );
+	}
+}
