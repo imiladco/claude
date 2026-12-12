@@ -6,69 +6,123 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * تنظیمات ورود (گزینهٔ darvazeh_auth، بدون autoload).
+ * تنظیمات ورود، ظاهر و ووکامرس (گزینهٔ darvazeh_auth، بدون autoload).
  *
- * عددهای امنیتی (طول کد، عمر کد، تعداد حدس، فاصلهٔ ارسال) اینجا نیستند؛
- * در Policy ثابت‌اند و فقط با فیلتر و در بازهٔ امن تغییر می‌کنند. مدیر
- * فقط تصمیم‌هایی را می‌گیرد که واقعاً مال اوست.
+ * یک شِما برای همه: پیش‌فرض، نوع و بازهٔ هر کلید فقط اینجا تعریف می‌شود و
+ * پاک‌سازی، پیشخوان و پیش‌نمایش همه از همین می‌خوانند. عددهای امنیتی بازهٔ
+ * خود را از Policy می‌گیرند تا هیچ مقدار ذخیره‌شده‌ای از مرز امن بیرون نزند.
  */
 final class Settings {
 
 	public const OPTION = 'darvazeh_auth';
 
-	public const CHOICES = [
-		'login_method'   => [ 'code', 'password', 'both' ],
-		'priority'       => [ 'code', 'password' ],
-		'reg_first_name' => [ 'off', 'optional', 'required' ],
-		'reg_last_name'  => [ 'off', 'optional', 'required' ],
-		'reg_email'      => [ 'off', 'optional', 'required' ],
-		'reg_password'   => [ 'off', 'optional', 'required' ],
-		// نقش‌های مدیریتی: «password» یعنی بعد از کد رمز هم لازم است؛
-		// «off» یعنی اصلاً با پیامک وارد نمی‌شوند و به wp-login می‌روند
-		'staff_login'    => [ 'password', 'off' ],
-		'proxy'          => [ 'none', 'cloudflare', 'arvan', 'custom' ],
-		'terms_mode'     => [ 'none', 'notice' ],
-	];
-
-	public const FLAGS = [ 'woo_sync', 'link_billing', 'welcome_register', 'welcome_login', 'admin_notify', 'delete_data', 'keep_phones' ];
-
-	/** کلید => [پیش‌فرض، کمینه، بیشینه] */
-	public const NUMBERS = [
-		// سقف روزانهٔ کد ثبت‌نام؛ بیشتر از آن ثبت‌نام تا فردا مکث می‌کند و ورود ادامه دارد
-		'daily_budget' => [ 300, 20, 100000 ],
-	];
-
 	/** @var array|null */
 	private static $cache = null;
 
-	public static function defaults(): array {
-		return [
-			'login_method'      => 'code',
-			'priority'          => 'code',
-			'reg_first_name'    => 'off',
-			'reg_last_name'     => 'off',
-			'reg_email'         => 'off',
-			'reg_password'      => 'off',
-			'staff_login'       => 'password',
-			'proxy'             => 'none',
-			'proxy_header'      => '',
-			'proxy_ranges'      => '',
-			'terms_mode'        => 'none',
-			'terms_url'         => '',
-			'terms_version'     => '1',
-			'daily_budget'      => 300,
-			'role'              => '',
-			'woo_sync'          => '1',
-			'link_billing'      => '',
-			'welcome_register'  => '',
-			'welcome_login'     => '',
-			'admin_notify'      => '',
-			'admin_phone'       => '',
-			'redirect_login'    => '',
-			'redirect_register' => '',
-			'delete_data'       => '',
-			'keep_phones'       => '1',
+	/** @var array|null */
+	private static $schema = null;
+
+	/**
+	 * کلید => [type, default, ...]
+	 *
+	 * type: choice(choices) | flag | int(min,max) | text(max) | textarea(max) |
+	 *       url | page | media | color | phone | role | header | ranges
+	 */
+	public static function schema(): array {
+		if ( null !== self::$schema ) {
+			return self::$schema;
+		}
+		$policy = static function ( string $name ): array {
+			[ $default, $min, $max ] = Policy::LIMITS[ $name ];
+			return [ 'type' => 'int', 'default' => $default, 'min' => $min, 'max' => $max ];
+		};
+		$text   = static fn( string $default, int $max = 120 ): array => [ 'type' => 'text', 'default' => $default, 'max' => $max ];
+		$choice = static fn( array $choices, ?string $default = null ): array => [ 'type' => 'choice', 'choices' => $choices, 'default' => $default ?? $choices[0] ];
+		$flag   = static fn( bool $on = false ): array => [ 'type' => 'flag', 'default' => $on ? '1' : '' ];
+
+		self::$schema = [
+			/* ورود و ثبت‌نام */
+			'login_method'      => $choice( [ 'code', 'password', 'both' ] ),
+			'priority'          => $choice( [ 'code', 'password' ] ),
+			'reg_first_name'    => $choice( [ 'off', 'optional', 'required' ] ),
+			'reg_last_name'     => $choice( [ 'off', 'optional', 'required' ] ),
+			'reg_email'         => $choice( [ 'off', 'optional', 'required' ] ),
+			'reg_password'      => $choice( [ 'off', 'optional', 'required' ] ),
+			'role'              => [ 'type' => 'role', 'default' => '' ],
+			'remember_days'     => $policy( 'remember' ),
+			'redirect_login'    => [ 'type' => 'url', 'default' => '' ],
+			'redirect_register' => [ 'type' => 'url', 'default' => '' ],
+			'redirect_logout'   => [ 'type' => 'url', 'default' => '' ],
+			'login_page'        => [ 'type' => 'page', 'default' => 0 ],
+			// «clean» یعنی صفحهٔ ورود فقط کارت را نشان می‌دهد، بدون سربرگ و پابرگ قالب
+			'page_template'     => $choice( [ 'clean', 'theme' ] ),
+			'login_links'       => $flag( true ),
+			'terms_mode'        => $choice( [ 'notice', 'none' ] ),
+			'terms_url'         => [ 'type' => 'url', 'default' => '' ],
+			'privacy_url'       => [ 'type' => 'url', 'default' => '' ],
+			'terms_version'     => $text( '1', 20 ),
+
+			/* کد تأیید و محدودیت‌ها (بازه از Policy) */
+			'otp_length'        => $policy( 'length' ),
+			'otp_ttl'           => $policy( 'ttl' ),
+			'otp_tries'         => $policy( 'tries' ),
+			'resend_wait'       => [ 'type' => 'int', 'default' => Policy::COOLDOWNS[0], 'min' => 30, 'max' => 180 ],
+			'phone_hourly'      => $policy( 'phone_hourly' ),
+			'phone_fails'       => $policy( 'phone_fails' ),
+			'ip_hourly'         => $policy( 'ip_hourly' ),
+			'ip_fails'          => $policy( 'ip_fails' ),
+			'daily_budget'      => [ 'type' => 'int', 'default' => 300, 'min' => 20, 'max' => 100000 ],
+			'staff_login'       => $choice( [ 'password', 'off' ] ),
+			'proxy'             => $choice( [ 'none', 'cloudflare', 'arvan', 'custom' ] ),
+			'proxy_header'      => [ 'type' => 'header', 'default' => '' ],
+			'proxy_ranges'      => [ 'type' => 'ranges', 'default' => '' ],
+
+			/* ظاهر فرم */
+			'form_logo'         => [ 'type' => 'media', 'default' => 0 ],
+			'logo_width'        => [ 'type' => 'int', 'default' => 112, 'min' => 40, 'max' => 240 ],
+			'form_title'        => $text( 'ورود | ثبت‌نام' ),
+			'form_subtitle'     => $text( '', 200 ),
+			'phone_placeholder' => $text( 'شماره موبایل خود را وارد کنید' ),
+			'button_text'       => $text( 'ورود', 40 ),
+			'code_title'        => $text( 'کد تأیید' ),
+			'code_text'         => $text( 'کد ارسال‌شده به شماره {phone} را وارد کنید', 200 ),
+			'terms_text'        => [ 'type' => 'textarea', 'default' => 'ورود و ثبت‌نام شما به معنای پذیرش {terms} و {privacy} {site} است.', 'max' => 400 ],
+			'terms_label'       => $text( 'قوانین و مقررات', 60 ),
+			'privacy_label'     => $text( 'حریم خصوصی کاربران', 60 ),
+			'form_image'        => [ 'type' => 'media', 'default' => 0 ],
+			'image_side'        => $choice( [ 'end', 'start', 'none' ] ),
+			'image_mobile'      => $choice( [ 'hide', 'top' ] ),
+			'watermark'         => $text( '', 24 ),
+			'color_primary'     => [ 'type' => 'color', 'default' => '#ff4d1c' ],
+			'color_link'        => [ 'type' => 'color', 'default' => '#1a9be6' ],
+			'color_panel'       => [ 'type' => 'color', 'default' => '#fff5f1' ],
+			'color_text'        => [ 'type' => 'color', 'default' => '#141414' ],
+			'radius'            => [ 'type' => 'int', 'default' => 12, 'min' => 0, 'max' => 28 ],
+			'font'              => $choice( [ 'theme', 'vazirmatn' ] ),
+
+			/* ووکامرس */
+			'woo_account'       => $flag( true ),
+			'woo_checkout'      => $choice( [ 'suggest', 'required', 'off' ] ),
+			'woo_sync'          => $flag( true ),
+			'woo_lock_phone'    => $flag( true ),
+			'woo_phone_change'  => $flag( true ),
+			'link_billing'      => $flag(),
+
+			/* اطلاع‌رسانی */
+			'welcome_register'  => $flag(),
+			'welcome_login'     => $flag(),
+			'admin_notify'      => $flag(),
+			'admin_phone'       => [ 'type' => 'phone', 'default' => '' ],
+
+			/* نگهداری */
+			'delete_data'       => $flag(),
+			'keep_phones'       => $flag( true ),
 		];
+		return self::$schema;
+	}
+
+	public static function defaults(): array {
+		return array_map( static fn( $rule ) => $rule['default'], self::schema() );
 	}
 
 	public static function all(): array {
@@ -84,8 +138,8 @@ final class Settings {
 	}
 
 	public static function int( string $key ): int {
-		$rule = self::NUMBERS[ $key ] ?? [ 0, 0, PHP_INT_MAX ];
-		return max( $rule[1], min( $rule[2], (int) self::get( $key ) ) );
+		$rule = self::schema()[ $key ] ?? [];
+		return max( (int) ( $rule['min'] ?? 0 ), min( (int) ( $rule['max'] ?? PHP_INT_MAX ), (int) self::get( $key ) ) );
 	}
 
 	public static function on( string $key ): bool {
@@ -94,6 +148,7 @@ final class Settings {
 
 	public static function flush(): void {
 		self::$cache = null;
+		Policy::flush();
 	}
 
 	/** فیلدهای مرحلهٔ تکمیل ثبت‌نام: نام => optional|required */
@@ -108,52 +163,75 @@ final class Settings {
 		return $out;
 	}
 
-	public static function sanitize( $input ): array {
+	/**
+	 * کلیدهای نیامده از $base (پیش‌فرض یا مقدار فعلی) می‌آیند؛ ورودی نامعتبر
+	 * مقدار قبلی را نگه می‌دارد و کلید ناشناخته دور ریخته می‌شود.
+	 */
+	public static function sanitize( $input, ?array $base = null ): array {
 		$input = is_array( $input ) ? $input : [];
-		$out   = self::defaults();
+		$out   = array_merge( self::defaults(), (array) $base );
 
-		foreach ( self::NUMBERS as $key => $rule ) {
-			if ( isset( $input[ $key ] ) && '' !== $input[ $key ] ) {
-				$out[ $key ] = max( $rule[1], min( $rule[2], (int) Phone::latin_digits( (string) $input[ $key ] ) ) );
-			}
-		}
-		foreach ( self::CHOICES as $key => $allowed ) {
-			if ( isset( $input[ $key ] ) && in_array( $input[ $key ], $allowed, true ) ) {
-				$out[ $key ] = $input[ $key ];
-			}
-		}
-		foreach ( self::FLAGS as $key ) {
+		foreach ( self::schema() as $key => $rule ) {
 			if ( array_key_exists( $key, $input ) ) {
-				$out[ $key ] = empty( $input[ $key ] ) ? '' : '1';
+				$value = self::clean( $rule, $input[ $key ] );
+				if ( null !== $value ) {
+					$out[ $key ] = $value;
+				}
 			}
 		}
 
-		// نقش کاربر تازه: هرگز نقشی که کار مدیریتی می‌کند
-		$role        = sanitize_key( (string) ( $input['role'] ?? '' ) );
-		$out['role'] = '' !== $role && function_exists( 'get_role' ) && ( $object = get_role( $role ) ) && ! Gate::privileged_caps( (array) ( $object->capabilities ?? [] ) ) ? $role : '';
-
-		$out['admin_phone'] = Phone::normalize( (string) ( $input['admin_phone'] ?? '' ) );
-
-		foreach ( [ 'redirect_login', 'redirect_register', 'terms_url' ] as $key ) {
-			$out[ $key ] = esc_url_raw( trim( (string) ( $input[ $key ] ?? '' ) ), [ 'http', 'https' ] );
-		}
-		$out['terms_version'] = substr( sanitize_text_field( (string) ( $input['terms_version'] ?? '1' ) ), 0, 20 ) ?: '1';
-
-		$header              = preg_replace( '/[^A-Za-z0-9\-]/', '', (string) ( $input['proxy_header'] ?? '' ) );
-		$out['proxy_header'] = substr( (string) $header, 0, 64 );
-		$ranges              = [];
-		foreach ( preg_split( '/[\s,]+/', (string) ( $input['proxy_ranges'] ?? '' ), -1, PREG_SPLIT_NO_EMPTY ) as $range ) {
-			[ $net ] = explode( '/', $range );
-			if ( false !== @inet_pton( $net ) ) {
-				$ranges[] = $range;
-			}
-		}
-		$out['proxy_ranges'] = implode( "\n", array_slice( array_unique( $ranges ), 0, 200 ) );
 		if ( 'custom' === $out['proxy'] && ( '' === $out['proxy_header'] || '' === $out['proxy_ranges'] ) ) {
 			$out['proxy'] = 'none';
 		}
 
 		self::flush();
-		return $out;
+		return array_intersect_key( $out, self::schema() );
+	}
+
+	/** @return mixed|null null یعنی ورودی نامعتبر */
+	private static function clean( array $rule, $raw ) {
+		$scalar = is_scalar( $raw ) ? (string) $raw : '';
+		switch ( $rule['type'] ) {
+			case 'choice':
+				return in_array( $scalar, $rule['choices'], true ) ? $scalar : null;
+			case 'flag':
+				return empty( $raw ) || '0' === $scalar ? '' : '1';
+			case 'int':
+				$digits = preg_replace( '/[^\d\-]/', '', Phone::latin_digits( $scalar ) );
+				return '' === $digits ? null : max( $rule['min'], min( $rule['max'], (int) $digits ) );
+			case 'text':
+				return mb_substr( sanitize_text_field( $scalar ), 0, $rule['max'] );
+			case 'textarea':
+				return mb_substr( sanitize_textarea_field( $scalar ), 0, $rule['max'] );
+			case 'url':
+				return esc_url_raw( trim( $scalar ), [ 'http', 'https' ] );
+			case 'page':
+				$id = absint( $scalar );
+				return 0 === $id || 'page' === get_post_type( $id ) ? $id : null;
+			case 'media':
+				$id = absint( $scalar );
+				return 0 === $id || wp_attachment_is_image( $id ) ? $id : null;
+			case 'color':
+				return preg_match( '/^#[0-9a-f]{6}$/i', trim( $scalar ) ) ? strtolower( trim( $scalar ) ) : null;
+			case 'phone':
+				return Phone::normalize( $scalar );
+			case 'role':
+				// نقش کاربر تازه: هرگز نقشی که کار مدیریتی می‌کند
+				$role   = sanitize_key( $scalar );
+				$object = '' !== $role ? get_role( $role ) : null;
+				return $object && ! Gate::privileged_caps( (array) ( $object->capabilities ?? [] ) ) ? $role : '';
+			case 'header':
+				return substr( (string) preg_replace( '/[^A-Za-z0-9\-]/', '', $scalar ), 0, 64 );
+			case 'ranges':
+				$ranges = [];
+				foreach ( preg_split( '/[\s,]+/', $scalar, -1, PREG_SPLIT_NO_EMPTY ) as $range ) {
+					[ $net ] = explode( '/', $range );
+					if ( false !== @inet_pton( $net ) ) { // phpcs:ignore WordPress.PHP.NoSilencedErrors
+						$ranges[] = $range;
+					}
+				}
+				return implode( "\n", array_slice( array_unique( $ranges ), 0, 200 ) );
+		}
+		return null;
 	}
 }

@@ -19,8 +19,9 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 final class Otp {
 
-	public const AUTH  = 'auth';
-	public const RESET = 'reset';
+	public const AUTH   = 'auth';
+	public const RESET  = 'reset';
+	public const CHANGE = 'change';
 
 	public const OK      = 'ok';
 	public const INVALID = 'invalid';
@@ -31,7 +32,17 @@ final class Otp {
 	public const FORMAT  = 'format';
 
 	private static function kind( string $purpose ): int {
-		return self::RESET === $purpose ? Tokens::RESET : Tokens::AUTH;
+		return [ self::RESET => Tokens::RESET, self::CHANGE => Tokens::CHANGE ][ $purpose ] ?? Tokens::AUTH;
+	}
+
+	/**
+	 * کلید چالش. کد تغییر شماره به کاربرِ درخواست‌دهنده هم گره می‌خورد تا
+	 * کاربر دیگری که همان شماره را می‌خواهد نتواند از آن استفاده کند؛ ولی
+	 * شمارنده‌های ارسال و شکست روی خود شماره می‌مانند، وگرنه با چند حساب
+	 * می‌شد یک شماره را با پیامک بمباران کرد.
+	 */
+	private static function key( string $purpose, string $phone ): string {
+		return self::CHANGE === $purpose ? $phone . '|u' . get_current_user_id() : $phone;
 	}
 
 	/**
@@ -51,7 +62,8 @@ final class Otp {
 
 		$code = self::generate();
 		$kind = self::kind( $purpose );
-		$done = Tokens::issue( $kind, $phone, Tokens::code_hash( $code, $kind, $phone ), Policy::get( 'ttl' ), Policy::cooldowns(), Policy::get( 'tries' ) );
+		$key  = self::key( $purpose, $phone );
+		$done = Tokens::issue( $kind, $key, Tokens::code_hash( $code, $kind, $key ), Policy::get( 'ttl' ), Policy::cooldowns(), Policy::get( 'tries' ) );
 		if ( ! $done['ok'] ) {
 			return [ 'ok' => false, 'error' => $done['reason'], 'wait' => (int) $done['wait'] ];
 		}
@@ -71,11 +83,11 @@ final class Otp {
 
 	/** @return array{expires_in:int,resend_in:int,locked:bool,sends:int}|null */
 	public static function state( string $purpose, string $phone ): ?array {
-		return Tokens::challenge( self::kind( $purpose ), $phone, Policy::cooldowns(), Policy::get( 'tries' ) );
+		return Tokens::challenge( self::kind( $purpose ), self::key( $purpose, $phone ), Policy::cooldowns(), Policy::get( 'tries' ) );
 	}
 
 	public static function revoke( string $purpose, string $phone ): void {
-		Tokens::revoke( self::kind( $purpose ), $phone );
+		Tokens::revoke( self::kind( $purpose ), self::key( $purpose, $phone ) );
 	}
 
 	public static function verify( string $purpose, string $phone, string $code ): string {
@@ -89,7 +101,8 @@ final class Otp {
 		}
 
 		$kind   = self::kind( $purpose );
-		$status = Tokens::verify( $kind, $phone, Tokens::code_hash( $code, $kind, $phone ), Policy::get( 'tries' ) );
+		$key    = self::key( $purpose, $phone );
+		$status = Tokens::verify( $kind, $key, Tokens::code_hash( $code, $kind, $key ), Policy::get( 'tries' ) );
 
 		if ( self::INVALID === $status ) {
 			Tokens::hit( 'phone_fail', $phone, DAY_IN_SECONDS );

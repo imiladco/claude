@@ -61,7 +61,87 @@ final class Flow {
 		if ( Otp::RESET === $purpose ) {
 			return self::forgot_send( $phone, true );
 		}
+		if ( Otp::CHANGE === $purpose ) {
+			return self::change_send( $phone, true );
+		}
 		return self::send_code( Otp::AUTH, $phone, true );
+	}
+
+	/* ---------------- تغییر شماره (کاربرِ واردشده) ---------------- */
+
+	/**
+	 * کد به شمارهٔ تازه. اینکه شماره مال حساب دیگری است تا تأیید کد گفته
+	 * نمی‌شود؛ وگرنه این مسیر ابزار رایگان «این شماره عضو است؟» می‌شد.
+	 *
+	 * @return array|\WP_Error
+	 */
+	public static function change_start( string $raw_phone ) {
+		if ( $denied = self::change_denied() ) {
+			return $denied;
+		}
+		$phone = self::phone( $raw_phone );
+		if ( is_wp_error( $phone ) ) {
+			return $phone;
+		}
+		return self::change_send( $phone, false );
+	}
+
+	/** @return array|\WP_Error */
+	public static function change_verify( string $raw_phone, string $code ) {
+		if ( $denied = self::change_denied() ) {
+			return $denied;
+		}
+		$phone = self::phone( $raw_phone );
+		if ( is_wp_error( $phone ) ) {
+			return $phone;
+		}
+		if ( $limited = self::ip_failures() ) {
+			return $limited;
+		}
+		$status = Otp::verify( Otp::CHANGE, $phone, $code );
+		if ( Otp::OK !== $status ) {
+			return self::code_error( $status, $phone );
+		}
+
+		$user  = wp_get_current_user();
+		$owner = \Darvazeh\Data\Phones::user( $phone );
+		if ( null !== $owner && $owner !== $user->ID ) {
+			// مالکیت شماره همین حالا ثابت شد؛ گفتنش دیگر چیزی لو نمی‌دهد
+			return self::error( 'phone_taken', __( 'این شماره به حساب دیگری متصل است. برای یکی کردن حساب‌ها با پشتیبانی تماس بگیرید.', 'darvazeh' ), 409, [ 'field' => 'phone' ] );
+		}
+		$old = (string) \Darvazeh\Data\Phones::phone( $user->ID );
+		if ( ! \Darvazeh\Data\Phones::bind( $user->ID, $phone, 'change' ) ) {
+			return self::error( 'phone_taken', __( 'این شماره همین حالا به حساب دیگری وصل شد.', 'darvazeh' ), 409, [ 'field' => 'phone' ] );
+		}
+		if ( Settings::on( 'woo_sync' ) && class_exists( 'WooCommerce' ) ) {
+			update_user_meta( $user->ID, 'billing_phone', Phone::local( $phone ) );
+		}
+		do_action( 'darvazeh_phone_changed', $user->ID, $phone, $old );
+
+		return [
+			'step'    => 'done',
+			'context' => 'change',
+			'phone'   => Phone::local( $phone ),
+		];
+	}
+
+	private static function change_denied(): ?\WP_Error {
+		if ( ! is_user_logged_in() ) {
+			return self::error( 'not_logged_in', __( 'ابتدا وارد حساب خود شوید.', 'darvazeh' ), 401 );
+		}
+		if ( ! Settings::on( 'woo_phone_change' ) ) {
+			return self::error( 'method_disabled', __( 'تغییر شماره در این سایت غیرفعال است.', 'darvazeh' ), 403 );
+		}
+		return null;
+	}
+
+	/** @return array|\WP_Error */
+	private static function change_send( string $phone, bool $resend ) {
+		$user = wp_get_current_user();
+		if ( \Darvazeh\Data\Phones::phone( $user->ID ) === $phone ) {
+			return self::error( 'phone_same', __( 'این همان شمارهٔ فعلی شماست.', 'darvazeh' ), 400, [ 'field' => 'phone' ] );
+		}
+		return self::send_code( Otp::CHANGE, $phone, $resend, $user );
 	}
 
 	/** «رمز را فراموش کرده‌ام» — @return array|\WP_Error */

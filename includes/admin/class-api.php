@@ -36,6 +36,7 @@ final class Api {
 			'test'      => 'test',
 			'check'     => 'check',
 			'log/clear' => 'clear_log',
+			'preview'   => 'preview',
 		];
 		foreach ( $routes as $route => $method ) {
 			register_rest_route(
@@ -44,7 +45,17 @@ final class Api {
 				[
 					'methods'             => 'POST',
 					'permission_callback' => [ self::class, 'allowed' ],
-					'callback'            => [ self::class, $method ],
+					'callback'            => in_array( $route, [ 'test', 'check', 'preview' ], true )
+						? static function ( \WP_REST_Request $request ) use ( $method ) {
+							// این مسیرها با پیش‌نویس فرم کار می‌کنند، نه تنظیمات ذخیره‌شده
+							self::use_draft( $request );
+							try {
+								return self::$method( $request );
+							} finally {
+								self::drop_draft();
+							}
+						}
+						: [ self::class, $method ],
 				]
 			);
 		}
@@ -88,8 +99,23 @@ final class Api {
 			'problems' => Plugin::problems(),
 			'log'      => Log::all(),
 			'stats'    => Log::stats(),
+			'media'    => self::media( $auth ),
+			'loginPageUrl' => (int) $auth['login_page'] > 0 ? (string) get_permalink( (int) $auth['login_page'] ) : '',
 		];
 	}
+
+	/** نشانی پیش‌نمایش تصویرهای انتخاب‌شده */
+	private static function media( array $auth ): array {
+		$out = [];
+		foreach ( [ 'form_logo', 'form_image' ] as $key ) {
+			$id          = (int) $auth[ $key ];
+			$out[ $key ] = $id ? (string) wp_get_attachment_image_url( $id, 'medium' ) : '';
+		}
+		return $out;
+	}
+
+	/** @var array<string, \Closure> فیلترهای پیش‌نویسِ نشسته روی همین درخواست */
+	private static array $draft = [];
 
 	/** پیش‌نویس فرم را برای همین درخواست جای تنظیمات ذخیره‌شده بنشان */
 	private static function use_draft( \WP_REST_Request $request ): void {
@@ -97,21 +123,28 @@ final class Api {
 		if ( is_array( $sms ) ) {
 			$clean   = Sms_Settings::sanitize( $sms );
 			$secrets = Sms_Settings::sanitize_secrets( $sms );
-			add_filter( 'pre_option_' . Sms_Settings::OPTION, static function () use ( $clean ) {
-				return $clean;
-			} );
-			add_filter( 'pre_option_' . Sms_Settings::SECRETS, static function () use ( $secrets ) {
-				return $secrets;
-			} );
+			self::draft( Sms_Settings::OPTION, $clean );
+			self::draft( Sms_Settings::SECRETS, $secrets );
 		}
 		$auth = $request->get_param( 'auth' );
 		if ( is_array( $auth ) ) {
-			$clean = Auth_Settings::sanitize( $auth );
-			add_filter( 'pre_option_' . Auth_Settings::OPTION, static function () use ( $clean ) {
-				return $clean;
-			} );
+			self::draft( Auth_Settings::OPTION, Auth_Settings::sanitize( $auth ) );
 			Auth_Settings::flush();
 		}
+	}
+
+	private static function draft( string $option, array $value ): void {
+		self::$draft[ $option ] = static fn() => $value;
+		add_filter( 'pre_option_' . $option, self::$draft[ $option ] );
+	}
+
+	/** برداشتن پیش‌نویس؛ تا در همان پردازه (ووکامرس، کران، آزمون) جای تنظیمات واقعی نماند */
+	private static function drop_draft(): void {
+		foreach ( self::$draft as $option => $fn ) {
+			remove_filter( 'pre_option_' . $option, $fn );
+		}
+		self::$draft = [];
+		Auth_Settings::flush();
 	}
 
 	/* ---------------- مسیرها ---------------- */
@@ -135,8 +168,6 @@ final class Api {
 	}
 
 	public static function test( \WP_REST_Request $request ) {
-		self::use_draft( $request );
-
 		$id    = sanitize_key( (string) $request->get_param( 'gateway' ) );
 		$event = sanitize_key( (string) $request->get_param( 'event' ) );
 		$phone = Phone::normalize( (string) $request->get_param( 'phone' ) );
@@ -157,8 +188,6 @@ final class Api {
 	}
 
 	public static function check( \WP_REST_Request $request ) {
-		self::use_draft( $request );
-
 		$id      = sanitize_key( (string) $request->get_param( 'gateway' ) );
 		$gateway = Registry::get( $id );
 		if ( ! $gateway ) {
@@ -173,6 +202,21 @@ final class Api {
 			$result = Result::fail( Result::CONFIG, 'unsupported', __( 'این سامانه بررسی اعتبار ندارد؛ با ارسال آزمایشی امتحان کنید.', 'darvazeh' ) );
 		}
 		return rest_ensure_response( self::result( $result ) );
+	}
+
+	/**
+	 * HTML فرم با پیش‌نویس تنظیمات، برای پیش‌نمایش زندهٔ «ظاهر فرم».
+	 * همان Form::render سایت است؛ پیش‌نمایش و سایت هرگز از هم جدا نمی‌شوند.
+	 */
+	public static function preview( \WP_REST_Request $request ) {
+		$html = \Darvazeh\Front\Form::render(
+			[
+				'context' => 'page',
+				'preview' => true,
+				'step'    => sanitize_key( (string) $request->get_param( 'step' ) ),
+			]
+		);
+		return rest_ensure_response( [ 'html' => $html ] );
 	}
 
 	public static function clear_log() {

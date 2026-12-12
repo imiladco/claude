@@ -16,6 +16,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  *   POST register  { ticket, first_name?, last_name?, email?, password? }
  *   POST forgot    { phone }
  *   POST reset     { ticket, password }
+ *   POST phone/start|code|verify { phone, code? }      تغییر شماره، کاربر واردشده + X-WP-Nonce
  *
  * همه با redirect_to اختیاری. پاسخ موفق { step: code|password|staff_password|
  * register|reset|redirect|done, ... } است و خطا { code, message, data: { status,
@@ -61,6 +62,10 @@ final class Rest {
 			),
 			'forgot'   => static fn( $r ) => Flow::forgot( self::s( $r, 'phone' ) ),
 			'reset'    => static fn( $r ) => Flow::reset( self::s( $r, 'ticket' ), self::raw( $r, 'password' ) ),
+			// تغییر شماره: کاربر واردشده، با nonce وردپرس (X-WP-Nonce) تا کوکی معتبر باشد
+			'phone/start'  => static fn( $r ) => Flow::change_start( self::s( $r, 'phone' ) ),
+			'phone/code'   => static fn( $r ) => Flow::resend( self::s( $r, 'phone' ), Otp::CHANGE ),
+			'phone/verify' => static fn( $r ) => Flow::change_verify( self::s( $r, 'phone' ), self::s( $r, 'code' ) ),
 		];
 
 		foreach ( $routes as $route => $handler ) {

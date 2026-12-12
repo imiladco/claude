@@ -23,6 +23,7 @@ final class Tokens {
 	/** چالش کد یکبارمصرف، بر اساس هدف */
 	public const AUTH  = 1;
 	public const RESET = 2;
+	public const CHANGE = 3;
 
 	/** شمارندهٔ پنجرهٔ ثابت */
 	public const COUNTER = 9;

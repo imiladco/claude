@@ -499,3 +499,55 @@ body.dvz-lock { overflow: hidden; }
 }
 .dvz-gw-tile > span.dvz-mono { flex: none; }
 .dvz-root input[type=search]::-webkit-search-cancel-button { -webkit-appearance: none; display: none; }
+
+/* ---------- ۰.۴: ظاهر فرم، رسانه، رنگ، پیش‌نمایش ---------- */
+.dvz-link.is-danger { color: var(--bad-ink); }
+.dvz-reset { margin-inline-start: 8px; font-size: 12px; font-weight: 500; }
+.dvz-select.is-sm select { height: 34px; min-height: 0; font-size: 13px; padding-block: 0; }
+
+.dvz-media { display: flex; align-items: center; gap: 14px; }
+.dvz-media img, .dvz-media-empty { width: 72px; height: 72px; flex: none; border-radius: var(--r-sm); border: 1px solid var(--line); object-fit: contain; background: #f9fafb repeating-conic-gradient(#f2f4f7 0 25%, #fff 0 50%) 50% / 14px 14px; }
+.dvz-media-empty { display: grid; place-items: center; color: var(--ink-3); border-style: dashed; background: #fcfcfd; }
+.dvz-media > div { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+
+.dvz-colors { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 8px; }
+.dvz-color { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--r); background: #fff; }
+.dvz-color-swatch { position: relative; width: 40px; height: 40px; flex: none; border-radius: 10px; box-shadow: inset 0 0 0 1px rgba(16, 24, 40, .12); cursor: pointer; overflow: hidden; }
+.dvz-color-swatch input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.dvz-color > div { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.dvz-color > div > span { font-size: 13px; font-weight: 600; }
+.dvz-root .dvz-color-hex { border: 0; padding: 0; background: none; font: 500 12px/1.4 ui-monospace, Menlo, monospace; color: var(--ink-2); text-align: right; width: 100%; box-shadow: none; outline: 0; }
+
+.dvz-snippet { display: flex; align-items: center; gap: 4px; margin: 6px 0 10px; padding: 4px 4px 4px 4px; border: 1px solid var(--line-2); border-radius: var(--r-sm); background: #f9fafb; }
+.dvz-snippet code { flex: 1; background: none; overflow-x: auto; white-space: nowrap; padding: 4px 8px; }
+
+.dvz-ways { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.dvz-ways > div { display: flex; flex-direction: column; gap: 4px; padding: 18px; border: 1px solid var(--line); border-radius: var(--r); background: #fcfcfd; min-width: 0; }
+.dvz-ways small { color: var(--ink-2); font-size: 13px; }
+.dvz-way-icon { display: grid; place-items: center; width: 38px; height: 38px; margin-bottom: 6px; border-radius: 10px; background: var(--brand-soft); color: var(--brand); }
+
+/* چیدمان دوستونهٔ تنظیمات + پیش‌نمایش چسبان */
+.dvz-view.is-appearance { max-width: 1320px; }
+.dvz-design { display: grid; grid-template-columns: minmax(320px, 400px) minmax(0, 1fr); gap: 24px; align-items: start; }
+.dvz-design-controls > .dvz-seg { width: 100%; margin-bottom: 14px; }
+.dvz-design-controls > .dvz-seg label { flex: 1; }
+.dvz-design .dvz-grid { grid-template-columns: 1fr 1fr; gap: 16px; }
+.dvz-design .dvz-limit { grid-template-columns: 1fr; gap: 10px; }
+.dvz-design .dvz-row { flex-wrap: wrap; }
+.dvz-preview { position: sticky; top: 112px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.dvz-preview-bar { display: flex; align-items: center; gap: 10px; }
+.dvz-preview-stage { position: relative; display: flex; justify-content: center; padding: 16px; border-radius: var(--r-lg); background: #e9ebf2 radial-gradient(circle at 1px 1px, #d5d9e3 1px, transparent 0) 0 0 / 18px 18px; border: 1px solid var(--line); overflow: hidden; transition: height .2s; }
+.dvz-preview-device { flex: none; transform-origin: top center; border-radius: 14px; overflow: hidden; background: #fff; box-shadow: 0 1px 2px rgba(16, 24, 40, .06), 0 24px 48px -16px rgba(16, 24, 40, .22); }
+.dvz-preview-stage.is-mobile .dvz-preview-device { border-radius: 36px; border: 10px solid #101828; }
+.dvz-preview-device iframe { display: block; width: 100%; height: 100%; border: 0; }
+
+@media (max-width: 1280px) {
+	.dvz-design { grid-template-columns: 1fr; }
+	.dvz-preview { position: static; order: -1; }
+}
+@media (max-width: 960px) {
+	.dvz-ways, .dvz-colors { grid-template-columns: 1fr; }
+}
+.dvz-root .dvz-num { max-width: 160px; margin-inline-start: auto; text-align: center; font-weight: 700; }
+.dvz-design .dvz-grid { grid-template-columns: 1fr; }
+.dvz-design .dvz-colors { grid-template-columns: 1fr; }

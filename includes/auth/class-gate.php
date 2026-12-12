@@ -118,7 +118,7 @@ final class Gate {
 	private static function to_wp_login( string $message ): array {
 		return [
 			'step'     => 'redirect',
-			'redirect' => wp_login_url(),
+			'redirect' => site_url( 'wp-login.php', 'login' ),
 			'message'  => $message,
 		];
 	}

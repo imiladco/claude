@@ -34,6 +34,14 @@ final class Plugin {
 		add_filter( 'cron_schedules', [ self::class, 'schedules' ] );
 		Auth\Rest::hook();
 		Admin\Api::hook();
+		Front\Assets::hook();
+		Front\Shortcode::hook();
+		Front\Block::hook();
+		Front\Login_Page::hook();
+		Elementor\Module::hook();
+		Woo\Integration::hook();
+		Support\Privacy::hook();
+		Support\Health::hook();
 
 		if ( is_admin() ) {
 			Admin\Page::hook();

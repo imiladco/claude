@@ -14,12 +14,37 @@ test( 'policy: fixed safe defaults; filters are clamped, never weaker', function
 	add_filter( 'darvazeh_policy', function ( $v ) { return [ 'length' => 4, 'ttl' => 86400, 'tries' => 100, 'phone_hourly' => 0 ] + $v; } );
 	add_filter( 'darvazeh_cooldowns', function () { return [ 1, 2 ]; } );
 	Policy::flush();
-	T::eq( 6, Policy::get( 'length' ), 'never below 6 digits' );
+	T::eq( 5, Policy::get( 'length' ), 'never below 5 digits' );
 	T::eq( 600, Policy::get( 'ttl' ), 'never above 10 minutes (NIST)' );
 	T::eq( 5, Policy::get( 'tries' ) );
 	T::eq( 2, Policy::get( 'phone_hourly' ) );
 	T::eq( [ 60, 120, 300 ], Policy::cooldowns(), 'malformed list ignored' );
 	Policy::flush();
+} );
+
+test( 'policy: admin settings drive the numbers, still clamped', function () {
+	update_option( Settings::OPTION, Settings::sanitize( [ 'otp_length' => '۵', 'otp_ttl' => 9999, 'otp_tries' => 1, 'resend_wait' => 45, 'remember_days' => 3 ] ) );
+	Settings::flush();
+	T::eq( 5, Policy::get( 'length' ) );
+	T::eq( 600, Policy::get( 'ttl' ), 'saved value already clamped' );
+	T::eq( 3, Policy::get( 'tries' ) );
+	T::eq( 3, Policy::get( 'remember' ) );
+	T::eq( [ 45, 90, 225 ], Policy::cooldowns() );
+	delete_option( Settings::OPTION );
+	Settings::flush();
+	T::eq( 6, Policy::get( 'length' ) );
+} );
+
+test( 'settings: schema covers appearance; colors, media and texts are validated', function () {
+	$out = Settings::sanitize( [ 'color_primary' => 'red', 'color_link' => '#00AAFF', 'form_title' => '<b>سلام</b>', 'radius' => 99, 'image_side' => 'top', 'woo_checkout' => 'required' ] );
+	T::eq( '#ff4d1c', $out['color_primary'], 'invalid color keeps default' );
+	T::eq( '#00aaff', $out['color_link'] );
+	T::eq( 'سلام', $out['form_title'] );
+	T::eq( 28, $out['radius'] );
+	T::eq( 'end', $out['image_side'] );
+	T::eq( 'required', $out['woo_checkout'] );
+	$keep = Settings::sanitize( [ 'radius' => 'x' ], [ 'radius' => 4 ] + Settings::defaults() );
+	T::eq( 4, $keep['radius'], 'invalid input keeps the current value' );
 } );
 
 test( 'settings: unknown keys dropped, budget clamped, staff roles refused, custom proxy needs header + ranges', function () {
