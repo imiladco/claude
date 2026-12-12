@@ -1,5 +1,5 @@
 /* اجزای مشترک پیشخوان دربان */
-import { createContext, useContext, useState, useId } from 'react';
+import { createContext, useContext, useState, useEffect, useId } from 'react';
 
 export const Ctx = createContext( null );
 export const useApp = () => useContext( Ctx );
@@ -98,6 +98,8 @@ const ICONS = {
 	image: [ 'M4 5a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1zM4 16l5-5 4 4 3-3 4 4', [ 'c', 15, 9, 1.5 ] ],
 	refresh: 'M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7',
 	code: 'm8 8-4 4 4 4M16 8l4 4-4 4M14 5l-4 14',
+	download: 'M12 4v11M7 10l5 5 5-5M5 20h14',
+	upload: 'M12 20V9M7 14l5-5 5 5M5 4h14',
 };
 export function Icon( { name, className } ) {
 	const def = ICONS[ name ];
@@ -406,6 +408,125 @@ export function Empty( { icon, title, desc, children } ) {
 			<strong>{ title }</strong>
 			{ desc && <span>{ desc }</span> }
 			{ children }
+		</div>
+	);
+}
+
+/* ---------------- سایه ---------------- */
+
+const hex2 = ( n ) => Math.round( n ).toString( 16 ).padStart( 2, '0' );
+
+/** یک لایهٔ ساده (px و رنگ hex یا rgba) به اجزا؛ بقیه null (فقط ویرایش متنی) */
+export function parseShadow( str ) {
+	const s = String( str || '' ).trim().toLowerCase();
+	if ( ! s || s === 'none' || s.includes( ',' ) && ! /^[^,]*\([^)]*\)[^,]*$/.test( s ) ) {
+		return null;
+	}
+	let rest = s.replace( /\s*\(\s*/g, '(' ).replace( /\s*\)/g, ')' ).replace( /\s*,\s*/g, ',' );
+	let color = '#000000';
+	let alpha = 100;
+	const c = rest.match( /#([0-9a-f]{8}|[0-9a-f]{6}|[0-9a-f]{3,4})\b|rgba?\([^)]*\)/ );
+	if ( c ) {
+		rest = rest.replace( c[ 0 ], ' ' );
+		if ( c[ 1 ] ) {
+			let h = c[ 1 ];
+			if ( h.length <= 4 ) {
+				h = h.split( '' ).map( ( x ) => x + x ).join( '' );
+			}
+			color = '#' + h.slice( 0, 6 );
+			alpha = h.length === 8 ? Math.round( ( parseInt( h.slice( 6 ), 16 ) / 255 ) * 100 ) : 100;
+		} else {
+			const n = c[ 0 ].match( /[\d.]+%?/g ) || [];
+			if ( n.length < 3 || n.slice( 0, 3 ).some( ( x ) => x.endsWith( '%' ) ) ) {
+				return null;
+			}
+			color = '#' + n.slice( 0, 3 ).map( ( x ) => hex2( Math.min( 255, Number( x ) ) ) ).join( '' );
+			alpha = n[ 3 ] ? Math.round( ( n[ 3 ].endsWith( '%' ) ? parseFloat( n[ 3 ] ) / 100 : Number( n[ 3 ] ) ) * 100 ) : 100;
+		}
+	}
+	const tokens = rest.trim().split( /\s+/ ).filter( Boolean );
+	const inset = tokens[ 0 ] === 'inset' ? ! ! tokens.shift() : false;
+	if ( tokens.length < 2 || tokens.length > 4 || ! tokens.every( ( t ) => /^-?(\d+|\d*\.\d+)(px)?$/.test( t ) ) ) {
+		return null;
+	}
+	const [ x, y, blur = 0, spread = 0 ] = tokens.map( parseFloat );
+	return { inset, x, y, blur, spread, color, alpha: Math.max( 0, Math.min( 100, alpha ) ) };
+}
+
+export function buildShadow( p ) {
+	const px = ( n ) => ( Number( n ) ? Number( n ) + 'px' : '0' );
+	const color = p.color + ( p.alpha >= 100 ? '' : hex2( ( p.alpha / 100 ) * 255 ) );
+	return ( p.inset ? 'inset ' : '' ) + [ p.x, p.y, p.blur, p.spread ].map( px ).join( ' ' ) + ' ' + color;
+}
+
+/**
+ * ویرایشگر سایه: X، Y، محو، گسترش، رنگ با شفافیت و داخلی؛ و کادر CSS که
+ * هر مقدار box-shadow (حتی چندلایه) را می‌پذیرد. سرور دوباره پاک‌سازی می‌کند.
+ */
+export function Shadow( { path, label, help, starter, auto } ) {
+	const { get, set } = useApp();
+	const v = get( path ) || '';
+	const p = parseShadow( v );
+	const [ text, setText ] = useState( v );
+	useEffect( () => setText( v ), [ v ] );
+	// «دلخواه» تازه انتخاب شده: با یک نقطهٔ شروع پر شود، نه کادر خالی
+	useEffect( () => {
+		if ( auto && ! v ) {
+			set( path, starter );
+		}
+	}, [ auto ] );
+	const put = ( patch ) => set( path, buildShadow( { ...( p || parseShadow( starter ) ), ...patch } ) );
+	const num = ( key, title, min, max ) => (
+		<label className="dbn-shadow-num">
+			<span>{ title }</span>
+			<input className="dbn-input dbn-num" type="number" dir="ltr" min={ min } max={ max } value={ p ? p[ key ] : '' } disabled={ ! p } onChange={ ( e ) => put( { [ key ]: Number( e.target.value ) } ) } />
+		</label>
+	);
+	return (
+		<div className={ cx( 'dbn-shadow', ! v && 'is-off' ) }>
+			<div className="dbn-shadow-head">
+				<span className="dbn-shadow-demo" style={ { boxShadow: v || 'none' } }></span>
+				<div>
+					<strong>{ label }</strong>
+					{ help && <small>{ help }</small> }
+				</div>
+				{ v ? (
+					<button type="button" className="dbn-link" onClick={ () => set( path, '' ) }>
+						بدون سایه
+					</button>
+				) : (
+					<button type="button" className="dbn-btn is-ghost is-sm" onClick={ () => set( path, starter ) }>
+						افزودن سایه
+					</button>
+				) }
+			</div>
+			{ !! v && (
+				<>
+					<div className="dbn-shadow-grid">
+						{ num( 'x', 'افقی', -60, 60 ) }
+						{ num( 'y', 'عمودی', -60, 60 ) }
+						{ num( 'blur', 'محو', 0, 100 ) }
+						{ num( 'spread', 'گسترش', -40, 40 ) }
+						<label className="dbn-shadow-num is-color">
+							<span>رنگ</span>
+							<span className="dbn-color-swatch is-sm" style={ { background: p ? p.color : '#000' } }>
+								<input type="color" value={ p ? p.color : '#000000' } disabled={ ! p } onChange={ ( e ) => put( { color: e.target.value } ) } />
+							</span>
+						</label>
+						<label className="dbn-shadow-num">
+							<span>شفافیت ٪</span>
+							<input className="dbn-input dbn-num" type="number" dir="ltr" min={ 0 } max={ 100 } value={ p ? p.alpha : '' } disabled={ ! p } onChange={ ( e ) => put( { alpha: Math.max( 0, Math.min( 100, Number( e.target.value ) ) ) } ) } />
+						</label>
+					</div>
+					<label className="dbn-check">
+						<input type="checkbox" checked={ !! ( p && p.inset ) } disabled={ ! p } onChange={ ( e ) => put( { inset: e.target.checked } ) } />
+						سایهٔ داخلی (inset)
+					</label>
+					<Field label="CSS" help={ p ? 'هر مقدار box-shadow را می‌شود مستقیم اینجا چسباند.' : 'چندلایه یا با واحد خاص؛ فقط از همین کادر ویرایش می‌شود.' }>
+						<input className="dbn-input" dir="ltr" value={ text } placeholder="0 0 20px 0 #ff491a33" onChange={ ( e ) => setText( e.target.value ) } onBlur={ () => set( path, text.trim() ) } onKeyDown={ ( e ) => e.key === 'Enter' && set( path, text.trim() ) } />
+					</Field>
+				</>
+			) }
 		</div>
 	);
 }

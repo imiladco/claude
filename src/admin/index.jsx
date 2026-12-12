@@ -86,6 +86,26 @@ function App() {
 		window.scrollTo( 0, 0 );
 	}, [] );
 
+	/** پاسخ کامل وضعیت از سرور (ذخیره، ورود فایل، بازیابی) */
+	const apply = useCallback( ( r ) => {
+		setSaved( clone( r.state ) );
+		setState( clone( r.state ) );
+		setSecrets( r.secrets );
+		setLogRows( r.log );
+		setStats( r.stats );
+		if ( r.media ) {
+			setMediaMap( r.media );
+			D.media = r.media;
+		}
+		if ( 'loginPageUrl' in r ) {
+			D.loginPageUrl = r.loginPageUrl;
+		}
+		if ( 'legacy' in r ) {
+			D.legacy = r.legacy;
+		}
+		setEpoch( ( e ) => e + 1 );
+	}, [] );
+
 	const save = useCallback( () => {
 		if ( saving ) {
 			return;
@@ -93,18 +113,7 @@ function App() {
 		setSaving( true );
 		api( 'settings', { sms: state.sms, auth: state.auth } )
 			.then( ( r ) => {
-				setSaved( clone( r.state ) );
-				setState( clone( r.state ) );
-				setSecrets( r.secrets );
-				setLogRows( r.log );
-				setStats( r.stats );
-				if ( r.media ) {
-					setMediaMap( r.media );
-				}
-				if ( 'loginPageUrl' in r ) {
-					D.loginPageUrl = r.loginPageUrl;
-				}
-				setEpoch( ( e ) => e + 1 );
+				apply( r );
 				toast( 'تنظیمات ذخیره شد.' );
 			} )
 			.catch( ( e ) => toast( e.message, 'bad' ) )
@@ -154,6 +163,8 @@ function App() {
 		media,
 		ui,
 		api,
+		apply,
+		dirty,
 		toast,
 		go,
 		set,

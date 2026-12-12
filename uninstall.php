@@ -29,9 +29,11 @@ foreach ( $darban_ids as $darban_id ) {
 	if ( $darban_id ) {
 		switch_to_blog( (int) $darban_id );
 	}
-	foreach ( [ \Darban\Auth\Settings::OPTION, \Darban\Sms\Settings::OPTION, \Darban\Sms\Settings::SECRETS, \Darban\Support\Ip::ARVAN_OPTION, 'darban_sms_log', 'darban_sms_stats' ] as $darban_option ) {
+	foreach ( [ \Darban\Auth\Settings::OPTION, \Darban\Sms\Settings::OPTION, \Darban\Sms\Settings::SECRETS, \Darban\Support\Ip::ARVAN_OPTION, 'darban_sms_log', 'darban_sms_stats', \Darban\Data\Legacy::DONE ] as $darban_option ) {
 		delete_option( $darban_option );
 	}
+	// باقی‌ماندهٔ نام قبلی افزونه
+	$wpdb->query( "DELETE FROM {$wpdb->options} WHERE option_name LIKE 'darvazeh\\_%'" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 	wp_clear_scheduled_hook( 'darban_weekly' );
 	if ( $darban_id ) {
 		restore_current_blog();

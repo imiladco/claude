@@ -1,6 +1,6 @@
 /* ورود، نمایش فرم، ظاهر، امنیت، ووکامرس، پیشرفته */
 import { useState, useEffect, useRef, useLayoutEffect } from 'react';
-import { useApp, Icon, PageHead, Card, Note, Row, Field, Text, Area, Select, Toggle, Seg, Options, Limit, Color, Media, Snippet, fa, duration, cx } from './ui';
+import { useApp, Icon, PageHead, Card, Note, Row, Field, Text, Area, Select, Toggle, Seg, Options, Limit, Color, Media, Snippet, Shadow, fa, duration, cx } from './ui';
 
 /* ---------------- ورود و ثبت‌نام ---------------- */
 
@@ -187,7 +187,7 @@ const STEPS = [
 	[ 'password', 'رمز' ],
 	[ 'done', 'پایان' ],
 ];
-const APPEARANCE = [ 'form_logo', 'logo_width', 'form_title', 'form_subtitle', 'phone_placeholder', 'button_text', 'code_title', 'code_text', 'terms_text', 'terms_label', 'privacy_label', 'form_image', 'image_side', 'image_mobile', 'watermark', 'color_primary', 'color_link', 'color_panel', 'color_text', 'field_bg', 'field_line', 'focus_color', 'focus_bg', 'focus_shadow', 'radius', 'font', 'terms_mode', 'terms_url', 'privacy_url', 'login_method', 'priority', 'reg_first_name', 'reg_last_name', 'reg_email', 'reg_password', 'otp_length' ];
+const APPEARANCE = [ 'form_logo', 'logo_width', 'form_title', 'form_subtitle', 'phone_placeholder', 'button_text', 'code_title', 'code_text', 'terms_text', 'terms_label', 'privacy_label', 'form_image', 'image_side', 'image_mobile', 'watermark', 'color_primary', 'color_link', 'color_panel', 'color_text', 'field_bg', 'field_line', 'focus_color', 'focus_bg', 'focus_shadow', 'field_shadow', 'focus_shadow_css', 'card_width', 'pane_ratio', 'card_height', 'radius', 'font', 'terms_mode', 'terms_url', 'privacy_url', 'login_method', 'priority', 'reg_first_name', 'reg_last_name', 'reg_email', 'reg_password', 'otp_length' ];
 
 /**
  * پیش‌نمایش: HTML واقعی فرم با پیش‌نویس تنظیمات از سرور (Form::render)
@@ -207,8 +207,8 @@ function Preview() {
 	typingRef.current = typing;
 	const frame = useRef();
 	const box = useRef();
-	const W = device === 'desktop' ? 800 : 390;
-	const H = device === 'desktop' ? 560 : 780;
+	const W = device === 'desktop' ? Math.max( 800, Number( state.auth.card_width ) + 64 ) : 390;
+	const H = device === 'desktop' ? Math.max( 560, Number( state.auth.card_height ) + 124 ) : 780;
 
 	const key = JSON.stringify( APPEARANCE.map( ( k ) => state.auth[ k ] ) ) + step;
 	const post = ( msg ) => frame.current && frame.current.contentWindow && frame.current.contentWindow.postMessage( { dbn: 1, ...msg }, '*' );
@@ -225,6 +225,9 @@ function Preview() {
 				'--dbn-text': state.auth.color_text,
 				'--dbn-radius': state.auth.radius + 'px',
 				'--dbn-logo-w': state.auth.logo_width + 'px',
+				'--dbn-card-w': state.auth.card_width + 'px',
+				'--dbn-card-h': state.auth.card_height + 'px',
+				'--dbn-pane-w': state.auth.pane_ratio + '%',
 			},
 		} );
 		setBusy( true );
@@ -309,7 +312,7 @@ export function Appearance() {
 			<PageHead title="ظاهر فرم" desc="متن‌ها، تصویر و رنگ‌های فرم ورود؛ روی صفحهٔ ورود، شورت‌کد و بلوک. ویجت المنتور می‌تواند همه را جداگانه عوض کند." />
 			<div className="dbn-design">
 				<div className="dbn-design-controls">
-					<Seg tabs value={ tab } onChange={ setTab } options={ [ [ 'texts', 'متن‌ها' ], [ 'brand', 'لوگو و تصویر' ], [ 'colors', 'رنگ و شکل' ] ] } />
+					<Seg tabs value={ tab } onChange={ setTab } options={ [ [ 'texts', 'متن‌ها' ], [ 'brand', 'لوگو و تصویر' ], [ 'colors', 'رنگ و شکل' ], [ 'layout', 'اندازه‌ها' ] ] } />
 					{ tab === 'texts' && (
 						<Card>
 							<Field label="عنوان">
@@ -372,6 +375,29 @@ export function Appearance() {
 							) }
 						</Card>
 					) }
+					{ tab === 'layout' && (
+						<Card desc="اندازه‌های دسکتاپ. در موبایل و ستون‌های باریک (زیر ۶۴۰ پیکسل) فرم خودش تمام‌عرض و تک‌ستونه می‌شود.">
+							<Limit name="card_width" title="عرض کل کارت" desc="بیشینه؛ در فضای کمتر، کارت به همان اندازه جمع می‌شود." format={ ( n ) => fa( n ) + ' px' } step={ 8 } />
+							{ a.image_side !== 'none' ? (
+								<>
+									<Limit name="pane_ratio" title="سهم ستون فرم" desc="بقیهٔ عرض مال ستون تصویر است." format={ ( n ) => fa( n ) + '٪' } />
+									<div className="dbn-cols" aria-hidden="true" style={ { flexDirection: a.image_side === 'start' ? 'row-reverse' : 'row' } }>
+										<span style={ { flexBasis: a.pane_ratio + '%' } }>
+											فرم
+											<b>{ fa( Math.round( ( a.card_width * a.pane_ratio ) / 100 ) ) } px</b>
+										</span>
+										<span>
+											تصویر
+											<b>{ fa( a.card_width - Math.round( ( a.card_width * a.pane_ratio ) / 100 ) ) } px</b>
+										</span>
+									</div>
+								</>
+							) : (
+								<Note kind="soft">تصویر خاموش است؛ فرم کل عرض کارت را می‌گیرد.</Note>
+							) }
+							<Limit name="card_height" title="کمینهٔ ارتفاع" desc="صفر یعنی به اندازهٔ محتوا." format={ ( n ) => fa( n ) + ' px' } step={ 4 } />
+						</Card>
+					) }
 					{ tab === 'colors' && (
 						<Card>
 							<div className="dbn-colors">
@@ -387,15 +413,17 @@ export function Appearance() {
 								<Color path="auth.field_bg" label="پس‌زمینهٔ فیلد" fallback="#f9f9f9" />
 								<Color path="auth.field_line" label="کادر فیلد" fallback="#e8e8e8" />
 							</div>
+							<Shadow path="auth.field_shadow" label="سایهٔ فیلد" help="در حالت عادی؛ روی فیلدها و خانه‌های کد." starter="0 2px 8px 0 #0000000f" />
 							<span className="dbn-label">هنگام تایپ</span>
 							<small className="dbn-help">وقتی کاربر داخل فیلد شماره (و بقیهٔ فیلدها و خانه‌های کد) تایپ می‌کند. در پیش‌نمایش، «حالت تایپ» را روشن کنید.</small>
 							<div className="dbn-colors">
 								<Color path="auth.focus_color" label="کادر و سایه" fallback={ a.color_primary } />
 								<Color path="auth.focus_bg" label="پس‌زمینه" fallback="#ffffff" />
 							</div>
-							<Row title="سایهٔ فیلد">
-								<Seg small path="auth.focus_shadow" options={ [ [ 'glow', 'هاله' ], [ 'ring', 'حلقه' ], [ 'line', 'کادر پررنگ' ], [ 'none', 'بدون سایه' ] ] } />
+							<Row title="سایه هنگام تایپ">
+								<Seg small path="auth.focus_shadow" options={ [ [ 'glow', 'هاله' ], [ 'ring', 'حلقه' ], [ 'line', 'کادر پررنگ' ], [ 'none', 'بدون' ], [ 'custom', 'دلخواه' ] ] } />
 							</Row>
+							{ a.focus_shadow === 'custom' && <Shadow auto path="auth.focus_shadow_css" label="سایهٔ دلخواه هنگام تایپ" help="مثلاً 0 0 20px 0 با رنگ اصلی و شفافیت ۲۰٪." starter={ '0 0 20px 0 ' + ( a.focus_color || a.color_primary ) + '33' } /> }
 							<Row title="فونت" desc="«قالب» یعنی فرم همان فونت سایت را می‌گیرد.">
 								<Seg path="auth.font" options={ [ [ 'theme', 'فونت قالب' ], [ 'vazirmatn', 'وزیرمتن' ] ] } />
 							</Row>
@@ -482,6 +510,12 @@ export function Woo() {
 			<PageHead title="ووکامرس" desc="ورود پیامکی در حساب کاربری و تسویه‌حساب، و شمارهٔ مشتری در سفارش‌ها." />
 			<Card title="حساب کاربری">
 				<Toggle path="auth.woo_account" label="فرم دربان جای فرم ورود «حساب کاربری من»" desc="فرم نام کاربری و رمز ووکامرس با ورود پیامکی عوض می‌شود." />
+				<Toggle path="auth.woo_account_redirect" label="مهمان به صفحهٔ ورود برود" desc="«حساب کاربری من» و زیرصفحه‌هایش (سفارش‌ها، آدرس‌ها، جزئیات حساب…) برای کاربر واردنشده به صفحهٔ ورود دربان هدایت می‌شوند و بعد از ورود به همان صفحه برمی‌گردند. پیوند بازیابی رمز ایمیلی و خروج دست نمی‌خورند." />
+				{ !! a.woo_account_redirect && ! Number( a.login_page ) && (
+					<Note kind="warn" icon="alert">
+						صفحهٔ ورود تعیین نشده؛ تا در «جای فرم ورود» یک برگه انتخاب نکنید، همان فرم داخل «حساب کاربری من» نمایش داده می‌شود.
+					</Note>
+				) }
 				<Toggle path="auth.woo_phone_change" label="تغییر شماره در «جزئیات حساب»" desc="مشتری شمارهٔ تازه را با کد تأیید عوض می‌کند؛ شماره‌ای که مال حساب دیگری است پذیرفته نمی‌شود." />
 			</Card>
 			<Card title="تسویه‌حساب">
@@ -521,11 +555,133 @@ export function Woo() {
 
 /* ---------------- پیشرفته ---------------- */
 
+/** خروجی/ورودی JSON همهٔ تنظیمات و بازیابی تنظیمات نسخهٔ قبلی */
+function Backup() {
+	const { D, api, apply, toast, dirty } = useApp();
+	const [ withKeys, setWithKeys ] = useState( false );
+	const [ busy, setBusy ] = useState( '' );
+	const [ notes, setNotes ] = useState( [] );
+	const file = useRef( null );
+
+	const download = () => {
+		setBusy( 'export' );
+		api( 'export', { secrets: withKeys } )
+			.then( ( data ) => {
+				const host = ( window.location.hostname || 'site' ).replace( /[^a-z0-9.-]/gi, '' );
+				const day = new Date().toISOString().slice( 0, 10 );
+				const blob = new window.Blob( [ JSON.stringify( data, null, '\t' ) ], { type: 'application/json' } );
+				const a = document.createElement( 'a' );
+				a.href = URL.createObjectURL( blob );
+				a.download = `darban-${ host }-${ day }.json`;
+				document.body.appendChild( a );
+				a.click();
+				a.remove();
+				setTimeout( () => URL.revokeObjectURL( a.href ), 1000 );
+				toast( 'فایل تنظیمات ساخته شد.' );
+			} )
+			.catch( ( e ) => toast( e.message, 'bad' ) )
+			.then( () => setBusy( '' ) );
+	};
+
+	const load = ( e ) => {
+		const f = e.target.files && e.target.files[ 0 ];
+		e.target.value = '';
+		if ( ! f ) {
+			return;
+		}
+		if ( f.size > 512 * 1024 ) {
+			toast( 'فایل بزرگ‌تر از حد معمول خروجی تنظیمات است.', 'bad' );
+			return;
+		}
+		f.text()
+			.then( ( text ) => {
+				let data;
+				try {
+					data = JSON.parse( text );
+				} catch ( err ) {
+					throw new Error( 'فایل JSON معتبر نیست.' );
+				}
+				if ( ! data || data.plugin !== 'darban' ) {
+					throw new Error( 'این فایل خروجی تنظیمات دربان نیست.' );
+				}
+				const when = data.exported ? new Date( data.exported ).toLocaleString( 'fa-IR' ) : '';
+				const msg = 'تنظیمات فعلی با فایل' + ( data.site ? ' «' + data.site + '»' : '' ) + ( when ? ' (' + when + ')' : '' ) + ' جایگزین شود؟' + ( dirty ? '\nتغییرات ذخیره‌نشدهٔ فعلی از بین می‌روند.' : '' );
+				if ( ! window.confirm( msg ) ) {
+					return;
+				}
+				setBusy( 'import' );
+				return api( 'import', { data } ).then( ( r ) => {
+					apply( r );
+					setNotes( r.notes || [] );
+					toast( 'تنظیمات از فایل وارد شد.' );
+				} );
+			} )
+			.catch( ( err ) => toast( err.message, 'bad' ) )
+			.then( () => setBusy( '' ) );
+	};
+
+	const restore = () => {
+		if ( ! window.confirm( 'تنظیمات نسخهٔ قبلی (دروازه) جای تنظیمات فعلی بنشیند؟' ) ) {
+			return;
+		}
+		setBusy( 'legacy' );
+		api( 'legacy' )
+			.then( ( r ) => {
+				apply( r );
+				toast( 'تنظیمات نسخهٔ قبلی برگردانده شد.' );
+			} )
+			.catch( ( e ) => toast( e.message, 'bad' ) )
+			.then( () => setBusy( '' ) );
+	};
+
+	return (
+		<Card title="پشتیبان تنظیمات" desc="همهٔ تنظیمات افزونه در یک فایل JSON؛ برای انتقال به سایت دیگر یا برگشت به یک حالت مطمئن.">
+			<div className="dbn-backup">
+				<div>
+					<button type="button" className="dbn-btn is-primary" onClick={ download } disabled={ !! busy }>
+						<Icon name="download" />
+						<span>{ busy === 'export' ? 'در حال ساخت…' : 'دریافت فایل تنظیمات' }</span>
+					</button>
+					<label className="dbn-check">
+						<input type="checkbox" checked={ withKeys } onChange={ ( e ) => setWithKeys( e.target.checked ) } />
+						همراه کلیدهای سامانهٔ پیامک
+					</label>
+				</div>
+				<div>
+					<button type="button" className="dbn-btn is-ghost" onClick={ () => file.current && file.current.click() } disabled={ !! busy }>
+						<Icon name="upload" />
+						<span>{ busy === 'import' ? 'در حال ورود…' : 'ورود از فایل' }</span>
+					</button>
+					<input ref={ file } type="file" accept="application/json,.json" hidden onChange={ load } />
+				</div>
+			</div>
+			{ withKeys && (
+				<Note kind="warn" icon="alert">
+					فایل شامل کلید API پنل پیامک می‌شود؛ مثل رمز عبور نگهش دارید و جایی منتشرش نکنید. کلیدهایی که در wp-config تعریف شده‌اند هرگز در فایل نمی‌آیند.
+				</Note>
+			) }
+			{ notes.map( ( n ) => (
+				<Note key={ n } kind="soft">
+					{ n }
+				</Note>
+			) ) }
+			{ D.legacy && (
+				<Row title="تنظیمات نسخهٔ قبلی (دروازه)" desc="هنگام به‌روزرسانی به‌طور خودکار منتقل شدند. اگر بعد از به‌روزرسانی تنظیمات را از نو ذخیره کرده‌اید و می‌خواهید همان قبلی‌ها برگردند، از این دکمه استفاده کنید.">
+					<button type="button" className="dbn-btn is-ghost" onClick={ restore } disabled={ !! busy }>
+						{ busy === 'legacy' ? 'در حال بازیابی…' : 'بازیابی' }
+					</button>
+				</Row>
+			) }
+		</Card>
+	);
+}
+
 export function Advanced() {
 	const { state } = useApp();
 	return (
 		<>
-			<PageHead title="پیشرفته" desc="نگهداری داده‌ها و راهنمای توسعه‌دهنده." />
+			<PageHead title="پیشرفته" desc="پشتیبان تنظیمات، نگهداری داده‌ها و راهنمای توسعه‌دهنده." />
+			<Backup />
 			<Card title="پیشخوان وردپرس">
 				<Toggle path="auth.admin_font" label="فونت وزیرمتن برای کل پیشخوان" desc="همهٔ صفحه‌های پیشخوان، ویرایشگر بلوک، کتابخانهٔ رسانه و نوار مدیریت با وزیرمتن نمایش داده می‌شوند. فونت از داخل خود افزونه بارگذاری می‌شود و آیکون‌ها و ویرایشگرهای کد دست نمی‌خورند. پس از ذخیره، صفحه را تازه کنید." />
 			</Card>

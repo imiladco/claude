@@ -133,7 +133,7 @@
 	background: var(--dbn-field);
 	border: 1px solid var(--dbn-field-line);
 	border-radius: var(--dbn-ctl-radius);
-	box-shadow: none;
+	box-shadow: var(--dbn-field-shadow, none);
 	color: var(--dbn-text);
 	font: inherit;
 	font-size: 13px;
@@ -153,6 +153,7 @@
 .dbn-auth--focus-ring .dbn-card { --dbn-focus-shadow: 0 0 0 3px var(--dbn-focus-ring); }
 .dbn-auth--focus-line .dbn-card { --dbn-focus-shadow: 0 0 0 1px var(--dbn-focus-c); }
 .dbn-auth--focus-none .dbn-card { --dbn-focus-shadow: none; }
+.dbn-auth--focus-custom .dbn-card { --dbn-focus-shadow: var(--dbn-focus-custom, none); }
 .dbn-auth .dbn-input[aria-invalid="true"] { border-color: var(--dbn-error); }
 .dbn-auth .dbn-input[type="tel"] { direction: ltr; text-align: right; letter-spacing: .02em; }
 .dbn-auth .dbn-input[type="tel"]::placeholder { direction: rtl; }
@@ -189,6 +190,7 @@
 	background: var(--dbn-field);
 	border: 1px solid var(--dbn-field-line);
 	border-radius: var(--dbn-ctl-radius);
+	box-shadow: var(--dbn-field-shadow, none);
 	font-size: 16px;
 	font-weight: 700;
 	transition: border-color .15s, box-shadow .15s, background-color .15s;

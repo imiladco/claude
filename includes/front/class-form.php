@@ -94,7 +94,7 @@ final class Form {
 
 		ob_start();
 		?>
-<div class="<?php echo esc_attr( implode( ' ', $classes ) ); ?>" id="<?php echo esc_attr( $id ); ?>" data-dbn="<?php echo esc_attr( (string) wp_json_encode( $config ) ); ?>"<?php echo $a['vars'] ? ' style="' . esc_attr( self::vars() ) . '"' : ''; ?>>
+<div class="<?php echo esc_attr( implode( ' ', $classes ) ); ?>" id="<?php echo esc_attr( $id ); ?>" data-dbn="<?php echo esc_attr( (string) wp_json_encode( $config ) ); ?>"<?php echo $a['vars'] ? ' style="' . esc_attr( self::vars( ! $compact ) ) . '"' : ''; ?>>
 	<div class="dbn-card">
 		<div class="dbn-pane">
 			<?php if ( $a['show_logo'] && ! $compact ) : ?>
@@ -126,7 +126,8 @@ final class Form {
 	}
 
 	/** رنگ‌ها و گردی از تنظیمات، به شکل متغیر CSS روی همان نمونه */
-	public static function vars(): string {
+	/** @param bool $layout ابعاد کارت دسکتاپ هم؟ (فرم‌های جمع‌وجور تسویه‌حساب و تغییر شماره نه) */
+	public static function vars( bool $layout = false ): string {
 		$s    = Settings::all();
 		$vars = [
 			'--dbn-primary' => $s['color_primary'],
@@ -136,6 +137,17 @@ final class Form {
 			'--dbn-radius'  => (int) $s['radius'] . 'px',
 			'--dbn-logo-w'  => (int) $s['logo_width'] . 'px',
 		];
+		if ( $layout ) {
+			$vars['--dbn-card-w'] = (int) $s['card_width'] . 'px';
+			$vars['--dbn-card-h'] = (int) $s['card_height'] . 'px';
+			$vars['--dbn-pane-w'] = (int) $s['pane_ratio'] . '%';
+		}
+		if ( '' !== (string) $s['field_shadow'] ) {
+			$vars['--dbn-field-shadow'] = $s['field_shadow'];
+		}
+		if ( 'custom' === $s['focus_shadow'] ) {
+			$vars['--dbn-focus-custom'] = '' !== (string) $s['focus_shadow_css'] ? $s['focus_shadow_css'] : 'none';
+		}
 		foreach ( [ 'field_bg' => '--dbn-field', 'field_line' => '--dbn-field-line', 'focus_color' => '--dbn-focus-line', 'focus_bg' => '--dbn-focus-bg' ] as $key => $var ) {
 			if ( '' !== (string) $s[ $key ] ) {
 				$vars[ $var ] = $s[ $key ];

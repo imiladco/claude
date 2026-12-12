@@ -556,3 +556,28 @@ body.dbn-lock { overflow: hidden; }
 .dbn-color.is-auto .dbn-color-swatch { box-shadow: inset 0 0 0 1px rgba(16, 24, 40, .12), inset 0 0 0 3px #fff; }
 .dbn-design .dbn-label { margin-top: 4px; }
 .dbn-view.is-woo .dbn-options { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+
+/* پشتیبان تنظیمات */
+.dbn-backup { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; justify-content: space-between; margin-bottom: 4px; }
+.dbn-backup > div { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.dbn-backup .dbn-btn svg { width: 16px; height: 16px; }
+
+/* ویرایشگر سایه */
+.dbn-shadow { display: grid; gap: 12px; margin-top: 12px; padding: 12px; border: 1px solid var(--line); border-radius: var(--r); background: #fff; }
+.dbn-shadow-head { display: flex; align-items: center; gap: 12px; }
+.dbn-shadow-head > div { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.dbn-shadow-head strong { font-size: 13px; }
+.dbn-shadow-head small { color: var(--ink-3); font-size: 12px; }
+.dbn-shadow-demo { width: 56px; height: 30px; flex: none; border-radius: 8px; background: #fff; border: 1px solid #e8e8e8; }
+.dbn-shadow.is-off .dbn-shadow-demo { opacity: .6; }
+.dbn-shadow-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 8px; }
+.dbn-shadow-num { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--ink-2); }
+.dbn-root .dbn-shadow-num .dbn-input { height: 36px; padding: 0 8px; text-align: center; }
+.dbn-color-swatch.is-sm { width: 100%; height: 36px; border-radius: var(--r-sm); }
+.dbn-shadow .dbn-field { margin: 0; }
+
+/* پیش‌نمایش سهم ستون‌ها */
+.dbn-cols { display: flex; height: 44px; margin: -4px 0 16px; border: 1px solid var(--line); border-radius: var(--r-sm); overflow: hidden; font-size: 12px; }
+.dbn-cols span { display: flex; align-items: center; justify-content: center; gap: 6px; flex: 1 1 0; background: var(--brand-soft); color: var(--brand-2); font-weight: 600; transition: flex-basis .2s; }
+.dbn-cols span:first-child { flex: 0 0 auto; background: #fff; color: var(--ink-2); }
+.dbn-cols b { font-weight: 500; opacity: .75; direction: ltr; }

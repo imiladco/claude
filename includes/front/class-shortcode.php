@@ -20,6 +20,10 @@ final class Shortcode {
 
 	public static function hook(): void {
 		add_shortcode( self::TAG, [ self::class, 'render' ] );
+		// نام قبلی افزونه؛ برگه‌هایی که [darvazeh] دارند نشکنند
+		if ( ! shortcode_exists( 'darvazeh' ) ) {
+			add_shortcode( 'darvazeh', [ self::class, 'render' ] );
+		}
 	}
 
 	/** @param array|string $atts */

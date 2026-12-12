@@ -268,7 +268,17 @@ class Login_Widget extends Widget_Base {
 			]
 		);
 		$this->var_slider( 'card_height', esc_html__( 'کمینهٔ ارتفاع', 'darban' ), '--dbn-card-h', [ 'min' => 0, 'max' => 900 ] );
-		$this->var_slider( 'pane_width', esc_html__( 'عرض ستون فرم', 'darban' ), '--dbn-pane-w', [ 'min' => 260, 'max' => 640 ] );
+		$this->add_responsive_control(
+			'pane_width',
+			[
+				'label'       => esc_html__( 'عرض ستون فرم', 'darban' ),
+				'description' => esc_html__( 'بقیهٔ عرض کارت مال ستون تصویر است. درصد یعنی سهم از عرض کارت.', 'darban' ),
+				'type'        => Controls_Manager::SLIDER,
+				'size_units'  => [ 'px', '%' ],
+				'range'       => [ 'px' => [ 'min' => 260, 'max' => 900 ], '%' => [ 'min' => 25, 'max' => 75 ] ],
+				'selectors'   => [ '{{WRAPPER}} .dbn-card' => '--dbn-pane-w: {{SIZE}}{{UNIT}};' ],
+			]
+		);
 		$this->var_slider( 'pane_pad', esc_html__( 'فاصلهٔ درونی', 'darban' ), '--dbn-pad', [ 'min' => 8, 'max' => 64 ] );
 		$this->add_control(
 			'align',

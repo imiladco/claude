@@ -102,7 +102,14 @@ final class Settings {
 			'field_line'        => [ 'type' => 'color', 'default' => '', 'empty' => true ],
 			'focus_color'       => [ 'type' => 'color', 'default' => '', 'empty' => true ],
 			'focus_bg'          => [ 'type' => 'color', 'default' => '', 'empty' => true ],
-			'focus_shadow'      => $choice( [ 'glow', 'ring', 'line', 'none' ] ),
+			'focus_shadow'      => $choice( [ 'glow', 'ring', 'line', 'none', 'custom' ] ),
+			// سایهٔ CSS دلخواه؛ مثل 0 0 20px 0 #ff491a33 (تا سه لایه)
+			'field_shadow'      => [ 'type' => 'shadow', 'default' => '' ],
+			'focus_shadow_css'  => [ 'type' => 'shadow', 'default' => '' ],
+			// چیدمان دسکتاپ: عرض کل کارت، سهم ستون فرم (بقیه برای تصویر) و کمینهٔ ارتفاع
+			'card_width'        => [ 'type' => 'int', 'default' => 744, 'min' => 360, 'max' => 1600 ],
+			'pane_ratio'        => [ 'type' => 'int', 'default' => 43, 'min' => 25, 'max' => 75 ],
+			'card_height'       => [ 'type' => 'int', 'default' => 436, 'min' => 0, 'max' => 1000 ],
 			'radius'            => [ 'type' => 'int', 'default' => 12, 'min' => 0, 'max' => 28 ],
 			'font'              => $choice( [ 'theme', 'vazirmatn' ] ),
 			// وزیرمتنِ داخل افزونه برای کل پیشخوان وردپرس (نه فقط صفحهٔ دربان)
@@ -110,6 +117,8 @@ final class Settings {
 
 			/* ووکامرس */
 			'woo_account'       => $flag( true ),
+			// مهمان در «حساب کاربری من» و زیرصفحه‌هایش به صفحهٔ ورود دربان برود
+			'woo_account_redirect' => $flag(),
 			'woo_checkout'      => $choice( [ 'suggest', 'required', 'redirect', 'blur', 'off' ] ),
 			'woo_sync'          => $flag( true ),
 			'woo_lock_phone'    => $flag( true ),
@@ -196,6 +205,56 @@ final class Settings {
 		return array_intersect_key( $out, self::schema() );
 	}
 
+	/**
+	 * سایهٔ CSS امن: تا سه لایه، هر لایه [inset] ۲ تا ۴ طول و حداکثر یک رنگ
+	 * (#hex سه/چهار/شش/هشت رقمی، rgb/rgba/hsl/hsla یا transparent).
+	 * عدد بی‌واحد غیرصفر px می‌گیرد. خروجی شکل یکدست است؛ null یعنی نامعتبر.
+	 */
+	public static function shadow( string $raw ): ?string {
+		$raw = strtolower( trim( (string) preg_replace( '/\s+/', ' ', $raw ) ) );
+		$raw = rtrim( $raw, '; ' );
+		if ( '' === $raw || 'none' === $raw ) {
+			return '' === $raw ? '' : 'none';
+		}
+		if ( strlen( $raw ) > 300 ) {
+			return null;
+		}
+		// فاصله‌های داخل پرانتز موقتاً نشانه می‌گیرند تا هر رنگ یک توکن باشد
+		$raw    = (string) preg_replace_callback(
+			'/\([^()]*\)/',
+			static fn( $m ) => str_replace( ' ', "\x01", (string) preg_replace( '/ ?([,\/]) ?/', '$1', str_replace( [ '( ', ' )' ], [ '(', ')' ], $m[0] ) ) ),
+			$raw
+		);
+		$layers = preg_split( '/,(?![^(]*\))/', $raw );
+		if ( count( $layers ) > 3 ) {
+			return null;
+		}
+		$color = '/^(#(?:[0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})|(?:rgba?|hsla?)\([0-9.,%\/deg\x01]+\)|[a-z]{3,20})$/';
+		$out   = [];
+		foreach ( $layers as $layer ) {
+			$inset   = false;
+			$lengths = [];
+			$paint   = '';
+			foreach ( explode( ' ', trim( $layer ) ) as $token ) {
+				if ( 'inset' === $token && ! $inset ) {
+					$inset = true;
+				} elseif ( preg_match( '/^(-?(?:\d+|\d*\.\d+))(px|em|rem)?$/', $token, $m ) && count( $lengths ) < 4 ) {
+					$unit      = $m[2] ?? '';
+					$lengths[] = ( (float) $m[1] === 0.0 ) ? '0' : $m[1] . ( '' === $unit ? 'px' : $unit );
+				} elseif ( '' === $paint && preg_match( $color, $token ) ) {
+					$paint = $token;
+				} else {
+					return null;
+				}
+			}
+			if ( count( $lengths ) < 2 ) {
+				return null;
+			}
+			$out[] = trim( ( $inset ? 'inset ' : '' ) . implode( ' ', $lengths ) . ' ' . $paint );
+		}
+		return str_replace( "\x01", ' ', implode( ', ', $out ) );
+	}
+
 	/** @return mixed|null null یعنی ورودی نامعتبر */
 	private static function clean( array $rule, $raw ) {
 		$scalar = is_scalar( $raw ) ? (string) $raw : '';
@@ -226,6 +285,8 @@ final class Settings {
 				return preg_match( '/^#[0-9a-f]{6}$/i', trim( $scalar ) ) ? strtolower( trim( $scalar ) ) : null;
 			case 'phone':
 				return Phone::normalize( $scalar );
+			case 'shadow':
+				return self::shadow( $scalar );
 			case 'role':
 				// نقش کاربر تازه: هرگز نقشی که کار مدیریتی می‌کند
 				$role   = sanitize_key( $scalar );

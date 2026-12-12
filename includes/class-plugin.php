@@ -27,7 +27,9 @@ final class Plugin {
 		self::$booted = true;
 
 		add_action( 'init', [ self::class, 'textdomain' ] );
+		Data\Legacy::hook();
 		Data\Schema::hook();
+		add_action( 'admin_init', [ self::class, 'retire_old_copy' ] );
 		Data\Phones::hook();
 		Support\Ip::hook();
 		add_action( 'darban_weekly', [ self::class, 'maintenance' ] );
@@ -63,6 +65,14 @@ final class Plugin {
 		}
 		if ( ! wp_next_scheduled( 'darban_weekly' ) ) {
 			wp_schedule_event( time() + HOUR_IN_SECONDS, 'weekly', 'darban_weekly' );
+		}
+	}
+
+	/** نسخهٔ قدیمی با نام «دروازه» هم‌زمان فعال نماند؛ دو فرم و دو ارسال پیامک نمی‌خواهیم */
+	public static function retire_old_copy(): void {
+		if ( defined( 'DARVAZEH_FILE' ) && current_user_can( 'activate_plugins' ) ) {
+			require_once ABSPATH . 'wp-admin/includes/plugin.php';
+			deactivate_plugins( plugin_basename( (string) constant( 'DARVAZEH_FILE' ) ), true );
 		}
 	}
 

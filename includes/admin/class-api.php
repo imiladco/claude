@@ -37,6 +37,9 @@ final class Api {
 			'check'     => 'check',
 			'log/clear' => 'clear_log',
 			'preview'   => 'preview',
+			'export'    => 'export',
+			'import'    => 'import',
+			'legacy'    => 'legacy',
 		];
 		foreach ( $routes as $route => $method ) {
 			register_rest_route(
@@ -100,6 +103,7 @@ final class Api {
 			'log'      => Log::all(),
 			'stats'    => Log::stats(),
 			'media'    => self::media( $auth ),
+			'legacy'   => \Darban\Data\Legacy::available(),
 			'loginPageUrl' => (int) $auth['login_page'] > 0 ? (string) get_permalink( (int) $auth['login_page'] ) : '',
 		];
 	}
@@ -164,6 +168,92 @@ final class Api {
 			\Darban\Support\Ip::refresh_arvan();
 		}
 
+		return rest_ensure_response( self::state() );
+	}
+
+	/* ---------------- خروجی و ورودی ---------------- */
+
+	public const FORMAT = 1;
+
+	/**
+	 * همهٔ تنظیمات افزونه به‌صورت یک JSON. کلیدهای سامانه فقط با درخواست صریح
+	 * (و نه کلیدهایی که در wp-config تعریف شده‌اند).
+	 */
+	public static function export( \WP_REST_Request $request ) {
+		$with = ! empty( $request->get_param( 'secrets' ) );
+		$sms  = Sms_Settings::get();
+		if ( $with ) {
+			foreach ( Sms_Settings::secrets() as $id => $row ) {
+				foreach ( (array) $row as $key => $value ) {
+					if ( ! Sms_Settings::managed( (string) $id, (string) $key ) && '' !== (string) $value ) {
+						$sms['gateways'][ $id ][ $key ] = (string) $value;
+					}
+				}
+			}
+		}
+		return rest_ensure_response(
+			[
+				'plugin'   => 'darban',
+				'format'   => self::FORMAT,
+				'version'  => DARBAN_VERSION,
+				'exported' => gmdate( 'c' ),
+				'site'     => home_url( '/' ),
+				'secrets'  => $with,
+				'auth'     => Auth_Settings::all(),
+				'sms'      => $sms,
+			]
+		);
+	}
+
+	/**
+	 * ورود تنظیمات: هر مقدار از همان پاک‌سازی ذخیرهٔ عادی می‌گذرد؛ کلید
+	 * ناشناخته دور ریخته و کلید نیامده دست‌نخورده می‌ماند. برگه و تصویرهای
+	 * سایت دیگر شناسهٔ دیگری دارند؛ پس از سایت دیگر نگه داشته نمی‌شوند.
+	 */
+	public static function import( \WP_REST_Request $request ) {
+		$data = $request->get_param( 'data' );
+		if ( ! is_array( $data ) || 'darban' !== ( $data['plugin'] ?? '' ) || ! isset( $data['auth'] ) || ! is_array( $data['auth'] ) ) {
+			return new \WP_Error( 'bad_file', __( 'این فایل خروجی تنظیمات دربان نیست.', 'darban' ), [ 'status' => 400 ] );
+		}
+		if ( (int) ( $data['format'] ?? 0 ) > self::FORMAT ) {
+			return new \WP_Error( 'bad_file', __( 'این فایل با نسخهٔ تازه‌تری از دربان ساخته شده؛ اول افزونه را به‌روز کنید.', 'darban' ), [ 'status' => 400 ] );
+		}
+
+		$notes = [];
+		$auth  = $data['auth'];
+		$other = untrailingslashit( (string) ( $data['site'] ?? '' ) ) !== untrailingslashit( home_url( '/' ) );
+		if ( $other ) {
+			$skipped = 0;
+			foreach ( Auth_Settings::schema() as $key => $rule ) {
+				if ( in_array( $rule['type'], [ 'page', 'media' ], true ) && ! empty( $auth[ $key ] ) ) {
+					unset( $auth[ $key ] );
+					++$skipped;
+				}
+			}
+			if ( $skipped ) {
+				$notes[] = __( 'فایل از سایت دیگری است؛ برگه‌ها و تصویرهای انتخاب‌شده (جای فرم، لوگو، تصویر) را دوباره انتخاب کنید.', 'darban' );
+			}
+		}
+		update_option( Auth_Settings::OPTION, Auth_Settings::sanitize( $auth, Auth_Settings::all() ), false );
+		Auth_Settings::flush();
+
+		if ( isset( $data['sms'] ) && is_array( $data['sms'] ) ) {
+			Sms_Settings::save( $data['sms'] );
+		}
+		if ( empty( $data['secrets'] ) ) {
+			$notes[] = __( 'کلیدهای سامانهٔ پیامک در فایل نبود؛ کلیدهای فعلی دست نخوردند.', 'darban' );
+		}
+
+		\Darban\Support\Ip::reset();
+		return rest_ensure_response( self::state() + [ 'notes' => $notes ] );
+	}
+
+	/** بازیابی تنظیمات نسخهٔ قبلی افزونه (نام «دروازه») روی تنظیمات فعلی */
+	public static function legacy() {
+		if ( ! \Darban\Data\Legacy::restore() ) {
+			return new \WP_Error( 'not_found', __( 'تنظیماتی از نسخهٔ قبلی پیدا نشد.', 'darban' ), [ 'status' => 404 ] );
+		}
+		Auth_Settings::flush();
 		return rest_ensure_response( self::state() );
 	}
 

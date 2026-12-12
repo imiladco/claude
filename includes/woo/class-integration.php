@@ -45,6 +45,7 @@ final class Integration {
 		add_action( 'woocommerce_after_checkout_validation', [ self::class, 'refuse_classic' ], 1, 2 );
 		add_filter( 'rest_pre_dispatch', [ self::class, 'refuse_store_api' ], 10, 3 );
 		add_action( 'template_redirect', [ self::class, 'redirect_guest' ], 5 );
+		add_action( 'template_redirect', [ self::class, 'redirect_account' ], 6 );
 		add_filter( 'darban_form_args', [ self::class, 'login_page_args' ] );
 		add_action( 'wp_enqueue_scripts', [ self::class, 'early_assets' ] );
 	}
@@ -102,6 +103,35 @@ final class Integration {
 			return; // بدون صفحهٔ ورود، همان فرم درجا (مثل required)
 		}
 		wp_safe_redirect( add_query_arg( 'dbn_for', 'checkout', $url ) );
+		exit;
+	}
+
+	/**
+	 * «حساب کاربری من» و همهٔ زیرصفحه‌هایش (سفارش‌ها، آدرس‌ها، …) برای مهمان
+	 * به صفحهٔ ورود دربان می‌روند و بعد از ورود به همان نشانی برمی‌گردند.
+	 *
+	 * دست نمی‌خورد: «فراموشی رمز» (پیوند بازیابی ایمیلی باید باز شود)، خروج،
+	 * و وقتی صفحهٔ ورود خودِ «حساب کاربری من» است (حلقهٔ بی‌پایان).
+	 */
+	public static function redirect_account(): void {
+		if ( ! Settings::on( 'woo_account_redirect' ) || is_user_logged_in() || ! function_exists( 'is_account_page' ) || ! is_account_page() ) {
+			return;
+		}
+		$login = \Darban\Front\Login_Page::id();
+		if ( ! $login || (int) wc_get_page_id( 'myaccount' ) === $login || is_page( $login ) ) {
+			return;
+		}
+		foreach ( [ 'lost-password', 'customer-logout' ] as $endpoint ) {
+			if ( is_wc_endpoint_url( $endpoint ) ) {
+				return;
+			}
+		}
+		$back = wc_get_page_permalink( 'myaccount' );
+		if ( isset( $_SERVER['HTTP_HOST'], $_SERVER['REQUEST_URI'] ) ) {
+			$here = set_url_scheme( 'http://' . sanitize_text_field( wp_unslash( $_SERVER['HTTP_HOST'] ) ) . esc_url_raw( wp_unslash( $_SERVER['REQUEST_URI'] ) ) );
+			$back = (string) wp_validate_redirect( $here, $back );
+		}
+		wp_safe_redirect( add_query_arg( 'dbn_for', 'account', \Darban\Front\Login_Page::url( $back ) ) );
 		exit;
 	}
 
