@@ -110,6 +110,10 @@ final class Settings {
 			'card_width'        => [ 'type' => 'int', 'default' => 744, 'min' => 360, 'max' => 1600 ],
 			'pane_ratio'        => [ 'type' => 'int', 'default' => 43, 'min' => 25, 'max' => 75 ],
 			'card_height'       => [ 'type' => 'int', 'default' => 436, 'min' => 0, 'max' => 1000 ],
+			// خانه‌های کد تأیید: ضلع مربع (۰ = خودکار، هم‌قد فیلدها) برای دسکتاپ و موبایل، و فاصله
+			'otp_box'           => [ 'type' => 'int', 'default' => 0, 'min' => 0, 'max' => 96 ],
+			'otp_box_mobile'    => [ 'type' => 'int', 'default' => 0, 'min' => 0, 'max' => 96 ],
+			'otp_gap'           => [ 'type' => 'int', 'default' => 12, 'min' => 0, 'max' => 32 ],
 			'radius'            => [ 'type' => 'int', 'default' => 12, 'min' => 0, 'max' => 28 ],
 			'font'              => $choice( [ 'theme', 'vazirmatn' ] ),
 			// وزیرمتنِ داخل افزونه برای کل پیشخوان وردپرس (نه فقط صفحهٔ دربان)

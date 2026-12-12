@@ -187,7 +187,9 @@ const STEPS = [
 	[ 'password', 'رمز' ],
 	[ 'done', 'پایان' ],
 ];
-const APPEARANCE = [ 'form_logo', 'logo_width', 'form_title', 'form_subtitle', 'phone_placeholder', 'button_text', 'code_title', 'code_text', 'terms_text', 'terms_label', 'privacy_label', 'form_image', 'image_side', 'image_mobile', 'watermark', 'color_primary', 'color_link', 'color_panel', 'color_text', 'field_bg', 'field_line', 'focus_color', 'focus_bg', 'focus_shadow', 'field_shadow', 'focus_shadow_css', 'card_width', 'pane_ratio', 'card_height', 'radius', 'font', 'terms_mode', 'terms_url', 'privacy_url', 'login_method', 'priority', 'reg_first_name', 'reg_last_name', 'reg_email', 'reg_password', 'otp_length' ];
+const otpSize = ( n ) => ( Number( n ) ? fa( n ) + ' px' : 'خودکار' );
+
+const APPEARANCE = [ 'form_logo', 'logo_width', 'form_title', 'form_subtitle', 'phone_placeholder', 'button_text', 'code_title', 'code_text', 'terms_text', 'terms_label', 'privacy_label', 'form_image', 'image_side', 'image_mobile', 'watermark', 'color_primary', 'color_link', 'color_panel', 'color_text', 'field_bg', 'field_line', 'focus_color', 'focus_bg', 'focus_shadow', 'field_shadow', 'focus_shadow_css', 'card_width', 'pane_ratio', 'card_height', 'otp_box', 'otp_box_mobile', 'otp_gap', 'radius', 'font', 'terms_mode', 'terms_url', 'privacy_url', 'login_method', 'priority', 'reg_first_name', 'reg_last_name', 'reg_email', 'reg_password', 'otp_length' ];
 
 /**
  * پیش‌نمایش: HTML واقعی فرم با پیش‌نویس تنظیمات از سرور (Form::render)
@@ -396,6 +398,10 @@ export function Appearance() {
 								<Note kind="soft">تصویر خاموش است؛ فرم کل عرض کارت را می‌گیرد.</Note>
 							) }
 							<Limit name="card_height" title="کمینهٔ ارتفاع" desc="صفر یعنی به اندازهٔ محتوا." format={ ( n ) => fa( n ) + ' px' } step={ 4 } />
+							<div className="dbn-sep"></div>
+							<Limit name="otp_box" title="خانه‌های کد تأیید — دسکتاپ" desc="ضلع هر مربع؛ مثلاً ۵۸. صفر یعنی خودکار (هم‌قد فیلدها). اگر جا کم باشد مربع‌ها با هم کوچک می‌شوند." format={ otpSize } step={ 2 } />
+							<Limit name="otp_box_mobile" title="خانه‌های کد تأیید — موبایل" desc="صفر یعنی همان اندازهٔ دسکتاپ (یا پر کردن عرض اگر آن هم خودکار است)." format={ otpSize } step={ 2 } />
+							<Limit name="otp_gap" title="فاصلهٔ خانه‌های کد" desc="در موبایل اگر دست نخورد ۸ پیکسل است." format={ ( n ) => fa( n ) + ' px' } />
 						</Card>
 					) }
 					{ tab === 'colors' && (

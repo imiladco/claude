@@ -493,11 +493,12 @@ class Login_Widget extends Widget_Base {
 		$this->add_responsive_control(
 			'otp_size',
 			[
-				'label'      => esc_html__( 'بیشینهٔ عرض هر خانه', 'darban' ),
-				'type'       => Controls_Manager::SLIDER,
-				'size_units' => [ 'px' ],
-				'range'      => [ 'px' => [ 'min' => 28, 'max' => 80 ] ],
-				'selectors'  => [ '{{WRAPPER}} .dbn-otp__boxes span' => 'flex-basis: {{SIZE}}{{UNIT}}; max-width: {{SIZE}}{{UNIT}};' ],
+				'label'       => esc_html__( 'اندازهٔ هر خانه (مربع)', 'darban' ),
+				'description' => esc_html__( 'ضلع هر مربع؛ مثلاً ۵۸. اگر جا کم باشد مربع‌ها با هم کوچک می‌شوند. خالی = هم‌قد فیلدها.', 'darban' ),
+				'type'        => Controls_Manager::SLIDER,
+				'size_units'  => [ 'px' ],
+				'range'       => [ 'px' => [ 'min' => 28, 'max' => 96 ] ],
+				'selectors'   => [ '{{WRAPPER}} .dbn-card' => '--dbn-otp-w: {{SIZE}}px; --dbn-otp-mw: {{SIZE}}px; --dbn-otp-h: auto; --dbn-otp-mh: auto; --dbn-otp-ar: 1; --dbn-otp-mar: 1; --dbn-otp-fs: max(16px, calc({{SIZE}}px * .36)); --dbn-otp-mfs: max(16px, calc({{SIZE}}px * .36));' ],
 			]
 		);
 		$this->add_responsive_control(
@@ -507,7 +508,7 @@ class Login_Widget extends Widget_Base {
 				'type'       => Controls_Manager::SLIDER,
 				'size_units' => [ 'px' ],
 				'range'      => [ 'px' => [ 'min' => 0, 'max' => 32 ] ],
-				'selectors'  => [ '{{WRAPPER}} .dbn-otp__boxes' => 'gap: {{SIZE}}{{UNIT}};' ],
+				'selectors'  => [ '{{WRAPPER}} .dbn-card' => '--dbn-otp-gap: {{SIZE}}{{UNIT}};' ],
 			]
 		);
 		$this->add_control(

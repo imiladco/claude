@@ -142,6 +142,7 @@ final class Form {
 			$vars['--dbn-card-h'] = (int) $s['card_height'] . 'px';
 			$vars['--dbn-pane-w'] = (int) $s['pane_ratio'] . '%';
 		}
+		$vars += self::otp_vars( (int) $s['otp_box'], (int) $s['otp_box_mobile'], (int) $s['otp_gap'] );
 		if ( '' !== (string) $s['field_shadow'] ) {
 			$vars['--dbn-field-shadow'] = $s['field_shadow'];
 		}
@@ -161,6 +162,30 @@ final class Form {
 			$out .= $name . ':' . $value . ';';
 		}
 		return $out;
+	}
+
+	/**
+	 * خانه‌های کد: ضلع مربع برای دسکتاپ/موبایل (۰ = خودکار) و فاصله.
+	 * مربع با aspect-ratio ساخته می‌شود تا اگر جا کم بود، هم‌قد و هم‌عرض کوچک شود.
+	 *
+	 * @return array<string,string>
+	 */
+	public static function otp_vars( int $box, int $mobile, int $gap ): array {
+		$vars = [];
+		foreach ( [ '' => $box, 'm' => $mobile ] as $p => $size ) {
+			if ( $size <= 0 ) {
+				continue;
+			}
+			$size = max( 28, min( 96, $size ) );
+			$vars[ "--dbn-otp-{$p}w" ]  = $size . 'px';
+			$vars[ "--dbn-otp-{$p}h" ]  = 'auto';
+			$vars[ "--dbn-otp-{$p}ar" ] = '1';
+			$vars[ "--dbn-otp-{$p}fs" ] = max( 16, (int) round( $size * .36 ) ) . 'px';
+		}
+		if ( 12 !== $gap ) {
+			$vars['--dbn-otp-gap'] = max( 0, min( 32, $gap ) ) . 'px';
+		}
+		return $vars;
 	}
 
 	/** مقصد بعد از ورود: آرگومان نمونه ← redirect_to نشانی ← تنظیمات (در JS بر حسب ورود/ثبت‌نام) */

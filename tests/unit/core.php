@@ -136,3 +136,18 @@ test( 'ip: CDN header trusted only from that CDN; spoofed header from elsewhere 
 	unset( $_SERVER['HTTP_CF_CONNECTING_IP'], $_SERVER['HTTP_AR_REAL_IP'], $_SERVER['HTTP_X_FORWARDED_FOR'] );
 	Ip::reset();
 } );
+
+test( 'otp boxes: square size per device, clamped; auto emits nothing', function () {
+	$F = \Darban\Front\Form::class;
+	T::eq( [], $F::otp_vars( 0, 0, 12 ) );
+	T::eq( [ '--dbn-otp-w' => '58px', '--dbn-otp-h' => 'auto', '--dbn-otp-ar' => '1', '--dbn-otp-fs' => '21px' ], $F::otp_vars( 58, 0, 12 ) );
+	$m = $F::otp_vars( 0, 500, 40 );
+	T::eq( '96px', $m['--dbn-otp-mw'] );
+	T::eq( '35px', $m['--dbn-otp-mfs'] );
+	T::eq( '32px', $m['--dbn-otp-gap'] );
+	T::false( isset( $m['--dbn-otp-w'] ), 'desktop stays auto' );
+	T::eq( '28px', $F::otp_vars( 5, 0, 12 )['--dbn-otp-w'] );
+
+	$clean = Settings::sanitize( [ 'otp_box' => '۳۰۰', 'otp_box_mobile' => '58', 'otp_gap' => -4 ] );
+	T::eq( [ 96, 58, 0 ], [ $clean['otp_box'], $clean['otp_box_mobile'], $clean['otp_gap'] ] );
+} );

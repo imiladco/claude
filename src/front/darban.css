@@ -180,18 +180,19 @@
 
 /* کد تأیید: یک ورودی واقعی روی جعبه‌ها؛ چسباندن، پرکردن خودکار پیامک و صفحه‌خوان درست کار می‌کنند */
 .dbn-otp { position: relative; margin-bottom: 12px; direction: ltr; }
-.dbn-otp__boxes { display: flex; gap: 12px; justify-content: flex-end; }
+.dbn-otp__boxes { display: flex; align-items: flex-start; gap: var(--dbn-otp-gap, 12px); justify-content: flex-end; }
 .dbn-otp__boxes span {
 	display: grid;
-	flex: 0 1 44px;
+	flex: 0 1 var(--dbn-otp-w, 44px);
 	place-items: center;
 	min-width: 0;
-	height: var(--dbn-ctl-h);
+	height: var(--dbn-otp-h, var(--dbn-ctl-h));
+	aspect-ratio: var(--dbn-otp-ar, auto);
 	background: var(--dbn-field);
 	border: 1px solid var(--dbn-field-line);
 	border-radius: var(--dbn-ctl-radius);
 	box-shadow: var(--dbn-field-shadow, none);
-	font-size: 16px;
+	font-size: var(--dbn-otp-fs, 16px);
 	font-weight: 700;
 	transition: border-color .15s, box-shadow .15s, background-color .15s;
 }
@@ -383,8 +384,15 @@
 	.dbn-card { --dbn-ctl-h: 48px; }
 	.dbn-auth .dbn-input { font-size: 16px; }
 	.dbn-auth .dbn-btn { width: 100%; margin-top: 12px; font-size: 15px; }
-	.dbn-otp__boxes { gap: 8px; justify-content: space-between; }
-	.dbn-otp__boxes span { flex: 1 1 0; max-width: 56px; font-size: 18px; }
+	.dbn-otp__boxes { gap: var(--dbn-otp-gap, 8px); justify-content: space-between; }
+	/* موبایل: اندازهٔ موبایل ← اندازهٔ دسکتاپ ← خودکار (پر کردن عرض تا ۵۶px) */
+	.dbn-otp__boxes span {
+		flex: 1 1 0;
+		max-width: var(--dbn-otp-mw, var(--dbn-otp-w, 56px));
+		height: var(--dbn-otp-mh, var(--dbn-otp-h, var(--dbn-ctl-h)));
+		aspect-ratio: var(--dbn-otp-mar, var(--dbn-otp-ar, auto));
+		font-size: var(--dbn-otp-mfs, var(--dbn-otp-fs, 18px));
+	}
 	.dbn-foot { font-size: 12px; }
 	.dbn-actions { flex-direction: column; }
 
