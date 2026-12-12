@@ -16,6 +16,19 @@ if ( ! defined( 'ABSPATH' ) ) {
  *       h3.tk-ib__title [> a.tk-ib__link]
  *       p.tk-ib__desc
  *
+ * نوع «عدد» (آمار، مثل «+۱۰ دسته‌بندی تخصصی»): عدد قاب آیکون ندارد و کنار
+ * عنوان می‌نشیند، توضیح زیر هر دو:
+ *
+ *   div.tk-ib.is-stat
+ *     div.tk-ib__body
+ *       div.tk-ib__head
+ *         span.tk-ib__stat[data-tk-count] > span.tk-ib__affix.is-prefix, span.tk-ib__num, span.tk-ib__affix.is-suffix
+ *         h3.tk-ib__title
+ *       p.tk-ib__desc
+ *
+ * بخش‌های عدد فلکس‌اند، پس ترتیب دیداری پیشوند/عدد/پسوند در راست‌به‌چپ
+ * درست است و به الگوریتم دوطرفهٔ متن («+» و «%» خنثی‌اند) وابسته نیست.
+ *
  * لینک کل باکس یک لینکِ واقعی روی عنوان است که با ::after روی کل باکس کشیده
  * می‌شود؛ صفحه‌خوان‌ها فقط عنوان را می‌خوانند و متن انتخاب‌پذیر می‌ماند.
  */
@@ -29,15 +42,19 @@ final class Renderer {
 	 * @param string               $attrs      ویژگی‌های آمادهٔ افزوده، با فاصلهٔ اول (role…)
 	 */
 	public static function render( Config $c, array $link_attrs, array $extra = [], string $attrs = '' ): string {
-		$media = self::media( $c );
-		$body  = self::title( $c, $link_attrs ) . self::description( $c );
+		$stat  = Config::MEDIA_STAT === $c->media ? self::stat( $c ) : '';
+		$media = '' === $stat ? self::media( $c ) : '';
+		$title = self::title( $c, $link_attrs );
+		$body  = ( '' !== $stat ? '<div class="tk-ib__head">' . $stat . $title . '</div>' : $title ) . self::description( $c );
 
 		if ( '' === $media && '' === $body ) {
 			return '';
 		}
 
 		$classes = [ 'tk-ib' ];
-		if ( '' === $media ) {
+		if ( '' !== $stat ) {
+			$classes[] = 'is-stat';
+		} elseif ( '' === $media ) {
 			$classes[] = 'is-no-media';
 		}
 		if ( $c->has_link() && '' !== $c->title ) {
@@ -53,7 +70,24 @@ final class Renderer {
 			. '</div>';
 	}
 
+	public static function stat( Config $c ): string {
+		if ( '' === $c->stat_value ) {
+			return '';
+		}
+		$affix = static fn( string $text, string $side ): string => '' !== $text ? '<span class="tk-ib__affix is-' . $side . '">' . esc_html( $text ) . '</span>' : '';
+		$count = $c->stat_count ? ' data-tk-count="' . (int) $c->stat_count . '"' : '';
+
+		return '<span class="tk-ib__stat"' . $count . '>'
+			. $affix( $c->stat_prefix, 'prefix' )
+			. '<span class="tk-ib__num">' . esc_html( $c->stat_value ) . '</span>'
+			. $affix( $c->stat_suffix, 'suffix' )
+			. '</span>';
+	}
+
 	public static function media( Config $c ): string {
+		if ( Config::MEDIA_STAT === $c->media ) {
+			return '';
+		}
 		if ( Config::MEDIA_IMAGE === $c->media ) {
 			return self::image( $c );
 		}

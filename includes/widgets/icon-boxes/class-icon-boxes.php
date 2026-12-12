@@ -42,6 +42,11 @@ class Icon_Boxes extends Widget_Base {
 		return [ 'tekto-icon-box', 'tekto-icon-boxes' ];
 	}
 
+	/** شمارش عدد و وسط‌چینی اسکرول (فقط وقتی لازم است کاری می‌کند). */
+	public function get_script_depends(): array {
+		return [ 'tekto-icon-box' ];
+	}
+
 	/** تب استایل باکس آیکون، برای هر آیتم */
 	protected function ib_list(): bool {
 		return true;

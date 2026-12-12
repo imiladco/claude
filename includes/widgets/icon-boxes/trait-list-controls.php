@@ -28,7 +28,7 @@ trait List_Controls {
 		$this->add_responsive_control( 'list_mode', [
 			'label'                => esc_html__( 'حالت', 'tekto-core' ),
 			'type'                 => Controls_Manager::CHOOSE,
-			'description'          => esc_html__( 'برای هر دستگاه جدا. ردیف: آیتم‌ها در یک خط پخش می‌شوند و جداکننده وسط فاصله‌ها می‌نشیند (طرح). گرید: ستون‌های هم‌عرض. اسکرول: یک ردیف که با انگشت کشیده می‌شود.', 'tekto-core' ),
+			'description'          => esc_html__( 'برای هر دستگاه جدا. ردیف: آیتم‌ها در یک خط پخش می‌شوند و جداکننده وسط فاصله‌ها می‌نشیند (طرح). گرید: ستون‌های هم‌عرض. اسکرول: یک ردیف که با انگشت کشیده می‌شود. اسکرول وسط‌چین (طرح موبایل آمار): هر آیتم به اندازهٔ محتوا، آیتم وسط در مرکز و کناری‌ها از لبه‌ها پیدا؛ با کشیدن هر آیتم وسط می‌ایستد.', 'tekto-core' ),
 			'default'              => 'row',
 			'tablet_default'       => 'grid',
 			'mobile_default'       => 'grid',
@@ -37,11 +37,14 @@ trait List_Controls {
 				'row'    => [ 'title' => esc_html__( 'ردیف پخش', 'tekto-core' ), 'icon' => 'eicon-navigation-horizontal' ],
 				'grid'   => [ 'title' => esc_html__( 'گرید', 'tekto-core' ), 'icon' => 'eicon-gallery-grid' ],
 				'scroll' => [ 'title' => esc_html__( 'اسکرول افقی', 'tekto-core' ), 'icon' => 'eicon-slider-push' ],
+				'center' => [ 'title' => esc_html__( 'اسکرول وسط‌چین', 'tekto-core' ), 'icon' => 'eicon-h-align-center' ],
 			],
 			'selectors_dictionary' => [
-				'row'    => '--tk-ibs-display: flex; --tk-ibs-overflow: visible; --tk-ibs-shrink: 1; --tk-ibs-snap: none; --tk-ibs-sep-gate: initial;',
-				'grid'   => '--tk-ibs-display: grid; --tk-ibs-overflow: visible; --tk-ibs-shrink: 1; --tk-ibs-snap: none; --tk-ibs-sep-gate: none;',
-				'scroll' => '--tk-ibs-display: flex; --tk-ibs-overflow: auto; --tk-ibs-shrink: 0; --tk-ibs-snap: x mandatory; --tk-ibs-sep-gate: initial;',
+				'row'    => '--tk-ibs-display: flex; --tk-ibs-overflow: visible; --tk-ibs-shrink: 1; --tk-ibs-snap: none; --tk-ibs-sep-gate: initial; --tk-ibs-snap-align: start; --tk-ibs-start: none; --tk-ibs-item-max: none;',
+				'grid'   => '--tk-ibs-display: grid; --tk-ibs-overflow: visible; --tk-ibs-shrink: 1; --tk-ibs-snap: none; --tk-ibs-sep-gate: none; --tk-ibs-snap-align: start; --tk-ibs-start: none; --tk-ibs-item-max: none;',
+				'scroll' => '--tk-ibs-display: flex; --tk-ibs-overflow: auto; --tk-ibs-shrink: 0; --tk-ibs-snap: x mandatory; --tk-ibs-sep-gate: initial; --tk-ibs-snap-align: start; --tk-ibs-start: none; --tk-ibs-item-max: none;',
+				// جداکننده و هم‌عرضی ندارد؛ فاصلهٔ طرح ۵۶px (کنترل «فاصلهٔ افقی» بر آن غالب است)
+				'center' => '--tk-ibs-display: flex; --tk-ibs-overflow: auto; --tk-ibs-shrink: 0; --tk-ibs-snap: x mandatory; --tk-ibs-sep-gate: none; --tk-ibs-snap-align: center; --tk-ibs-start: middle; --tk-ibs-item-max: 80%; --tk-ibs-grow: 0; --tk-ibs-basis: auto; --tk-ibs-justify: flex-start; --tk-ibs-gap: 56px;',
 			],
 			'selectors'            => [ '{{WRAPPER}} .tk-ibs' => '{{VALUE}}' ],
 		] );
@@ -124,6 +127,15 @@ trait List_Controls {
 				'yes' => '--tk-ibs-grow: 1; --tk-ibs-basis: 0%;',
 			],
 			'selectors'            => [ '{{WRAPPER}} .tk-ibs' => '{{VALUE}}' ],
+		] );
+
+		$this->add_responsive_control( 'list_bleed', [
+			'label'       => esc_html__( 'بیرون زدن تا لبهٔ صفحه (اسکرول)', 'tekto-core' ),
+			'type'        => Controls_Manager::SLIDER,
+			'description' => esc_html__( 'فهرست به همین اندازه از دو طرف ستون بیرون می‌زند تا آیتم‌های کناری از لبهٔ صفحه بریده شوند (طرح موبایل). برابر فاصلهٔ داخلی بخش/ستون بگذارید.', 'tekto-core' ),
+			'size_units'  => [ 'px', 'vw' ],
+			'range'       => [ 'px' => [ 'min' => 0, 'max' => 80 ] ],
+			'selectors'   => [ '{{WRAPPER}} .tk-ibs' => '--tk-ibs-bleed: {{SIZE}}{{UNIT}};' ],
 		] );
 
 		$this->add_responsive_control( 'list_padding', [

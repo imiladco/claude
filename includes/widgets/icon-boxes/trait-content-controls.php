@@ -55,6 +55,14 @@ trait Content_Controls {
 			'options' => [ 'p' => 'p', 'div' => 'div', 'span' => 'span' ],
 		] );
 
+		$this->add_control( 'heading_stat', [
+			'label'       => esc_html__( 'اعداد (آیتم‌های نوع «عدد»)', 'tekto-core' ),
+			'type'        => Controls_Manager::HEADING,
+			'separator'   => 'before',
+		] );
+
+		Fields::stat_options( $this );
+
 		$this->add_control( 'aria_label', [
 			'label'       => esc_html__( 'برچسب فهرست (صفحه‌خوان)', 'tekto-core' ),
 			'type'        => Controls_Manager::TEXT,
@@ -105,7 +113,21 @@ trait Content_Controls {
 			'label'     => esc_html__( 'رنگ آیکون', 'tekto-core' ),
 			'type'      => Controls_Manager::COLOR,
 			'selectors' => [ $item . ' .tk-ib__icon' => 'color: {{VALUE}};' ],
-			'condition' => [ 'media_type!' => [ 'none', 'image' ] ],
+			'condition' => [ 'media_type!' => [ 'none', 'image', 'stat' ] ],
+		] );
+
+		$r->add_control( 'item_stat_color', [
+			'label'     => esc_html__( 'رنگ عدد', 'tekto-core' ),
+			'type'      => Controls_Manager::COLOR,
+			'selectors' => [ $item . ' .tk-ib__stat' => 'color: {{VALUE}};' ],
+			'condition' => [ 'media_type' => 'stat' ],
+		] );
+
+		$r->add_control( 'item_affix_color', [
+			'label'     => esc_html__( 'رنگ پیشوند و پسوند', 'tekto-core' ),
+			'type'      => Controls_Manager::COLOR,
+			'selectors' => [ $item . ' .tk-ib__affix' => 'color: {{VALUE}};' ],
+			'condition' => [ 'media_type' => 'stat' ],
 		] );
 
 		$r->add_control( 'item_icon_accent', [
@@ -119,7 +141,7 @@ trait Content_Controls {
 			'label'     => esc_html__( 'پس‌زمینهٔ قاب آیکون', 'tekto-core' ),
 			'type'      => Controls_Manager::COLOR,
 			'selectors' => [ $item . ' .tk-ib__media' => 'background-color: {{VALUE}};' ],
-			'condition' => [ 'media_type!' => 'none' ],
+			'condition' => [ 'media_type!' => [ 'none', 'stat' ] ],
 		] );
 
 		$r->add_control( 'item_title_color', [

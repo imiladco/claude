@@ -3,6 +3,10 @@ boxes
 section_text
 title_tag
 description_tag
+heading_stat
+stat_digits
+stat_count
+stat_duration
 aria_label
 section_style_list
 list_mode
@@ -13,6 +17,7 @@ list_gap
 list_row_gap
 item_width
 item_equal
+list_bleed
 list_padding
 section_style_sep
 divider
@@ -71,6 +76,17 @@ icon_accent_hover
 frame_bg_hover
 frame_edge_color_hover
 frame_shadow_hover
+section_style_stat
+stat_position
+stat_align
+stat_gap
+stat_typography
+stat_color
+affix_color
+stat_color_hover
+affix_color_hover
+affix_size
+affix_gap
 section_style_title
 title_display
 title_typography

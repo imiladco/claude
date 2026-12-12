@@ -29,6 +29,9 @@ final class Config {
 		$shared = [
 			'title_tag'       => $s['title_tag'] ?? 'h3',
 			'description_tag' => $s['description_tag'] ?? 'p',
+			'stat_digits'     => $s['stat_digits'] ?? 'fa',
+			'stat_count'      => $s['stat_count'] ?? '',
+			'stat_duration'   => $s['stat_duration'] ?? 1600,
 		];
 
 		foreach ( is_array( $s['boxes'] ?? null ) ? $s['boxes'] : [] as $item ) {

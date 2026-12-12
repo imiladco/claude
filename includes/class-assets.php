@@ -72,6 +72,7 @@ final class Assets {
 		'tekto-tab-slider'     => [ 'assets/js/widgets/tab-slider.js', [] ],
 		'tekto-product-list'   => [ 'assets/js/widgets/product-list.js', [] ],
 		'tekto-breadcrumb'     => [ 'assets/js/widgets/breadcrumb.js', [] ],
+		'tekto-icon-box'       => [ 'assets/js/widgets/icon-box.js', [] ],
 		'tekto-wishlist'       => [ 'assets/js/wishlist.js', [] ],
 		'tekto-social'         => [ 'assets/js/widgets/social.js', [ 'tekto-wishlist' ] ],
 		'tekto-post-showcase'  => [ 'assets/js/widgets/post-showcase.js', [] ],

@@ -114,7 +114,67 @@ test( 'icon box (single) unchanged by the shared fields/style refactor', functio
 		$log[ $c[1] ] = $c;
 	}
 	T::eq( [ 'media_type' => 'design' ], $log['icon_stroke'][2]['condition'] );
-	T::eq( [ 'media_type!' => 'none' ], $log['section_style_icon'][2]['condition'] );
+	T::eq( [ 'media_type!' => [ 'none', 'stat' ] ], $log['section_style_icon'][2]['condition'] );
 	T::true( isset( $log['box_width'], $log['full_height'] ) );
 	T::eq( 'باکس', $log['section_style_box'][2]['label'] );
+} );
+
+test( 'icon boxes: stat items — number with orange affix beside the title, digits per setting', function () {
+	$html = icon_boxes_render( [ 'boxes' => [
+		ibs_item( [ 'media_type' => 'stat', 'stat_value' => '10', 'stat_suffix' => '+', 'title' => 'دسته‌بندی تخصصی', 'description' => 'مجموعه‌ای از تجهیزات' ] ),
+		ibs_item( [ 'media_type' => 'stat', 'stat_value' => '10.000', 'stat_suffix' => '+', 'title' => 'مشتری' ] ),
+		ibs_item( [ 'media_type' => 'stat', 'stat_value' => '98', 'stat_suffix' => '%', 'title' => 'رضایت مشتریان' ] ),
+	] ] );
+	T::contains( '<div class="tk-ib is-stat tk-ibs__item elementor-repeater-item-', $html );
+	T::eq( 3, substr_count( $html, ' is-stat' ) );
+	T::false( strpos( $html, 'tk-ib__media' ), 'no icon frame for stat items' );
+	T::contains( '<div class="tk-ib__head"><span class="tk-ib__stat"><span class="tk-ib__num">۱۰</span><span class="tk-ib__affix is-suffix">+</span></span><h3 class="tk-ib__title">دسته‌بندی تخصصی</h3></div><p class="tk-ib__desc">مجموعه‌ای از تجهیزات</p>', $html );
+	T::contains( '<span class="tk-ib__num">۱۰.۰۰۰</span>', $html );
+	T::contains( '<span class="tk-ib__num">۹۸</span><span class="tk-ib__affix is-suffix">%</span>', $html );
+
+	$en = icon_boxes_render( [ 'stat_digits' => 'en', 'stat_count' => 'yes', 'stat_duration' => 99999, 'boxes' => [ ibs_item( [ 'media_type' => 'stat', 'stat_value' => '۲۵۰', 'stat_prefix' => '~', 'stat_suffix' => '' ] ) ] ] );
+	T::contains( '<span class="tk-ib__stat" data-tk-count="6000"><span class="tk-ib__affix is-prefix">~</span><span class="tk-ib__num">250</span></span>', $en, 'duration clamped, prefix, no empty suffix' );
+
+	$raw = icon_boxes_render( [ 'stat_digits' => 'raw', 'stat_count' => 'yes', 'boxes' => [ ibs_item( [ 'media_type' => 'stat', 'stat_value' => 'بی‌نهایت' ] ) ] ] );
+	T::contains( '<span class="tk-ib__stat"><span class="tk-ib__num">بی‌نهایت</span>', $raw, 'no digits → no count-up' );
+
+	$empty = icon_boxes_render( [ 'boxes' => [ ibs_item( [ 'media_type' => 'stat', 'stat_value' => '', 'title' => 'فقط عنوان' ] ) ] ] );
+	T::false( strpos( $empty, 'tk-ib__stat' ) );
+	T::contains( 'is-no-media', $empty );
+
+	$xss = icon_boxes_render( [ 'boxes' => [ ibs_item( [ 'media_type' => 'stat', 'stat_value' => '<b>5</b>', 'stat_suffix' => '"><script>' ] ) ] ] );
+	T::false( strpos( $xss, '<script>' ) );
+	T::false( strpos( $xss, '<b>' ) );
+} );
+
+test( 'icon box: digits() converts between Persian, Arabic and Latin', function () {
+	$C = \Tekto_Core\Widgets\Icon_Box\Config::class;
+	T::eq( '۱۲۳.۴۵۶', $C::digits( '123.٤٥6', 'fa' ) );
+	T::eq( '123.456', $C::digits( '۱۲۳.٤٥6', 'en' ) );
+	T::eq( '۱۲3', $C::digits( '۱۲3', 'raw' ) );
+	T::eq( 'stat', $C::from_settings( [ 'media_type' => 'stat', 'stat_value' => '5' ] )->media );
+} );
+
+test( 'icon boxes: centred scroll mode, bleed, per-item stat colours', function () {
+	$log = [];
+	foreach ( widget_log( new Icon_Boxes() ) as $c ) {
+		$log[ $c[1] ] = $c;
+	}
+	$d = $log['list_mode'][2]['selectors_dictionary'];
+	foreach ( [ '--tk-ibs-start: middle;', '--tk-ibs-snap-align: center;', '--tk-ibs-overflow: auto;', '--tk-ibs-sep-gate: none;', '--tk-ibs-item-max: 80%;' ] as $v ) {
+		T::contains( $v, $d['center'] );
+	}
+	foreach ( [ 'row', 'grid', 'scroll' ] as $m ) {
+		T::contains( '--tk-ibs-start: none;', $d[ $m ], $m . ' resets the centring hint per device' );
+	}
+	T::eq( 'responsive', $log['list_bleed'][0] );
+	T::contains( '--tk-ibs-bleed', implode( '', $log['list_bleed'][2]['selectors'] ) );
+	$f = $log['boxes'][2]['fields'];
+	T::eq( [ 'media_type' => 'stat' ], $f['item_stat_color']['condition'] );
+	T::contains( '{{CURRENT_ITEM}} .tk-ib__affix', array_keys( $f['item_affix_color']['selectors'] )[0] );
+	T::eq( [ 'stat_count' => 'yes' ], $log['stat_duration'][2]['condition'] ?? null, 'list-level option, no media condition' );
+	T::eq( [ 'tekto-icon-box' ], ( new Icon_Boxes() )->get_script_depends() );
+
+	$css = file_get_contents( TEKTO_CORE_PATH . 'assets/css/widgets/icon-boxes.css' );
+	T::contains( 'scroll-snap-align: var(--tk-ibs-snap-align, start)', $css );
 } );

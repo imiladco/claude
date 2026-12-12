@@ -23,6 +23,7 @@ trait Style_Controls {
 		$this->register_layout_style();
 		$this->register_box_style();
 		$this->register_icon_style();
+		$this->register_stat_style();
 		$this->register_title_style();
 		$this->register_desc_style();
 	}
@@ -356,7 +357,7 @@ trait Style_Controls {
 		$this->start_controls_section( 'section_style_icon', [
 			'label'     => esc_html__( 'آیکون', 'tekto-core' ),
 			'tab'       => Controls_Manager::TAB_STYLE,
-			'condition' => $this->ib_when( [ 'media_type!' => 'none' ] ),
+			'condition' => $this->ib_when( [ 'media_type!' => [ 'none', 'stat' ] ] ),
 		] );
 
 		$this->add_responsive_control( 'icon_size', [
@@ -503,6 +504,105 @@ trait Style_Controls {
 		}
 
 		$this->end_controls_tabs();
+
+		$this->end_controls_section();
+	}
+
+	/* ---------------- عدد (آمار) ---------------- */
+
+	private function register_stat_style(): void {
+		$this->start_controls_section( 'section_style_stat', [
+			'label'     => $this->ib_list() ? esc_html__( 'عدد (آیتم‌های آماری)', 'tekto-core' ) : esc_html__( 'عدد', 'tekto-core' ),
+			'tab'       => Controls_Manager::TAB_STYLE,
+			'condition' => $this->ib_when( [ 'media_type' => 'stat' ] ),
+		] );
+
+		$this->add_responsive_control( 'stat_position', [
+			'label'                => esc_html__( 'جای عدد', 'tekto-core' ),
+			'type'                 => Controls_Manager::CHOOSE,
+			'description'          => esc_html__( 'پیش‌فرض (طرح): کنار عنوان، روی یک خط پایه. توضیح همیشه زیر هر دو است.', 'tekto-core' ),
+			'options'              => [
+				'beside' => [ 'title' => esc_html__( 'کنار عنوان', 'tekto-core' ), 'icon' => 'eicon-h-align-right' ],
+				'above'  => [ 'title' => esc_html__( 'بالای عنوان', 'tekto-core' ), 'icon' => 'eicon-v-align-top' ],
+				'below'  => [ 'title' => esc_html__( 'زیر عنوان', 'tekto-core' ), 'icon' => 'eicon-v-align-bottom' ],
+			],
+			'selectors_dictionary' => [
+				'beside' => '--tk-ib-head-dir: row; --tk-ib-head-items: baseline; --tk-ib-head-gap-auto: 16px;',
+				'above'  => '--tk-ib-head-dir: column; --tk-ib-head-items: var(--tk-ib-head-h, center); --tk-ib-head-gap-auto: 4px;',
+				'below'  => '--tk-ib-head-dir: column-reverse; --tk-ib-head-items: var(--tk-ib-head-h, center); --tk-ib-head-gap-auto: 4px;',
+			],
+			'selectors'            => [ '{{WRAPPER}} .tk-ib' => '{{VALUE}}' ],
+		] );
+
+		$this->add_responsive_control( 'stat_align', [
+			'label'                => esc_html__( 'تراز عدد و عنوان', 'tekto-core' ),
+			'type'                 => Controls_Manager::CHOOSE,
+			'description'          => esc_html__( 'پیش‌فرض: وسط. چینش توضیح در «چیدمان › چینش متن».', 'tekto-core' ),
+			'options'              => [
+				'start'  => [ 'title' => esc_html__( 'راست', 'tekto-core' ), 'icon' => 'eicon-text-align-right' ],
+				'center' => [ 'title' => esc_html__( 'وسط', 'tekto-core' ), 'icon' => 'eicon-text-align-center' ],
+				'end'    => [ 'title' => esc_html__( 'چپ', 'tekto-core' ), 'icon' => 'eicon-text-align-left' ],
+			],
+			'selectors_dictionary' => [
+				'start'  => '--tk-ib-head-justify: flex-start; --tk-ib-head-h: flex-start;',
+				'center' => '--tk-ib-head-justify: center; --tk-ib-head-h: center;',
+				'end'    => '--tk-ib-head-justify: flex-end; --tk-ib-head-h: flex-end;',
+			],
+			'selectors'            => [ '{{WRAPPER}} .tk-ib' => '{{VALUE}}' ],
+		] );
+
+		$this->add_responsive_control( 'stat_gap', [
+			'label'      => esc_html__( 'فاصلهٔ عدد و عنوان', 'tekto-core' ),
+			'type'       => Controls_Manager::SLIDER,
+			'size_units' => [ 'px', 'em' ],
+			'range'      => [ 'px' => [ 'min' => 0, 'max' => 80 ], 'em' => [ 'min' => 0, 'max' => 4, 'step' => 0.1 ] ],
+			'selectors'  => [ '{{WRAPPER}} .tk-ib' => '--tk-ib-head-gap: {{SIZE}}{{UNIT}};' ],
+		] );
+
+		$this->add_group_control( Group_Control_Typography::get_type(), [
+			'name'     => 'stat_typography',
+			'label'    => esc_html__( 'تایپوگرافی عدد', 'tekto-core' ),
+			'selector' => '{{WRAPPER}} .tk-ib__stat',
+		] );
+
+		$this->start_controls_tabs( 'stat_tabs' );
+
+		foreach ( [ 'normal' => esc_html__( 'عادی', 'tekto-core' ), 'hover' => esc_html__( 'هاور باکس', 'tekto-core' ) ] as $state => $label ) {
+			$sel = static fn( string $el ): string => 'hover' === $state ? self::hover( ' ' . $el ) : '{{WRAPPER}} ' . $el;
+			$sfx = 'hover' === $state ? '_hover' : '';
+			$this->start_controls_tab( 'stat_tab_' . $state, [ 'label' => $label ] );
+			$this->add_control( 'stat_color' . $sfx, [
+				'label'     => esc_html__( 'رنگ عدد', 'tekto-core' ),
+				'type'      => Controls_Manager::COLOR,
+				'selectors' => [ $sel( '.tk-ib__stat' ) => 'color: {{VALUE}};' ],
+			] );
+			$this->add_control( 'affix_color' . $sfx, [
+				'label'     => esc_html__( 'رنگ پیشوند و پسوند', 'tekto-core' ),
+				'type'      => Controls_Manager::COLOR,
+				'selectors' => [ $sel( '.tk-ib__affix' ) => 'color: {{VALUE}};' ],
+			] );
+			$this->end_controls_tab();
+		}
+
+		$this->end_controls_tabs();
+
+		$this->add_responsive_control( 'affix_size', [
+			'label'       => esc_html__( 'اندازهٔ پیشوند و پسوند', 'tekto-core' ),
+			'type'        => Controls_Manager::SLIDER,
+			'description' => esc_html__( 'em = نسبت به عدد.', 'tekto-core' ),
+			'size_units'  => [ 'em', 'px' ],
+			'range'       => [ 'em' => [ 'min' => 0.3, 'max' => 2, 'step' => 0.05 ], 'px' => [ 'min' => 6, 'max' => 80 ] ],
+			'separator'   => 'before',
+			'selectors'   => [ '{{WRAPPER}} .tk-ib__affix' => 'font-size: {{SIZE}}{{UNIT}};' ],
+		] );
+
+		$this->add_responsive_control( 'affix_gap', [
+			'label'      => esc_html__( 'فاصلهٔ پیشوند/پسوند تا عدد', 'tekto-core' ),
+			'type'       => Controls_Manager::SLIDER,
+			'size_units' => [ 'px', 'em' ],
+			'range'      => [ 'px' => [ 'min' => 0, 'max' => 24 ] ],
+			'selectors'  => [ '{{WRAPPER}} .tk-ib__stat' => 'gap: {{SIZE}}{{UNIT}};' ],
+		] );
 
 		$this->end_controls_section();
 	}

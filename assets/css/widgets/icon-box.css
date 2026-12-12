@@ -150,6 +150,71 @@
 	outline-offset: 2px;
 }
 
+/* ---------- نوع «عدد» (آمار) ---------- */
+
+/*
+ * طرح ردیف آمار: «+۱۰  دسته‌بندی تخصصی» روی یک خط پایه، توضیح زیرش، همه
+ * وسط‌چین. عدد سیاه و درشت، پیشوند/پسوند نارنجی، عنوان و توضیح خاکستری.
+ * گزینشگرها دوکلاسه‌اند تا بر پیش‌فرض‌های عمومی عنوان/توضیح غالب شوند و
+ * کنترل‌های المنتور (با {{WRAPPER}}) همیشه بر این‌ها.
+ */
+.tk-ib.is-stat {
+	--tk-ib-text-align: center;
+	--tk-ib-body-gap: 12px;
+}
+
+.tk-ib.is-stat .tk-ib__body {
+	flex: 1 1 auto;
+}
+
+.tk-ib__head {
+	display: flex;
+	flex-direction: var(--tk-ib-head-dir, row);
+	flex-wrap: wrap;
+	align-items: var(--tk-ib-head-items, baseline);
+	justify-content: var(--tk-ib-head-justify, center);
+	gap: var(--tk-ib-head-gap, var(--tk-ib-head-gap-auto, 16px));
+}
+
+.tk-ib__stat {
+	display: inline-flex;
+	flex: 0 0 auto;
+	align-items: baseline;
+	gap: 2px;
+	color: #0c090c;
+	font-size: 20px;
+	font-weight: 800;
+	line-height: 1.3;
+	white-space: nowrap;
+	transition: color var(--tk-ib-duration);
+}
+
+.tk-ib__num {
+	unicode-bidi: isolate;
+}
+
+/* فقط هنگام شمارش: ارقام هم‌پهنا تا عرض نلرزد (در حالت عادی فاصله‌ها طبیعی) */
+.tk-ib__stat.is-counting .tk-ib__num {
+	font-variant-numeric: tabular-nums;
+}
+
+.tk-ib__affix {
+	color: #ff491a;
+	transition: color var(--tk-ib-duration);
+}
+
+.tk-ib.is-stat .tk-ib__title {
+	color: #79697b;
+	font-size: 14px;
+	font-weight: 400;
+	line-height: 1.6;
+}
+
+.tk-ib.is-stat .tk-ib__desc {
+	font-size: 12px;
+	line-height: 1.7;
+}
+
 /* ---------- انیمیشن هاور آیکون (کلاس روی خود ویجت) ---------- */
 
 .tk-ib-anim-lift .tk-ib:hover .tk-ib__media,
@@ -252,5 +317,21 @@
 
 	.tk-ib__desc {
 		font-size: 13px;
+	}
+
+	.tk-ib.is-stat {
+		--tk-ib-body-gap: 8px;
+	}
+
+	.tk-ib.is-stat .tk-ib__stat {
+		font-size: 18px;
+	}
+
+	.tk-ib.is-stat .tk-ib__title {
+		font-size: 14px;
+	}
+
+	.tk-ib.is-stat .tk-ib__desc {
+		font-size: 12px;
 	}
 }

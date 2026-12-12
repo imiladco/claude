@@ -38,6 +38,11 @@ class Icon_Box extends Widget_Base {
 		return [ 'tekto-icon-box' ];
 	}
 
+	/** شمارش عدد و وسط‌چینی اسکرول (فقط وقتی لازم است کاری می‌کند). */
+	public function get_script_depends(): array {
+		return [ 'tekto-icon-box' ];
+	}
+
 	protected function register_controls(): void {
 		$this->register_content_controls();
 		$this->register_style_controls();

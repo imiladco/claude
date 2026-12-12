@@ -24,6 +24,7 @@ trait Content_Controls {
 		] );
 
 		Fields::media( $this );
+		Fields::stat_options( $this, [ 'media_type' => 'stat' ] );
 
 		$this->end_controls_section();
 	}

@@ -27,8 +27,11 @@
 	align-items: var(--tk-ibs-items);
 	gap: var(--tk-ibs-row-gap) var(--tk-ibs-gap);
 	box-sizing: border-box;
+	margin-inline: calc(var(--tk-ibs-bleed, 0px) * -1);
+	padding-inline: var(--tk-ibs-bleed, 0px);
 	overflow-x: var(--tk-ibs-overflow);
 	overscroll-behavior-x: contain;
+	scroll-padding-inline: var(--tk-ibs-bleed, 0px);
 	scroll-snap-type: var(--tk-ibs-snap);
 	scrollbar-width: none;
 	-webkit-overflow-scrolling: touch;
@@ -41,7 +44,8 @@
 .tk-ibs > .tk-ibs__item {
 	flex: var(--tk-ibs-grow, 0) var(--tk-ibs-shrink) var(--tk-ibs-basis, var(--tk-ibs-item-w, auto));
 	min-width: 0;
-	scroll-snap-align: start;
+	max-width: var(--tk-ibs-item-max, none);
+	scroll-snap-align: var(--tk-ibs-snap-align, start);
 }
 
 /* ---------- اندازه‌های طرح برای آیتم‌ها (کنترل‌ها همیشه بر این‌ها غالب‌اند) ---------- */

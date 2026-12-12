@@ -15,13 +15,14 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class Config {
 
 	public const MEDIA_IMAGE = 'image';
+	public const MEDIA_STAT  = 'stat';
 
 	public const AREA_BOX   = 'box';
 	public const AREA_TITLE = 'title';
 
 	private const TAGS = [ 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'div', 'span', 'p' ];
 
-	/** @var string none | design | custom | image */
+	/** @var string none | design | custom | image | stat */
 	public $media = Icons::DESIGN;
 
 	/** @var string */
@@ -38,6 +39,18 @@ final class Config {
 
 	/** @var string */
 	public $image_alt = '';
+
+	/** @var string عدد آمار، همان‌طور که دیده می‌شود (با ارقام انتخاب‌شده) */
+	public $stat_value = '';
+
+	/** @var string */
+	public $stat_prefix = '';
+
+	/** @var string */
+	public $stat_suffix = '';
+
+	/** @var int مدت شمارش از صفر؛ ۰ یعنی بدون شمارش */
+	public $stat_count = 0;
 
 	/** @var string */
 	public $title = '';
@@ -61,7 +74,20 @@ final class Config {
 		$c = new self();
 
 		$media    = (string) ( $s['media_type'] ?? '' );
-		$c->media = self::MEDIA_IMAGE === $media ? self::MEDIA_IMAGE : Icons::type( $media );
+		$c->media = in_array( $media, [ self::MEDIA_IMAGE, self::MEDIA_STAT ], true ) ? $media : Icons::type( $media );
+
+		if ( self::MEDIA_STAT === $c->media ) {
+			$digits         = (string) ( $s['stat_digits'] ?? 'fa' );
+			$c->stat_value  = self::digits( trim( (string) ( $s['stat_value'] ?? '' ) ), $digits );
+			$c->stat_prefix = self::digits( trim( (string) ( $s['stat_prefix'] ?? '' ) ), $digits );
+			$c->stat_suffix = self::digits( trim( (string) ( $s['stat_suffix'] ?? '' ) ), $digits );
+			if ( 'yes' === ( $s['stat_count'] ?? '' ) && preg_match( '/[0-9۰-۹٠-٩]/u', $c->stat_value ) ) {
+				$c->stat_count = max( 300, min( 6000, (int) ( $s['stat_duration'] ?? 1600 ) ?: 1600 ) );
+			}
+			if ( '' === $c->stat_value ) {
+				$c->media = Icons::NONE; // عدد خالی: مثل باکس بدون آیکون
+			}
+		}
 
 		$design         = (string) ( $s['design_icon'] ?? '' );
 		$c->design_icon = in_array( $design, Icons::names(), true ) ? $design : 'shield-check';
@@ -95,6 +121,20 @@ final class Config {
 
 	public function has_link(): bool {
 		return '' !== $this->link['url'];
+	}
+
+	/** ارقام لاتین/عربی ↔ فارسی؛ «raw» دست نمی‌زند */
+	public static function digits( string $text, string $mode ): string {
+		$fa = [ '۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹' ];
+		$ar = [ '٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩' ];
+		$en = [ '0', '1', '2', '3', '4', '5', '6', '7', '8', '9' ];
+		if ( 'fa' === $mode ) {
+			return str_replace( array_merge( $en, $ar ), array_merge( $fa, $fa ), $text );
+		}
+		if ( 'en' === $mode ) {
+			return str_replace( array_merge( $fa, $ar ), array_merge( $en, $en ), $text );
+		}
+		return $text;
 	}
 
 	private static function tag( $value, string $fallback ): string {
