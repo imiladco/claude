@@ -1,7 +1,7 @@
 <?php
-namespace Darvazeh\Front;
+namespace Darban\Front;
 
-use Darvazeh\Auth\Settings;
+use Darban\Auth\Settings;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -48,7 +48,7 @@ final class Login_Page {
 
 	public static function template( string $template ): string {
 		if ( self::current() && 'clean' === Settings::get( 'page_template' ) ) {
-			return DARVAZEH_PATH . 'templates/login-page.php';
+			return DARBAN_PATH . 'templates/login-page.php';
 		}
 		return $template;
 	}
@@ -58,7 +58,7 @@ final class Login_Page {
 		if ( ! self::current() || ! in_the_loop() || ! is_main_query() || 'clean' === Settings::get( 'page_template' ) ) {
 			return $content;
 		}
-		if ( false !== strpos( $content, 'dvz-auth' ) ) {
+		if ( false !== strpos( $content, 'dbn-auth' ) ) {
 			return $content;
 		}
 		return $content . Form::render( [ 'context' => 'page' ] );
@@ -96,7 +96,7 @@ final class Login_Page {
 	/** برچسب «صفحهٔ ورود» در فهرست برگه‌ها */
 	public static function state( array $states, $post ): array {
 		if ( $post && (int) $post->ID === self::id() ) {
-			$states['darvazeh'] = __( 'صفحهٔ ورود دروازه', 'darvazeh' );
+			$states['darban'] = __( 'صفحهٔ ورود دربان', 'darban' );
 		}
 		return $states;
 	}

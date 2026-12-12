@@ -29,7 +29,7 @@ function Redirect( { name, label, none = 'بدون انتقال — همان ص�
 	const mode = custom ? '__custom' : v;
 	return (
 		<Field label={ label } as="div">
-			<div className="dvz-select">
+			<div className="dbn-select">
 				<select
 					value={ mode }
 					onChange={ ( e ) => {
@@ -83,7 +83,7 @@ export function Login() {
 				) ) }
 			</Card>
 			<Card title="حساب کاربری">
-				<div className="dvz-grid">
+				<div className="dbn-grid">
 					<Field label="نقش کاربر تازه" help="نقش‌هایی که کار مدیریتی می‌کنند قابل انتخاب نیستند." as="div">
 						<Select path="auth.role" options={ roles } />
 					</Field>
@@ -96,7 +96,7 @@ export function Login() {
 					<Seg path="auth.terms_mode" options={ [ [ 'none', 'نمایش نده' ], [ 'notice', 'نمایش و ثبت' ] ] } />
 				</Row>
 				{ a.terms_mode === 'notice' && (
-					<div className="dvz-grid">
+					<div className="dbn-grid">
 						<Field label="نشانی صفحهٔ قوانین">
 							<Text path="auth.terms_url" ltr type="url" placeholder="https://" />
 						</Field>
@@ -110,7 +110,7 @@ export function Login() {
 				) }
 			</Card>
 			<Card title="انتقال کاربر">
-				<div className="dvz-grid">
+				<div className="dbn-grid">
 					<Redirect name="redirect_login" label="پس از ورود" />
 					<Redirect name="redirect_register" label="پس از ثبت‌نام" />
 					<Redirect name="redirect_logout" label="پس از خروج" none="صفحهٔ ورود" />
@@ -131,7 +131,7 @@ export function Display() {
 		<>
 			<PageHead title="جای فرم ورود" desc="فرم را روی یک صفحهٔ ورود اختصاصی، داخل هر برگه یا با المنتور نمایش دهید." />
 			<Card title="صفحهٔ ورود" desc="همهٔ پیوندهای «ورود» سایت (از جمله wp-login.php برای کاربران عادی و صفحهٔ حساب کاربری) به این برگه می‌آیند.">
-				<div className="dvz-grid">
+				<div className="dbn-grid">
 					<Field label="برگهٔ ورود" as="div" help={ page ? <a href={ page.url } target="_blank" rel="noopener noreferrer">دیدن برگه ↗</a> : 'بدون برگه، فقط جاهایی که فرم را گذاشته‌اید ورود پیامکی دارند.' }>
 						<Select path="auth.login_page" onChange={ ( v ) => set( 'auth.login_page', Number( v ) ) } options={ [ [ '0', '— بدون صفحهٔ ورود —' ] ].concat( D.pages.map( ( p ) => [ String( p.id ), p.title || '(بی‌عنوان)' ] ) ) } />
 					</Field>
@@ -146,30 +146,30 @@ export function Display() {
 				) }
 			</Card>
 			<Card title="داخل برگه‌ها و ابزارک‌ها">
-				<div className="dvz-ways">
+				<div className="dbn-ways">
 					<div>
-						<span className="dvz-way-icon">
+						<span className="dbn-way-icon">
 							<Icon name="layout" />
 						</span>
 						<strong>بلوک گوتنبرگ</strong>
-						<small>در ویرایشگر برگه بلوک «فرم ورود دروازه» را اضافه کنید. متن‌ها و تصویر در تنظیمات بلوک قابل تغییرند.</small>
+						<small>در ویرایشگر برگه بلوک «فرم ورود دربان» را اضافه کنید. متن‌ها و تصویر در تنظیمات بلوک قابل تغییرند.</small>
 					</div>
 					<div>
-						<span className="dvz-way-icon">
+						<span className="dbn-way-icon">
 							<Icon name="brush" />
 						</span>
 						<strong>ویجت المنتور</strong>
-						<small>{ D.elementor ? 'در دستهٔ «دروازه» ویجت «فرم ورود» را بکشید؛ رنگ، فونت و فاصله‌ها در تب «استایل».' : 'با نصب المنتور، ویجت «فرم ورود» در دستهٔ «دروازه» اضافه می‌شود.' }</small>
+						<small>{ D.elementor ? 'در دستهٔ «دربان» ویجت «فرم ورود» را بکشید؛ رنگ، فونت و فاصله‌ها در تب «استایل».' : 'با نصب المنتور، ویجت «فرم ورود» در دستهٔ «دربان» اضافه می‌شود.' }</small>
 					</div>
 					<div>
-						<span className="dvz-way-icon">
+						<span className="dbn-way-icon">
 							<Icon name="code" />
 						</span>
 						<strong>شورت‌کد</strong>
 						<small>در هر جای محتوا یا قالب:</small>
-						<Snippet code="[darvazeh]" />
+						<Snippet code="[darban]" />
 						<small>با متن دلخواه:</small>
-						<Snippet code={ '[darvazeh redirect="/my-account/" image="0"]' } />
+						<Snippet code={ '[darban redirect="/my-account/" image="0"]' } />
 						<small>ویژگی‌ها: title، subtitle، button، placeholder، image، mobile_image، logo، redirect</small>
 					</div>
 				</div>
@@ -187,7 +187,7 @@ const STEPS = [
 	[ 'password', 'رمز' ],
 	[ 'done', 'پایان' ],
 ];
-const APPEARANCE = [ 'form_logo', 'logo_width', 'form_title', 'form_subtitle', 'phone_placeholder', 'button_text', 'code_title', 'code_text', 'terms_text', 'terms_label', 'privacy_label', 'form_image', 'image_side', 'image_mobile', 'watermark', 'color_primary', 'color_link', 'color_panel', 'color_text', 'radius', 'font', 'terms_mode', 'terms_url', 'privacy_url', 'login_method', 'priority', 'reg_first_name', 'reg_last_name', 'reg_email', 'reg_password', 'otp_length' ];
+const APPEARANCE = [ 'form_logo', 'logo_width', 'form_title', 'form_subtitle', 'phone_placeholder', 'button_text', 'code_title', 'code_text', 'terms_text', 'terms_label', 'privacy_label', 'form_image', 'image_side', 'image_mobile', 'watermark', 'color_primary', 'color_link', 'color_panel', 'color_text', 'field_bg', 'field_line', 'focus_color', 'focus_bg', 'focus_shadow', 'radius', 'font', 'terms_mode', 'terms_url', 'privacy_url', 'login_method', 'priority', 'reg_first_name', 'reg_last_name', 'reg_email', 'reg_password', 'otp_length' ];
 
 /**
  * پیش‌نمایش: HTML واقعی فرم با پیش‌نویس تنظیمات از سرور (Form::render)
@@ -202,13 +202,16 @@ function Preview() {
 	const [ busy, setBusy ] = useState( false );
 	const [ ready, setReady ] = useState( false );
 	const [ scale, setScale ] = useState( 1 );
+	const [ typing, setTyping ] = useState( false );
+	const typingRef = useRef( typing );
+	typingRef.current = typing;
 	const frame = useRef();
 	const box = useRef();
 	const W = device === 'desktop' ? 800 : 390;
 	const H = device === 'desktop' ? 560 : 780;
 
 	const key = JSON.stringify( APPEARANCE.map( ( k ) => state.auth[ k ] ) ) + step;
-	const post = ( msg ) => frame.current && frame.current.contentWindow && frame.current.contentWindow.postMessage( { dvz: 1, ...msg }, '*' );
+	const post = ( msg ) => frame.current && frame.current.contentWindow && frame.current.contentWindow.postMessage( { dbn: 1, ...msg }, '*' );
 
 	useEffect( () => {
 		if ( ! ready ) {
@@ -216,23 +219,29 @@ function Preview() {
 		}
 		post( {
 			vars: {
-				'--dvz-primary': state.auth.color_primary,
-				'--dvz-link': state.auth.color_link,
-				'--dvz-panel': state.auth.color_panel,
-				'--dvz-text': state.auth.color_text,
-				'--dvz-radius': state.auth.radius + 'px',
-				'--dvz-logo-w': state.auth.logo_width + 'px',
+				'--dbn-primary': state.auth.color_primary,
+				'--dbn-link': state.auth.color_link,
+				'--dbn-panel': state.auth.color_panel,
+				'--dbn-text': state.auth.color_text,
+				'--dbn-radius': state.auth.radius + 'px',
+				'--dbn-logo-w': state.auth.logo_width + 'px',
 			},
 		} );
 		setBusy( true );
 		const t = setTimeout( () => {
 			api( 'preview', { auth: state.auth, step } )
-				.then( ( r ) => post( { html: r.html } ) )
+				.then( ( r ) => post( { html: r.html, typing: typingRef.current } ) )
 				.catch( () => {} )
 				.then( () => setBusy( false ) );
 		}, 350 );
 		return () => clearTimeout( t );
 	}, [ key, ready ] );
+
+	useEffect( () => {
+		if ( ready ) {
+			post( { typing } );
+		}
+	}, [ typing ] );
 
 	useLayoutEffect( () => {
 		const el = box.current;
@@ -248,22 +257,22 @@ function Preview() {
 
 	const doc =
 		'<!doctype html><html dir="rtl" lang="fa"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
-		'<link rel="stylesheet" href="' + D.front.css + '"><style>' + D.front.font + 'html,body{margin:0;min-height:100%;background:' + ( device === 'desktop' ? '#f4f5f9' : '#fff' ) + '}body{display:grid;place-items:' + ( device === 'desktop' ? 'center' : 'start center' ) + ';min-height:100vh;padding:' + ( device === 'desktop' ? '32px' : '0' ) + ';box-sizing:border-box}#s{width:100%}</style>' +
-		'<script>window.darvazeh=' + JSON.stringify( D.front.config ).replace( /</g, '\\u003c' ) + '<\/script><script src="' + D.front.js + '"><\/script></head><body><div id="s"></div>' +
-		'<script>addEventListener("message",function(e){var d=e.data;if(!d||!d.dvz)return;var s=document.getElementById("s");if(d.html!=null){s.innerHTML=d.html;window.darvazeh.init(s)}if(d.vars){var a=s.querySelector(".dvz-auth");if(a)for(var k in d.vars)a.style.setProperty(k,d.vars[k])}});document.addEventListener("submit",function(e){e.preventDefault()},true);parent.postMessage({dvzReady:1},"*")<\/script></body></html>';
+		'<link rel="stylesheet" href="' + D.front.css + '"><style>' + D.front.font + 'html,body{margin:0;min-height:100%;font-family:Vazirmatn,Tahoma,sans-serif;background:' + ( device === 'desktop' ? '#f4f5f9' : '#fff' ) + '}body{display:grid;place-items:' + ( device === 'desktop' ? 'center' : 'start center' ) + ';min-height:100vh;padding:' + ( device === 'desktop' ? '32px' : '0' ) + ';box-sizing:border-box}#s{width:100%}</style>' +
+		'<script>window.darban=' + JSON.stringify( D.front.config ).replace( /</g, '\\u003c' ) + '<\/script><script src="' + D.front.js + '"><\/script></head><body><div id="s"></div>' +
+		'<script>addEventListener("message",function(e){var d=e.data;if(!d||!d.dbn)return;var s=document.getElementById("s");if(d.html!=null){s.innerHTML=d.html;window.darban.init(s)}if(d.vars){var a=s.querySelector(".dbn-auth");if(a)for(var k in d.vars)a.style.setProperty(k,d.vars[k])}if(d.typing!=null){var i=s.querySelector(".dbn-input");if(i)i.classList.toggle("is-focus",!!d.typing);var o=s.querySelector(".dbn-otp__boxes span");if(o)o.classList.toggle("is-on",!!d.typing)}});document.addEventListener("submit",function(e){e.preventDefault()},true);parent.postMessage({dbnReady:1},"*")<\/script></body></html>';
 
 	useEffect( () => {
 		setReady( false );
-		const on = ( e ) => e.data && e.data.dvzReady && e.source === frame.current?.contentWindow && setReady( true );
+		const on = ( e ) => e.data && e.data.dbnReady && e.source === frame.current?.contentWindow && setReady( true );
 		window.addEventListener( 'message', on );
 		return () => window.removeEventListener( 'message', on );
 	}, [ device ] );
 
 	return (
-		<div className="dvz-preview">
-			<div className="dvz-preview-bar">
+		<div className="dbn-preview">
+			<div className="dbn-preview-bar">
 				<Seg small value={ device } onChange={ setDevice } options={ [ [ 'desktop', 'دسکتاپ' ], [ 'mobile', 'موبایل' ] ] } />
-				<div className="dvz-select is-sm">
+				<div className="dbn-select is-sm">
 					<select value={ step } onChange={ ( e ) => setStep( e.target.value ) } aria-label="مرحلهٔ فرم">
 						{ STEPS.map( ( s ) => (
 							<option key={ s[ 0 ] } value={ s[ 0 ] }>
@@ -272,14 +281,21 @@ function Preview() {
 						) ) }
 					</select>
 				</div>
-				{ busy && <span className="dvz-spin"></span> }
+				<label className="dbn-check">
+					<input type="checkbox" checked={ typing } onChange={ ( e ) => setTyping( e.target.checked ) } />
+					حالت تایپ
+				</label>
+				{ busy && <span className="dbn-spin"></span> }
 			</div>
-			<div className={ 'dvz-preview-stage is-' + device } ref={ box } style={ { height: H * scale + 32 } }>
-				<div className="dvz-preview-device" style={ { width: W, height: H, transform: 'scale(' + scale + ')' } }>
+			<div className={ 'dbn-preview-stage is-' + device } ref={ box } style={ { height: H * scale + 32 } }>
+				<div className="dbn-preview-device" style={ { width: W, height: H, transform: 'scale(' + scale + ')' } }>
 					<iframe key={ device } ref={ frame } title="پیش‌نمایش فرم ورود" srcDoc={ doc } sandbox="allow-scripts allow-same-origin" />
 				</div>
 			</div>
-			<small className="dvz-help">پیش‌نمایش با دادهٔ نمونه است؛ پیامکی فرستاده نمی‌شود. مرحله‌ها را عوض کنید یا داخل فرم کلیک کنید.</small>
+			<small className="dbn-help">
+				پیش‌نمایش با دادهٔ نمونه است؛ پیامکی فرستاده نمی‌شود. مرحله‌ها را عوض کنید یا داخل فرم کلیک کنید.
+				{ state.auth.font === 'theme' && ' فونت قالب سایت در پیشخوان بارگذاری نمی‌شود، پس اینجا با وزیرمتن نمایش داده شده است.' }
+			</small>
 		</div>
 	);
 }
@@ -291,8 +307,8 @@ export function Appearance() {
 	return (
 		<>
 			<PageHead title="ظاهر فرم" desc="متن‌ها، تصویر و رنگ‌های فرم ورود؛ روی صفحهٔ ورود، شورت‌کد و بلوک. ویجت المنتور می‌تواند همه را جداگانه عوض کند." />
-			<div className="dvz-design">
-				<div className="dvz-design-controls">
+			<div className="dbn-design">
+				<div className="dbn-design-controls">
 					<Seg tabs value={ tab } onChange={ setTab } options={ [ [ 'texts', 'متن‌ها' ], [ 'brand', 'لوگو و تصویر' ], [ 'colors', 'رنگ و شکل' ] ] } />
 					{ tab === 'texts' && (
 						<Card>
@@ -302,7 +318,7 @@ export function Appearance() {
 							<Field label="زیرعنوان" help="اختیاری؛ زیر عنوان با رنگ ملایم.">
 								<Text path="auth.form_subtitle" />
 							</Field>
-							<div className="dvz-grid">
+							<div className="dbn-grid">
 								<Field label="راهنمای کادر شماره">
 									<Text path="auth.phone_placeholder" />
 								</Field>
@@ -318,11 +334,11 @@ export function Appearance() {
 							</div>
 							{ a.terms_mode === 'notice' && (
 								<>
-									<div className="dvz-sep"></div>
+									<div className="dbn-sep"></div>
 									<Field label="متن قوانین" help="{terms}، {privacy} و {site} جای پیوندها و نام سایت می‌نشینند.">
 										<Area path="auth.terms_text" rows={ 2 } />
 									</Field>
-									<div className="dvz-grid">
+									<div className="dbn-grid">
 										<Field label="عنوان پیوند قوانین">
 											<Text path="auth.terms_label" />
 										</Field>
@@ -336,7 +352,7 @@ export function Appearance() {
 					) }
 					{ tab === 'brand' && (
 						<Card>
-							<div className="dvz-grid">
+							<div className="dbn-grid">
 								<Media name="form_logo" label="لوگو" help="خالی: لوگوی قالب، و اگر نبود نام سایت." />
 								<Media name="form_image" label="تصویر کنار فرم" help="عمودی، حدود ۸۰۰×۱۰۰۰ پیکسل." />
 							</div>
@@ -358,13 +374,28 @@ export function Appearance() {
 					) }
 					{ tab === 'colors' && (
 						<Card>
-							<div className="dvz-colors">
+							<div className="dbn-colors">
 								<Color path="auth.color_primary" label="رنگ اصلی (دکمه)" />
 								<Color path="auth.color_link" label="پیوندها" />
 								<Color path="auth.color_panel" label="پس‌زمینهٔ پنل تصویر" />
 								<Color path="auth.color_text" label="متن" />
 							</div>
 							<Limit name="radius" title="گردی گوشه‌ها" format={ ( n ) => fa( n ) + ' px' } />
+							<div className="dbn-sep"></div>
+							<span className="dbn-label">فیلدها</span>
+							<div className="dbn-colors">
+								<Color path="auth.field_bg" label="پس‌زمینهٔ فیلد" fallback="#f9f9f9" />
+								<Color path="auth.field_line" label="کادر فیلد" fallback="#e8e8e8" />
+							</div>
+							<span className="dbn-label">هنگام تایپ</span>
+							<small className="dbn-help">وقتی کاربر داخل فیلد شماره (و بقیهٔ فیلدها و خانه‌های کد) تایپ می‌کند. در پیش‌نمایش، «حالت تایپ» را روشن کنید.</small>
+							<div className="dbn-colors">
+								<Color path="auth.focus_color" label="کادر و سایه" fallback={ a.color_primary } />
+								<Color path="auth.focus_bg" label="پس‌زمینه" fallback="#ffffff" />
+							</div>
+							<Row title="سایهٔ فیلد">
+								<Seg small path="auth.focus_shadow" options={ [ [ 'glow', 'هاله' ], [ 'ring', 'حلقه' ], [ 'line', 'کادر پررنگ' ], [ 'none', 'بدون سایه' ] ] } />
+							</Row>
 							<Row title="فونت" desc="«قالب» یعنی فرم همان فونت سایت را می‌گیرد.">
 								<Seg path="auth.font" options={ [ [ 'theme', 'فونت قالب' ], [ 'vazirmatn', 'وزیرمتن' ] ] } />
 							</Row>
@@ -389,7 +420,7 @@ export function Security() {
 			<PageHead title="امنیت و محدودیت" desc="محافظت از حساب‌ها و اعتبار پنل پیامک. همهٔ عددها در بازه‌ای امن محدودند." />
 			<Card title="سقف روزانهٔ پیامک" desc="دفاع اصلی در برابر پیامک‌پمپاژ: ربات‌ها با شماره‌های تصادفی ثبت‌نام می‌کنند و اعتبار پنل را خالی می‌کنند.">
 				<Limit free name="daily_budget" title="کد ثبت‌نام در روز" desc="بیشتر از این، ثبت‌نام تا فردا مکث می‌کند و مشتری‌های فعلی همچنان وارد می‌شوند. سه برابر این عدد، همهٔ ارسال‌ها متوقف و به مدیر ایمیل زده می‌شود." step={ 10 } />
-				<div className="dvz-stat-sm">
+				<div className="dbn-stat-sm">
 					<strong>
 						{ fa( b.register ) } <small>از { fa( a.daily_budget ) }</small>
 					</strong>
@@ -427,7 +458,7 @@ export function Security() {
 					<Seg path="auth.proxy" options={ [ [ 'none', 'نه' ], [ 'arvan', 'آروان' ], [ 'cloudflare', 'کلودفلر' ], [ 'custom', 'دیگر' ] ] } />
 				</Row>
 				{ a.proxy === 'custom' && (
-					<div className="dvz-grid">
+					<div className="dbn-grid">
 						<Field label="سرآیند IP">
 							<Text path="auth.proxy_header" ltr placeholder="X-Real-IP" />
 						</Field>
@@ -450,7 +481,7 @@ export function Woo() {
 		<>
 			<PageHead title="ووکامرس" desc="ورود پیامکی در حساب کاربری و تسویه‌حساب، و شمارهٔ مشتری در سفارش‌ها." />
 			<Card title="حساب کاربری">
-				<Toggle path="auth.woo_account" label="فرم دروازه جای فرم ورود «حساب کاربری من»" desc="فرم نام کاربری و رمز ووکامرس با ورود پیامکی عوض می‌شود." />
+				<Toggle path="auth.woo_account" label="فرم دربان جای فرم ورود «حساب کاربری من»" desc="فرم نام کاربری و رمز ووکامرس با ورود پیامکی عوض می‌شود." />
 				<Toggle path="auth.woo_phone_change" label="تغییر شماره در «جزئیات حساب»" desc="مشتری شمارهٔ تازه را با کد تأیید عوض می‌کند؛ شماره‌ای که مال حساب دیگری است پذیرفته نمی‌شود." />
 			</Card>
 			<Card title="تسویه‌حساب">
@@ -458,10 +489,22 @@ export function Woo() {
 					path="auth.woo_checkout"
 					options={ [
 						[ 'suggest', 'پیشنهاد ورود', 'نوار کوچکی بالای تسویه‌حساب؛ مهمان هم می‌تواند خرید کند.', 'user' ],
-						[ 'required', 'ورود الزامی', 'پیش از تسویه‌حساب باید با شماره وارد شود. سفارش‌ها همه شمارهٔ تأییدشده دارند.', 'lock' ],
+						[ 'redirect', 'اول ورود، بعد پرداخت', 'مهمان پیش از صفحهٔ پرداخت به صفحهٔ ورود می‌رود و بعد از ورود خودکار برمی‌گردد.', 'swap' ],
+						[ 'blur', 'پرداخت محو تا ورود', 'صفحهٔ پرداخت دیده می‌شود ولی محو و غیرفعال است؛ دکمهٔ ورود روی آن فرم را در پنجره باز می‌کند.', 'lock' ],
+						[ 'required', 'فرم ورود جای پرداخت', 'همان آدرس تسویه‌حساب، ولی تا ورود فقط فرم ورود نمایش داده می‌شود.', 'key' ],
 						[ 'off', 'دست نزن', 'تسویه‌حساب همان رفتار پیش‌فرض ووکامرس را دارد.', 'x' ],
 					] }
 				/>
+				{ a.woo_checkout === 'redirect' && ! Number( a.login_page ) && (
+					<Note kind="warn" icon="alert">
+						صفحهٔ ورود تعیین نشده؛ تا وقتی در «جای فرم ورود» یک برگه انتخاب نکنید، فرم ورود همان‌جا جای پرداخت نمایش داده می‌شود.
+					</Note>
+				) }
+				{ [ 'redirect', 'blur', 'required' ].includes( a.woo_checkout ) && (
+					<Note kind="soft" icon="shield">
+						قفل روی سرور است، نه فقط در ظاهر: ثبت سفارش مهمان، چه از فرم کلاسیک و چه از تسویه‌حساب بلوکی (Store API)، رد می‌شود. اگر کسی بلور را با ابزار مرورگر بردارد، فقط فرمی می‌بیند که ثبت نمی‌شود.
+					</Note>
+				) }
 			</Card>
 			<Card title="شمارهٔ صورت‌حساب">
 				<Toggle path="auth.woo_sync" label="هم‌گام‌سازی با صورت‌حساب" desc="شماره و نام کاربر در اطلاعات صورت‌حساب هم ثبت شود تا در تسویه‌حساب از نو پرسیده نشود." />
@@ -469,7 +512,7 @@ export function Woo() {
 				<Toggle
 					path="auth.link_billing"
 					label="اتصال مشتری‌های قبلی"
-					desc="مشتری‌ای که پیش از دروازه با همین شماره خرید کرده، بعد از تأیید کد وارد همان حساب قبلی می‌شود؛ فقط اگر یک حساب غیرمدیریتی این شماره را دارد و در ۲۴ ماه اخیر سفارش تکمیل‌شده با همین شماره داشته است."
+					desc="مشتری‌ای که پیش از دربان با همین شماره خرید کرده، بعد از تأیید کد وارد همان حساب قبلی می‌شود؛ فقط اگر یک حساب غیرمدیریتی این شماره را دارد و در ۲۴ ماه اخیر سفارش تکمیل‌شده با همین شماره داشته است."
 				/>
 			</Card>
 		</>
@@ -483,27 +526,30 @@ export function Advanced() {
 	return (
 		<>
 			<PageHead title="پیشرفته" desc="نگهداری داده‌ها و راهنمای توسعه‌دهنده." />
+			<Card title="پیشخوان وردپرس">
+				<Toggle path="auth.admin_font" label="فونت وزیرمتن برای کل پیشخوان" desc="همهٔ صفحه‌های پیشخوان، ویرایشگر بلوک، کتابخانهٔ رسانه و نوار مدیریت با وزیرمتن نمایش داده می‌شوند. فونت از داخل خود افزونه بارگذاری می‌شود و آیکون‌ها و ویرایشگرهای کد دست نمی‌خورند. پس از ذخیره، صفحه را تازه کنید." />
+			</Card>
 			<Card cls="is-danger-zone" title="حذف افزونه">
 				<Toggle path="auth.delete_data" label="پاک کردن همهٔ داده‌ها هنگام حذف" desc="جدول‌ها، تنظیمات، کلیدها و گزارش‌ها در همهٔ سایت‌های شبکه پاک می‌شوند." />
-				{ !! state.auth.delete_data && <Toggle path="auth.keep_phones" label="شمارهٔ تأییدشدهٔ کاربران بماند" desc="شماره روی حساب کاربر (متای darvazeh_phone) می‌ماند تا نصب دوباره حساب تکراری نسازد." /> }
+				{ !! state.auth.delete_data && <Toggle path="auth.keep_phones" label="شمارهٔ تأییدشدهٔ کاربران بماند" desc="شماره روی حساب کاربر (متای darban_phone) می‌ماند تا نصب دوباره حساب تکراری نسازد." /> }
 			</Card>
 			<Note kind="soft">خروجی و پاک‌سازی دادهٔ شخصی (شماره و گزارش پیامک‌ها) در «ابزارها ← خروجی/پاک کردن دادهٔ شخصی» وردپرس پشتیبانی می‌شود و وضعیت افزونه در «سلامت سایت» آمده است.</Note>
-			<details className="dvz-card dvz-dev">
+			<details className="dbn-card dbn-dev">
 				<summary>
 					<Icon name="sliders" />
 					برای توسعه‌دهندگان
 				</summary>
 				<p>
-					مسیرهای REST فرم (همه POST، فضای نام <code>darvazeh/v1</code> با سرآیند <code>X-Darvazeh: 1</code>): <code>start</code>، <code>code</code>، <code>verify</code>، <code>password</code>، <code>staff</code>، <code>register</code>، <code>forgot</code>، <code>reset</code>، <code>phone/start</code>، <code>phone/verify</code>.
+					مسیرهای REST فرم (همه POST، فضای نام <code>darban/v1</code> با سرآیند <code>X-Darban: 1</code>): <code>start</code>، <code>code</code>، <code>verify</code>، <code>password</code>، <code>staff</code>، <code>register</code>، <code>forgot</code>، <code>reset</code>، <code>phone/start</code>، <code>phone/verify</code>.
 				</p>
 				<p>
-					هوک‌ها: <code>darvazeh_sms_gateways</code>، <code>darvazeh_sms_pre_send</code>، <code>darvazeh_sms_sent</code>، <code>darvazeh_pre_login</code>، <code>darvazeh_redirect</code>، <code>darvazeh_user_registered</code>، <code>darvazeh_phone_changed</code>، <code>darvazeh_policy</code>، <code>darvazeh_form_args</code>، <code>darvazeh_privileged_caps</code>، <code>darvazeh_client_ip</code>.
+					هوک‌ها: <code>darban_sms_gateways</code>، <code>darban_sms_pre_send</code>، <code>darban_sms_sent</code>، <code>darban_pre_login</code>، <code>darban_redirect</code>، <code>darban_user_registered</code>، <code>darban_phone_changed</code>، <code>darban_policy</code>، <code>darban_form_args</code>، <code>darban_privileged_caps</code>، <code>darban_client_ip</code>.
 				</p>
 				<p>
-					رویدادهای فرم در مرورگر: <code>darvazeh:step</code> و <code>darvazeh:done</code> (قابل لغو).
+					رویدادهای فرم در مرورگر: <code>darban:step</code> و <code>darban:done</code> (قابل لغو).
 				</p>
 				<p>
-					کلید سامانه در wp-config: <code dir="ltr">define( 'DARVAZEH_SECRET_KAVENEGAR_API_KEY', '…' );</code>
+					کلید سامانه در wp-config: <code dir="ltr">define( 'DARBAN_SECRET_KAVENEGAR_API_KEY', '…' );</code>
 				</p>
 			</details>
 		</>

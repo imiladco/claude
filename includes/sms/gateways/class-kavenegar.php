@@ -1,9 +1,9 @@
 <?php
-namespace Darvazeh\Sms\Gateways;
+namespace Darban\Sms\Gateways;
 
-use Darvazeh\Sms\Gateway;
-use Darvazeh\Sms\Message;
-use Darvazeh\Sms\Result;
+use Darban\Sms\Gateway;
+use Darban\Sms\Message;
+use Darban\Sms\Result;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -63,7 +63,7 @@ class Kavenegar extends Gateway {
 
 	public function fields(): array {
 		return [
-			'api_key' => [ 'label' => __( 'کلید API', 'darvazeh' ), 'type' => 'secret', 'desc' => __( 'پنل کاوه‌نگار ← تنظیمات ← API Key', 'darvazeh' ) ],
+			'api_key' => [ 'label' => __( 'کلید API', 'darban' ), 'type' => 'secret', 'desc' => __( 'پنل کاوه‌نگار ← تنظیمات ← API Key', 'darban' ) ],
 		];
 	}
 
@@ -84,7 +84,7 @@ class Kavenegar extends Gateway {
 	}
 
 	public function params_help(): string {
-		return __( 'هر خط: tokenِ کاوه‌نگار=متغیر افزونه؛ مثلاً token=code و token2=first_name. نام‌های مجاز: token، token2، token3، token10، token20.', 'darvazeh' );
+		return __( 'هر خط: tokenِ کاوه‌نگار=متغیر افزونه؛ مثلاً token=code و token2=first_name. نام‌های مجاز: token، token2، token3، token10، token20.', 'darban' );
 	}
 
 	public function check( array $config ): ?Result {
@@ -97,7 +97,7 @@ class Kavenegar extends Gateway {
 		if ( 200 === $status ) {
 			$credit = (float) ( $data['entries']['remaincredit'] ?? 0 );
 			/* translators: %s: credit in rials */
-			return Result::ok( '', 0, sprintf( __( 'اتصال برقرار است. اعتبار: %s ریال', 'darvazeh' ), number_format( $credit ) ) );
+			return Result::ok( '', 0, sprintf( __( 'اتصال برقرار است. اعتبار: %s ریال', 'darban' ), number_format( $credit ) ) );
 		}
 		return $this->error( $status, $data, $res );
 	}
@@ -150,7 +150,7 @@ class Kavenegar extends Gateway {
 		if ( null === $data ) {
 			// پاسخ غیر JSON با کد موفق: معلوم نیست ارسال شد یا نه
 			return $res['code'] >= 200 && $res['code'] < 300
-				? Result::fail( Result::AMBIGUOUS, 'garbled', __( 'پاسخ سامانه خوانا نبود.', 'darvazeh' ), $res['body'] )
+				? Result::fail( Result::AMBIGUOUS, 'garbled', __( 'پاسخ سامانه خوانا نبود.', 'darban' ), $res['body'] )
 				: self::http_fail( $res );
 		}
 
@@ -171,7 +171,7 @@ class Kavenegar extends Gateway {
 		$message = trim( $label . ( '' !== $text && $text !== $label ? ' (' . $text . ')' : '' ) );
 		if ( '' === $message ) {
 			/* translators: %d: status */
-			$message = sprintf( __( 'کاوه‌نگار درخواست را نپذیرفت (کد %d).', 'darvazeh' ), $status );
+			$message = sprintf( __( 'کاوه‌نگار درخواست را نپذیرفت (کد %d).', 'darban' ), $status );
 		}
 		return Result::fail( $class, (string) $status, $message, $res['body'] );
 	}

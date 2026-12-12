@@ -1,9 +1,9 @@
 <?php
 /** هم‌زمانی واقعی: چند پردازهٔ PHP جدا، هم‌زمان روی همان ردیف‌های InnoDB. */
-use Darvazeh\Auth\Flow;
-use Darvazeh\Auth\Tickets;
-use Darvazeh\Data\Phones;
-use Darvazeh\Data\Tokens;
+use Darban\Auth\Flow;
+use Darban\Auth\Tickets;
+use Darban\Data\Phones;
+use Darban\Data\Tokens;
 
 test( 'race: 12 parallel counter hits → exactly 12, no lost update', function () {
 	$out = parallel( 12, 'hit' );

@@ -1,5 +1,5 @@
 <?php
-namespace Darvazeh\Sms;
+namespace Darban\Sms;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -40,15 +40,15 @@ final class Sender {
 		 * میان‌بُر ارسال (محیط توسعه، تست، سامانهٔ سفارشی). اگر Result
 		 * برگرداند، هیچ سامانه‌ای صدا زده نمی‌شود.
 		 */
-		$short = apply_filters( 'darvazeh_sms_pre_send', null, $event, $phone, $vars );
+		$short = apply_filters( 'darban_sms_pre_send', null, $event, $phone, $vars );
 		if ( $short instanceof Result ) {
 			Log::add( $event, $phone, $short );
-			do_action( 'darvazeh_sms_sent', $short, $event, $phone );
+			do_action( 'darban_sms_sent', $short, $event, $phone );
 			return $short;
 		}
 
 		if ( ! $chain ) {
-			$result = Result::fail( Result::CONFIG, 'no_gateway', __( 'هیچ سامانهٔ پیامکی انتخاب نشده است.', 'darvazeh' ) );
+			$result = Result::fail( Result::CONFIG, 'no_gateway', __( 'هیچ سامانهٔ پیامکی انتخاب نشده است.', 'darban' ) );
 			Log::add( $event, $phone, $result );
 			return $result;
 		}
@@ -65,9 +65,9 @@ final class Sender {
 		Gateway::$deadline = null;
 
 		if ( ! $result->ok && $result->needs_admin() ) {
-			do_action( 'darvazeh_sms_needs_admin', $result, $event );
+			do_action( 'darban_sms_needs_admin', $result, $event );
 		}
-		do_action( 'darvazeh_sms_sent', $result, $event, $phone );
+		do_action( 'darban_sms_sent', $result, $event, $phone );
 		return $result;
 	}
 
@@ -102,16 +102,16 @@ final class Sender {
 	public static function via( string $id, string $event, string $phone, array $vars = [] ): Result {
 		$gateway = Registry::get( $id );
 		if ( ! $gateway ) {
-			return self::tag( Result::fail( Result::CONFIG, 'no_gateway', __( 'سامانهٔ انتخاب‌شده در دسترس نیست.', 'darvazeh' ) ), $id );
+			return self::tag( Result::fail( Result::CONFIG, 'no_gateway', __( 'سامانهٔ انتخاب‌شده در دسترس نیست.', 'darban' ) ), $id );
 		}
 
 		$config = Settings::gateway( $id );
 		if ( ! $gateway->ready( $config ) ) {
-			return self::tag( Result::fail( Result::CONFIG, 'not_configured', sprintf( /* translators: %s: gateway */ __( 'اطلاعات اتصال «%s» کامل نیست.', 'darvazeh' ), $gateway->label() ) ), $id );
+			return self::tag( Result::fail( Result::CONFIG, 'not_configured', sprintf( /* translators: %s: gateway */ __( 'اطلاعات اتصال «%s» کامل نیست.', 'darban' ), $gateway->label() ) ), $id );
 		}
 		if ( ! Settings::event_ready( $id, $event ) ) {
 			$label = Events::all()[ $event ]['label'] ?? $event;
-			return self::tag( Result::fail( Result::CONFIG, 'not_configured', sprintf( /* translators: 1: event, 2: gateway */ __( 'پیامک «%1$s» برای «%2$s» تنظیم نشده است.', 'darvazeh' ), $label, $gateway->label() ) ), $id );
+			return self::tag( Result::fail( Result::CONFIG, 'not_configured', sprintf( /* translators: 1: event, 2: gateway */ __( 'پیامک «%1$s» برای «%2$s» تنظیم نشده است.', 'darban' ), $label, $gateway->label() ) ), $id );
 		}
 
 		$message = self::build( $gateway, $config, $event, $phone, $vars );
@@ -144,7 +144,7 @@ final class Sender {
 			$message->values = Events::params( $params, $message->vars );
 		}
 
-		return apply_filters( 'darvazeh_sms_message', $message, $gateway, $config );
+		return apply_filters( 'darban_sms_message', $message, $gateway, $config );
 	}
 
 	private static function tag( Result $result, string $id ): Result {

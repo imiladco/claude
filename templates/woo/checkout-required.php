@@ -5,4 +5,4 @@
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
-echo \Darvazeh\Woo\Integration::required_html(); // phpcs:ignore WordPress.Security.EscapeOutput
+echo \Darban\Woo\Integration::required_html(); // phpcs:ignore WordPress.Security.EscapeOutput

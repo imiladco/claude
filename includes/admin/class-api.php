@@ -1,22 +1,22 @@
 <?php
-namespace Darvazeh\Admin;
+namespace Darban\Admin;
 
-use Darvazeh\Auth\Phone;
-use Darvazeh\Auth\Settings as Auth_Settings;
-use Darvazeh\Plugin;
-use Darvazeh\Sms\Events;
-use Darvazeh\Sms\Log;
-use Darvazeh\Sms\Registry;
-use Darvazeh\Sms\Result;
-use Darvazeh\Sms\Sender;
-use Darvazeh\Sms\Settings as Sms_Settings;
+use Darban\Auth\Phone;
+use Darban\Auth\Settings as Auth_Settings;
+use Darban\Plugin;
+use Darban\Sms\Events;
+use Darban\Sms\Log;
+use Darban\Sms\Registry;
+use Darban\Sms\Result;
+use Darban\Sms\Sender;
+use Darban\Sms\Settings as Sms_Settings;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
 /**
- * REST پیشخوان (darvazeh/v1/admin/*) — فقط مدیر.
+ * REST پیشخوان (darban/v1/admin/*) — فقط مدیر.
  *
  * ارسال آزمایشی و بررسی اتصال با «پیش‌نویس» فرم انجام می‌شود، نه تنظیمات
  * ذخیره‌شده؛ مدیر بدون ذخیره کردن امتحان می‌کند. رازهای خالیِ پیش‌نویس
@@ -24,7 +24,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 final class Api {
 
-	public const NS = 'darvazeh/v1';
+	public const NS = 'darban/v1';
 
 	public static function hook(): void {
 		add_action( 'rest_api_init', [ self::class, 'register' ] );
@@ -153,15 +153,15 @@ final class Api {
 		$sms  = $request->get_param( 'sms' );
 		$auth = $request->get_param( 'auth' );
 		if ( ! is_array( $sms ) || ! is_array( $auth ) ) {
-			return new \WP_Error( 'bad_request', __( 'درخواست نامعتبر است.', 'darvazeh' ), [ 'status' => 400 ] );
+			return new \WP_Error( 'bad_request', __( 'درخواست نامعتبر است.', 'darban' ), [ 'status' => 400 ] );
 		}
 
 		Sms_Settings::save( $sms );
 		update_option( Auth_Settings::OPTION, Auth_Settings::sanitize( $auth ), false );
 		Auth_Settings::flush();
-		\Darvazeh\Support\Ip::reset();
+		\Darban\Support\Ip::reset();
 		if ( 'arvan' === Auth_Settings::get( 'proxy' ) ) {
-			\Darvazeh\Support\Ip::refresh_arvan();
+			\Darban\Support\Ip::refresh_arvan();
 		}
 
 		return rest_ensure_response( self::state() );
@@ -173,13 +173,13 @@ final class Api {
 		$phone = Phone::normalize( (string) $request->get_param( 'phone' ) );
 
 		if ( '' === $phone ) {
-			return new \WP_Error( 'phone_invalid', __( 'شمارهٔ موبایل معتبر نیست.', 'darvazeh' ), [ 'status' => 400 ] );
+			return new \WP_Error( 'phone_invalid', __( 'شمارهٔ موبایل معتبر نیست.', 'darban' ), [ 'status' => 400 ] );
 		}
 		if ( ! isset( Events::all()[ $event ] ) || ! Registry::get( $id ) ) {
-			return new \WP_Error( 'bad_request', __( 'درخواست نامعتبر است.', 'darvazeh' ), [ 'status' => 400 ] );
+			return new \WP_Error( 'bad_request', __( 'درخواست نامعتبر است.', 'darban' ), [ 'status' => 400 ] );
 		}
 
-		$code   = \Darvazeh\Auth\Otp::generate();
+		$code   = \Darban\Auth\Otp::generate();
 		$vars   = Events::vars( Phone::local( $phone ), wp_get_current_user(), [ 'code' => $code ] );
 		$result = Sender::via( $id, $event, Phone::local( $phone ), $vars );
 		Log::add( $event, Phone::local( $phone ), $result );
@@ -191,15 +191,15 @@ final class Api {
 		$id      = sanitize_key( (string) $request->get_param( 'gateway' ) );
 		$gateway = Registry::get( $id );
 		if ( ! $gateway ) {
-			return new \WP_Error( 'bad_request', __( 'درخواست نامعتبر است.', 'darvazeh' ), [ 'status' => 400 ] );
+			return new \WP_Error( 'bad_request', __( 'درخواست نامعتبر است.', 'darban' ), [ 'status' => 400 ] );
 		}
 		$config = Sms_Settings::gateway( $id );
 		if ( ! $gateway->ready( $config ) ) {
-			return rest_ensure_response( self::result( Result::fail( Result::CONFIG, 'not_configured', __( 'اول اطلاعات اتصال را کامل کنید.', 'darvazeh' ) ) ) );
+			return rest_ensure_response( self::result( Result::fail( Result::CONFIG, 'not_configured', __( 'اول اطلاعات اتصال را کامل کنید.', 'darban' ) ) ) );
 		}
 		$result = $gateway->check( $config );
 		if ( null === $result ) {
-			$result = Result::fail( Result::CONFIG, 'unsupported', __( 'این سامانه بررسی اعتبار ندارد؛ با ارسال آزمایشی امتحان کنید.', 'darvazeh' ) );
+			$result = Result::fail( Result::CONFIG, 'unsupported', __( 'این سامانه بررسی اعتبار ندارد؛ با ارسال آزمایشی امتحان کنید.', 'darban' ) );
 		}
 		return rest_ensure_response( self::result( $result ) );
 	}
@@ -209,7 +209,7 @@ final class Api {
 	 * همان Form::render سایت است؛ پیش‌نمایش و سایت هرگز از هم جدا نمی‌شوند.
 	 */
 	public static function preview( \WP_REST_Request $request ) {
-		$html = \Darvazeh\Front\Form::render(
+		$html = \Darban\Front\Form::render(
 			[
 				'context' => 'page',
 				'preview' => true,

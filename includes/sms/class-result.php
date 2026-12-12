@@ -1,5 +1,5 @@
 <?php
-namespace Darvazeh\Sms;
+namespace Darban\Sms;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -63,7 +63,7 @@ final class Result {
 	}
 
 	public static function ok( string $remote_id = '', int $cost = 0, string $message = '' ): self {
-		$result            = new self( true, self::OK, 'ok', '' !== $message ? $message : __( 'ارسال شد.', 'darvazeh' ), '' );
+		$result            = new self( true, self::OK, 'ok', '' !== $message ? $message : __( 'ارسال شد.', 'darban' ), '' );
 		$result->remote_id = substr( $remote_id, 0, 64 );
 		$result->cost      = max( 0, $cost );
 		return $result;

@@ -1,8 +1,8 @@
 <?php
-use Darvazeh\Auth\Gate;
-use Darvazeh\Auth\Policy;
-use Darvazeh\Auth\Settings;
-use Darvazeh\Support\Ip;
+use Darban\Auth\Gate;
+use Darban\Auth\Policy;
+use Darban\Auth\Settings;
+use Darban\Support\Ip;
 
 test( 'policy: fixed safe defaults; filters are clamped, never weaker', function () {
 	Policy::flush();
@@ -11,8 +11,8 @@ test( 'policy: fixed safe defaults; filters are clamped, never weaker', function
 	T::eq( 5, Policy::get( 'tries' ) );
 	T::eq( [ 60, 120, 300 ], Policy::cooldowns() );
 
-	add_filter( 'darvazeh_policy', function ( $v ) { return [ 'length' => 4, 'ttl' => 86400, 'tries' => 100, 'phone_hourly' => 0 ] + $v; } );
-	add_filter( 'darvazeh_cooldowns', function () { return [ 1, 2 ]; } );
+	add_filter( 'darban_policy', function ( $v ) { return [ 'length' => 4, 'ttl' => 86400, 'tries' => 100, 'phone_hourly' => 0 ] + $v; } );
+	add_filter( 'darban_cooldowns', function () { return [ 1, 2 ]; } );
 	Policy::flush();
 	T::eq( 5, Policy::get( 'length' ), 'never below 5 digits' );
 	T::eq( 600, Policy::get( 'ttl' ), 'never above 10 minutes (NIST)' );
@@ -69,7 +69,7 @@ test( 'settings: unknown keys dropped, budget clamped, staff roles refused, cust
 	T::eq( 'customer', Settings::sanitize( [ 'role' => 'customer' ] )['role'] );
 	T::eq( 'none', Settings::sanitize( [ 'proxy' => 'custom', 'proxy_header' => 'X' ] )['proxy'] );
 
-	$GLOBALS['opts']['darvazeh_auth'] = [ 'login_method' => 'both', 'username' => 'phone', 'code_length' => 4 ];
+	$GLOBALS['opts']['darban_auth'] = [ 'login_method' => 'both', 'username' => 'phone', 'code_length' => 4 ];
 	Settings::flush();
 	T::eq( 'both', Settings::get( 'login_method' ) );
 	T::eq( null, Settings::get( 'code_length' ), 'old 0.2 keys are ignored' );
@@ -79,7 +79,7 @@ test( 'gate: privileged = any admin-ish capability; roles judged by their caps',
 	T::true( Gate::privileged_caps( [ 'read' => true, 'manage_woocommerce' => true ] ) );
 	T::true( Gate::privileged_caps( [ 'edit_others_posts' => true ] ) );
 	T::false( Gate::privileged_caps( [ 'read' => true, 'edit_posts' => true ] ) );
-	add_filter( 'darvazeh_privileged_caps', function ( $caps ) { $caps[] = 'edit_posts'; return $caps; } );
+	add_filter( 'darban_privileged_caps', function ( $caps ) { $caps[] = 'edit_posts'; return $caps; } );
 	T::true( Gate::privileged_caps( [ 'edit_posts' => true ] ), 'extensible' );
 } );
 
@@ -100,7 +100,7 @@ test( 'ip: CIDR matching for v4 and v6, edge cases', function () {
 test( 'ip: CDN header trusted only from that CDN; spoofed header from elsewhere ignored', function () {
 	$_SERVER['REMOTE_ADDR']           = '203.0.113.9';
 	$_SERVER['HTTP_CF_CONNECTING_IP'] = '9.9.9.9';
-	$GLOBALS['opts']['darvazeh_auth'] = [ 'proxy' => 'cloudflare' ];
+	$GLOBALS['opts']['darban_auth'] = [ 'proxy' => 'cloudflare' ];
 	Settings::flush();
 	Ip::reset();
 	T::eq( '203.0.113.9', Ip::client(), 'not from Cloudflare: header ignored' );
@@ -113,21 +113,21 @@ test( 'ip: CDN header trusted only from that CDN; spoofed header from elsewhere 
 	Ip::reset();
 	T::eq( '172.68.1.1', Ip::client(), 'invalid header falls back' );
 
-	$GLOBALS['opts']['darvazeh_auth'] = [ 'proxy' => 'arvan' ];
+	$GLOBALS['opts']['darban_auth'] = [ 'proxy' => 'arvan' ];
 	Settings::flush();
 	$_SERVER['REMOTE_ADDR']    = '185.143.233.10';
 	$_SERVER['HTTP_AR_REAL_IP'] = '5.120.1.2';
 	Ip::reset();
 	T::eq( '5.120.1.2', Ip::client(), 'Arvan edge' );
 
-	$GLOBALS['opts']['darvazeh_auth'] = [ 'proxy' => 'none' ];
+	$GLOBALS['opts']['darban_auth'] = [ 'proxy' => 'none' ];
 	Settings::flush();
 	$_SERVER['REMOTE_ADDR'] = '172.68.1.1';
 	Ip::reset();
 	T::eq( 'cloudflare', Ip::unconfigured_cdn(), 'Site Health hint' );
 	T::eq( '172.68.1.1', Ip::client() );
 
-	$GLOBALS['opts']['darvazeh_auth'] = [ 'proxy' => 'custom', 'proxy_header' => 'X-Forwarded-For', 'proxy_ranges' => '10.0.0.0/8' ];
+	$GLOBALS['opts']['darban_auth'] = [ 'proxy' => 'custom', 'proxy_header' => 'X-Forwarded-For', 'proxy_ranges' => '10.0.0.0/8' ];
 	Settings::flush();
 	$_SERVER['REMOTE_ADDR']          = '10.1.1.1';
 	$_SERVER['HTTP_X_FORWARDED_FOR'] = '6.6.6.6, 7.7.7.7';

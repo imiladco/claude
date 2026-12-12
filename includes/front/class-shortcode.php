@@ -1,14 +1,14 @@
 <?php
-namespace Darvazeh\Front;
+namespace Darban\Front;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
 /**
- * [darvazeh] — فرم ورود در هر جای سایت، بدون المنتور.
+ * [darban] — فرم ورود در هر جای سایت، بدون المنتور.
  *
- *   [darvazeh title="ورود به باشگاه" image="none" redirect="/my-account/"]
+ *   [darban title="ورود به باشگاه" image="none" redirect="/my-account/"]
  *
  * ویژگی‌ها: title، subtitle، button، placeholder، image (end|start|none)،
  * mobile_image (hide|top)، logo (yes|no)، redirect. هر ویژگی ننوشته از
@@ -16,7 +16,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 final class Shortcode {
 
-	public const TAG = 'darvazeh';
+	public const TAG = 'darban';
 
 	public static function hook(): void {
 		add_shortcode( self::TAG, [ self::class, 'render' ] );

@@ -1,12 +1,12 @@
 <?php
-namespace Darvazeh\Auth;
+namespace Darban\Auth;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
 /**
- * REST ورود (darvazeh/v1). هر مسیر فقط ورودی را به Flow می‌دهد.
+ * REST ورود (darban/v1). هر مسیر فقط ورودی را به Flow می‌دهد.
  *
  *   POST start     { phone, method?: "code" }
  *   POST code      { phone, purpose?: "auth"|"reset" }      ارسال دوباره
@@ -24,15 +24,15 @@ if ( ! defined( 'ABSPATH' ) ) {
  *
  * دفاع در برابر ورود جعلی از سایت دیگر (login CSRF): هستهٔ وردپرس برای REST
  * هر Origin را با credentials بازتاب می‌دهد و Content-Type را در preflight
- * می‌پذیرد، پس JSON به‌تنهایی کافی نیست. سرآیند X-Darvazeh را نه فرم HTML
+ * می‌پذیرد، پس JSON به‌تنهایی کافی نیست. سرآیند X-Darban را نه فرم HTML
  * می‌تواند بفرستد و نه اسکریپت سایت دیگر بدون preflight؛ Origin و
  * Sec-Fetch-Site هم سمت سرور بررسی می‌شوند. nonce نداریم تا صفحهٔ کش‌شده
  * nonce کهنه نداشته باشد.
  */
 final class Rest {
 
-	public const NAMESPACE = 'darvazeh/v1';
-	public const HEADER    = 'X-Darvazeh';
+	public const NAMESPACE = 'darban/v1';
+	public const HEADER    = 'X-Darban';
 
 	public static function hook(): void {
 		add_action( 'rest_api_init', [ self::class, 'register' ] );
@@ -77,8 +77,8 @@ final class Rest {
 					'permission_callback' => [ self::class, 'same_site' ],
 					'callback'            => static function ( $request ) use ( $handler ) {
 						// بدون جدول‌ها هیچ محدودیتی اتمی نیست؛ بسته ماندن بهتر از باز ماندن بی‌دفاع است
-						if ( ! \Darvazeh\Data\Schema::installed() ) {
-							return Flow::error( 'unavailable', __( 'ورود با پیامک موقتاً در دسترس نیست.', 'darvazeh' ), 503 );
+						if ( ! \Darban\Data\Schema::installed() ) {
+							return Flow::error( 'unavailable', __( 'ورود با پیامک موقتاً در دسترس نیست.', 'darban' ), 503 );
 						}
 						$result = $handler( $request );
 						if ( is_wp_error( $result ) ) {
@@ -100,9 +100,9 @@ final class Rest {
 	 * @return true|\WP_Error
 	 */
 	public static function same_site( \WP_REST_Request $request ) {
-		$deny = new \WP_Error( 'forbidden_origin', __( 'این درخواست از این صفحه پذیرفته نیست؛ صفحه را تازه کنید.', 'darvazeh' ), [ 'status' => 403 ] );
+		$deny = new \WP_Error( 'forbidden_origin', __( 'این درخواست از این صفحه پذیرفته نیست؛ صفحه را تازه کنید.', 'darban' ), [ 'status' => 403 ] );
 
-		if ( '1' !== (string) $request->get_header( 'x_darvazeh' ) ) {
+		if ( '1' !== (string) $request->get_header( 'x_darban' ) ) {
 			return $deny;
 		}
 		$fetch = strtolower( (string) $request->get_header( 'sec_fetch_site' ) );
@@ -121,7 +121,7 @@ final class Rest {
 			return false;
 		}
 		$allowed = [ self::origin_of( home_url() ), self::origin_of( site_url() ) ];
-		$allowed = (array) apply_filters( 'darvazeh_allowed_origins', array_values( array_unique( array_filter( $allowed ) ) ) );
+		$allowed = (array) apply_filters( 'darban_allowed_origins', array_values( array_unique( array_filter( $allowed ) ) ) );
 		return in_array( self::origin_of( $origin ), array_map( [ self::class, 'origin_of' ], $allowed ), true );
 	}
 
@@ -150,7 +150,7 @@ final class Rest {
 		if ( ! defined( 'DONOTCACHEPAGE' ) ) {
 			define( 'DONOTCACHEPAGE', true );
 		}
-		do_action( 'litespeed_control_set_nocache', 'darvazeh' );
+		do_action( 'litespeed_control_set_nocache', 'darban' );
 		return $response;
 	}
 

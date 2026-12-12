@@ -17,8 +17,8 @@ const wpGlobals = {
 const jsx = { jsx: 'transform', jsxFactory: 'wp.element.createElement', jsxFragment: 'wp.element.Fragment', plugins: [ wpGlobals ] };
 
 const targets = [
-	{ ...common, entryPoints: [ 'src/front/darvazeh.js' ], outfile: 'assets/front/darvazeh.js', target: 'es2019', format: 'iife' },
-	{ ...common, entryPoints: [ 'src/front/darvazeh.css' ], outfile: 'assets/front/darvazeh.css', target: [ 'chrome105', 'safari16', 'firefox110' ] },
+	{ ...common, entryPoints: [ 'src/front/darban.js' ], outfile: 'assets/front/darban.js', target: 'es2019', format: 'iife' },
+	{ ...common, entryPoints: [ 'src/front/darban.css' ], outfile: 'assets/front/darban.css', target: [ 'chrome105', 'safari16', 'firefox110' ] },
 ];
 for ( const [ entry, out ] of [ [ 'src/admin/index.jsx', 'assets/admin/app.js' ], [ 'src/block/index.jsx', 'assets/block/index.js' ] ] ) {
 	try {

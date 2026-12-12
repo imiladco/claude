@@ -1,25 +1,25 @@
 <?php
-namespace Darvazeh\Admin;
+namespace Darban\Admin;
 
-use Darvazeh\Auth\Budget;
-use Darvazeh\Front\Assets as Front_Assets;
-use Darvazeh\Auth\Settings as Auth_Settings;
-use Darvazeh\Support\Ip;
-use Darvazeh\Sms\Events;
-use Darvazeh\Sms\Log;
-use Darvazeh\Sms\Registry;
+use Darban\Auth\Budget;
+use Darban\Front\Assets as Front_Assets;
+use Darban\Auth\Settings as Auth_Settings;
+use Darban\Support\Ip;
+use Darban\Sms\Events;
+use Darban\Sms\Log;
+use Darban\Sms\Registry;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
 /**
- * پیشخوان «دروازه»: یک اپ تک‌صفحه‌ای (assets/admin/app.js) روی REST
+ * پیشخوان «دربان»: یک اپ تک‌صفحه‌ای (assets/admin/app.js) روی REST
  * پیشخوان (Api). این کلاس فقط منو، پوسته و دادهٔ اولیه را می‌دهد.
  */
 final class Page {
 
-	public const SLUG = 'darvazeh';
+	public const SLUG = 'darban';
 	public const CAP  = 'manage_options';
 
 	public static function hook(): void {
@@ -27,7 +27,7 @@ final class Page {
 		add_action( 'admin_enqueue_scripts', [ self::class, 'assets' ] );
 		add_action( 'in_admin_header', [ self::class, 'quiet' ], 1 );
 		add_filter( 'admin_body_class', [ self::class, 'body_class' ] );
-		add_filter( 'plugin_action_links_' . plugin_basename( DARVAZEH_FILE ), [ self::class, 'action_links' ] );
+		add_filter( 'plugin_action_links_' . plugin_basename( DARBAN_FILE ), [ self::class, 'action_links' ] );
 	}
 
 	public static function url( string $section = '' ): string {
@@ -40,13 +40,13 @@ final class Page {
 	}
 
 	public static function action_links( array $links ): array {
-		array_unshift( $links, '<a href="' . esc_url( self::url() ) . '">' . esc_html__( 'تنظیمات', 'darvazeh' ) . '</a>' );
+		array_unshift( $links, '<a href="' . esc_url( self::url() ) . '">' . esc_html__( 'تنظیمات', 'darban' ) . '</a>' );
 		return $links;
 	}
 
 	public static function menu(): void {
 		$icon = 'data:image/svg+xml;base64,' . base64_encode( '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="#a7aaad"><path d="M12 2 4 5.5V11c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5.5L12 2Zm0 4a3 3 0 0 1 1 5.83V16h-2v-4.17A3 3 0 0 1 12 6Z"/></svg>' );
-		add_menu_page( __( 'دروازه', 'darvazeh' ), __( 'دروازه', 'darvazeh' ), self::CAP, self::SLUG, [ self::class, 'render' ], $icon, 71 );
+		add_menu_page( __( 'دربان', 'darban' ), __( 'دربان', 'darban' ), self::CAP, self::SLUG, [ self::class, 'render' ], $icon, 71 );
 	}
 
 	/** اعلان‌های افزونه‌های دیگر این صفحه را شلوغ نکنند */
@@ -59,23 +59,23 @@ final class Page {
 	}
 
 	public static function body_class( string $classes ): string {
-		return self::ours() ? $classes . ' dvz-screen' : $classes;
+		return self::ours() ? $classes . ' dbn-screen' : $classes;
 	}
 
 	public static function assets( string $hook ): void {
 		if ( 'toplevel_page_' . self::SLUG !== $hook ) {
 			return;
 		}
-		wp_enqueue_style( 'darvazeh-app', DARVAZEH_URL . 'assets/admin/app.css', [], DARVAZEH_VERSION );
-		wp_enqueue_script( 'darvazeh-app', DARVAZEH_URL . 'assets/admin/app.js', [ 'wp-element' ], DARVAZEH_VERSION, true );
+		wp_enqueue_style( 'darban-app', DARBAN_URL . 'assets/admin/app.css', [], DARBAN_VERSION );
+		wp_enqueue_script( 'darban-app', DARBAN_URL . 'assets/admin/app.js', [ 'wp-element' ], DARBAN_VERSION, true );
 		wp_enqueue_media();
-		wp_add_inline_style( 'darvazeh-app', '@font-face{font-family:"Vazirmatn";src:url(' . esc_url( DARVAZEH_URL . 'assets/fonts/vazirmatn.woff2' ) . ') format("woff2-variations"),url(' . esc_url( DARVAZEH_URL . 'assets/fonts/vazirmatn.woff2' ) . ') format("woff2");font-weight:100 900;font-display:swap}' );
-		wp_add_inline_script( 'darvazeh-app', 'window.DVZ=' . wp_json_encode( self::data() ) . ';', 'before' );
+		wp_add_inline_style( 'darban-app', '@font-face{font-family:"Vazirmatn";src:url(' . esc_url( DARBAN_URL . 'assets/fonts/vazirmatn.woff2' ) . ') format("woff2-variations"),url(' . esc_url( DARBAN_URL . 'assets/fonts/vazirmatn.woff2' ) . ') format("woff2");font-weight:100 900;font-display:swap}' );
+		wp_add_inline_script( 'darban-app', 'window.DBN=' . wp_json_encode( self::data() ) . ';', 'before' );
 	}
 
 	public static function render(): void {
-		echo '<div class="dvz-root" id="dvz-app" dir="rtl"><div class="dvz-boot"><span></span></div></div>';
-		echo '<noscript><p>' . esc_html__( 'برای تنظیمات «دروازه» جاوااسکریپت لازم است.', 'darvazeh' ) . '</p></noscript>';
+		echo '<div class="dbn-root" id="dbn-app" dir="rtl"><div class="dbn-boot"><span></span></div></div>';
+		echo '<noscript><p>' . esc_html__( 'برای تنظیمات «دربان» جاوااسکریپت لازم است.', 'darban' ) . '</p></noscript>';
 	}
 
 	/** دادهٔ اولیهٔ اپ */
@@ -149,7 +149,7 @@ final class Page {
 			[
 				'rest'      => esc_url_raw( rest_url( Api::NS . '/admin/' ) ),
 				'nonce'     => wp_create_nonce( 'wp_rest' ),
-				'version'   => DARVAZEH_VERSION,
+				'version'   => DARBAN_VERSION,
 				'gateways'  => $gateways,
 				'events'    => $events,
 				'variables' => $variables,
@@ -172,8 +172,8 @@ final class Page {
 	/** دارایی‌های فرم سایت برای iframe پیش‌نمایش (همان فایل‌هایی که کاربر می‌گیرد) */
 	private static function front(): array {
 		return [
-			'css'    => DARVAZEH_URL . 'assets/front/darvazeh.css?ver=' . DARVAZEH_VERSION,
-			'js'     => DARVAZEH_URL . 'assets/front/darvazeh.js?ver=' . DARVAZEH_VERSION,
+			'css'    => DARBAN_URL . 'assets/front/darban.css?ver=' . DARBAN_VERSION,
+			'js'     => DARBAN_URL . 'assets/front/darban.js?ver=' . DARBAN_VERSION,
 			'font'   => Front_Assets::font_face(),
 			'config' => [ 'api' => '' ] + Front_Assets::config(),
 		];
@@ -182,7 +182,7 @@ final class Page {
 	private static function has_check( $gateway ): bool {
 		try {
 			$method = new \ReflectionMethod( $gateway, 'check' );
-			return \Darvazeh\Sms\Gateway::class !== $method->getDeclaringClass()->getName();
+			return \Darban\Sms\Gateway::class !== $method->getDeclaringClass()->getName();
 		} catch ( \ReflectionException $e ) {
 			return false;
 		}
@@ -191,6 +191,6 @@ final class Page {
 	/** خانوادهٔ فنی سامانه (برای برچسب «بر پایهٔ IPPanel») */
 	private static function family( $gateway ): string {
 		$class = get_class( $gateway );
-		return \Darvazeh\Sms\Gateways\Ippanel::class === $class ? 'IPPanel' : '';
+		return \Darban\Sms\Gateways\Ippanel::class === $class ? 'IPPanel' : '';
 	}
 }

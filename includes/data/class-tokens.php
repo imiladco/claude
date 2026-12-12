@@ -1,12 +1,12 @@
 <?php
-namespace Darvazeh\Data;
+namespace Darban\Data;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
 /**
- * انبار اتمی کد، بلیت و شمارنده (جدول darvazeh_tokens).
+ * انبار اتمی کد، بلیت و شمارنده (جدول darban_tokens).
  *
  * هر تغییر وضعیت یک دستور SQL است که شرطش روی مقدار قبلی ردیف بررسی
  * می‌شود؛ برندهٔ درخواست‌های هم‌زمان را خود دیتابیس با قفل ردیف انتخاب

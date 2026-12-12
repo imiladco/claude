@@ -1,13 +1,13 @@
 /**
- * فرم ورود دروازه. بدون وابستگی؛ هر .dvz-auth یک نمونهٔ مستقل است.
+ * فرم ورود دربان. بدون وابستگی؛ هر .dbn-auth یک نمونهٔ مستقل است.
  *
  * مرحله‌ها از <template>های همان فرم ساخته می‌شوند و فقط پاسخ REST
  * (step) تعیین می‌کند کدام نشان داده شود. رویدادها برای یکپارچه‌سازی:
- *   darvazeh:step  { step, data }
- *   darvazeh:done  { … }   با preventDefault() انتقال خودکار انجام نمی‌شود
+ *   darban:step  { step, data }
+ *   darban:done  { … }   با preventDefault() انتقال خودکار انجام نمی‌شود
  */
 ( () => {
-	const G = window.darvazeh || ( window.darvazeh = {} );
+	const G = window.darban || ( window.darban = {} );
 	const M = G.msg || {};
 	const FA = '۰۱۲۳۴۵۶۷۸۹';
 	const AR = '٠١٢٣٤٥٦٧٨٩';
@@ -22,7 +22,7 @@
 	const $ = ( el, q ) => el.querySelector( q );
 
 	async function api( route, body ) {
-		const headers = { 'Content-Type': 'application/json', 'X-Darvazeh': '1' };
+		const headers = { 'Content-Type': 'application/json', 'X-Darban': '1' };
 		if ( G.nonce ) {
 			headers[ 'X-WP-Nonce' ] = G.nonce;
 		}
@@ -40,12 +40,12 @@
 	}
 
 	function init( root ) {
-		if ( ! root || root.dvz ) {
+		if ( ! root || root.dbn ) {
 			return;
 		}
-		root.dvz = 1;
-		const cfg = JSON.parse( root.dataset.dvz || '{}' );
-		const stage = $( root, '.dvz-stage' );
+		root.dbn = 1;
+		const cfg = JSON.parse( root.dataset.dbn || '{}' );
+		const stage = $( root, '.dbn-stage' );
 		const first = stage.firstElementChild;
 		if ( ! first || first.dataset.step === 'logged' ) {
 			return;
@@ -56,7 +56,7 @@
 		let tick;
 		let otp;
 
-		const emit = ( name, detail ) => root.dispatchEvent( new CustomEvent( 'darvazeh:' + name, { bubbles: true, cancelable: true, detail } ) );
+		const emit = ( name, detail ) => root.dispatchEvent( new CustomEvent( 'darban:' + name, { bubbles: true, cancelable: true, detail } ) );
 		const route = ( r ) => ( change ? 'phone/' + r : r );
 
 		// پیش‌نمایش پیشخوان و ویرایشگرها: بدون شبکه، فقط مرحله‌ها
@@ -68,7 +68,7 @@
 		const send = ( r, body ) => ( cfg.preview ? Promise.resolve( ( fake[ r ] || fake.verify )() ) : api( route( r ), { ...body, redirect_to: cfg.redirect } ) );
 
 		function err( form, text, field, info ) {
-			const box = $( form, '.dvz-err' );
+			const box = $( form, '.dbn-err' );
 			form.querySelectorAll( '[aria-invalid]' ).forEach( ( el ) => el.removeAttribute( 'aria-invalid' ) );
 			if ( box ) {
 				box.textContent = text || '';
@@ -126,7 +126,7 @@
 		}
 
 		async function call( form, r, body ) {
-			const btn = $( form, '.dvz-btn' );
+			const btn = $( form, '.dbn-btn' );
 			err( form, '' );
 			btn && btn.setAttribute( 'aria-busy', 'true' );
 			try {
@@ -141,7 +141,7 @@
 					return err( $( stage, 'form' ), e.message );
 				}
 				err( form, e.message, ( e.data && e.data.field ) || ( r === 'verify' ? 'code' : '' ) );
-				const box = $( form, '.dvz-otp' );
+				const box = $( form, '.dbn-otp' );
 				if ( box && r === 'verify' ) {
 					box.classList.remove( 'is-bad' );
 					void box.offsetWidth;
@@ -154,8 +154,8 @@
 		}
 
 		function countdown( form, seconds ) {
-			const time = $( form, '.dvz-timer' );
-			const again = $( form, '.dvz-resend' );
+			const time = $( form, '.dbn-timer' );
+			const again = $( form, '.dbn-resend' );
 			let left = Math.max( 0, seconds | 0 );
 			const paint = () => {
 				time.textContent = clock( left );
@@ -193,7 +193,7 @@
 				text.textContent = text.textContent.replace( '{phone}', fa( local( S.phone ) ) );
 				countdown( form, d.resend_in );
 				const input = form.elements.code;
-				const boxes = [ ...form.querySelectorAll( '.dvz-otp__boxes span' ) ];
+				const boxes = [ ...form.querySelectorAll( '.dbn-otp__boxes span' ) ];
 				const len = boxes.length;
 				const paint = () => {
 					const v = input.value;
@@ -205,7 +205,7 @@
 				};
 				input.addEventListener( 'input', () => {
 					input.value = latin( input.value ).replace( /\D/g, '' ).slice( 0, len );
-					$( form, '.dvz-otp' ).classList.remove( 'is-bad' );
+					$( form, '.dbn-otp' ).classList.remove( 'is-bad' );
 					paint();
 					if ( input.value.length === len ) {
 						form.requestSubmit ? form.requestSubmit() : submit( form, 'code' );
@@ -333,15 +333,37 @@
 		}
 	}
 
-	G.init = ( scope = document ) => ( scope.matches && scope.matches( '.dvz-auth' ) ? [ scope ] : scope.querySelectorAll( '.dvz-auth' ) ).forEach( init );
+	G.init = ( scope = document ) => ( scope.matches && scope.matches( '.dbn-auth' ) ? [ scope ] : scope.querySelectorAll( '.dbn-auth' ) ).forEach( init );
 
 	if ( document.readyState === 'loading' ) {
 		document.addEventListener( 'DOMContentLoaded', () => G.init() );
 	} else {
 		G.init();
 	}
+	// تسویه‌حساب محو: دکمهٔ روی پوشش، فرم را در دیالوگ باز می‌کند (بدون JS همان پیوند صفحهٔ ورود است)
+	document.addEventListener( 'click', ( e ) => {
+		const open = e.target.closest( '[data-dbn-gate]' );
+		if ( open ) {
+			const dlg = document.getElementById( open.getAttribute( 'data-dbn-gate' ) );
+			if ( dlg && dlg.showModal ) {
+				e.preventDefault();
+				dlg.showModal();
+				const input = dlg.querySelector( 'input:not([type=hidden])' );
+				if ( input ) {
+					input.focus();
+				}
+			}
+			return;
+		}
+		const dlg = e.target.closest( '.dbn-gate__dialog' );
+		// کلیک روی پس‌زمینهٔ دیالوگ (خود عنصر dialog) یا دکمهٔ بستن
+		if ( dlg && ( e.target === dlg || e.target.closest( '[data-dbn-close]' ) ) ) {
+			dlg.close();
+		}
+	} );
+
 	// المنتور: ویجت تازه در ویرایشگر
 	window.addEventListener( 'elementor/frontend/init', () => {
-		window.elementorFrontend.hooks.addAction( 'frontend/element_ready/darvazeh-login.default', ( $el ) => G.init( $el[ 0 ] ) );
+		window.elementorFrontend.hooks.addAction( 'frontend/element_ready/darban-login.default', ( $el ) => G.init( $el[ 0 ] ) );
 	} );
 } )();

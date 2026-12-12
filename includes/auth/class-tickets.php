@@ -1,7 +1,7 @@
 <?php
-namespace Darvazeh\Auth;
+namespace Darban\Auth;
 
-use Darvazeh\Data\Tokens;
+use Darban\Data\Tokens;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;

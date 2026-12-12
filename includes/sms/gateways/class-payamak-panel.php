@@ -1,9 +1,9 @@
 <?php
-namespace Darvazeh\Sms\Gateways;
+namespace Darban\Sms\Gateways;
 
-use Darvazeh\Sms\Gateway;
-use Darvazeh\Sms\Message;
-use Darvazeh\Sms\Result;
+use Darban\Sms\Gateway;
+use Darban\Sms\Message;
+use Darban\Sms\Result;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -74,8 +74,8 @@ class Payamak_Panel extends Gateway {
 
 	public function fields(): array {
 		return [
-			'username' => [ 'label' => __( 'نام کاربری پنل', 'darvazeh' ), 'type' => 'text' ],
-			'password' => [ 'label' => __( 'رمز عبور یا کلید API پنل', 'darvazeh' ), 'type' => 'secret' ],
+			'username' => [ 'label' => __( 'نام کاربری پنل', 'darban' ), 'type' => 'text' ],
+			'password' => [ 'label' => __( 'رمز عبور یا کلید API پنل', 'darban' ), 'type' => 'secret' ],
 		];
 	}
 
@@ -100,14 +100,14 @@ class Payamak_Panel extends Gateway {
 		$data = self::json( $res['body'] );
 		if ( is_array( $data ) && 1 === (int) ( $data['RetStatus'] ?? 0 ) ) {
 			/* translators: %s: credit */
-			return Result::ok( '', 0, sprintf( __( 'اتصال برقرار است. اعتبار پنل: %s', 'darvazeh' ), number_format( (float) $data['Value'], 0 ) ) );
+			return Result::ok( '', 0, sprintf( __( 'اتصال برقرار است. اعتبار پنل: %s', 'darban' ), number_format( (float) $data['Value'], 0 ) ) );
 		}
 		$value = is_array( $data ) ? (string) ( $data['Value'] ?? '' ) : '';
-		return Result::fail( self::classify( $value ), $value, self::ERRORS[ $value ] ?? __( 'نام کاربری یا رمز عبور پذیرفته نشد.', 'darvazeh' ), $res['body'] );
+		return Result::fail( self::classify( $value ), $value, self::ERRORS[ $value ] ?? __( 'نام کاربری یا رمز عبور پذیرفته نشد.', 'darban' ), $res['body'] );
 	}
 
 	public function params_help(): string {
-		return __( 'این سامانه فقط ترتیب متغیرها را می‌شناسد: هر خط یک متغیر، به همان ترتیب {0}، {1}… در متن الگو. مثلاً برای «کد شما {0}» فقط code.', 'darvazeh' );
+		return __( 'این سامانه فقط ترتیب متغیرها را می‌شناسد: هر خط یک متغیر، به همان ترتیب {0}، {1}… در متن الگو. مثلاً برای «کد شما {0}» فقط code.', 'darban' );
 	}
 
 	public function send( Message $message, array $config ): Result {

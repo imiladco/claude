@@ -1,9 +1,9 @@
 <?php
-namespace Darvazeh\Sms\Gateways;
+namespace Darban\Sms\Gateways;
 
-use Darvazeh\Sms\Gateway;
-use Darvazeh\Sms\Message;
-use Darvazeh\Sms\Result;
+use Darban\Sms\Gateway;
+use Darban\Sms\Message;
+use Darban\Sms\Result;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -16,8 +16,8 @@ class Panelchi extends Gateway {
 
 	public function fields(): array {
 		return [
-			'api_key' => [ 'label' => __( 'کلید API', 'darvazeh' ), 'type' => 'secret' ],
-			'from'    => [ 'label' => __( 'شمارهٔ خط ارسال', 'darvazeh' ), 'type' => 'text' ],
+			'api_key' => [ 'label' => __( 'کلید API', 'darban' ), 'type' => 'secret' ],
+			'from'    => [ 'label' => __( 'شمارهٔ خط ارسال', 'darban' ), 'type' => 'text' ],
 		];
 	}
 

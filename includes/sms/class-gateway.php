@@ -1,5 +1,5 @@
 <?php
-namespace Darvazeh\Sms;
+namespace Darban\Sms;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -13,7 +13,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * سامانهٔ پشتیبان و گزارش‌گیری کار Sender است.
  *
  * برای افزودن سامانهٔ تازه کلاسی از این پایه بسازید و با فیلتر
- * «darvazeh_sms_gateways» ثبتش کنید.
+ * «darban_sms_gateways» ثبتش کنید.
  */
 abstract class Gateway {
 
@@ -69,7 +69,7 @@ abstract class Gateway {
 
 	/** توضیح نحوهٔ نوشتن متغیرها برای همین سامانه */
 	public function params_help(): string {
-		return __( 'نام متغیرهای الگو را هر کدام در یک خط بنویسید؛ مثلاً code. اگر نام متغیر در سامانه فرق دارد: نام‌در‌سامانه=متغیر، مثل otp=code.', 'darvazeh' );
+		return __( 'نام متغیرهای الگو را هر کدام در یک خط بنویسید؛ مثلاً code. اگر نام متغیر در سامانه فرق دارد: نام‌در‌سامانه=متغیر، مثل otp=code.', 'darban' );
 	}
 
 	/**
@@ -137,14 +137,14 @@ abstract class Gateway {
 	 */
 	protected function http( string $method, string $url, array $args = [] ) {
 		if ( 0 !== stripos( $url, 'https://' ) ) {
-			return Result::fail( Result::CONFIG, 'insecure', __( 'نشانی سامانه HTTPS نیست؛ ارسال انجام نشد.', 'darvazeh' ) );
+			return Result::fail( Result::CONFIG, 'insecure', __( 'نشانی سامانه HTTPS نیست؛ ارسال انجام نشد.', 'darban' ) );
 		}
 
 		$timeout = self::TIMEOUT;
 		if ( null !== self::$deadline ) {
 			$left = self::$deadline - microtime( true );
 			if ( $left < 1 ) {
-				return Result::fail( Result::TRANSIENT, 'deadline', __( 'زمان ارسال تمام شد.', 'darvazeh' ) );
+				return Result::fail( Result::TRANSIENT, 'deadline', __( 'زمان ارسال تمام شد.', 'darban' ) );
 			}
 			$timeout = min( $timeout, $left );
 		}
@@ -168,7 +168,7 @@ abstract class Gateway {
 		};
 		add_action( 'http_api_curl', $connect );
 		$started  = microtime( true );
-		$response = wp_remote_request( $url, apply_filters( 'darvazeh_sms_http_args', $args, $this->id, $url ) );
+		$response = wp_remote_request( $url, apply_filters( 'darban_sms_http_args', $args, $this->id, $url ) );
 		$ms       = (int) round( ( microtime( true ) - $started ) * 1000 );
 		remove_action( 'http_api_curl', $connect );
 
@@ -178,7 +178,7 @@ abstract class Gateway {
 			$class = preg_match( '/cURL error 28|timed out/i', $text ) && ! preg_match( '/(Connection|Resolving) timed out|connect/i', $text )
 				? Result::AMBIGUOUS
 				: Result::TRANSIENT;
-			$result          = Result::fail( $class, 'http', sprintf( /* translators: %s: error */ __( 'اتصال به سامانه برقرار نشد: %s', 'darvazeh' ), self::scrub( $text ) ) );
+			$result          = Result::fail( $class, 'http', sprintf( /* translators: %s: error */ __( 'اتصال به سامانه برقرار نشد: %s', 'darban' ), self::scrub( $text ) ) );
 			$result->latency = $ms;
 			return $result;
 		}
@@ -186,7 +186,7 @@ abstract class Gateway {
 		$code = (int) wp_remote_retrieve_response_code( $response );
 		$body = (string) wp_remote_retrieve_body( $response );
 		if ( $code >= 200 && $code < 300 && '' === trim( $body ) ) {
-			$result          = Result::fail( Result::AMBIGUOUS, 'empty', __( 'سامانه پاسخ خالی داد؛ معلوم نیست پیامک ارسال شده یا نه.', 'darvazeh' ) );
+			$result          = Result::fail( Result::AMBIGUOUS, 'empty', __( 'سامانه پاسخ خالی داد؛ معلوم نیست پیامک ارسال شده یا نه.', 'darban' ) );
 			$result->latency = $ms;
 			return $result;
 		}
@@ -222,7 +222,7 @@ abstract class Gateway {
 
 	/** خطای HTTP بدون پیام مشخص */
 	protected static function http_fail( array $res ): Result {
-		return Result::fail( self::http_class( (int) $res['code'] ), 'http_' . (int) $res['code'], sprintf( /* translators: %d: HTTP status */ __( 'سامانه درخواست را نپذیرفت (کد %d).', 'darvazeh' ), $res['code'] ), $res['body'] );
+		return Result::fail( self::http_class( (int) $res['code'] ), 'http_' . (int) $res['code'], sprintf( /* translators: %d: HTTP status */ __( 'سامانه درخواست را نپذیرفت (کد %d).', 'darban' ), $res['code'] ), $res['body'] );
 	}
 
 	/** کلید و رمز از متن خطا پاک می‌شود (کاوه‌نگار کلید را در نشانی دارد) */

@@ -1,7 +1,7 @@
 <?php
-namespace Darvazeh\Sms;
+namespace Darban\Sms;
 
-use Darvazeh\Support\Jalali;
+use Darban\Support\Jalali;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -22,29 +22,29 @@ final class Events {
 	/** @return array<string,array{label:string,otp:bool}> */
 	public static function all(): array {
 		return [
-			self::LOGIN_OTP        => [ 'label' => __( 'کد تأیید ورود', 'darvazeh' ), 'otp' => true ],
-			self::REGISTER_OTP     => [ 'label' => __( 'کد تأیید ثبت‌نام', 'darvazeh' ), 'otp' => true ],
-			self::RESET_OTP        => [ 'label' => __( 'کد بازیابی رمز عبور', 'darvazeh' ), 'otp' => true ],
-			self::WELCOME_REGISTER => [ 'label' => __( 'خوش‌آمد ثبت‌نام (به کاربر)', 'darvazeh' ), 'otp' => false ],
-			self::WELCOME_LOGIN    => [ 'label' => __( 'خوش‌آمد ورود (به کاربر)', 'darvazeh' ), 'otp' => false ],
-			self::ADMIN_NEW_USER   => [ 'label' => __( 'اطلاع ثبت‌نام کاربر جدید (به مدیر)', 'darvazeh' ), 'otp' => false ],
+			self::LOGIN_OTP        => [ 'label' => __( 'کد تأیید ورود', 'darban' ), 'otp' => true ],
+			self::REGISTER_OTP     => [ 'label' => __( 'کد تأیید ثبت‌نام', 'darban' ), 'otp' => true ],
+			self::RESET_OTP        => [ 'label' => __( 'کد بازیابی رمز عبور', 'darban' ), 'otp' => true ],
+			self::WELCOME_REGISTER => [ 'label' => __( 'خوش‌آمد ثبت‌نام (به کاربر)', 'darban' ), 'otp' => false ],
+			self::WELCOME_LOGIN    => [ 'label' => __( 'خوش‌آمد ورود (به کاربر)', 'darban' ), 'otp' => false ],
+			self::ADMIN_NEW_USER   => [ 'label' => __( 'اطلاع ثبت‌نام کاربر جدید (به مدیر)', 'darban' ), 'otp' => false ],
 		];
 	}
 
 	/** @return array<string,string> نام متغیر => توضیح */
 	public static function variables(): array {
 		return [
-			'code'         => __( 'کد تأیید (فقط پیامک‌های کد)', 'darvazeh' ),
-			'site_name'    => __( 'نام سایت', 'darvazeh' ),
-			'site_url'     => __( 'نشانی سایت', 'darvazeh' ),
-			'date'         => __( 'تاریخ امروز (شمسی)', 'darvazeh' ),
-			'time'         => __( 'ساعت', 'darvazeh' ),
-			'phone'        => __( 'شمارهٔ موبایل کاربر', 'darvazeh' ),
-			'first_name'   => __( 'نام کاربر', 'darvazeh' ),
-			'last_name'    => __( 'نام خانوادگی کاربر', 'darvazeh' ),
-			'display_name' => __( 'نام نمایشی کاربر', 'darvazeh' ),
-			'user_login'   => __( 'نام کاربری', 'darvazeh' ),
-			'user_email'   => __( 'ایمیل کاربر', 'darvazeh' ),
+			'code'         => __( 'کد تأیید (فقط پیامک‌های کد)', 'darban' ),
+			'site_name'    => __( 'نام سایت', 'darban' ),
+			'site_url'     => __( 'نشانی سایت', 'darban' ),
+			'date'         => __( 'تاریخ امروز (شمسی)', 'darban' ),
+			'time'         => __( 'ساعت', 'darban' ),
+			'phone'        => __( 'شمارهٔ موبایل کاربر', 'darban' ),
+			'first_name'   => __( 'نام کاربر', 'darban' ),
+			'last_name'    => __( 'نام خانوادگی کاربر', 'darban' ),
+			'display_name' => __( 'نام نمایشی کاربر', 'darban' ),
+			'user_login'   => __( 'نام کاربری', 'darban' ),
+			'user_email'   => __( 'ایمیل کاربر', 'darban' ),
 		];
 	}
 

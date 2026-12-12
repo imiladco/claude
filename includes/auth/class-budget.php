@@ -1,7 +1,7 @@
 <?php
-namespace Darvazeh\Auth;
+namespace Darban\Auth;
 
-use Darvazeh\Data\Tokens;
+use Darban\Data\Tokens;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -64,20 +64,20 @@ final class Budget {
 	}
 
 	private static function alert(): void {
-		$to = (string) apply_filters( 'darvazeh_alert_email', get_option( 'admin_email' ) );
+		$to = (string) apply_filters( 'darban_alert_email', get_option( 'admin_email' ) );
 		if ( '' === $to ) {
 			return;
 		}
 		wp_mail(
 			$to,
 			/* translators: %s: site name */
-			sprintf( __( '[%s] ارسال پیامک ورود متوقف شد', 'darvazeh' ), wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES ) ),
+			sprintf( __( '[%s] ارسال پیامک ورود متوقف شد', 'darban' ), wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES ) ),
 			sprintf(
 				/* translators: %d: count */
-				__( "امروز %d پیامک ورود ارسال شد که سه برابر سقف روزانه است. دروازه تا پایان روز ارسال کد را متوقف کرده تا اعتبار پنل پیامک خالی نشود.\n\nاگر این حجم طبیعی است، سقف روزانه را در تنظیمات دروازه بالا ببرید. اگر نه، احتمالاً سایت هدف پیامک‌پمپاژ است.", 'darvazeh' ),
+				__( "امروز %d پیامک ورود ارسال شد که سه برابر سقف روزانه است. دربان تا پایان روز ارسال کد را متوقف کرده تا اعتبار پنل پیامک خالی نشود.\n\nاگر این حجم طبیعی است، سقف روزانه را در تنظیمات دربان بالا ببرید. اگر نه، احتمالاً سایت هدف پیامک‌پمپاژ است.", 'darban' ),
 				self::hard_limit()
 			)
 		);
-		do_action( 'darvazeh_budget_tripped', self::today() );
+		do_action( 'darban_budget_tripped', self::today() );
 	}
 }

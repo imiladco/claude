@@ -1,5 +1,5 @@
 <?php
-namespace Darvazeh;
+namespace Darban;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -8,7 +8,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * بارگذار خودکار با قرارداد نام‌گذاری وردپرس.
  *
- *   Darvazeh\Sms\Gateways\Sms_Ir  →  includes/sms/gateways/class-sms-ir.php
+ *   Darban\Sms\Gateways\Sms_Ir  →  includes/sms/gateways/class-sms-ir.php
  *
  * هر بخش فضای‌نام و نام کلاس به حروف کوچک تبدیل می‌شود و «_» به «-».
  */

@@ -1,9 +1,9 @@
 <?php
-namespace Darvazeh\Sms\Gateways;
+namespace Darban\Sms\Gateways;
 
-use Darvazeh\Sms\Gateway;
-use Darvazeh\Sms\Message;
-use Darvazeh\Sms\Result;
+use Darban\Sms\Gateway;
+use Darban\Sms\Message;
+use Darban\Sms\Result;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -22,9 +22,9 @@ class Ippanel extends Gateway {
 
 	public function fields(): array {
 		return [
-			'username' => [ 'label' => __( 'نام کاربری پنل', 'darvazeh' ), 'type' => 'text' ],
-			'password' => [ 'label' => __( 'رمز عبور پنل', 'darvazeh' ), 'type' => 'secret' ],
-			'from'     => [ 'label' => __( 'شمارهٔ خط ارسال', 'darvazeh' ), 'type' => 'text', 'desc' => __( 'مثلاً 3000505 یا +983000505', 'darvazeh' ) ],
+			'username' => [ 'label' => __( 'نام کاربری پنل', 'darban' ), 'type' => 'text' ],
+			'password' => [ 'label' => __( 'رمز عبور پنل', 'darban' ), 'type' => 'secret' ],
+			'from'     => [ 'label' => __( 'شمارهٔ خط ارسال', 'darban' ), 'type' => 'text', 'desc' => __( 'مثلاً 3000505 یا +983000505', 'darban' ) ],
 		];
 	}
 
@@ -56,7 +56,7 @@ class Ippanel extends Gateway {
 			return Result::ok( $body );
 		}
 
-		return Result::fail( Result::CONFIG, 'rejected', self::error_text( $body ) ?: __( 'سامانه پیام را نپذیرفت.', 'darvazeh' ), $body );
+		return Result::fail( Result::CONFIG, 'rejected', self::error_text( $body ) ?: __( 'سامانه پیام را نپذیرفت.', 'darban' ), $body );
 	}
 
 	/** پاسخ خطا معمولاً به شکل ["کد","متن"] است */

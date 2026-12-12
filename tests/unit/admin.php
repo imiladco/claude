@@ -1,10 +1,10 @@
 <?php
-use Darvazeh\Admin\Api;
-use Darvazeh\Sms\Registry;
+use Darban\Admin\Api;
+use Darban\Sms\Registry;
 
 test( 'admin: state never prints secrets; saving a blank secret keeps the stored one', function () {
-	$GLOBALS['opts']['darvazeh_sms']     = [ 'gateway' => 'kavenegar', 'backup' => '', 'failover' => '1', 'gateways' => [ 'kavenegar' => [ 'events' => [] ] ] ];
-	$GLOBALS['opts']['darvazeh_secrets'] = [ 'kavenegar' => [ 'api_key' => 'SECRET-KEY' ] ];
+	$GLOBALS['opts']['darban_sms']     = [ 'gateway' => 'kavenegar', 'backup' => '', 'failover' => '1', 'gateways' => [ 'kavenegar' => [ 'events' => [] ] ] ];
+	$GLOBALS['opts']['darban_secrets'] = [ 'kavenegar' => [ 'api_key' => 'SECRET-KEY' ] ];
 	$out = Api::state();
 	T::eq( '', $out['state']['sms']['gateways']['kavenegar']['api_key'] );
 	T::true( $out['secrets']['kavenegar']['api_key'] );
@@ -12,8 +12,8 @@ test( 'admin: state never prints secrets; saving a blank secret keeps the stored
 
 	$req = new WP_REST_Request( [ 'sms' => $out['state']['sms'], 'auth' => $out['state']['auth'] ] );
 	Api::save( $req );
-	T::eq( 'SECRET-KEY', $GLOBALS['opts']['darvazeh_secrets']['kavenegar']['api_key'] );
-	T::false( isset( $GLOBALS['opts']['darvazeh_sms']['gateways']['kavenegar']['api_key'] ) );
+	T::eq( 'SECRET-KEY', $GLOBALS['opts']['darban_secrets']['kavenegar']['api_key'] );
+	T::false( isset( $GLOBALS['opts']['darban_sms']['gateways']['kavenegar']['api_key'] ) );
 } );
 
 test( 'admin: every gateway exposes a placeholder syntax and a valid param style', function () {

@@ -1,9 +1,9 @@
 <?php
-use Darvazeh\Auth\Flow;
-use Darvazeh\Auth\Gate;
-use Darvazeh\Data\Phones;
-use Darvazeh\Data\Schema;
-use Darvazeh\Sms\Result;
+use Darban\Auth\Flow;
+use Darban\Auth\Gate;
+use Darban\Data\Phones;
+use Darban\Data\Schema;
+use Darban\Sms\Result;
 
 const PHONE = '09121234567';
 const E164  = '+989121234567';
@@ -37,9 +37,9 @@ test( 'new number: one 6-digit code → account created, bound, logged in; no ph
 	T::eq( E164, get_user_meta( $user->ID, Phones::META, true ), 'mirror meta for other plugins' );
 	T::false( false !== strpos( $user->user_login . $user->display_name . $user->user_nicename, '912' ), 'phone not exposed: ' . $user->user_login . ' / ' . $user->display_name );
 	T::eq( $user->ID, get_current_user_id() );
-	T::eq( $user->ID, $GLOBALS['dvz_cookie']['user'] );
-	T::true( $GLOBALS['dvz_cookie']['expire'] > time() + 13 * DAY_IN_SECONDS, 'customer remembered 14 days' );
-	T::eq( 1, (int) get_user_meta( $user->ID, 'darvazeh_no_password', true ) );
+	T::eq( $user->ID, $GLOBALS['dbn_cookie']['user'] );
+	T::true( $GLOBALS['dbn_cookie']['expire'] > time() + 13 * DAY_IN_SECONDS, 'customer remembered 14 days' );
+	T::eq( 1, (int) get_user_meta( $user->ID, 'darban_no_password', true ) );
 
 	// همان کد دوباره کار نمی‌کند
 	wp_set_current_user( 0 );
@@ -60,7 +60,7 @@ test( 'returning user: login code goes to the same account', function () {
 	T::eq( 1, customers() );
 } );
 
-test( 'takeover: a phone typed into someone’s billing_phone or darvazeh_phone meta never opens their account', function () {
+test( 'takeover: a phone typed into someone’s billing_phone or darban_phone meta never opens their account', function () {
 	$victim = make_user( 'customer' );
 	update_user_meta( $victim->ID, 'billing_phone', PHONE );
 	update_user_meta( $victim->ID, 'digits_phone', E164 );
@@ -118,8 +118,8 @@ test( 'codes: five wrong guesses lock both codes; the right one is then refused'
 	T::eq( 2, count( sms() ) );
 
 	// wp_login_failed برای Wordfence و Limit Login Attempts: هر تلاش ردشده، حتی پس از قفل
-	T::eq( 7, count( $GLOBALS['dvz_failed'] ) );
-	T::eq( [ PHONE, 'darvazeh_invalid_code' ], $GLOBALS['dvz_failed'][0] );
+	T::eq( 7, count( $GLOBALS['dbn_failed'] ) );
+	T::eq( [ PHONE, 'darban_invalid_code' ], $GLOBALS['dbn_failed'][0] );
 } );
 
 test( 'codes: third code retires the first; wrong length is not a guess', function () {
@@ -136,7 +136,7 @@ test( 'codes: third code retires the first; wrong length is not a guess', functi
 	}
 	T::error( Flow::verify( PHONE, '123' ), 'code_format' );
 	T::error( Flow::verify( PHONE, '1234567' ), 'code_format' );
-	T::eq( 1, count( $GLOBALS['dvz_failed'] ), 'format errors are free' );
+	T::eq( 1, count( $GLOBALS['dbn_failed'] ), 'format errors are free' );
 	$persian = strtr( $c3, array_combine( str_split( '0123456789' ), [ '۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹' ] ) );
 	T::step( Flow::verify( PHONE, $persian ), 'done', 'Persian digits accepted' );
 } );
@@ -172,7 +172,7 @@ test( 'limits: 5 codes per number per hour, 10 wrong guesses per number per day'
 	reset_state();
 	for ( $round = 0; $round < 2; $round++ ) {
 		age_challenge( 3600 );
-		\Darvazeh\Data\Tokens::clear( 'phone_send', E164 );
+		\Darban\Data\Tokens::clear( 'phone_send', E164 );
 		Flow::start( PHONE );
 		for ( $i = 0; $i < 5; $i++ ) {
 			Flow::verify( PHONE, '1' . str_pad( (string) $i, 5, '7' ) === last_code() ? '199999' : '1' . str_pad( (string) $i, 5, '7' ) );
@@ -190,13 +190,13 @@ test( 'staff: SMS alone never opens an admin or shop-manager account', function 
 	$step = Flow::verify( PHONE, last_code() );
 	T::step( $step, 'staff_password' );
 	T::eq( 0, get_current_user_id(), 'no session yet' );
-	T::false( isset( $GLOBALS['dvz_cookie'] ) );
+	T::false( isset( $GLOBALS['dbn_cookie'] ) );
 
 	T::error( Flow::staff( $step['ticket'], 'wrong' ), 'password_wrong' );
 	$done = Flow::staff( $step['ticket'], 'correct horse battery' );
 	T::step( $done, 'done' );
 	T::eq( $admin->ID, get_current_user_id() );
-	T::true( $GLOBALS['dvz_cookie']['expire'] === 0, 'staff get a session cookie, not 14 days' );
+	T::true( $GLOBALS['dbn_cookie']['expire'] === 0, 'staff get a session cookie, not 14 days' );
 	T::error( Flow::staff( $step['ticket'], 'correct horse battery' ), 'ticket_invalid', 'ticket is single use' );
 
 	// «فقط wp-login»
@@ -234,10 +234,10 @@ test( 'staff: password reset by SMS is impossible for privileged accounts, and l
 test( 'two-factor plugin active for the user: no cookie, handed to wp-login', function () {
 	$u = make_user( 'customer' );
 	Phones::bind( $u->ID, E164 );
-	add_filter( 'darvazeh_uses_two_factor', '__return_true' );
+	add_filter( 'darban_uses_two_factor', '__return_true' );
 	Flow::start( PHONE );
 	$r = Flow::verify( PHONE, last_code() );
-	remove_filter( 'darvazeh_uses_two_factor', '__return_true' );
+	remove_filter( 'darban_uses_two_factor', '__return_true' );
 	T::step( $r, 'redirect' );
 	T::eq( 0, get_current_user_id() );
 } );
@@ -277,7 +277,7 @@ test( 'terms notice: version and time stored on the new account', function () {
 	settings( [ 'terms_mode' => 'notice', 'terms_version' => '1404-2' ] );
 	Flow::start( PHONE );
 	$id    = Flow::verify( PHONE, last_code() )['user']['id'];
-	$terms = get_user_meta( $id, 'darvazeh_terms', true );
+	$terms = get_user_meta( $id, 'darban_terms', true );
 	T::eq( '1404-2', $terms['version'] );
 	T::true( abs( $terms['at'] - time() ) < 5 );
 } );
@@ -298,7 +298,7 @@ test( 'budget: registration pauses at the daily cap, existing customers still lo
 	$u = make_user( 'customer' );
 	Phones::bind( $u->ID, E164 );
 	for ( $i = 0; $i < 20; $i++ ) {
-		\Darvazeh\Auth\Budget::spend( true );
+		\Darban\Auth\Budget::spend( true );
 	}
 	T::error( Flow::start( '09359998877' ), 'busy', 'new numbers paused' );
 	T::step( Flow::start( PHONE ), 'code', 'customers continue' );
@@ -306,7 +306,7 @@ test( 'budget: registration pauses at the daily cap, existing customers still lo
 	$mails = 0;
 	add_filter( 'pre_wp_mail', function () use ( &$mails ) { $mails++; return true; } );
 	for ( $i = 0; $i < 40; $i++ ) {
-		\Darvazeh\Auth\Budget::spend( false );
+		\Darban\Auth\Budget::spend( false );
 	}
 	T::eq( 1, $mails, 'admin emailed once' );
 	age_challenge( 3600 );
@@ -314,16 +314,16 @@ test( 'budget: registration pauses at the daily cap, existing customers still lo
 } );
 
 test( 'ip: failures from one network are capped, generous for CGNAT', function () {
-	add_filter( 'darvazeh_policy', $f = function ( $v ) { return [ 'ip_fails' => 20 ] + $v; } );
-	\Darvazeh\Auth\Policy::flush();
+	add_filter( 'darban_policy', $f = function ( $v ) { return [ 'ip_fails' => 20 ] + $v; } );
+	\Darban\Auth\Policy::flush();
 	for ( $i = 0; $i < 20; $i++ ) {
-		\Darvazeh\Data\Tokens::hit( 'ip_fail', \Darvazeh\Support\Ip::bucket(), HOUR_IN_SECONDS );
+		\Darban\Data\Tokens::hit( 'ip_fail', \Darban\Support\Ip::bucket(), HOUR_IN_SECONDS );
 	}
 	T::error( Flow::verify( PHONE, '123456' ), 'too_many' );
 	$_SERVER['REMOTE_ADDR'] = '5.7.7.7';
-	\Darvazeh\Support\Ip::reset();
+	\Darban\Support\Ip::reset();
 	T::error( Flow::verify( PHONE, '123456' ), 'code_missing', 'another network is unaffected' );
-	remove_filter( 'darvazeh_policy', $f );
+	remove_filter( 'darban_policy', $f );
 } );
 
 test( 'log: one row per attempt with class and remote id; never the code; masked phone', function () {
@@ -334,7 +334,7 @@ test( 'log: one row per attempt with class and remote id; never the code; masked
 	T::eq( '0912***4567', $row['phone_masked'] );
 	T::eq( 'test-1', $row['remote_id'] );
 	T::false( false !== strpos( json_encode( $row, JSON_INVALID_UTF8_IGNORE ), last_code() ), 'code not stored' );
-	$stats = \Darvazeh\Sms\Log::stats();
+	$stats = \Darban\Sms\Log::stats();
 	T::eq( [ 1, 0 ], $stats[ wp_date( 'Y-m-d' ) ] ?? null, 'daily rollup in site time' );
 } );
 

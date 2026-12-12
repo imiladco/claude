@@ -1,10 +1,10 @@
 <?php
-use Darvazeh\Auth\Phone;
-use Darvazeh\Sms\Events;
-use Darvazeh\Sms\Registry;
-use Darvazeh\Sms\Result;
-use Darvazeh\Sms\Sender;
-use Darvazeh\Sms\Settings;
+use Darban\Auth\Phone;
+use Darban\Sms\Events;
+use Darban\Sms\Registry;
+use Darban\Sms\Result;
+use Darban\Sms\Sender;
+use Darban\Sms\Settings;
 
 /** تنظیم سریع یک سامانه؛ رازها در گزینهٔ جدا، مثل افزونهٔ واقعی */
 function sms_setup( string $id, array $fields, array $events = [], array $top = [] ): void {
@@ -13,8 +13,8 @@ function sms_setup( string $id, array $fields, array $events = [], array $top = 
 	foreach ( $events as $event => $data ) {
 		$row['events'][ $event ] = $data;
 	}
-	$GLOBALS['opts']['darvazeh_sms']     = array_merge( [ 'gateway' => $id, 'backup' => '', 'failover' => '1', 'gateways' => [ $id => $row ] ], $top );
-	$GLOBALS['opts']['darvazeh_secrets'] = [ $id => $secret ];
+	$GLOBALS['opts']['darban_sms']     = array_merge( [ 'gateway' => $id, 'backup' => '', 'failover' => '1', 'gateways' => [ $id => $row ] ], $top );
+	$GLOBALS['opts']['darban_secrets'] = [ $id => $secret ];
 }
 
 test( 'phone: every common Iranian form → E.164, junk rejected', function () {
@@ -45,9 +45,9 @@ test( 'events: param lines (same-name, mapped, literal), text render', function 
 
 test( 'registry: 13 gateways with the familiar ids; IPPanel itself is on Edge; filter can add one', function () {
 	T::eq( [ 'melipayamak', 'farapayamak', 'sms_ir', 'ippanel', 'farazsms', 'max_sms', 'kavenegar', 'parsgreen', 'modirpayamak', 'raygansms', 'rangine', 'panelsmspro', 'panelchi' ], array_keys( Registry::all() ) );
-	T::true( Registry::get( 'ippanel' ) instanceof \Darvazeh\Sms\Gateways\Ippanel_Edge );
+	T::true( Registry::get( 'ippanel' ) instanceof \Darban\Sms\Gateways\Ippanel_Edge );
 	Registry::reset();
-	add_filter( 'darvazeh_sms_gateways', function ( $list ) { $list[] = new \Darvazeh\Sms\Gateways\Ippanel( 'mypanel', 'My' ); return $list; } );
+	add_filter( 'darban_sms_gateways', function ( $list ) { $list[] = new \Darban\Sms\Gateways\Ippanel( 'mypanel', 'My' ); return $list; } );
 	T::true( null !== Registry::get( 'mypanel' ) );
 } );
 
@@ -84,8 +84,8 @@ test( 'ippanel edge: E.164 JSON, key in Authorization header, outbox id, 400-1 =
 	$r = Sender::send( 'login_otp', '09121234567', [ 'code' => '123456' ] );
 	T::eq( Result::ACCOUNT, $r->class );
 	T::eq( 'توکن نامعتبر', $r->message );
-	T::eq( '+989121234567', \Darvazeh\Sms\Gateways\Ippanel_Edge::e164( '00989121234567' ) );
-	T::eq( '+9810004346', \Darvazeh\Sms\Gateways\Ippanel_Edge::e164( '10004346' ) );
+	T::eq( '+989121234567', \Darban\Sms\Gateways\Ippanel_Edge::e164( '00989121234567' ) );
+	T::eq( '+9810004346', \Darban\Sms\Gateways\Ippanel_Edge::e164( '10004346' ) );
 } );
 
 test( 'payamak panel (meli/fara): ordered values, error classes, short recId is success', function () {
@@ -165,7 +165,7 @@ test( 'kavenegar: lookup with tokens, unnamed values fill token slots, no spaces
 } );
 
 test( 'kavenegar: every documented error lands in the right class; key never appears in messages', function () {
-	$k     = new \Darvazeh\Sms\Gateways\Kavenegar( 'kavenegar', 'K' );
+	$k     = new \Darban\Sms\Gateways\Kavenegar( 'kavenegar', 'K' );
 	$cases = [ 411 => 'recipient', 409 => 'transient', 451 => 'transient', 403 => 'account', 416 => 'account', 418 => 'account', 501 => 'account', 424 => 'config', 431 => 'config', 503 => 'transient', 499 => 'config' ];
 	foreach ( $cases as $status => $class ) {
 		T::eq( $class, $k->parse( [ 'code' => $status, 'body' => json_encode( [ 'return' => [ 'status' => $status, 'message' => 'x' ] ] ) ] )->class, (string) $status );
@@ -188,17 +188,17 @@ test( 'kavenegar: every documented error lands in the right class; key never app
 } );
 
 test( 'gateways: plain HTTP endpoints are refused before any request; every built-in is HTTPS', function () {
-	$g = new class( 'insecure', 'X' ) extends \Darvazeh\Sms\Gateway {
+	$g = new class( 'insecure', 'X' ) extends \Darban\Sms\Gateway {
 		public function fields(): array { return []; }
-		public function send( \Darvazeh\Sms\Message $m, array $c ): Result {
+		public function send( \Darban\Sms\Message $m, array $c ): Result {
 			$r = $this->http( 'POST', 'http://panel.example/api' );
 			return $r instanceof Result ? $r : Result::ok();
 		}
 	};
-	$r = $g->send( new \Darvazeh\Sms\Message( '09121234567', 'login_otp', [] ), [] );
+	$r = $g->send( new \Darban\Sms\Message( '09121234567', 'login_otp', [] ), [] );
 	T::eq( 'insecure', $r->code );
 	T::eq( [], $GLOBALS['http'] );
-	foreach ( glob( DARVAZEH_PATH . 'includes/sms/gateways/*.php' ) as $file ) {
+	foreach ( glob( DARBAN_PATH . 'includes/sms/gateways/*.php' ) as $file ) {
 		T::false( (bool) preg_match( "#'http://#", (string) file_get_contents( $file ) ), basename( $file ) );
 	}
 } );
@@ -256,7 +256,7 @@ test( 'sender: no gateway / missing credentials / missing pattern are clear conf
 } );
 
 test( 'sender: failover only for errors the backup can fix; resend prefers backup', function () {
-	$GLOBALS['opts']['darvazeh_sms']     = [
+	$GLOBALS['opts']['darban_sms']     = [
 		'gateway'  => 'kavenegar',
 		'backup'   => 'sms_ir',
 		'failover' => '1',
@@ -265,9 +265,9 @@ test( 'sender: failover only for errors the backup can fix; resend prefers backu
 			'sms_ir'    => [ 'events' => [ 'login_otp' => [ 'pattern' => '7' ] ] ],
 		],
 	];
-	$GLOBALS['opts']['darvazeh_secrets'] = [ 'kavenegar' => [ 'api_key' => 'k' ], 'sms_ir' => [ 'api_key' => 's' ] ];
+	$GLOBALS['opts']['darban_secrets'] = [ 'kavenegar' => [ 'api_key' => 'k' ], 'sms_ir' => [ 'api_key' => 's' ] ];
 	$alerts                              = 0;
-	add_action( 'darvazeh_sms_needs_admin', function () use ( &$alerts ) { $alerts++; } );
+	add_action( 'darban_sms_needs_admin', function () use ( &$alerts ) { $alerts++; } );
 
 	// سامانهٔ اصلی از کار افتاده: پشتیبان همان لحظه
 	http_reply( [ 'return' => [ 'status' => 500, 'message' => 'down' ] ], 500 );
@@ -308,7 +308,7 @@ test( 'sender: failover only for errors the backup can fix; resend prefers backu
 	Sender::send( 'login_otp', '09121234567', [ 'code' => '1' ], true );
 	T::contains( 'api.sms.ir', $GLOBALS['http'][0]['url'], 'resend goes to backup first' );
 
-	$GLOBALS['opts']['darvazeh_sms']['failover'] = '';
+	$GLOBALS['opts']['darban_sms']['failover'] = '';
 	$GLOBALS['http']                             = [];
 	http_reply( [ 'return' => [ 'status' => 500 ] ], 500 );
 	T::false( Sender::send( 'login_otp', '09121234567', [ 'code' => '1' ] )->ok );
@@ -321,12 +321,12 @@ test( 'sender: per-gateway timeout ≤ 8 s, no redirects, deadline cleared after
 	Sender::send( 'login_otp', '09121234567', [ 'code' => '1' ] );
 	T::true( $GLOBALS['http'][0]['args']['timeout'] <= 8, 'timeout ' . $GLOBALS['http'][0]['args']['timeout'] );
 	T::eq( 0, $GLOBALS['http'][0]['args']['redirection'] );
-	T::eq( null, \Darvazeh\Sms\Gateway::$deadline );
+	T::eq( null, \Darban\Sms\Gateway::$deadline );
 } );
 
 test( 'settings: secrets live apart, blank keeps the saved one, wp-config constant wins', function () {
-	$GLOBALS['opts']['darvazeh_sms']     = [ 'gateway' => 'kavenegar', 'gateways' => [ 'kavenegar' => [] ] ];
-	$GLOBALS['opts']['darvazeh_secrets'] = [ 'sms_ir' => [ 'api_key' => 'OLD' ] ];
+	$GLOBALS['opts']['darban_sms']     = [ 'gateway' => 'kavenegar', 'gateways' => [ 'kavenegar' => [] ] ];
+	$GLOBALS['opts']['darban_secrets'] = [ 'sms_ir' => [ 'api_key' => 'OLD' ] ];
 	$input                               = [
 		'gateway'  => 'sms_ir',
 		'backup'   => 'sms_ir',
@@ -346,9 +346,9 @@ test( 'settings: secrets live apart, blank keeps the saved one, wp-config consta
 	$input['gateways']['sms_ir']['api_key'] = " NEW\t";
 	T::eq( 'NEW', Settings::sanitize_secrets( $input )['sms_ir']['api_key'] );
 
-	T::eq( 'DARVAZEH_SECRET_SMS_IR_API_KEY', Settings::constant( 'sms_ir', 'api_key' ) );
-	define( 'DARVAZEH_SECRET_PANELCHI_API_KEY', 'FROM-CONFIG' );
-	$GLOBALS['opts']['darvazeh_secrets']['panelchi'] = [ 'api_key' => 'DB' ];
+	T::eq( 'DARBAN_SECRET_SMS_IR_API_KEY', Settings::constant( 'sms_ir', 'api_key' ) );
+	define( 'DARBAN_SECRET_PANELCHI_API_KEY', 'FROM-CONFIG' );
+	$GLOBALS['opts']['darban_secrets']['panelchi'] = [ 'api_key' => 'DB' ];
 	T::eq( 'FROM-CONFIG', Settings::gateway( 'panelchi' )['api_key'] );
 	T::true( Settings::managed( 'panelchi', 'api_key' ) );
 	$kept = Settings::sanitize_secrets( [ 'gateways' => [ 'panelchi' => [ 'api_key' => 'TYPED' ] ] ] );
@@ -362,19 +362,19 @@ test( 'settings: 0.2 secrets move out of the public option and autoload is switc
 		public $updates = [];
 		public function update( $t, $d, $w ) { $this->updates[] = $w['option_name']; return 1; }
 	};
-	$GLOBALS['opts']['darvazeh_sms'] = [ 'gateway' => 'kavenegar', 'gateways' => [ 'kavenegar' => [ 'api_key' => 'LEGACY', 'events' => [] ] ] ];
+	$GLOBALS['opts']['darban_sms'] = [ 'gateway' => 'kavenegar', 'gateways' => [ 'kavenegar' => [ 'api_key' => 'LEGACY', 'events' => [] ] ] ];
 	Settings::migrate();
-	T::false( isset( $GLOBALS['opts']['darvazeh_sms']['gateways']['kavenegar']['api_key'] ) );
-	T::eq( 'LEGACY', $GLOBALS['opts']['darvazeh_secrets']['kavenegar']['api_key'] );
-	T::eq( [ 'darvazeh_sms', 'darvazeh_secrets', 'darvazeh_auth' ], $wpdb->updates );
+	T::false( isset( $GLOBALS['opts']['darban_sms']['gateways']['kavenegar']['api_key'] ) );
+	T::eq( 'LEGACY', $GLOBALS['opts']['darban_secrets']['kavenegar']['api_key'] );
+	T::eq( [ 'darban_sms', 'darban_secrets', 'darban_auth' ], $wpdb->updates );
 	$wpdb = null;
 } );
 
 test( 'sender: a gateway that throws is reported as transient, not fatal', function () {
-	add_filter( 'darvazeh_sms_gateways', function ( $list ) {
-		$list[] = new class( 'boom', 'Boom' ) extends \Darvazeh\Sms\Gateway {
+	add_filter( 'darban_sms_gateways', function ( $list ) {
+		$list[] = new class( 'boom', 'Boom' ) extends \Darban\Sms\Gateway {
 			public function fields(): array { return []; }
-			public function send( \Darvazeh\Sms\Message $m, array $c ): Result { throw new RuntimeException( 'kaput' ); }
+			public function send( \Darban\Sms\Message $m, array $c ): Result { throw new RuntimeException( 'kaput' ); }
 		};
 		return $list;
 	} );

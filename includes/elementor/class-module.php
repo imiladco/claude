@@ -1,17 +1,17 @@
 <?php
-namespace Darvazeh\Elementor;
+namespace Darban\Elementor;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
 /**
- * یکپارچگی المنتور: دستهٔ اختصاصی «دروازه» در پنل ویجت‌ها و ویجت فرم ورود.
+ * یکپارچگی المنتور: دستهٔ اختصاصی «دربان» در پنل ویجت‌ها و ویجت فرم ورود.
  * کلاس ویجت فقط بعد از بارگذاری المنتور لمس می‌شود.
  */
 final class Module {
 
-	public const CATEGORY = 'darvazeh';
+	public const CATEGORY = 'darban';
 
 	public static function hook(): void {
 		add_action( 'elementor/elements/categories_registered', [ self::class, 'category' ] );
@@ -22,7 +22,7 @@ final class Module {
 		$manager->add_category(
 			self::CATEGORY,
 			[
-				'title' => esc_html__( 'دروازه', 'darvazeh' ),
+				'title' => esc_html__( 'دربان', 'darban' ),
 				'icon'  => 'eicon-lock-user',
 			]
 		);

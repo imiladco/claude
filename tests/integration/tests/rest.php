@@ -1,8 +1,8 @@
 <?php
 /** لایهٔ HTTP: از مسیر کامل rest_do_request، با سرآیندهای واقعی مرورگر. */
 
-function rest( string $route, array $body, array $headers = [ 'X-Darvazeh' => '1' ] ): WP_REST_Response {
-	$request = new WP_REST_Request( 'POST', '/darvazeh/v1/' . $route );
+function rest( string $route, array $body, array $headers = [ 'X-Darban' => '1' ] ): WP_REST_Response {
+	$request = new WP_REST_Request( 'POST', '/darban/v1/' . $route );
 	foreach ( $headers as $name => $value ) {
 		$request->set_header( $name, $value );
 	}
@@ -12,22 +12,22 @@ function rest( string $route, array $body, array $headers = [ 'X-Darvazeh' => '1
 }
 
 test( 'rest: routes registered, POST only', function () {
-	$routes = rest_get_server()->get_routes( 'darvazeh/v1' );
+	$routes = rest_get_server()->get_routes( 'darban/v1' );
 	foreach ( [ 'start', 'code', 'verify', 'password', 'staff', 'register', 'forgot', 'reset' ] as $route ) {
-		T::true( isset( $routes[ '/darvazeh/v1/' . $route ] ), $route );
+		T::true( isset( $routes[ '/darban/v1/' . $route ] ), $route );
 	}
-	$get = rest_do_request( new WP_REST_Request( 'GET', '/darvazeh/v1/start' ) );
+	$get = rest_do_request( new WP_REST_Request( 'GET', '/darban/v1/start' ) );
 	T::eq( 404, $get->get_status() );
 } );
 
 test( 'rest: cross-site form posts are refused (no header, foreign Origin, Sec-Fetch-Site)', function () {
-	T::eq( 403, rest( 'start', [ 'phone' => '09121234567' ], [] )->get_status(), 'no X-Darvazeh' );
-	T::eq( 403, rest( 'start', [ 'phone' => '09121234567' ], [ 'X-Darvazeh' => '1', 'Origin' => 'https://evil.example' ] )->get_status(), 'foreign origin' );
-	T::eq( 403, rest( 'start', [ 'phone' => '09121234567' ], [ 'X-Darvazeh' => '1', 'Origin' => 'null' ] )->get_status(), 'sandboxed iframe' );
-	T::eq( 403, rest( 'start', [ 'phone' => '09121234567' ], [ 'X-Darvazeh' => '1', 'Sec-Fetch-Site' => 'cross-site' ] )->get_status(), 'cross-site fetch' );
+	T::eq( 403, rest( 'start', [ 'phone' => '09121234567' ], [] )->get_status(), 'no X-Darban' );
+	T::eq( 403, rest( 'start', [ 'phone' => '09121234567' ], [ 'X-Darban' => '1', 'Origin' => 'https://evil.example' ] )->get_status(), 'foreign origin' );
+	T::eq( 403, rest( 'start', [ 'phone' => '09121234567' ], [ 'X-Darban' => '1', 'Origin' => 'null' ] )->get_status(), 'sandboxed iframe' );
+	T::eq( 403, rest( 'start', [ 'phone' => '09121234567' ], [ 'X-Darban' => '1', 'Sec-Fetch-Site' => 'cross-site' ] )->get_status(), 'cross-site fetch' );
 	T::eq( 0, count( sms() ), 'nothing sent' );
 
-	$ok = rest( 'start', [ 'phone' => '09121234567' ], [ 'X-Darvazeh' => '1', 'Origin' => home_url(), 'Sec-Fetch-Site' => 'same-origin' ] );
+	$ok = rest( 'start', [ 'phone' => '09121234567' ], [ 'X-Darban' => '1', 'Origin' => home_url(), 'Sec-Fetch-Site' => 'same-origin' ] );
 	T::eq( 200, $ok->get_status() );
 	T::eq( 'code', $ok->get_data()['step'] );
 } );

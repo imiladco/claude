@@ -1,7 +1,7 @@
 <?php
-namespace Darvazeh\Auth;
+namespace Darban\Auth;
 
-use Darvazeh\Data\Phones;
+use Darban\Data\Phones;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -23,7 +23,7 @@ final class Users {
 	public static function find( string $phone ): ?\WP_User {
 		$id   = Phones::user( $phone );
 		$user = $id ? get_user_by( 'id', $id ) : false;
-		$user = apply_filters( 'darvazeh_find_user', $user instanceof \WP_User ? $user : null, $phone );
+		$user = apply_filters( 'darban_find_user', $user instanceof \WP_User ? $user : null, $phone );
 		return $user instanceof \WP_User ? $user : null;
 	}
 
@@ -125,14 +125,14 @@ final class Users {
 		}
 
 		$userdata = apply_filters(
-			'darvazeh_new_user_data',
+			'darban_new_user_data',
 			[
 				'user_login'   => $login,
 				'user_pass'    => '' !== (string) ( $data['password'] ?? '' ) ? (string) $data['password'] : wp_generate_password( 32, true, true ),
 				'user_email'   => (string) ( $data['email'] ?? '' ),
 				'first_name'   => $first,
 				'last_name'    => $last,
-				'display_name' => '' !== $name ? $name : __( 'کاربر', 'darvazeh' ),
+				'display_name' => '' !== $name ? $name : __( 'کاربر', 'darban' ),
 				'nickname'     => '' !== $name ? $name : $login,
 				'role'         => $role,
 			],
@@ -149,13 +149,13 @@ final class Users {
 			// شماره هم‌زمان به حساب دیگری بسته شد؛ حساب نیمه‌کاره نمی‌ماند
 			require_once ABSPATH . 'wp-admin/includes/user.php';
 			wp_delete_user( (int) $id );
-			return new \WP_Error( 'phone_taken', __( 'این شماره همین حالا به حساب دیگری وصل شد؛ دوباره وارد شوید.', 'darvazeh' ) );
+			return new \WP_Error( 'phone_taken', __( 'این شماره همین حالا به حساب دیگری وصل شد؛ دوباره وارد شوید.', 'darban' ) );
 		}
 		if ( empty( $data['password'] ) ) {
-			update_user_meta( $id, 'darvazeh_no_password', 1 );
+			update_user_meta( $id, 'darban_no_password', 1 );
 		}
 		if ( 'notice' === Settings::get( 'terms_mode' ) ) {
-			update_user_meta( $id, 'darvazeh_terms', [ 'version' => (string) Settings::get( 'terms_version' ), 'at' => time() ] );
+			update_user_meta( $id, 'darban_terms', [ 'version' => (string) Settings::get( 'terms_version' ), 'at' => time() ] );
 		}
 
 		if ( Settings::on( 'woo_sync' ) && class_exists( 'WooCommerce' ) ) {
@@ -168,7 +168,7 @@ final class Users {
 		}
 
 		$user = get_user_by( 'id', $id );
-		do_action( 'darvazeh_user_registered', $user, $phone, $data );
+		do_action( 'darban_user_registered', $user, $phone, $data );
 
 		return $user;
 	}

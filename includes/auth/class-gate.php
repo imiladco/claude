@@ -1,12 +1,12 @@
 <?php
-namespace Darvazeh\Auth;
+namespace Darban\Auth;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
 /**
- * دروازهٔ ورود: تنها جایی که دروازه کوکی ورود می‌سازد.
+ * دروازهٔ ورود: تنها جایی که دربان کوکی ورود می‌سازد.
  *
  * هر مسیری که به ورود ختم می‌شود (کد، ثبت‌نام، بازیابی رمز، رمز، و بعدها
  * تماس صوتی و بله) از open() می‌گذرد. در افزونه‌های مشابه بیشتر CVEهای
@@ -16,7 +16,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  *      است (یا اصلاً به wp-login فرستاده می‌شوند).
  *   ۲) اگر افزونهٔ دومرحله‌ای برای کاربر فعال است، کوکی ساخته نمی‌شود و
  *      کاربر برای مرحلهٔ دوم به wp-login می‌رود.
- *   ۳) فیلتر darvazeh_pre_login و بررسی اسپم شبکه می‌توانند ورود را رد کنند.
+ *   ۳) فیلتر darban_pre_login و بررسی اسپم شبکه می‌توانند ورود را رد کنند.
  *   ۴) کد اشتباه wp_login_failed را صدا می‌زند تا Wordfence و افزونه‌های
  *      محدودیت ورود حمله را ببینند.
  */
@@ -33,7 +33,7 @@ final class Gate {
 	];
 
 	public static function caps(): array {
-		return array_values( array_unique( (array) apply_filters( 'darvazeh_privileged_caps', self::PRIVILEGED_CAPS ) ) );
+		return array_values( array_unique( (array) apply_filters( 'darban_privileged_caps', self::PRIVILEGED_CAPS ) ) );
 	}
 
 	public static function privileged( \WP_User $user ): bool {
@@ -63,7 +63,7 @@ final class Gate {
 	public static function open( \WP_User $user, string $method, string $context ) {
 		if ( self::SMS === $method && self::privileged( $user ) ) {
 			if ( 'off' === Settings::get( 'staff_login' ) ) {
-				return self::to_wp_login( __( 'حساب‌های مدیریتی از صفحهٔ ورود وردپرس وارد می‌شوند.', 'darvazeh' ) );
+				return self::to_wp_login( __( 'حساب‌های مدیریتی از صفحهٔ ورود وردپرس وارد می‌شوند.', 'darban' ) );
 			}
 			return [
 				'step'   => 'staff_password',
@@ -72,16 +72,16 @@ final class Gate {
 		}
 
 		if ( is_multisite() && function_exists( 'is_user_spammy' ) && is_user_spammy( $user ) ) {
-			return Flow::error( 'account_blocked', __( 'این حساب مسدود شده است.', 'darvazeh' ), 403 );
+			return Flow::error( 'account_blocked', __( 'این حساب مسدود شده است.', 'darban' ), 403 );
 		}
 
-		$pre = apply_filters( 'darvazeh_pre_login', null, $user, $method, $context );
+		$pre = apply_filters( 'darban_pre_login', null, $user, $method, $context );
 		if ( is_wp_error( $pre ) ) {
 			return $pre;
 		}
 
 		if ( self::uses_two_factor( $user ) ) {
-			return self::to_wp_login( __( 'برای این حساب ورود دومرحله‌ای فعال است؛ ادامه را در صفحهٔ ورود انجام دهید.', 'darvazeh' ) );
+			return self::to_wp_login( __( 'برای این حساب ورود دومرحله‌ای فعال است؛ ادامه را در صفحهٔ ورود انجام دهید.', 'darban' ) );
 		}
 
 		$privileged = self::privileged( $user );
@@ -99,20 +99,20 @@ final class Gate {
 		wp_set_auth_cookie( $user->ID, ! $privileged, is_ssl() );
 		remove_filter( 'auth_cookie_expiration', $expire, 99 );
 		do_action( 'wp_login', $user->user_login, $user );
-		do_action( 'darvazeh_logged_in', $user, $method, $context );
+		do_action( 'darban_logged_in', $user, $method, $context );
 
 		return [ 'step' => 'done', 'context' => $context ];
 	}
 
 	/** حدس اشتباه یا رمز اشتباه: برای افزونه‌های امنیتی */
 	public static function failed( string $identifier, string $code ): void {
-		do_action( 'wp_login_failed', $identifier, new \WP_Error( $code, __( 'ورود ناموفق.', 'darvazeh' ) ) );
+		do_action( 'wp_login_failed', $identifier, new \WP_Error( $code, __( 'ورود ناموفق.', 'darban' ) ) );
 	}
 
 	public static function uses_two_factor( \WP_User $user ): bool {
 		$on = class_exists( 'Two_Factor_Core' ) && method_exists( 'Two_Factor_Core', 'is_user_using_two_factor' )
 			&& \Two_Factor_Core::is_user_using_two_factor( $user->ID );
-		return (bool) apply_filters( 'darvazeh_uses_two_factor', $on, $user );
+		return (bool) apply_filters( 'darban_uses_two_factor', $on, $user );
 	}
 
 	private static function to_wp_login( string $message ): array {

@@ -1,7 +1,7 @@
 <?php
-namespace Darvazeh\Front;
+namespace Darban\Front;
 
-use Darvazeh\Auth\Rest;
+use Darban\Auth\Rest;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -14,7 +14,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 final class Assets {
 
-	public const HANDLE = 'darvazeh';
+	public const HANDLE = 'darban';
 
 	public static function hook(): void {
 		add_action( 'wp_enqueue_scripts', [ self::class, 'register' ], 5 );
@@ -28,12 +28,12 @@ final class Assets {
 		if ( wp_script_is( self::HANDLE, 'registered' ) ) {
 			return;
 		}
-		$v = DARVAZEH_VERSION;
-		wp_register_style( self::HANDLE, DARVAZEH_URL . 'assets/front/darvazeh.css', [], $v );
+		$v = DARBAN_VERSION;
+		wp_register_style( self::HANDLE, DARBAN_URL . 'assets/front/darban.css', [], $v );
 		wp_register_style( self::HANDLE . '-font', false, [], $v );
 		wp_add_inline_style( self::HANDLE . '-font', self::font_face() );
-		wp_register_script( self::HANDLE, DARVAZEH_URL . 'assets/front/darvazeh.js', [], $v, true );
-		wp_add_inline_script( self::HANDLE, 'window.darvazeh=' . wp_json_encode( self::config() ) . ';', 'before' );
+		wp_register_script( self::HANDLE, DARBAN_URL . 'assets/front/darban.js', [], $v, true );
+		wp_add_inline_script( self::HANDLE, 'window.darban=' . wp_json_encode( self::config() ) . ';', 'before' );
 	}
 
 	public static function enqueue( bool $font = false ): void {
@@ -50,7 +50,7 @@ final class Assets {
 	}
 
 	public static function font_face(): string {
-		$url = esc_url( DARVAZEH_URL . 'assets/fonts/vazirmatn.woff2' );
+		$url = esc_url( DARBAN_URL . 'assets/fonts/vazirmatn.woff2' );
 		return '@font-face{font-family:Vazirmatn;src:url(' . $url . ') format("woff2-variations"),url(' . $url . ') format("woff2");font-weight:100 900;font-display:swap}';
 	}
 
@@ -59,13 +59,13 @@ final class Assets {
 			'api'   => esc_url_raw( Rest::url() ),
 			'nonce' => is_user_logged_in() ? wp_create_nonce( 'wp_rest' ) : '',
 			'msg'   => [
-				'phone'   => __( 'شمارهٔ موبایل را درست وارد کنید؛ مثل ۰۹۱۲۱۲۳۴۵۶۷', 'darvazeh' ),
-				'code'    => __( 'کد را کامل وارد کنید.', 'darvazeh' ),
-				'empty'   => __( 'این بخش را پر کنید.', 'darvazeh' ),
-				'net'     => __( 'ارتباط برقرار نشد؛ اینترنت را بررسی کنید و دوباره تلاش کنید.', 'darvazeh' ),
-				'show'    => __( 'نمایش رمز', 'darvazeh' ),
-				'hide'    => __( 'پنهان کردن رمز', 'darvazeh' ),
-				'sent'    => __( 'کد تازه فرستاده شد.', 'darvazeh' ),
+				'phone'   => __( 'شمارهٔ موبایل را درست وارد کنید؛ مثل ۰۹۱۲۱۲۳۴۵۶۷', 'darban' ),
+				'code'    => __( 'کد را کامل وارد کنید.', 'darban' ),
+				'empty'   => __( 'این بخش را پر کنید.', 'darban' ),
+				'net'     => __( 'ارتباط برقرار نشد؛ اینترنت را بررسی کنید و دوباره تلاش کنید.', 'darban' ),
+				'show'    => __( 'نمایش رمز', 'darban' ),
+				'hide'    => __( 'پنهان کردن رمز', 'darban' ),
+				'sent'    => __( 'کد تازه فرستاده شد.', 'darban' ),
 			],
 		];
 	}

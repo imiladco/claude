@@ -1,5 +1,5 @@
 <?php
-namespace Darvazeh\Sms;
+namespace Darban\Sms;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;

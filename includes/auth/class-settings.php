@@ -1,12 +1,12 @@
 <?php
-namespace Darvazeh\Auth;
+namespace Darban\Auth;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
 /**
- * تنظیمات ورود، ظاهر و ووکامرس (گزینهٔ darvazeh_auth، بدون autoload).
+ * تنظیمات ورود، ظاهر و ووکامرس (گزینهٔ darban_auth، بدون autoload).
  *
  * یک شِما برای همه: پیش‌فرض، نوع و بازهٔ هر کلید فقط اینجا تعریف می‌شود و
  * پاک‌سازی، پیشخوان و پیش‌نمایش همه از همین می‌خوانند. عددهای امنیتی بازهٔ
@@ -14,7 +14,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 final class Settings {
 
-	public const OPTION = 'darvazeh_auth';
+	public const OPTION = 'darban_auth';
 
 	/** @var array|null */
 	private static $cache = null;
@@ -97,12 +97,20 @@ final class Settings {
 			'color_link'        => [ 'type' => 'color', 'default' => '#1a9be6' ],
 			'color_panel'       => [ 'type' => 'color', 'default' => '#fff5f1' ],
 			'color_text'        => [ 'type' => 'color', 'default' => '#141414' ],
+			// فیلدها؛ رنگِ خالی یعنی «از رنگ اصلی/پیش‌فرض»
+			'field_bg'          => [ 'type' => 'color', 'default' => '', 'empty' => true ],
+			'field_line'        => [ 'type' => 'color', 'default' => '', 'empty' => true ],
+			'focus_color'       => [ 'type' => 'color', 'default' => '', 'empty' => true ],
+			'focus_bg'          => [ 'type' => 'color', 'default' => '', 'empty' => true ],
+			'focus_shadow'      => $choice( [ 'glow', 'ring', 'line', 'none' ] ),
 			'radius'            => [ 'type' => 'int', 'default' => 12, 'min' => 0, 'max' => 28 ],
 			'font'              => $choice( [ 'theme', 'vazirmatn' ] ),
+			// وزیرمتنِ داخل افزونه برای کل پیشخوان وردپرس (نه فقط صفحهٔ دربان)
+			'admin_font'        => $flag(),
 
 			/* ووکامرس */
 			'woo_account'       => $flag( true ),
-			'woo_checkout'      => $choice( [ 'suggest', 'required', 'off' ] ),
+			'woo_checkout'      => $choice( [ 'suggest', 'required', 'redirect', 'blur', 'off' ] ),
 			'woo_sync'          => $flag( true ),
 			'woo_lock_phone'    => $flag( true ),
 			'woo_phone_change'  => $flag( true ),
@@ -212,6 +220,9 @@ final class Settings {
 				$id = absint( $scalar );
 				return 0 === $id || wp_attachment_is_image( $id ) ? $id : null;
 			case 'color':
+				if ( '' === trim( $scalar ) && ! empty( $rule['empty'] ) ) {
+					return '';
+				}
 				return preg_match( '/^#[0-9a-f]{6}$/i', trim( $scalar ) ) ? strtolower( trim( $scalar ) ) : null;
 			case 'phone':
 				return Phone::normalize( $scalar );

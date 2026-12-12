@@ -1,9 +1,9 @@
 <?php
-namespace Darvazeh\Sms\Gateways;
+namespace Darban\Sms\Gateways;
 
-use Darvazeh\Sms\Gateway;
-use Darvazeh\Sms\Message;
-use Darvazeh\Sms\Result;
+use Darban\Sms\Gateway;
+use Darban\Sms\Message;
+use Darban\Sms\Result;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -25,8 +25,8 @@ class Ippanel_Edge extends Gateway {
 
 	public function fields(): array {
 		return [
-			'api_key' => [ 'label' => __( 'کلید دسترسی', 'darvazeh' ), 'type' => 'secret', 'desc' => __( 'پنل ← توسعه‌دهندگان ← کلیدهای دسترسی', 'darvazeh' ) ],
-			'from'    => [ 'label' => __( 'شمارهٔ خط ارسال', 'darvazeh' ), 'type' => 'text', 'desc' => __( 'مثلاً +983000505', 'darvazeh' ) ],
+			'api_key' => [ 'label' => __( 'کلید دسترسی', 'darban' ), 'type' => 'secret', 'desc' => __( 'پنل ← توسعه‌دهندگان ← کلیدهای دسترسی', 'darban' ) ],
+			'from'    => [ 'label' => __( 'شمارهٔ خط ارسال', 'darban' ), 'type' => 'text', 'desc' => __( 'مثلاً +983000505', 'darban' ) ],
 		];
 	}
 
@@ -42,7 +42,7 @@ class Ippanel_Edge extends Gateway {
 		$data = self::json( $res['body'] );
 		if ( 200 === $res['code'] && ! empty( $data['meta']['status'] ) ) {
 			/* translators: %s: credit */
-			return Result::ok( '', 0, sprintf( __( 'اتصال برقرار است. اعتبار: %s', 'darvazeh' ), number_format( (float) ( $data['data']['credit'] ?? 0 ) ) ) );
+			return Result::ok( '', 0, sprintf( __( 'اتصال برقرار است. اعتبار: %s', 'darban' ), number_format( (float) ( $data['data']['credit'] ?? 0 ) ) ) );
 		}
 		return $this->error( $res, $data );
 	}
@@ -79,7 +79,7 @@ class Ippanel_Edge extends Gateway {
 			return Result::ok( (string) ( $data['data']['message_outbox_ids'][0] ?? '' ) );
 		}
 		if ( null === $data && $res['code'] >= 200 && $res['code'] < 300 ) {
-			return Result::fail( Result::AMBIGUOUS, 'garbled', __( 'پاسخ سامانه خوانا نبود.', 'darvazeh' ), $res['body'] );
+			return Result::fail( Result::AMBIGUOUS, 'garbled', __( 'پاسخ سامانه خوانا نبود.', 'darban' ), $res['body'] );
 		}
 		return $this->error( $res, $data );
 	}
@@ -93,7 +93,7 @@ class Ippanel_Edge extends Gateway {
 		} elseif ( '400-2' === $code ) {
 			$class = Result::CONFIG;
 		}
-		return Result::fail( $class, '' !== $code ? $code : 'http_' . $res['code'], '' !== $text ? $text : __( 'IPPanel درخواست را نپذیرفت.', 'darvazeh' ), $res['body'] );
+		return Result::fail( $class, '' !== $code ? $code : 'http_' . $res['code'], '' !== $text ? $text : __( 'IPPanel درخواست را نپذیرفت.', 'darban' ), $res['body'] );
 	}
 
 	private static function headers( array $config ): array {

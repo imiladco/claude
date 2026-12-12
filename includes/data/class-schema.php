@@ -1,5 +1,5 @@
 <?php
-namespace Darvazeh\Data;
+namespace Darban\Data;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -8,9 +8,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * سه جدول کوچک، نسخه‌دار و قابل ارتقا.
  *
- *   {base_prefix}darvazeh_phones   شمارهٔ تأییدشده ↔ کاربر؛ یکتا در کل شبکه
- *   {prefix}darvazeh_tokens        کد، بلیت و شمارنده‌ها؛ هر نوشتن یک دستور اتمی
- *   {prefix}darvazeh_sms_log       هر تلاش ارسال یک ردیف؛ پاک‌سازی بعد از ۳۰ روز
+ *   {base_prefix}darban_phones   شمارهٔ تأییدشده ↔ کاربر؛ یکتا در کل شبکه
+ *   {prefix}darban_tokens        کد، بلیت و شمارنده‌ها؛ هر نوشتن یک دستور اتمی
+ *   {prefix}darban_sms_log       هر تلاش ارسال یک ردیف؛ پاک‌سازی بعد از ۳۰ روز
  *
  * register_activation_hook هنگام به‌روزرسانی افزونه اجرا نمی‌شود؛ پس نسخه در
  * درخواست‌های پیشخوان، WP-CLI و کرون بررسی و ارتقا زیر قفل کوتاه اجرا می‌شود.
@@ -19,22 +19,22 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class Schema {
 
 	public const VERSION = 1;
-	public const OPTION  = 'darvazeh_db_version';
-	private const LOCK   = 'darvazeh_db_upgrading';
+	public const OPTION  = 'darban_db_version';
+	private const LOCK   = 'darban_db_upgrading';
 
 	public static function phones(): string {
 		global $wpdb;
-		return $wpdb->base_prefix . 'darvazeh_phones';
+		return $wpdb->base_prefix . 'darban_phones';
 	}
 
 	public static function tokens(): string {
 		global $wpdb;
-		return $wpdb->prefix . 'darvazeh_tokens';
+		return $wpdb->prefix . 'darban_tokens';
 	}
 
 	public static function log(): string {
 		global $wpdb;
-		return $wpdb->prefix . 'darvazeh_sms_log';
+		return $wpdb->prefix . 'darban_sms_log';
 	}
 
 	public static function hook(): void {
@@ -122,7 +122,7 @@ CREATE TABLE {$log} (
 			update_site_option( self::OPTION, self::VERSION );
 			update_option( self::OPTION, self::VERSION, false );
 			self::cleanup_legacy();
-			\Darvazeh\Sms\Settings::migrate();
+			\Darban\Sms\Settings::migrate();
 		}
 		return $ok;
 	}
@@ -135,14 +135,14 @@ CREATE TABLE {$log} (
 	/** نسخه‌های ۰٫۱ و ۰٫۲ کد را در transient و گزارش را در option نگه می‌داشتند */
 	private static function cleanup_legacy(): void {
 		global $wpdb;
-		delete_option( 'darvazeh_sms_log' );
-		delete_option( 'darvazeh_sms_stats' );
-		$wpdb->query( "DELETE FROM {$wpdb->options} WHERE option_name LIKE '\\_transient\\_dvz\\_%' OR option_name LIKE '\\_transient\\_timeout\\_dvz\\_%'" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		delete_option( 'darban_sms_log' );
+		delete_option( 'darban_sms_stats' );
+		$wpdb->query( "DELETE FROM {$wpdb->options} WHERE option_name LIKE '\\_transient\\_dbn\\_%' OR option_name LIKE '\\_transient\\_timeout\\_dbn\\_%'" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 	}
 
 	/** سایت تازه در شبکه: جدول‌های مخصوص همان سایت */
 	public static function on_new_site( $site ): void {
-		if ( ! is_plugin_active_for_network( plugin_basename( DARVAZEH_FILE ) ) ) {
+		if ( ! is_plugin_active_for_network( plugin_basename( DARBAN_FILE ) ) ) {
 			return;
 		}
 		switch_to_blog( (int) $site->blog_id );

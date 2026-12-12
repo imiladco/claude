@@ -36,10 +36,10 @@ function reset_state(): void {
 	$GLOBALS['auth_cookie'] = null;
 	$GLOBALS['routes'] = [];
 	$_SERVER['REMOTE_ADDR'] = '5.6.7.8';
-	\Darvazeh\Sms\Registry::reset();
-	\Darvazeh\Auth\Settings::flush();
-	\Darvazeh\Auth\Policy::flush();
-	\Darvazeh\Support\Ip::reset();
+	\Darban\Sms\Registry::reset();
+	\Darban\Auth\Settings::flush();
+	\Darban\Auth\Policy::flush();
+	\Darban\Support\Ip::reset();
 }
 
 function __( $t, $d = '' ) { return $t; }
@@ -144,9 +144,9 @@ function rest_ensure_response( $d ) { return $d instanceof WP_REST_Response ? $d
 /** گرفتن کد ارسال‌شده بدون سامانه */
 function capture_sms(): void {
 	$GLOBALS['sms'] = [];
-	add_filter( 'darvazeh_sms_pre_send', function ( $r, $event, $phone, $vars ) {
+	add_filter( 'darban_sms_pre_send', function ( $r, $event, $phone, $vars ) {
 		$GLOBALS['sms'][] = compact( 'event', 'phone', 'vars' );
-		return \Darvazeh\Sms\Result::ok( 'captured' );
+		return \Darban\Sms\Result::ok( 'captured' );
 	} );
 }
 function last_code(): string { $l = end( $GLOBALS['sms'] ); return (string) ( $l['vars']['code'] ?? '' ); }

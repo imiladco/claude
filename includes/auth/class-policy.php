@@ -1,5 +1,5 @@
 <?php
-namespace Darvazeh\Auth;
+namespace Darban\Auth;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -13,7 +13,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  *   فاصلهٔ ارسال دوباره ۶۰ ← ۱۲۰ ← ۳۰۰ ثانیه
  *   هر شماره حداکثر ۵ کد در ساعت و ۱۰ حدس اشتباه در ۲۴ ساعت
  *
- * مدیر در پیشخوان و کارشناس با فیلتر darvazeh_policy عوضشان می‌کنند، ولی
+ * مدیر در پیشخوان و کارشناس با فیلتر darban_policy عوضشان می‌کنند، ولی
  * هر مقدار به بازهٔ امن بریده می‌شود: هیچ تنظیمی کد ۴ رقمی یا حدس نامحدود
  * نمی‌سازد. ترتیب: پیش‌فرض ← تنظیمات ← فیلتر ← بازهٔ امن.
  */
@@ -56,7 +56,7 @@ final class Policy {
 			foreach ( self::LIMITS as $name => $rule ) {
 				$values[ $name ] = isset( self::SETTINGS[ $name ] ) ? (int) Settings::get( self::SETTINGS[ $name ] ) : $rule[0];
 			}
-			$filtered = (array) apply_filters( 'darvazeh_policy', $values );
+			$filtered = (array) apply_filters( 'darban_policy', $values );
 			foreach ( self::LIMITS as $name => $rule ) {
 				$values[ $name ] = max( $rule[1], min( $rule[2], (int) ( $filtered[ $name ] ?? $rule[0] ) ) );
 			}
@@ -69,7 +69,7 @@ final class Policy {
 	public static function cooldowns(): array {
 		// فاصلهٔ اول از تنظیمات؛ بعدی‌ها ۲ و ۵ برابر، تا ارسال پشت‌سرهم گران شود
 		$first = max( 30, min( 180, (int) Settings::get( 'resend_wait' ) ) );
-		$list  = array_values( array_map( 'intval', (array) apply_filters( 'darvazeh_cooldowns', [ $first, $first * 2, $first * 5 ] ) ) );
+		$list  = array_values( array_map( 'intval', (array) apply_filters( 'darban_cooldowns', [ $first, $first * 2, $first * 5 ] ) ) );
 		$out  = [];
 		foreach ( array_slice( $list, 0, 3 ) as $i => $seconds ) {
 			$out[] = max( 30, min( 900, $seconds ) );

@@ -1,11 +1,11 @@
-/* دروازه — اپ تنظیمات پیشخوان (React از خود وردپرس) */
+/* دربان — اپ تنظیمات پیشخوان (React از خود وردپرس) */
 import { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import { createRoot, render as legacyRender } from 'react-dom';
 import { Ctx, Icon, clone, getPath, setPath, fa, faText, cx } from './ui';
 import { Overview, Gateways, Messages, Logs, logic } from './sms';
 import { Login, Display, Appearance, Security, Woo, Advanced } from './views';
 
-const D = window.DVZ;
+const D = window.DBN;
 
 const SECTIONS = [
 	{ id: 'overview', label: 'نمای کلی', icon: 'grid', view: Overview },
@@ -174,23 +174,23 @@ function App() {
 
 	return (
 		<Ctx.Provider value={ app }>
-			<header className="dvz-top">
-				<div className="dvz-brand">
-					<span className="dvz-logo">
+			<header className="dbn-top">
+				<div className="dbn-brand">
+					<span className="dbn-logo">
 						<Icon name="shield" />
 					</span>
 					<div>
-						<strong>دروازه</strong>
+						<strong>دربان</strong>
 						<small>ورود و ثبت‌نام با پیامک</small>
 					</div>
 				</div>
-				<button type="button" className={ 'dvz-health ' + ( r.critical ? 'is-ok' : 'is-warn' ) } onClick={ () => go( 'overview' ) }>
+				<button type="button" className={ 'dbn-health ' + ( r.critical ? 'is-ok' : 'is-warn' ) } onClick={ () => go( 'overview' ) }>
 					<i></i>
 					{ r.critical ? 'فعال و آماده' : fa( r.total - r.done ) + ' قدم تا راه‌اندازی' }
 				</button>
 			</header>
-			<div className="dvz-body">
-				<nav className="dvz-nav">
+			<div className="dbn-body">
+				<nav className="dbn-nav">
 					{ SECTIONS.map( ( sec ) => (
 						<a
 							key={ sec.id }
@@ -204,18 +204,18 @@ function App() {
 						>
 							<Icon name={ sec.icon } />
 							<span>{ sec.label }</span>
-							{ flags[ sec.id ] && <b className="dvz-dot" title="نیاز به تنظیم"></b> }
+							{ flags[ sec.id ] && <b className="dbn-dot" title="نیاز به تنظیم"></b> }
 						</a>
 					) ) }
-					<div className="dvz-nav-foot">نسخهٔ { faText( D.version ) }</div>
+					<div className="dbn-nav-foot">نسخهٔ { faText( D.version ) }</div>
 				</nav>
-				<main className="dvz-main" tabIndex="-1">
-					<div className={ 'dvz-view is-' + section } key={ section + epoch }>
+				<main className="dbn-main" tabIndex="-1">
+					<div className={ 'dbn-view is-' + section } key={ section + epoch }>
 						<View />
 					</div>
 				</main>
 			</div>
-			<div className={ cx( 'dvz-savebar', dirty && 'is-on', saving && 'is-busy' ) } role="region" aria-label="ذخیره">
+			<div className={ cx( 'dbn-savebar', dirty && 'is-on', saving && 'is-busy' ) } role="region" aria-label="ذخیره">
 				<span>
 					<Icon name="info" />
 					تغییرات ذخیره نشده دارید
@@ -223,7 +223,7 @@ function App() {
 				<div>
 					<button
 						type="button"
-						className="dvz-btn is-ghost"
+						className="dbn-btn is-ghost"
 						onClick={ () => {
 							setState( clone( saved ) );
 							setMediaMap( D.media || {} );
@@ -233,15 +233,15 @@ function App() {
 					>
 						انصراف
 					</button>
-					<button type="button" className="dvz-btn is-primary" onClick={ save }>
+					<button type="button" className="dbn-btn is-primary" onClick={ save }>
 						<span>{ saving ? 'در حال ذخیره…' : 'ذخیره' }</span>
 						<kbd>Ctrl S</kbd>
 					</button>
 				</div>
 			</div>
-			<div className="dvz-toasts" aria-live="polite">
+			<div className="dbn-toasts" aria-live="polite">
 				{ toasts.map( ( t ) => (
-					<div key={ t.id } className={ cx( 'dvz-toast', 'is-' + t.type, t.out && 'is-out' ) }>
+					<div key={ t.id } className={ cx( 'dbn-toast', 'is-' + t.type, t.out && 'is-out' ) }>
 						<Icon name={ t.type === 'bad' ? 'alert' : 'check' } />
 						<span>{ t.msg }</span>
 					</div>
@@ -251,7 +251,7 @@ function App() {
 	);
 }
 
-const root = document.getElementById( 'dvz-app' );
+const root = document.getElementById( 'dbn-app' );
 if ( D && root ) {
 	root.innerHTML = '';
 	if ( createRoot ) {

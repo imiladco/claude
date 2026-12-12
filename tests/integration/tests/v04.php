@@ -1,13 +1,13 @@
 <?php
 /** ۰.۴: تنظیمات گسترده، تغییر شماره، صفحهٔ ورود، پیش‌نمایش پیشخوان و حریم خصوصی */
-use Darvazeh\Auth\Flow;
-use Darvazeh\Data\Phones;
-use Darvazeh\Front\Form;
-use Darvazeh\Front\Login_Page;
-use Darvazeh\Support\Privacy;
+use Darban\Auth\Flow;
+use Darban\Data\Phones;
+use Darban\Front\Form;
+use Darban\Front\Login_Page;
+use Darban\Support\Privacy;
 
 function admin_rest( string $route, array $body ): WP_REST_Response {
-	$request = new WP_REST_Request( 'POST', '/darvazeh/v1/admin/' . $route );
+	$request = new WP_REST_Request( 'POST', '/darban/v1/admin/' . $route );
 	$request->set_header( 'Content-Type', 'application/json' );
 	$request->set_body( wp_json_encode( $body ) );
 	return rest_ensure_response( rest_do_request( $request ) );
@@ -19,7 +19,7 @@ function logged_in_with( string $local ): WP_User {
 	$done = Flow::verify( $local, last_code( $local ) );
 	$user = get_user_by( 'id', $done['user']['id'] );
 	wp_set_current_user( $user->ID );
-	$GLOBALS['dvz_sms'] = [];
+	$GLOBALS['dbn_sms'] = [];
 	return $user;
 }
 
@@ -33,7 +33,7 @@ test( 'settings: code length, expiry and resend wait come from the admin', funct
 } );
 
 test( 'settings: out-of-range admin input never weakens the policy', function () {
-	$clean = \Darvazeh\Auth\Settings::sanitize( [ 'otp_length' => 2, 'otp_tries' => 999, 'resend_wait' => 1, 'color_primary' => 'red;}body{', 'login_page' => 999999, 'woo_checkout' => 'evil' ] );
+	$clean = \Darban\Auth\Settings::sanitize( [ 'otp_length' => 2, 'otp_tries' => 999, 'resend_wait' => 1, 'color_primary' => 'red;}body{', 'login_page' => 999999, 'woo_checkout' => 'evil' ] );
 	T::true( $clean['otp_length'] >= 5, 'length ' . $clean['otp_length'] );
 	T::true( $clean['otp_tries'] <= 10, 'tries ' . $clean['otp_tries'] );
 	T::true( $clean['resend_wait'] >= 30, 'wait ' . $clean['resend_wait'] );
@@ -112,27 +112,27 @@ test( 'form: one renderer, escaped texts, settings drive the design', function (
 	$html = Form::render( [ 'preview' => true, 'step' => 'code' ] );
 	T::true( false !== strpos( $html, '&lt;b&gt;سلام' ), 'title escaped' );
 	T::false( false !== strpos( $html, '<b>سلام' ), 'no raw html' );
-	T::true( false !== strpos( $html, '--dvz-primary:#123456' ), 'colour var' );
+	T::true( false !== strpos( $html, '--dbn-primary:#123456' ), 'colour var' );
 	T::true( false !== strpos( $html, 'ادامه' ) );
 	T::true( false !== strpos( $html, '&quot;len&quot;:5' ) || false !== strpos( $html, '"len":5' ), 'code length to JS' );
 	T::true( false !== strpos( $html, '&quot;preview&quot;:1' ) || false !== strpos( $html, '"preview":1' ), 'preview flag' );
-	T::false( false !== strpos( $html, 'dvz-terms' ), 'terms off' );
+	T::false( false !== strpos( $html, 'dbn-terms' ), 'terms off' );
 
-	$sc = do_shortcode( '[darvazeh title="عضویت" image="0"]' );
+	$sc = do_shortcode( '[darban title="عضویت" image="0"]' );
 	T::true( false !== strpos( $sc, 'عضویت' ), 'shortcode title' );
-	T::true( false !== strpos( $sc, 'dvz-auth--img-none' ), 'shortcode image off' );
+	T::true( false !== strpos( $sc, 'dbn-auth--img-none' ), 'shortcode image off' );
 } );
 
 test( 'admin preview: draft settings rendered, not saved; admins only', function () {
 	$admin = make_user( 'administrator' );
 	wp_set_current_user( $admin->ID );
-	$state = \Darvazeh\Admin\Api::state()['state'];
+	$state = \Darban\Admin\Api::state()['state'];
 	$state['auth']['form_title'] = 'پیش‌نویس تازه';
 	$r = admin_rest( 'preview', [ 'auth' => $state['auth'], 'step' => 'phone' ] );
 	T::eq( 200, $r->get_status() );
 	T::true( false !== strpos( $r->get_data()['html'], 'پیش‌نویس تازه' ), 'draft title' );
-	T::false( 'پیش‌نویس تازه' === \Darvazeh\Auth\Settings::all()['form_title'] && false !== get_option( \Darvazeh\Auth\Settings::OPTION ), 'not persisted' );
-	T::eq( 'ورود | ثبت‌نام', ( get_option( \Darvazeh\Auth\Settings::OPTION ) ?: [ 'form_title' => 'ورود | ثبت‌نام' ] )['form_title'] );
+	T::false( 'پیش‌نویس تازه' === \Darban\Auth\Settings::all()['form_title'] && false !== get_option( \Darban\Auth\Settings::OPTION ), 'not persisted' );
+	T::eq( 'ورود | ثبت‌نام', ( get_option( \Darban\Auth\Settings::OPTION ) ?: [ 'form_title' => 'ورود | ثبت‌نام' ] )['form_title'] );
 
 	wp_set_current_user( make_user( 'editor' )->ID );
 	T::eq( 403, admin_rest( 'preview', [ 'auth' => $state['auth'] ] )->get_status() );
@@ -142,7 +142,7 @@ test( 'admin save: full state round-trips with media and login page url', functi
 	$admin = make_user( 'administrator' );
 	wp_set_current_user( $admin->ID );
 	$page = wp_insert_post( [ 'post_type' => 'page', 'post_status' => 'publish', 'post_title' => 'ورود' ] );
-	$state = \Darvazeh\Admin\Api::state()['state'];
+	$state = \Darban\Admin\Api::state()['state'];
 	$state['auth']['login_page'] = $page;
 	$state['auth']['remember_days'] = 30;
 	$r = admin_rest( 'settings', $state );

@@ -1,5 +1,5 @@
 <?php
-namespace Darvazeh\Auth;
+namespace Darban\Auth;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -24,7 +24,7 @@ final class Phone {
 			$e164 = '+98' . $m[1];
 		}
 
-		return (string) apply_filters( 'darvazeh_phone_normalize', $e164, $input );
+		return (string) apply_filters( 'darban_phone_normalize', $e164, $input );
 	}
 
 	/** +989121234567 ← 09121234567 */

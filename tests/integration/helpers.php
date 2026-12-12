@@ -1,6 +1,6 @@
 <?php
-use Darvazeh\Data\Schema;
-use Darvazeh\Sms\Result;
+use Darban\Data\Schema;
+use Darban\Sms\Result;
 
 final class T {
 	public static $pass    = 0;
@@ -29,12 +29,12 @@ function test( string $name, callable $fn ): void { $GLOBALS['tests'][ $name ] =
 
 /** پیامک‌های ارسال‌شده در این تست: [event, phone, vars] */
 function sms(): array {
-	return $GLOBALS['dvz_sms'];
+	return $GLOBALS['dbn_sms'];
 }
 
 /** آخرین کد فرستاده‌شده به یک شماره */
 function last_code( string $local = '09121234567' ): string {
-	foreach ( array_reverse( $GLOBALS['dvz_sms'] ) as $row ) {
+	foreach ( array_reverse( $GLOBALS['dbn_sms'] ) as $row ) {
 		if ( $row[1] === $local && isset( $row[2]['code'] ) ) {
 			return (string) $row[2]['code'];
 		}
@@ -44,7 +44,7 @@ function last_code( string $local = '09121234567' ): string {
 
 /** پاسخ بعدی سامانهٔ پیامک (پیش‌فرض: موفق) */
 function sms_reply( Result $result ): void {
-	$GLOBALS['dvz_sms_replies'][] = $result;
+	$GLOBALS['dbn_sms_replies'][] = $result;
 }
 
 /** گذر زمان برای چالش یک شماره (بدون sleep): همهٔ زمان‌ها $seconds به عقب */
@@ -66,8 +66,8 @@ function make_user( string $role = 'customer', array $props = [] ): WP_User {
 }
 
 function settings( array $auth ): void {
-	update_option( \Darvazeh\Auth\Settings::OPTION, array_merge( \Darvazeh\Auth\Settings::defaults(), $auth ), false );
-	\Darvazeh\Auth\Settings::flush();
+	update_option( \Darban\Auth\Settings::OPTION, array_merge( \Darban\Auth\Settings::defaults(), $auth ), false );
+	\Darban\Auth\Settings::flush();
 }
 
 function reset_state(): void {
@@ -79,24 +79,24 @@ function reset_state(): void {
 	foreach ( $wpdb->get_col( "SELECT ID FROM {$wpdb->users} WHERE ID <> 1" ) as $id ) {
 		wp_delete_user( (int) $id );
 	}
-	delete_option( \Darvazeh\Auth\Settings::OPTION );
-	\Darvazeh\Auth\Settings::flush();
-	\Darvazeh\Auth\Policy::flush();
-	\Darvazeh\Support\Ip::reset();
-	$GLOBALS['dvz_sms']         = [];
-	$GLOBALS['dvz_sms_replies'] = [];
-	$GLOBALS['dvz_failed']      = [];
-	unset( $GLOBALS['dvz_cookie'] );
+	delete_option( \Darban\Auth\Settings::OPTION );
+	\Darban\Auth\Settings::flush();
+	\Darban\Auth\Policy::flush();
+	\Darban\Support\Ip::reset();
+	$GLOBALS['dbn_sms']         = [];
+	$GLOBALS['dbn_sms_replies'] = [];
+	$GLOBALS['dbn_failed']      = [];
+	unset( $GLOBALS['dbn_cookie'] );
 	$_SERVER['REMOTE_ADDR']     = '5.6.7.' . random_int( 1, 250 );
 	wp_set_current_user( 0 );
 }
 
 add_filter(
-	'darvazeh_sms_pre_send',
+	'darban_sms_pre_send',
 	static function ( $short, $event, $phone, $vars ) {
-		$GLOBALS['dvz_sms'][] = [ $event, $phone, $vars ];
-		$reply                = array_shift( $GLOBALS['dvz_sms_replies'] ) ?? null;
-		return $reply ?? Result::ok( 'test-' . count( $GLOBALS['dvz_sms'] ) );
+		$GLOBALS['dbn_sms'][] = [ $event, $phone, $vars ];
+		$reply                = array_shift( $GLOBALS['dbn_sms_replies'] ) ?? null;
+		return $reply ?? Result::ok( 'test-' . count( $GLOBALS['dbn_sms'] ) );
 	},
 	10,
 	4
@@ -104,7 +104,7 @@ add_filter(
 add_action(
 	'wp_login_failed',
 	static function ( $who, $error = null ) {
-		$GLOBALS['dvz_failed'][] = [ $who, $error instanceof WP_Error ? $error->get_error_code() : '' ];
+		$GLOBALS['dbn_failed'][] = [ $who, $error instanceof WP_Error ? $error->get_error_code() : '' ];
 	},
 	10,
 	2
@@ -113,7 +113,7 @@ add_action(
 add_action(
 	'set_auth_cookie',
 	static function ( $cookie, $expire, $expiration, $user_id ) {
-		$GLOBALS['dvz_cookie'] = [ 'user' => (int) $user_id, 'expire' => (int) $expire, 'expiration' => (int) $expiration ];
+		$GLOBALS['dbn_cookie'] = [ 'user' => (int) $user_id, 'expire' => (int) $expire, 'expiration' => (int) $expiration ];
 	},
 	10,
 	4

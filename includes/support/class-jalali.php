@@ -1,5 +1,5 @@
 <?php
-namespace Darvazeh\Support;
+namespace Darban\Support;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;

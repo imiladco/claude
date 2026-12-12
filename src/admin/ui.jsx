@@ -1,4 +1,4 @@
-/* اجزای مشترک پیشخوان دروازه */
+/* اجزای مشترک پیشخوان دربان */
 import { createContext, useContext, useState, useId } from 'react';
 
 export const Ctx = createContext( null );
@@ -57,9 +57,9 @@ export function fullDate( t ) {
 export function store( key, value ) {
 	try {
 		if ( value === undefined ) {
-			return window.localStorage.getItem( 'dvz.' + key );
+			return window.localStorage.getItem( 'dbn.' + key );
 		}
-		window.localStorage.setItem( 'dvz.' + key, value );
+		window.localStorage.setItem( 'dbn.' + key, value );
 	} catch ( e ) {}
 	return null;
 }
@@ -103,7 +103,7 @@ export function Icon( { name, className } ) {
 	const def = ICONS[ name ];
 	const parts = Array.isArray( def ) ? def : [ def ];
 	return (
-		<svg className={ cx( 'dvz-i', className ) } viewBox="0 0 24 24" aria-hidden="true">
+		<svg className={ cx( 'dbn-i', className ) } viewBox="0 0 24 24" aria-hidden="true">
 			{ parts.map( ( p, i ) => ( typeof p === 'string' ? <path key={ i } d={ p } /> : <circle key={ i } cx={ p[ 1 ] } cy={ p[ 2 ] } r={ p[ 3 ] } /> ) ) }
 		</svg>
 	);
@@ -113,7 +113,7 @@ export function Icon( { name, className } ) {
 
 export function PageHead( { title, desc, aside } ) {
 	return (
-		<div className="dvz-page-head">
+		<div className="dbn-page-head">
 			<div>
 				<h1>{ title }</h1>
 				{ desc && <p>{ desc }</p> }
@@ -125,9 +125,9 @@ export function PageHead( { title, desc, aside } ) {
 
 export function Card( { title, desc, aside, cls, children } ) {
 	return (
-		<section className={ cx( 'dvz-card', cls ) }>
+		<section className={ cx( 'dbn-card', cls ) }>
 			{ title && (
-				<header className="dvz-card-head">
+				<header className="dbn-card-head">
 					<div>
 						<h2>{ title }</h2>
 						{ desc && <p>{ desc }</p> }
@@ -142,7 +142,7 @@ export function Card( { title, desc, aside, cls, children } ) {
 
 export function Note( { kind, icon = 'info', children } ) {
 	return (
-		<div className={ cx( 'dvz-note', kind && 'is-' + kind ) }>
+		<div className={ cx( 'dbn-note', kind && 'is-' + kind ) }>
 			<Icon name={ icon } />
 			<span>{ children }</span>
 		</div>
@@ -151,7 +151,7 @@ export function Note( { kind, icon = 'info', children } ) {
 
 export function Row( { title, desc, children } ) {
 	return (
-		<div className="dvz-row">
+		<div className="dbn-row">
 			<div>
 				<strong>{ title }</strong>
 				{ desc && <small>{ desc }</small> }
@@ -164,10 +164,10 @@ export function Row( { title, desc, children } ) {
 export function Field( { label, help, cls, children, as = 'label' } ) {
 	const Tag = as;
 	return (
-		<Tag className={ cx( 'dvz-field', cls ) }>
-			<span className="dvz-label">{ label }</span>
+		<Tag className={ cx( 'dbn-field', cls ) }>
+			<span className="dbn-label">{ label }</span>
 			{ children }
-			{ help && <small className="dvz-help">{ help }</small> }
+			{ help && <small className="dbn-help">{ help }</small> }
 		</Tag>
 	);
 }
@@ -177,18 +177,18 @@ export function Field( { label, help, cls, children, as = 'label' } ) {
 export function Text( { path, type = 'text', ltr, ...rest } ) {
 	const { get, set } = useApp();
 	const v = get( path );
-	return <input className="dvz-input" type={ type } dir={ ltr ? 'ltr' : undefined } value={ v == null ? '' : v } onChange={ ( e ) => set( path, type === 'number' ? Number( e.target.value ) : e.target.value ) } { ...rest } />;
+	return <input className="dbn-input" type={ type } dir={ ltr ? 'ltr' : undefined } value={ v == null ? '' : v } onChange={ ( e ) => set( path, type === 'number' ? Number( e.target.value ) : e.target.value ) } { ...rest } />;
 }
 
 export function Area( { path, rows = 3, ...rest } ) {
 	const { get, set } = useApp();
-	return <textarea className="dvz-input dvz-textarea" rows={ rows } value={ get( path ) || '' } onChange={ ( e ) => set( path, e.target.value ) } { ...rest } />;
+	return <textarea className="dbn-input dbn-textarea" rows={ rows } value={ get( path ) || '' } onChange={ ( e ) => set( path, e.target.value ) } { ...rest } />;
 }
 
 export function Select( { path, options, onChange } ) {
 	const { get, set } = useApp();
 	return (
-		<div className="dvz-select">
+		<div className="dbn-select">
 			<select value={ String( get( path ) ?? '' ) } onChange={ ( e ) => ( onChange ? onChange( e.target.value ) : set( path, e.target.value ) ) }>
 				{ options.map( ( o ) => (
 					<option key={ o[ 0 ] } value={ o[ 0 ] }>
@@ -203,10 +203,10 @@ export function Select( { path, options, onChange } ) {
 export function Toggle( { path, label, desc } ) {
 	const { get, set } = useApp();
 	return (
-		<label className="dvz-toggle">
+		<label className="dbn-toggle">
 			<input type="checkbox" checked={ !! get( path ) } onChange={ ( e ) => set( path, e.target.checked ? '1' : '' ) } />
-			<span className="dvz-switch"></span>
-			<span className="dvz-toggle-text">
+			<span className="dbn-switch"></span>
+			<span className="dbn-toggle-text">
 				<strong>{ label }</strong>
 				{ desc && <small>{ desc }</small> }
 			</span>
@@ -219,7 +219,7 @@ export function Seg( { path, options, small, tabs, value, onChange } ) {
 	const name = useId();
 	const v = String( value !== undefined ? value : app.get( path ) );
 	return (
-		<div className={ cx( 'dvz-seg', small && 'is-sm', tabs && 'is-tabs' ) } role="radiogroup">
+		<div className={ cx( 'dbn-seg', small && 'is-sm', tabs && 'is-tabs' ) } role="radiogroup">
 			{ options.map( ( o ) => (
 				<label key={ o[ 0 ] }>
 					<input type="radio" name={ name } value={ o[ 0 ] } checked={ String( o[ 0 ] ) === v } onChange={ () => ( onChange ? onChange( o[ 0 ] ) : app.set( path, o[ 0 ] ) ) } />
@@ -234,11 +234,11 @@ export function Options( { path, options } ) {
 	const { get, set } = useApp();
 	const v = get( path );
 	return (
-		<div className="dvz-options">
+		<div className="dbn-options">
 			{ options.map( ( o ) => (
-				<label key={ o[ 0 ] } className={ cx( 'dvz-option', o[ 0 ] === v && 'is-on' ) }>
+				<label key={ o[ 0 ] } className={ cx( 'dbn-option', o[ 0 ] === v && 'is-on' ) }>
 					<input type="radio" checked={ o[ 0 ] === v } onChange={ () => set( path, o[ 0 ] ) } />
-					<span className="dvz-option-icon">
+					<span className="dbn-option-icon">
 						<Icon name={ o[ 3 ] } />
 					</span>
 					<strong>{ o[ 1 ] }</strong>
@@ -261,26 +261,26 @@ export function Limit( { name, title, desc, format = fa, step = 1, free } ) {
 	const clamp = ( n ) => Math.min( rule.max, Math.max( rule.min, n ) );
 	const pct = ( ( v - rule.min ) / ( rule.max - rule.min ) ) * 100;
 	return (
-		<div className="dvz-limit">
-			<div className="dvz-limit-text">
+		<div className="dbn-limit">
+			<div className="dbn-limit-text">
 				<strong>
 					{ title }
 					{ v !== rule.default && (
-						<button type="button" className="dvz-link dvz-reset" onClick={ () => set( path, rule.default ) } title={ 'پیش‌فرض: ' + format( rule.default ) }>
+						<button type="button" className="dbn-link dbn-reset" onClick={ () => set( path, rule.default ) } title={ 'پیش‌فرض: ' + format( rule.default ) }>
 							پیش‌فرض
 						</button>
 					) }
 				</strong>
 				{ desc && <small>{ desc }</small> }
 			</div>
-			<div className="dvz-limit-ctl">
+			<div className="dbn-limit-ctl">
 				{ free ? (
-					<input className="dvz-input dvz-num" type="number" dir="ltr" min={ rule.min } max={ rule.max } step={ step } value={ v } onChange={ ( e ) => set( path, Number( e.target.value ) ) } onBlur={ () => set( path, clamp( v ) ) } aria-label={ title } />
+					<input className="dbn-input dbn-num" type="number" dir="ltr" min={ rule.min } max={ rule.max } step={ step } value={ v } onChange={ ( e ) => set( path, Number( e.target.value ) ) } onBlur={ () => set( path, clamp( v ) ) } aria-label={ title } />
 				) : (
 				<input type="range" min={ rule.min } max={ rule.max } step={ step } value={ v } style={ { '--v': pct + '%' } } onChange={ ( e ) => set( path, Number( e.target.value ) ) } aria-label={ title } />
 				) }
 				{ ! free && (
-				<div className="dvz-stepper">
+				<div className="dbn-stepper">
 					<button type="button" onClick={ () => set( path, clamp( v - step ) ) } aria-label="کمتر">
 						−
 					</button>
@@ -295,21 +295,22 @@ export function Limit( { name, title, desc, format = fa, step = 1, free } ) {
 	);
 }
 
-export function Color( { path, label } ) {
+export function Color( { path, label, fallback } ) {
 	const { get, set, D } = useApp();
 	const v = get( path ) || '';
-	const def = D.schema[ path.split( '.' ).pop() ]?.default;
+	const def = D.schema[ path.split( '.' ).pop() ]?.default ?? '';
+	const shown = v || fallback || '#ffffff';
 	return (
-		<div className="dvz-color">
-			<label className="dvz-color-swatch" style={ { background: v } }>
-				<input type="color" value={ /^#[0-9a-f]{6}$/i.test( v ) ? v : '#000000' } onChange={ ( e ) => set( path, e.target.value ) } aria-label={ label } />
+		<div className={ cx( 'dbn-color', ! v && 'is-auto' ) }>
+			<label className="dbn-color-swatch" style={ { background: shown } }>
+				<input type="color" value={ /^#[0-9a-f]{6}$/i.test( shown ) ? shown : '#000000' } onChange={ ( e ) => set( path, e.target.value ) } aria-label={ label } />
 			</label>
 			<div>
 				<span>{ label }</span>
-				<input className="dvz-color-hex" dir="ltr" value={ v } maxLength={ 7 } onChange={ ( e ) => set( path, e.target.value ) } />
+				<input className="dbn-color-hex" dir="ltr" value={ v } placeholder={ fallback !== undefined ? 'خودکار' : '' } maxLength={ 7 } onChange={ ( e ) => set( path, e.target.value ) } />
 			</div>
-			{ def && v.toLowerCase() !== def && (
-				<button type="button" className="dvz-icon-btn" title="رنگ پیش‌فرض" onClick={ () => set( path, def ) }>
+			{ v.toLowerCase() !== def && (
+				<button type="button" className="dbn-icon-btn" title={ def ? 'رنگ پیش‌فرض' : 'خودکار' } onClick={ () => set( path, def ) }>
 					<Icon name="refresh" />
 				</button>
 			) }
@@ -336,20 +337,20 @@ export function Media( { name, label, help } ) {
 	};
 	return (
 		<Field label={ label } help={ help } as="div">
-			<div className={ cx( 'dvz-media', id && 'has-img' ) }>
+			<div className={ cx( 'dbn-media', id && 'has-img' ) }>
 				{ id && url ? (
 					<img src={ url } alt="" />
 				) : (
-					<span className="dvz-media-empty">
+					<span className="dbn-media-empty">
 						<Icon name="image" />
 					</span>
 				) }
 				<div>
-					<button type="button" className="dvz-btn is-soft is-sm" onClick={ open }>
+					<button type="button" className="dbn-btn is-soft is-sm" onClick={ open }>
 						{ id ? 'تغییر تصویر' : 'انتخاب تصویر' }
 					</button>
 					{ id > 0 && (
-						<button type="button" className="dvz-link is-danger" onClick={ () => set( 'auth.' + name, 0 ) }>
+						<button type="button" className="dbn-link is-danger" onClick={ () => set( 'auth.' + name, 0 ) }>
 							حذف
 						</button>
 					) }
@@ -374,9 +375,9 @@ export function Snippet( { code } ) {
 		}
 	};
 	return (
-		<div className="dvz-snippet">
+		<div className="dbn-snippet">
 			<code dir="ltr">{ code }</code>
-			<button type="button" className="dvz-icon-btn" onClick={ copy } aria-label="کپی">
+			<button type="button" className="dbn-icon-btn" onClick={ copy } aria-label="کپی">
 				<Icon name={ done ? 'check' : 'copy' } />
 			</button>
 		</div>
@@ -388,8 +389,8 @@ export function Result( { r } ) {
 		return null;
 	}
 	return (
-		<div className={ 'dvz-result is-' + ( r.ok === null ? 'wait' : r.ok ? 'ok' : 'bad' ) }>
-			{ r.ok === null ? <span className="dvz-spin"></span> : <Icon name={ r.ok ? 'check' : 'alert' } /> }
+		<div className={ 'dbn-result is-' + ( r.ok === null ? 'wait' : r.ok ? 'ok' : 'bad' ) }>
+			{ r.ok === null ? <span className="dbn-spin"></span> : <Icon name={ r.ok ? 'check' : 'alert' } /> }
 			<div>
 				<strong>{ r.msg }</strong>
 				{ r.raw && <code dir="ltr">{ r.raw }</code> }
@@ -400,7 +401,7 @@ export function Result( { r } ) {
 
 export function Empty( { icon, title, desc, children } ) {
 	return (
-		<div className="dvz-empty">
+		<div className="dbn-empty">
 			<Icon name={ icon } />
 			<strong>{ title }</strong>
 			{ desc && <span>{ desc }</span> }

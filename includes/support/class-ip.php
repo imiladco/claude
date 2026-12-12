@@ -1,5 +1,5 @@
 <?php
-namespace Darvazeh\Support;
+namespace Darban\Support;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -39,18 +39,18 @@ final class Ip {
 	];
 
 	public const ARVAN_URL    = 'https://www.arvancloud.ir/en/ips.txt';
-	public const ARVAN_OPTION = 'darvazeh_arvan_ranges';
+	public const ARVAN_OPTION = 'darban_arvan_ranges';
 
 	/** @var string|null */
 	private static $cached = null;
 
 	public static function hook(): void {
-		add_action( 'darvazeh_weekly', [ self::class, 'refresh_arvan' ] );
+		add_action( 'darban_weekly', [ self::class, 'refresh_arvan' ] );
 	}
 
 	/** @return array{mode:string,header:string,ranges:string[]} */
 	public static function config(): array {
-		$mode   = (string) \Darvazeh\Auth\Settings::get( 'proxy' );
+		$mode   = (string) \Darban\Auth\Settings::get( 'proxy' );
 		$header = '';
 		$ranges = [];
 
@@ -65,14 +65,14 @@ final class Ip {
 				$ranges = is_array( $saved ) && ! empty( $saved['ranges'] ) ? $saved['ranges'] : self::ARVAN;
 				break;
 			case 'custom':
-				$header = (string) \Darvazeh\Auth\Settings::get( 'proxy_header' );
-				$ranges = preg_split( '/[\s,]+/', (string) \Darvazeh\Auth\Settings::get( 'proxy_ranges' ), -1, PREG_SPLIT_NO_EMPTY );
+				$header = (string) \Darban\Auth\Settings::get( 'proxy_header' );
+				$ranges = preg_split( '/[\s,]+/', (string) \Darban\Auth\Settings::get( 'proxy_ranges' ), -1, PREG_SPLIT_NO_EMPTY );
 				break;
 			default:
 				$mode = 'none';
 		}
 
-		return (array) apply_filters( 'darvazeh_ip_config', [ 'mode' => $mode, 'header' => $header, 'ranges' => $ranges ] );
+		return (array) apply_filters( 'darban_ip_config', [ 'mode' => $mode, 'header' => $header, 'ranges' => $ranges ] );
 	}
 
 	public static function client(): string {
@@ -94,7 +94,7 @@ final class Ip {
 			}
 		}
 
-		$ip           = self::valid( (string) apply_filters( 'darvazeh_client_ip', $ip, $remote ) );
+		$ip           = self::valid( (string) apply_filters( 'darban_client_ip', $ip, $remote ) );
 		self::$cached = '' !== $ip ? $ip : '0.0.0.0';
 		return self::$cached;
 	}
@@ -162,7 +162,7 @@ final class Ip {
 
 	/** فهرست تازهٔ آروان؛ از سرور ایرانی در دسترس است. خطا یعنی همان فهرست قبلی */
 	public static function refresh_arvan(): bool {
-		if ( 'arvan' !== (string) \Darvazeh\Auth\Settings::get( 'proxy' ) ) {
+		if ( 'arvan' !== (string) \Darban\Auth\Settings::get( 'proxy' ) ) {
 			return false;
 		}
 		$response = wp_remote_get( self::ARVAN_URL, [ 'timeout' => 10 ] );

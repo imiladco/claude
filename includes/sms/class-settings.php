@@ -1,5 +1,5 @@
 <?php
-namespace Darvazeh\Sms;
+namespace Darban\Sms;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -8,19 +8,19 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * تنظیمات پیامک.
  *
- *   darvazeh_sms      سامانهٔ اصلی و پشتیبان، الگوها و فیلدهای غیرمحرمانه
- *   darvazeh_secrets  فقط کلیدها و رمزهای سامانه‌ها؛ هرگز به مرورگر فرستاده
+ *   darban_sms      سامانهٔ اصلی و پشتیبان، الگوها و فیلدهای غیرمحرمانه
+ *   darban_secrets  فقط کلیدها و رمزهای سامانه‌ها؛ هرگز به مرورگر فرستاده
  *                     نمی‌شود، در خروجی تنظیمات نیست و قابل جایگزینی با ثابت
  *                     wp-config است:
- *                       define( 'DARVAZEH_SECRET_KAVENEGAR_API_KEY', '…' );
+ *                       define( 'DARBAN_SECRET_KAVENEGAR_API_KEY', '…' );
  *
  * هر دو بدون autoload؛ صفحه‌های سایت که فرم ورود ندارند هزینه‌ای نمی‌دهند.
  * هر سامانه تنظیمات خودش را نگه می‌دارد تا جابه‌جایی بین آن‌ها چیزی را پاک نکند.
  */
 final class Settings {
 
-	public const OPTION  = 'darvazeh_sms';
-	public const SECRETS = 'darvazeh_secrets';
+	public const OPTION  = 'darban_sms';
+	public const SECRETS = 'darban_secrets';
 
 	/** رازها در فرم نمایش داده نمی‌شوند؛ خالی گذاشتن یعنی «تغییر نده» */
 	public const KEEP = '';
@@ -42,7 +42,7 @@ final class Settings {
 
 	/** نام ثابت wp-config برای یک راز */
 	public static function constant( string $id, string $field ): string {
-		return 'DARVAZEH_SECRET_' . strtoupper( preg_replace( '/[^a-z0-9]+/i', '_', $id . '_' . $field ) );
+		return 'DARBAN_SECRET_' . strtoupper( preg_replace( '/[^a-z0-9]+/i', '_', $id . '_' . $field ) );
 	}
 
 	/** راز از wp-config تعریف شده؟ (پیشخوان آن را فقط‌خواندنی نشان می‌دهد) */
@@ -161,7 +161,7 @@ final class Settings {
 			update_option( self::SECRETS, $secrets, false );
 			update_option( self::OPTION, $saved, false );
 		}
-		foreach ( [ self::OPTION, self::SECRETS, \Darvazeh\Auth\Settings::OPTION ] as $name ) {
+		foreach ( [ self::OPTION, self::SECRETS, \Darban\Auth\Settings::OPTION ] as $name ) {
 			$wpdb->update( $wpdb->options, [ 'autoload' => 'no' ], [ 'option_name' => $name ] );
 		}
 		wp_cache_delete( 'alloptions', 'options' );

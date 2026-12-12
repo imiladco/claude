@@ -1,9 +1,9 @@
 <?php
-namespace Darvazeh\Sms\Gateways;
+namespace Darban\Sms\Gateways;
 
-use Darvazeh\Sms\Gateway;
-use Darvazeh\Sms\Message;
-use Darvazeh\Sms\Result;
+use Darban\Sms\Gateway;
+use Darban\Sms\Message;
+use Darban\Sms\Result;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -23,8 +23,8 @@ class Raygan extends Gateway {
 
 	public function fields(): array {
 		return [
-			'username' => [ 'label' => __( 'نام کاربری پنل', 'darvazeh' ), 'type' => 'text' ],
-			'password' => [ 'label' => __( 'رمز عبور پنل', 'darvazeh' ), 'type' => 'secret' ],
+			'username' => [ 'label' => __( 'نام کاربری پنل', 'darban' ), 'type' => 'text' ],
+			'password' => [ 'label' => __( 'رمز عبور پنل', 'darban' ), 'type' => 'secret' ],
 		];
 	}
 
@@ -50,6 +50,6 @@ class Raygan extends Gateway {
 			return Result::ok( $body );
 		}
 
-		return Result::fail( Result::CONFIG, 'rejected', sprintf( /* translators: %s: gateway reply */ __( 'سامانه پیام را نپذیرفت (پاسخ: %s).', 'darvazeh' ), '' !== $body ? $body : (string) $res['code'] ), $body );
+		return Result::fail( Result::CONFIG, 'rejected', sprintf( /* translators: %s: gateway reply */ __( 'سامانه پیام را نپذیرفت (پاسخ: %s).', 'darban' ), '' !== $body ? $body : (string) $res['code'] ), $body );
 	}
 }

@@ -1,24 +1,24 @@
 <?php
-namespace Darvazeh\Data;
+namespace Darban\Data;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
 /**
- * پیوند شمارهٔ تأییدشده ↔ کاربر (جدول darvazeh_phones).
+ * پیوند شمارهٔ تأییدشده ↔ کاربر (جدول darban_phones).
  *
  * تنها منبع پیدا کردن حساب از روی شماره. هر شماره در کل شبکه به یک حساب
  * می‌خورد (کلید یکتا) و هر حساب یک شماره دارد. جستجو با ایندکس است: در
  * یک میلیون کاربر ۰٫۰۷ میلی‌ثانیه، در برابر ۵٫۷ ثانیه برای جستجو در متا.
  *
- * متای darvazeh_phone فقط رونوشتی برای افزونه‌های دیگر است و هرگز برای
+ * متای darban_phone فقط رونوشتی برای افزونه‌های دیگر است و هرگز برای
  * ورود خوانده نمی‌شود؛ هر کسی که بتواند متای کاربر را ویرایش کند نباید
  * بتواند حساب دیگری را صاحب شود.
  */
 final class Phones {
 
-	public const META = 'darvazeh_phone';
+	public const META = 'darban_phone';
 
 	public static function hook(): void {
 		add_action( 'deleted_user', [ self::class, 'forget' ] );
@@ -79,7 +79,7 @@ final class Phones {
 		}
 
 		update_user_meta( $user_id, self::META, $phone );
-		do_action( 'darvazeh_phone_bound', $user_id, $phone, $source );
+		do_action( 'darban_phone_bound', $user_id, $phone, $source );
 		return true;
 	}
 

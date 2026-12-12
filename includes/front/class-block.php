@@ -1,17 +1,17 @@
 <?php
-namespace Darvazeh\Front;
+namespace Darban\Front;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
 /**
- * بلوک «فرم ورود دروازه» برای ویرایشگر وردپرس. پویا است: HTML همیشه از
+ * بلوک «فرم ورود دربان» برای ویرایشگر وردپرس. پویا است: HTML همیشه از
  * Form ساخته می‌شود تا با تغییر تنظیمات، همهٔ برگه‌ها به‌روز باشند.
  */
 final class Block {
 
-	public const NAME = 'darvazeh/login';
+	public const NAME = 'darban/login';
 
 	public static function hook(): void {
 		add_action( 'init', [ self::class, 'register' ] );
@@ -23,20 +23,20 @@ final class Block {
 		}
 		Assets::register();
 		wp_register_script(
-			'darvazeh-block',
-			DARVAZEH_URL . 'assets/block/index.js',
+			'darban-block',
+			DARBAN_URL . 'assets/block/index.js',
 			[ 'wp-blocks', 'wp-element', 'wp-block-editor', 'wp-components', 'wp-server-side-render', 'wp-i18n' ],
-			DARVAZEH_VERSION,
+			DARBAN_VERSION,
 			true
 		);
 		register_block_type(
 			self::NAME,
 			[
 				'api_version'     => 3,
-				'title'           => __( 'فرم ورود دروازه', 'darvazeh' ),
+				'title'           => __( 'فرم ورود دربان', 'darban' ),
 				'category'        => 'widgets',
 				'icon'            => 'lock',
-				'editor_script'   => 'darvazeh-block',
+				'editor_script'   => 'darban-block',
 				'style_handles'   => [ Assets::HANDLE ],
 				'supports'        => [ 'html' => false, 'align' => [ 'wide', 'full' ] ],
 				'attributes'      => [

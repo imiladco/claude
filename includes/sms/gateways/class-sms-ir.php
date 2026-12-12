@@ -1,9 +1,9 @@
 <?php
-namespace Darvazeh\Sms\Gateways;
+namespace Darban\Sms\Gateways;
 
-use Darvazeh\Sms\Gateway;
-use Darvazeh\Sms\Message;
-use Darvazeh\Sms\Result;
+use Darban\Sms\Gateway;
+use Darban\Sms\Message;
+use Darban\Sms\Result;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -36,7 +36,7 @@ class Sms_Ir extends Gateway {
 
 	public function fields(): array {
 		return [
-			'api_key' => [ 'label' => __( 'کلید API', 'darvazeh' ), 'type' => 'secret', 'desc' => __( 'از بخش «برنامه‌نویسان» پنل sms.ir', 'darvazeh' ) ],
+			'api_key' => [ 'label' => __( 'کلید API', 'darban' ), 'type' => 'secret', 'desc' => __( 'از بخش «برنامه‌نویسان» پنل sms.ir', 'darban' ) ],
 		];
 	}
 
@@ -52,10 +52,10 @@ class Sms_Ir extends Gateway {
 		$data = self::json( $res['body'] );
 		if ( is_array( $data ) && 1 === (int) ( $data['status'] ?? 0 ) ) {
 			/* translators: %s: credit */
-			return Result::ok( '', 0, sprintf( __( 'اتصال برقرار است. اعتبار: %s پیامک', 'darvazeh' ), number_format( (float) ( $data['data'] ?? 0 ), 0 ) ) );
+			return Result::ok( '', 0, sprintf( __( 'اتصال برقرار است. اعتبار: %s پیامک', 'darban' ), number_format( (float) ( $data['data'] ?? 0 ), 0 ) ) );
 		}
 		$text = is_array( $data ) ? (string) ( $data['message'] ?? '' ) : '';
-		return Result::fail( self::classify( (int) ( $data['status'] ?? -1 ), (int) $res['code'] ), 'rejected', '' !== $text ? $text : __( 'کلید API پذیرفته نشد.', 'darvazeh' ), $res['body'] );
+		return Result::fail( self::classify( (int) ( $data['status'] ?? -1 ), (int) $res['code'] ), 'rejected', '' !== $text ? $text : __( 'کلید API پذیرفته نشد.', 'darban' ), $res['body'] );
 	}
 
 	public function params_hint(): string {
@@ -63,7 +63,7 @@ class Sms_Ir extends Gateway {
 	}
 
 	public function params_help(): string {
-		return __( 'هر خط: نام‌متغیر‌در‌قالب=متغیر افزونه؛ مثلاً CODE=code (نام سمت چپ دقیقاً همانی است که در قالب sms.ir با #CODE# تعریف کرده‌اید).', 'darvazeh' );
+		return __( 'هر خط: نام‌متغیر‌در‌قالب=متغیر افزونه؛ مثلاً CODE=code (نام سمت چپ دقیقاً همانی است که در قالب sms.ir با #CODE# تعریف کرده‌اید).', 'darban' );
 	}
 
 	public function send( Message $message, array $config ): Result {
@@ -104,6 +104,6 @@ class Sms_Ir extends Gateway {
 		}
 
 		$text = (string) ( $data['message'] ?? '' );
-		return Result::fail( self::classify( $status, (int) $res['code'] ), (string) $status, '' !== $text ? $text : __( 'sms.ir پیام را نپذیرفت.', 'darvazeh' ), $res['body'] );
+		return Result::fail( self::classify( $status, (int) $res['code'] ), (string) $status, '' !== $text ? $text : __( 'sms.ir پیام را نپذیرفت.', 'darban' ), $res['body'] );
 	}
 }

@@ -1,22 +1,22 @@
 <?php
-namespace Darvazeh\Sms;
+namespace Darban\Sms;
 
-use Darvazeh\Data\Schema;
-use Darvazeh\Data\Tokens;
+use Darban\Data\Schema;
+use Darban\Data\Tokens;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
 /**
- * گزارش ارسال‌ها (جدول darvazeh_sms_log).
+ * گزارش ارسال‌ها (جدول darban_sms_log).
  *
  * هر تلاش یک ردیف: سامانه، کلاس خطا، شناسهٔ پیام سامانه، هزینه و زمان پاسخ.
  * شماره نیمه‌پنهان است و برای «همهٔ ارسال‌های این شماره» (ابزار حریم خصوصی)
  * فقط HMAC آن ذخیره می‌شود. کد تأیید هرگز ذخیره نمی‌شود و پاسخ خام فقط
  * برای خطا، کوتاه‌شده و بدون کلید.
  *
- * نگهداری ۳۰ روز (فیلتر darvazeh_log_days، بین ۷ تا ۳۶۵)، پاک‌سازی تنبل.
+ * نگهداری ۳۰ روز (فیلتر darban_log_days، بین ۷ تا ۳۶۵)، پاک‌سازی تنبل.
  */
 final class Log {
 
@@ -24,7 +24,7 @@ final class Log {
 
 	public static function add( string $event, string $phone, Result $result, bool $backup = false ): void {
 		global $wpdb;
-		if ( ! \Darvazeh\Data\Schema::installed() ) {
+		if ( ! \Darban\Data\Schema::installed() ) {
 			return;
 		}
 		$wpdb->query(
@@ -37,7 +37,7 @@ final class Log {
 				$backup ? 1 : 0,
 				$result->class,
 				self::mask( $phone ),
-				Tokens::subject( 'log|' . \Darvazeh\Auth\Phone::normalize( $phone ) ),
+				Tokens::subject( 'log|' . \Darban\Auth\Phone::normalize( $phone ) ),
 				$result->remote_id,
 				$result->cost,
 				min( 16777215, $result->latency ),
@@ -52,7 +52,7 @@ final class Log {
 	}
 
 	public static function days(): int {
-		return max( 7, min( 365, (int) apply_filters( 'darvazeh_log_days', self::DAYS ) ) );
+		return max( 7, min( 365, (int) apply_filters( 'darban_log_days', self::DAYS ) ) );
 	}
 
 	public static function prune(): int {
@@ -129,7 +129,7 @@ final class Log {
 
 	/** 09121234567 ← 0912***4567 */
 	public static function mask( string $phone ): string {
-		$phone = \Darvazeh\Auth\Phone::local( \Darvazeh\Auth\Phone::normalize( $phone ) ?: $phone );
+		$phone = \Darban\Auth\Phone::local( \Darban\Auth\Phone::normalize( $phone ) ?: $phone );
 		$len   = strlen( $phone );
 		return $len > 7 ? substr( $phone, 0, 4 ) . str_repeat( '*', $len - 8 ) . substr( $phone, -4 ) : $phone;
 	}

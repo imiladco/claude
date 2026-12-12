@@ -1,10 +1,10 @@
 <?php
-namespace Darvazeh\Auth;
+namespace Darban\Auth;
 
-use Darvazeh\Data\Tokens;
-use Darvazeh\Sms\Events;
-use Darvazeh\Sms\Sender;
-use Darvazeh\Support\Ip;
+use Darban\Data\Tokens;
+use Darban\Sms\Events;
+use Darban\Sms\Sender;
+use Darban\Support\Ip;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -32,7 +32,7 @@ final class Flow {
 	/** @return array|\WP_Error */
 	public static function start( string $raw_phone, bool $want_code = false ) {
 		if ( is_user_logged_in() ) {
-			return self::error( 'logged_in', __( 'شما وارد حساب خود شده‌اید.', 'darvazeh' ), 409 );
+			return self::error( 'logged_in', __( 'شما وارد حساب خود شده‌اید.', 'darban' ), 409 );
 		}
 		$phone = self::phone( $raw_phone );
 		if ( is_wp_error( $phone ) ) {
@@ -104,19 +104,19 @@ final class Flow {
 		}
 
 		$user  = wp_get_current_user();
-		$owner = \Darvazeh\Data\Phones::user( $phone );
+		$owner = \Darban\Data\Phones::user( $phone );
 		if ( null !== $owner && $owner !== $user->ID ) {
 			// مالکیت شماره همین حالا ثابت شد؛ گفتنش دیگر چیزی لو نمی‌دهد
-			return self::error( 'phone_taken', __( 'این شماره به حساب دیگری متصل است. برای یکی کردن حساب‌ها با پشتیبانی تماس بگیرید.', 'darvazeh' ), 409, [ 'field' => 'phone' ] );
+			return self::error( 'phone_taken', __( 'این شماره به حساب دیگری متصل است. برای یکی کردن حساب‌ها با پشتیبانی تماس بگیرید.', 'darban' ), 409, [ 'field' => 'phone' ] );
 		}
-		$old = (string) \Darvazeh\Data\Phones::phone( $user->ID );
-		if ( ! \Darvazeh\Data\Phones::bind( $user->ID, $phone, 'change' ) ) {
-			return self::error( 'phone_taken', __( 'این شماره همین حالا به حساب دیگری وصل شد.', 'darvazeh' ), 409, [ 'field' => 'phone' ] );
+		$old = (string) \Darban\Data\Phones::phone( $user->ID );
+		if ( ! \Darban\Data\Phones::bind( $user->ID, $phone, 'change' ) ) {
+			return self::error( 'phone_taken', __( 'این شماره همین حالا به حساب دیگری وصل شد.', 'darban' ), 409, [ 'field' => 'phone' ] );
 		}
 		if ( Settings::on( 'woo_sync' ) && class_exists( 'WooCommerce' ) ) {
 			update_user_meta( $user->ID, 'billing_phone', Phone::local( $phone ) );
 		}
-		do_action( 'darvazeh_phone_changed', $user->ID, $phone, $old );
+		do_action( 'darban_phone_changed', $user->ID, $phone, $old );
 
 		return [
 			'step'    => 'done',
@@ -127,10 +127,10 @@ final class Flow {
 
 	private static function change_denied(): ?\WP_Error {
 		if ( ! is_user_logged_in() ) {
-			return self::error( 'not_logged_in', __( 'ابتدا وارد حساب خود شوید.', 'darvazeh' ), 401 );
+			return self::error( 'not_logged_in', __( 'ابتدا وارد حساب خود شوید.', 'darban' ), 401 );
 		}
 		if ( ! Settings::on( 'woo_phone_change' ) ) {
-			return self::error( 'method_disabled', __( 'تغییر شماره در این سایت غیرفعال است.', 'darvazeh' ), 403 );
+			return self::error( 'method_disabled', __( 'تغییر شماره در این سایت غیرفعال است.', 'darban' ), 403 );
 		}
 		return null;
 	}
@@ -138,8 +138,8 @@ final class Flow {
 	/** @return array|\WP_Error */
 	private static function change_send( string $phone, bool $resend ) {
 		$user = wp_get_current_user();
-		if ( \Darvazeh\Data\Phones::phone( $user->ID ) === $phone ) {
-			return self::error( 'phone_same', __( 'این همان شمارهٔ فعلی شماست.', 'darvazeh' ), 400, [ 'field' => 'phone' ] );
+		if ( \Darban\Data\Phones::phone( $user->ID ) === $phone ) {
+			return self::error( 'phone_same', __( 'این همان شمارهٔ فعلی شماست.', 'darban' ), 400, [ 'field' => 'phone' ] );
 		}
 		return self::send_code( Otp::CHANGE, $phone, $resend, $user );
 	}
@@ -147,7 +147,7 @@ final class Flow {
 	/** «رمز را فراموش کرده‌ام» — @return array|\WP_Error */
 	public static function forgot( string $raw_phone ) {
 		if ( 'code' === Settings::get( 'login_method' ) ) {
-			return self::error( 'method_disabled', __( 'ورود با رمز عبور غیرفعال است.', 'darvazeh' ), 403 );
+			return self::error( 'method_disabled', __( 'ورود با رمز عبور غیرفعال است.', 'darban' ), 403 );
 		}
 		$phone = self::phone( $raw_phone );
 		if ( is_wp_error( $phone ) ) {
@@ -175,7 +175,7 @@ final class Flow {
 		if ( Otp::RESET === $purpose ) {
 			$user = Users::find( $phone );
 			if ( ! $user ) {
-				return self::error( 'code_missing', __( 'کدی برای این شماره فرستاده نشده یا منقضی شده است؛ کد تازه بگیرید.', 'darvazeh' ), 400, [ 'field' => 'code' ] );
+				return self::error( 'code_missing', __( 'کدی برای این شماره فرستاده نشده یا منقضی شده است؛ کد تازه بگیرید.', 'darban' ), 400, [ 'field' => 'code' ] );
 			}
 			return [ 'step' => 'reset', 'ticket' => Tickets::issue( Tickets::RESET, $phone ) ];
 		}
@@ -202,14 +202,14 @@ final class Flow {
 	/** @return array|\WP_Error */
 	public static function password( string $raw_phone, string $password ) {
 		if ( 'code' === Settings::get( 'login_method' ) ) {
-			return self::error( 'method_disabled', __( 'ورود با رمز عبور غیرفعال است.', 'darvazeh' ), 403 );
+			return self::error( 'method_disabled', __( 'ورود با رمز عبور غیرفعال است.', 'darban' ), 403 );
 		}
 		$phone = self::phone( $raw_phone );
 		if ( is_wp_error( $phone ) ) {
 			return $phone;
 		}
 		if ( '' === $password ) {
-			return self::error( 'password_empty', __( 'رمز عبور را وارد کنید.', 'darvazeh' ), 400, [ 'field' => 'password' ] );
+			return self::error( 'password_empty', __( 'رمز عبور را وارد کنید.', 'darban' ), 400, [ 'field' => 'password' ] );
 		}
 		if ( $limited = self::ip_failures() ) {
 			return $limited;
@@ -222,7 +222,7 @@ final class Flow {
 		if ( ! $user ) {
 			// همان هزینهٔ زمانی بررسی رمز، تا زمان پاسخ وجود حساب را لو ندهد
 			wp_check_password( $password, '$P$BNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN.' );
-			Gate::failed( Phone::local( $phone ), 'darvazeh_invalid_password' );
+			Gate::failed( Phone::local( $phone ), 'darban_invalid_password' );
 			return self::wrong_password( $phone );
 		}
 
@@ -241,21 +241,21 @@ final class Flow {
 		$id   = (int) Tickets::peek( Tickets::STAFF, $ticket );
 		$user = $id ? get_user_by( 'id', $id ) : false;
 		if ( ! $user ) {
-			return self::error( 'ticket_invalid', __( 'زمان این مرحله گذشته است؛ دوباره وارد شوید.', 'darvazeh' ), 410 );
+			return self::error( 'ticket_invalid', __( 'زمان این مرحله گذشته است؛ دوباره وارد شوید.', 'darban' ), 410 );
 		}
 		// هر بلیت پنج حدس رمز دارد
 		if ( Tokens::hit( 'staff', $ticket, Policy::get( 'ticket_ttl' ) ) > Policy::get( 'tries' ) ) {
 			Tickets::claim( Tickets::STAFF, $ticket );
-			return self::error( 'ticket_invalid', __( 'تلاش‌ها زیاد بود؛ دوباره وارد شوید.', 'darvazeh' ), 429 );
+			return self::error( 'ticket_invalid', __( 'تلاش‌ها زیاد بود؛ دوباره وارد شوید.', 'darban' ), 429 );
 		}
 
 		$auth = wp_authenticate( $user->user_login, $password );
 		if ( ! $auth instanceof \WP_User || $auth->ID !== $user->ID ) {
 			self::count_ip_failure();
-			return self::error( 'password_wrong', __( 'رمز عبور درست نیست.', 'darvazeh' ), 400, [ 'field' => 'password' ] );
+			return self::error( 'password_wrong', __( 'رمز عبور درست نیست.', 'darban' ), 400, [ 'field' => 'password' ] );
 		}
 		if ( '' === Tickets::claim( Tickets::STAFF, $ticket ) ) {
-			return self::error( 'ticket_invalid', __( 'زمان این مرحله گذشته است؛ دوباره وارد شوید.', 'darvazeh' ), 410 );
+			return self::error( 'ticket_invalid', __( 'زمان این مرحله گذشته است؛ دوباره وارد شوید.', 'darban' ), 410 );
 		}
 
 		return self::open( $auth, Gate::BOTH, 'login', '' );
@@ -265,13 +265,13 @@ final class Flow {
 	public static function register( string $ticket, array $input ) {
 		$phone = Tickets::peek( Tickets::REGISTER, $ticket );
 		if ( '' === $phone ) {
-			return self::error( 'ticket_invalid', __( 'زمان تکمیل ثبت‌نام گذشته است؛ دوباره شماره را وارد کنید.', 'darvazeh' ), 410 );
+			return self::error( 'ticket_invalid', __( 'زمان تکمیل ثبت‌نام گذشته است؛ دوباره شماره را وارد کنید.', 'darban' ), 410 );
 		}
 
 		// اگر در این فاصله حسابی با همین شماره ساخته شده، شماره تأیید شده است: ورود
 		if ( $user = Users::find( $phone ) ) {
 			if ( '' === Tickets::claim( Tickets::REGISTER, $ticket ) ) {
-				return self::error( 'ticket_invalid', __( 'زمان تکمیل ثبت‌نام گذشته است؛ دوباره شماره را وارد کنید.', 'darvazeh' ), 410 );
+				return self::error( 'ticket_invalid', __( 'زمان تکمیل ثبت‌نام گذشته است؛ دوباره شماره را وارد کنید.', 'darban' ), 410 );
 			}
 			return self::open( $user, Gate::SMS, 'login', $phone );
 		}
@@ -282,7 +282,7 @@ final class Flow {
 		}
 		// فقط یک درخواست بلیت را مصرف می‌کند؛ دوبار کلیک یعنی یک حساب
 		if ( '' === Tickets::claim( Tickets::REGISTER, $ticket ) ) {
-			return self::error( 'ticket_invalid', __( 'زمان تکمیل ثبت‌نام گذشته است؛ دوباره شماره را وارد کنید.', 'darvazeh' ), 410 );
+			return self::error( 'ticket_invalid', __( 'زمان تکمیل ثبت‌نام گذشته است؛ دوباره شماره را وارد کنید.', 'darban' ), 410 );
 		}
 		return self::create( $phone, $data );
 	}
@@ -291,19 +291,19 @@ final class Flow {
 	public static function reset( string $ticket, string $password ) {
 		$phone = Tickets::peek( Tickets::RESET, $ticket );
 		if ( '' === $phone ) {
-			return self::error( 'ticket_invalid', __( 'زمان تغییر رمز گذشته است؛ دوباره کد بگیرید.', 'darvazeh' ), 410 );
+			return self::error( 'ticket_invalid', __( 'زمان تغییر رمز گذشته است؛ دوباره کد بگیرید.', 'darban' ), 410 );
 		}
 		if ( $bad = self::weak_password( $password ) ) {
 			return $bad;
 		}
 		$user = Users::find( $phone );
 		if ( ! $user || Gate::privileged( $user ) || '' === Tickets::claim( Tickets::RESET, $ticket ) ) {
-			return self::error( 'ticket_invalid', __( 'زمان تغییر رمز گذشته است؛ دوباره کد بگیرید.', 'darvazeh' ), 410 );
+			return self::error( 'ticket_invalid', __( 'زمان تغییر رمز گذشته است؛ دوباره کد بگیرید.', 'darban' ), 410 );
 		}
 
 		wp_set_password( $password, $user->ID );
-		delete_user_meta( $user->ID, 'darvazeh_no_password' );
-		do_action( 'darvazeh_password_reset', $user );
+		delete_user_meta( $user->ID, 'darban_no_password' );
+		do_action( 'darban_password_reset', $user );
 
 		return self::open( get_user_by( 'id', $user->ID ) ?: $user, Gate::SMS, 'reset', $phone );
 	}
@@ -314,7 +314,7 @@ final class Flow {
 	private static function phone( string $raw ) {
 		$phone = Phone::normalize( $raw );
 		return '' === $phone
-			? self::error( 'phone_invalid', __( 'شمارهٔ موبایل معتبر نیست.', 'darvazeh' ), 400, [ 'field' => 'phone' ] )
+			? self::error( 'phone_invalid', __( 'شمارهٔ موبایل معتبر نیست.', 'darban' ), 400, [ 'field' => 'phone' ] )
 			: $phone;
 	}
 
@@ -346,10 +346,10 @@ final class Flow {
 		}
 
 		if ( ! Budget::allows( $registration ) ) {
-			return self::error( 'busy', __( 'ارسال کد موقتاً ممکن نیست؛ کمی بعد دوباره تلاش کنید.', 'darvazeh' ), 503 );
+			return self::error( 'busy', __( 'ارسال کد موقتاً ممکن نیست؛ کمی بعد دوباره تلاش کنید.', 'darban' ), 503 );
 		}
 		if ( Tokens::count( 'ip_send', Ip::bucket() ) >= Policy::get( 'ip_hourly' ) ) {
-			return self::error( 'ip_limit', __( 'درخواست‌های زیادی از شبکهٔ شما رسیده است؛ کمی بعد تلاش کنید.', 'darvazeh' ), 429, [ 'wait' => Tokens::wait( 'ip_send', Ip::bucket() ) ] );
+			return self::error( 'ip_limit', __( 'درخواست‌های زیادی از شبکهٔ شما رسیده است؛ کمی بعد تلاش کنید.', 'darban' ), 429, [ 'wait' => Tokens::wait( 'ip_send', Ip::bucket() ) ] );
 		}
 
 		$issued = Otp::issue( $purpose, $phone );
@@ -364,9 +364,9 @@ final class Flow {
 		if ( ! $result->ok ) {
 			// پیامکی نرسیده؛ کاربر بی‌درنگ می‌تواند دوباره بخواهد. «مبهم» یعنی
 			// شاید رسیده باشد، پس کد باطل نمی‌شود و ارسال دوباره از پشتیبان است
-			if ( ! $result->is( \Darvazeh\Sms\Result::AMBIGUOUS ) ) {
+			if ( ! $result->is( \Darban\Sms\Result::AMBIGUOUS ) ) {
 				Otp::revoke( $purpose, $phone );
-				return self::error( 'sms_failed', __( 'ارسال پیامک ممکن نشد؛ چند لحظه بعد دوباره تلاش کنید.', 'darvazeh' ), 503 );
+				return self::error( 'sms_failed', __( 'ارسال پیامک ممکن نشد؛ چند لحظه بعد دوباره تلاش کنید.', 'darban' ), 503 );
 			}
 		}
 		Budget::spend( $registration );
@@ -393,48 +393,48 @@ final class Flow {
 				return self::blocked( $phone );
 			case 'phone_limit':
 				/* translators: %d: minutes */
-				return self::error( 'phone_limit', sprintf( __( 'برای این شماره کد زیادی فرستاده شده؛ %d دقیقهٔ دیگر تلاش کنید.', 'darvazeh' ), max( 1, (int) ceil( $wait / 60 ) ) ), 429, [ 'wait' => $wait ] );
+				return self::error( 'phone_limit', sprintf( __( 'برای این شماره کد زیادی فرستاده شده؛ %d دقیقهٔ دیگر تلاش کنید.', 'darban' ), max( 1, (int) ceil( $wait / 60 ) ) ), 429, [ 'wait' => $wait ] );
 			case 'locked':
 				/* translators: %d: minutes */
-				return self::error( 'code_locked', sprintf( __( 'تعداد تلاش‌ها زیاد بود؛ %d دقیقهٔ دیگر کد تازه بگیرید.', 'darvazeh' ), max( 1, (int) ceil( $wait / 60 ) ) ), 429, [ 'wait' => $wait ] );
+				return self::error( 'code_locked', sprintf( __( 'تعداد تلاش‌ها زیاد بود؛ %d دقیقهٔ دیگر کد تازه بگیرید.', 'darban' ), max( 1, (int) ceil( $wait / 60 ) ) ), 429, [ 'wait' => $wait ] );
 			default:
 				/* translators: %d: seconds */
-				return self::error( 'cooldown', sprintf( __( 'برای ارسال دوباره %d ثانیه صبر کنید.', 'darvazeh' ), $wait ), 429, [ 'wait' => $wait ] );
+				return self::error( 'cooldown', sprintf( __( 'برای ارسال دوباره %d ثانیه صبر کنید.', 'darban' ), $wait ), 429, [ 'wait' => $wait ] );
 		}
 	}
 
 	private static function code_error( string $status, string $phone ): \WP_Error {
 		if ( in_array( $status, [ Otp::INVALID, Otp::LOCKED ], true ) ) {
 			self::count_ip_failure();
-			Gate::failed( Phone::local( $phone ), 'darvazeh_invalid_code' );
+			Gate::failed( Phone::local( $phone ), 'darban_invalid_code' );
 		}
 		switch ( $status ) {
 			case Otp::BLOCKED:
 				return self::blocked( $phone );
 			case Otp::FORMAT:
 				/* translators: %d: digits */
-				return self::error( 'code_format', sprintf( __( 'کد %d رقمی را کامل وارد کنید.', 'darvazeh' ), Policy::get( 'length' ) ), 400, [ 'field' => 'code' ] );
+				return self::error( 'code_format', sprintf( __( 'کد %d رقمی را کامل وارد کنید.', 'darban' ), Policy::get( 'length' ) ), 400, [ 'field' => 'code' ] );
 			case Otp::EXPIRED:
-				return self::error( 'code_expired', __( 'کد منقضی شده است؛ کد تازه بگیرید.', 'darvazeh' ), 410, [ 'field' => 'code' ] );
+				return self::error( 'code_expired', __( 'کد منقضی شده است؛ کد تازه بگیرید.', 'darban' ), 410, [ 'field' => 'code' ] );
 			case Otp::LOCKED:
-				return self::error( 'code_locked', __( 'تعداد تلاش‌ها زیاد بود؛ چند دقیقهٔ دیگر کد تازه بگیرید.', 'darvazeh' ), 429, [ 'field' => 'code' ] );
+				return self::error( 'code_locked', __( 'تعداد تلاش‌ها زیاد بود؛ چند دقیقهٔ دیگر کد تازه بگیرید.', 'darban' ), 429, [ 'field' => 'code' ] );
 			case Otp::MISSING:
-				return self::error( 'code_missing', __( 'کدی برای این شماره فرستاده نشده یا منقضی شده است؛ کد تازه بگیرید.', 'darvazeh' ), 400, [ 'field' => 'code' ] );
+				return self::error( 'code_missing', __( 'کدی برای این شماره فرستاده نشده یا منقضی شده است؛ کد تازه بگیرید.', 'darban' ), 400, [ 'field' => 'code' ] );
 			default:
-				return self::error( 'code_invalid', __( 'کد وارد شده درست نیست.', 'darvazeh' ), 400, [ 'field' => 'code' ] );
+				return self::error( 'code_invalid', __( 'کد وارد شده درست نیست.', 'darban' ), 400, [ 'field' => 'code' ] );
 		}
 	}
 
 	private static function blocked( string $phone ): \WP_Error {
 		$wait = Tokens::wait( 'phone_fail', $phone );
 		/* translators: %d: hours */
-		return self::error( 'phone_blocked', sprintf( __( 'تلاش‌های ناموفق این شماره زیاد بوده؛ ورود با کد تا %d ساعت دیگر بسته است.', 'darvazeh' ), max( 1, (int) ceil( $wait / HOUR_IN_SECONDS ) ) ), 429, [ 'wait' => $wait ] );
+		return self::error( 'phone_blocked', sprintf( __( 'تلاش‌های ناموفق این شماره زیاد بوده؛ ورود با کد تا %d ساعت دیگر بسته است.', 'darban' ), max( 1, (int) ceil( $wait / HOUR_IN_SECONDS ) ) ), 429, [ 'wait' => $wait ] );
 	}
 
 	private static function wrong_password( string $phone ): \WP_Error {
 		self::count_ip_failure();
 		Tokens::hit( 'phone_fail', $phone, DAY_IN_SECONDS );
-		return self::error( 'password_wrong', __( 'شماره یا رمز عبور درست نیست.', 'darvazeh' ), 400, [ 'field' => 'password' ] );
+		return self::error( 'password_wrong', __( 'شماره یا رمز عبور درست نیست.', 'darban' ), 400, [ 'field' => 'password' ] );
 	}
 
 	private static function ip_failures(): ?\WP_Error {
@@ -442,7 +442,7 @@ final class Flow {
 		if ( Tokens::count( 'ip_fail', $bucket ) >= Policy::get( 'ip_fails' ) ) {
 			$wait = Tokens::wait( 'ip_fail', $bucket );
 			/* translators: %d: minutes */
-			return self::error( 'too_many', sprintf( __( 'تلاش‌های ناموفق زیاد بود؛ %d دقیقهٔ دیگر دوباره امتحان کنید.', 'darvazeh' ), max( 1, (int) ceil( $wait / 60 ) ) ), 429, [ 'wait' => $wait ] );
+			return self::error( 'too_many', sprintf( __( 'تلاش‌های ناموفق زیاد بود؛ %d دقیقهٔ دیگر دوباره امتحان کنید.', 'darban' ), max( 1, (int) ceil( $wait / 60 ) ) ), 429, [ 'wait' => $wait ] );
 		}
 		return null;
 	}
@@ -455,7 +455,7 @@ final class Flow {
 	private static function create( string $phone, array $data ) {
 		$user = Users::create( $phone, $data );
 		if ( is_wp_error( $user ) ) {
-			return self::error( 'register_failed', $user->get_error_message() ?: __( 'ساخت حساب ممکن نشد.', 'darvazeh' ), 409 );
+			return self::error( 'register_failed', $user->get_error_message() ?: __( 'ساخت حساب ممکن نشد.', 'darban' ), 409 );
 		}
 
 		self::notify( Events::WELCOME_REGISTER, 'welcome_register', $phone, $user );
@@ -477,7 +477,7 @@ final class Flow {
 		}
 
 		$redirect = (string) Settings::get( 'register' === $context ? 'redirect_register' : 'redirect_login' );
-		$redirect = (string) apply_filters( 'darvazeh_redirect', $redirect, $user, $context );
+		$redirect = (string) apply_filters( 'darban_redirect', $redirect, $user, $context );
 
 		return $step + [
 			'redirect' => '' !== $redirect ? wp_validate_redirect( $redirect, '' ) : '',
@@ -493,18 +493,18 @@ final class Flow {
 		$fields = Settings::register_fields();
 		$data   = [];
 
-		foreach ( [ 'first_name' => __( 'نام', 'darvazeh' ), 'last_name' => __( 'نام خانوادگی', 'darvazeh' ) ] as $key => $label ) {
+		foreach ( [ 'first_name' => __( 'نام', 'darban' ), 'last_name' => __( 'نام خانوادگی', 'darban' ) ] as $key => $label ) {
 			if ( ! isset( $fields[ $key ] ) ) {
 				continue;
 			}
 			$value = trim( sanitize_text_field( (string) ( $input[ $key ] ?? '' ) ) );
 			if ( 'required' === $fields[ $key ] && '' === $value ) {
 				/* translators: %s: field label */
-				return self::error( 'field_required', sprintf( __( '%s را وارد کنید.', 'darvazeh' ), $label ), 400, [ 'field' => $key ] );
+				return self::error( 'field_required', sprintf( __( '%s را وارد کنید.', 'darban' ), $label ), 400, [ 'field' => $key ] );
 			}
 			if ( mb_strlen( $value ) > 50 ) {
 				/* translators: %s: field label */
-				return self::error( 'field_long', sprintf( __( '%s خیلی طولانی است.', 'darvazeh' ), $label ), 400, [ 'field' => $key ] );
+				return self::error( 'field_long', sprintf( __( '%s خیلی طولانی است.', 'darban' ), $label ), 400, [ 'field' => $key ] );
 			}
 			$data[ $key ] = $value;
 		}
@@ -512,14 +512,14 @@ final class Flow {
 		if ( isset( $fields['email'] ) ) {
 			$email = trim( (string) ( $input['email'] ?? '' ) );
 			if ( '' === $email && 'required' === $fields['email'] ) {
-				return self::error( 'field_required', __( 'ایمیل را وارد کنید.', 'darvazeh' ), 400, [ 'field' => 'email' ] );
+				return self::error( 'field_required', __( 'ایمیل را وارد کنید.', 'darban' ), 400, [ 'field' => 'email' ] );
 			}
 			if ( '' !== $email ) {
 				if ( ! is_email( $email ) ) {
-					return self::error( 'email_invalid', __( 'ایمیل معتبر نیست.', 'darvazeh' ), 400, [ 'field' => 'email' ] );
+					return self::error( 'email_invalid', __( 'ایمیل معتبر نیست.', 'darban' ), 400, [ 'field' => 'email' ] );
 				}
 				if ( email_exists( $email ) ) {
-					return self::error( 'email_exists', __( 'این ایمیل برای حساب دیگری ثبت شده است.', 'darvazeh' ), 400, [ 'field' => 'email' ] );
+					return self::error( 'email_exists', __( 'این ایمیل برای حساب دیگری ثبت شده است.', 'darban' ), 400, [ 'field' => 'email' ] );
 				}
 				$data['email'] = $email;
 			}
@@ -528,7 +528,7 @@ final class Flow {
 		if ( isset( $fields['password'] ) ) {
 			$password = (string) ( $input['password'] ?? '' );
 			if ( '' === $password && 'required' === $fields['password'] ) {
-				return self::error( 'field_required', __( 'رمز عبور را وارد کنید.', 'darvazeh' ), 400, [ 'field' => 'password' ] );
+				return self::error( 'field_required', __( 'رمز عبور را وارد کنید.', 'darban' ), 400, [ 'field' => 'password' ] );
 			}
 			if ( '' !== $password ) {
 				if ( $bad = self::weak_password( $password ) ) {
@@ -538,12 +538,12 @@ final class Flow {
 			}
 		}
 
-		return apply_filters( 'darvazeh_register_data', $data, $input );
+		return apply_filters( 'darban_register_data', $data, $input );
 	}
 
 	private static function weak_password( string $password ): ?\WP_Error {
 		if ( mb_strlen( $password ) < 8 ) {
-			return self::error( 'password_weak', __( 'رمز عبور دست‌کم ۸ نویسه باشد.', 'darvazeh' ), 400, [ 'field' => 'password' ] );
+			return self::error( 'password_weak', __( 'رمز عبور دست‌کم ۸ نویسه باشد.', 'darban' ), 400, [ 'field' => 'password' ] );
 		}
 		return null;
 	}

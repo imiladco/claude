@@ -1,9 +1,9 @@
 <?php
-namespace Darvazeh\Sms\Gateways;
+namespace Darban\Sms\Gateways;
 
-use Darvazeh\Sms\Gateway;
-use Darvazeh\Sms\Message;
-use Darvazeh\Sms\Result;
+use Darban\Sms\Gateway;
+use Darban\Sms\Message;
+use Darban\Sms\Result;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -23,9 +23,9 @@ class Parsgreen extends Gateway {
 
 	public function fields(): array {
 		return [
-			'api_key'      => [ 'label' => __( 'کلید API (Signature)', 'darvazeh' ), 'type' => 'secret' ],
-			'otp_service'  => [ 'label' => __( 'کدهای تأیید با سرویس OTP پارس‌گرین فرستاده شود', 'darvazeh' ), 'type' => 'checkbox', 'default' => '1', 'desc' => __( 'کد از خط خدماتی و با قالب پارس‌گرین می‌رود (لیست سیاه مخابرات مانعش نمی‌شود). در این حالت متن پیامک‌های کد نادیده گرفته می‌شود.', 'darvazeh' ) ],
-			'otp_template' => [ 'label' => __( 'شمارهٔ قالب OTP', 'darvazeh' ), 'type' => 'number', 'default' => '3', 'optional' => true ],
+			'api_key'      => [ 'label' => __( 'کلید API (Signature)', 'darban' ), 'type' => 'secret' ],
+			'otp_service'  => [ 'label' => __( 'کدهای تأیید با سرویس OTP پارس‌گرین فرستاده شود', 'darban' ), 'type' => 'checkbox', 'default' => '1', 'desc' => __( 'کد از خط خدماتی و با قالب پارس‌گرین می‌رود (لیست سیاه مخابرات مانعش نمی‌شود). در این حالت متن پیامک‌های کد نادیده گرفته می‌شود.', 'darban' ) ],
+			'otp_template' => [ 'label' => __( 'شمارهٔ قالب OTP', 'darban' ), 'type' => 'number', 'default' => '3', 'optional' => true ],
 		];
 	}
 

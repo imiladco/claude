@@ -1,5 +1,5 @@
 {
-  "name": "darvazeh",
+  "name": "darban",
   "private": true,
   "description": "Build tooling only; the plugin ships the built files in assets/.",
   "scripts": {

@@ -5,15 +5,15 @@
  */
 
 define( 'ABSPATH', __DIR__ . '/' );
-define( 'DARVAZEH_PATH', dirname( __DIR__ ) . '/' );
-define( 'DARVAZEH_URL', 'https://example.test/wp-content/plugins/darvazeh/' );
-define( 'DARVAZEH_VERSION', 'test' );
-define( 'DARVAZEH_FILE', DARVAZEH_PATH . 'darvazeh.php' );
+define( 'DARBAN_PATH', dirname( __DIR__ ) . '/' );
+define( 'DARBAN_URL', 'https://example.test/wp-content/plugins/darban/' );
+define( 'DARBAN_VERSION', 'test' );
+define( 'DARBAN_FILE', DARBAN_PATH . 'darban.php' );
 define( 'HOUR_IN_SECONDS', 3600 );
 define( 'MINUTE_IN_SECONDS', 60 );
 
-require DARVAZEH_PATH . 'includes/class-autoloader.php';
-\Darvazeh\Autoloader::register( 'Darvazeh', DARVAZEH_PATH . 'includes' );
+require DARBAN_PATH . 'includes/class-autoloader.php';
+\Darban\Autoloader::register( 'Darban', DARBAN_PATH . 'includes' );
 require __DIR__ . '/stubs.php';
 
 final class T {

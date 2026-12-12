@@ -1,4 +1,4 @@
-/* بلوک «فرم ورود دروازه»؛ پیش‌نمایش از سرور (همان Form::render) */
+/* بلوک «فرم ورود دربان»؛ پیش‌نمایش از سرور (همان Form::render) */
 const { registerBlockType } = wp.blocks;
 const { InspectorControls, useBlockProps } = wp.blockEditor;
 const { PanelBody, TextControl, SelectControl, ToggleControl } = wp.components;
@@ -16,7 +16,7 @@ const MOBILE = [
 	{ label: 'بالای فرم', value: 'top' },
 ];
 
-registerBlockType( 'darvazeh/login', {
+registerBlockType( 'darban/login', {
 	edit( { attributes: a, setAttributes: set } ) {
 		const props = useBlockProps();
 		return (
@@ -37,7 +37,7 @@ registerBlockType( 'darvazeh/login', {
 					</PanelBody>
 				</InspectorControls>
 				<div style={ { pointerEvents: 'none' } }>
-					<ServerSideRender block="darvazeh/login" attributes={ a } />
+					<ServerSideRender block="darban/login" attributes={ a } />
 				</div>
 			</div>
 		);
