@@ -460,9 +460,9 @@ export function Security() {
 				</div>
 			</Card>
 			<Card title="کد تأیید">
-				<Limit name="otp_length" title="طول کد" desc="خانه‌های فرم هم به همین تعداد می‌شوند." format={ ( n ) => fa( n ) + ' رقم' } />
+				<Limit name="otp_length" title="طول کد" desc={ 'خانه‌های فرم هم به همین تعداد می‌شوند.' + ( Number( a.otp_length ) < 5 ? ' کد ۴ رقمی راحت‌تر تایپ می‌شود ولی حدس زدنش ساده‌تر است؛ برای همین حدس مجاز هر کد خودکار حداکثر ۳ بار است و سقف حدس اشتباه هر شماره و IP همچنان برقرار است.' : '' ) } format={ ( n ) => fa( n ) + ' رقم' } />
 				<Limit name="otp_ttl" title="اعتبار کد" format={ duration } step={ 30 } />
-				<Limit name="otp_tries" title="حدس مجاز برای هر کد" desc="با ارسال دوباره صفر نمی‌شود." format={ ( n ) => fa( n ) + ' بار' } />
+				 <Limit name="otp_tries" title="حدس مجاز برای هر کد" desc={ 'با ارسال دوباره صفر نمی‌شود.' + ( Number( a.otp_length ) < 5 && Number( a.otp_tries ) > 3 ? ' با کد ۴ رقمی فقط ۳ بار اعمال می‌شود.' : '' ) } format={ ( n ) => fa( n ) + ' بار' } />
 				<Limit name="resend_wait" title="فاصلهٔ ارسال دوباره" desc={ 'فاصله‌ها پله‌ای بلند می‌شوند: ' + [ w, w * 2, w * 5 ].map( duration ).join( ' ← ' ) + '. دو کد آخر هر دو معتبرند.' } format={ duration } step={ 15 } />
 			</Card>
 			<Card title="سقف درخواست" desc="تا وقتی شمارهٔ عادی‌ای به این سقف‌ها نخورد، کاربر هیچ‌وقت آن‌ها را نمی‌بیند.">

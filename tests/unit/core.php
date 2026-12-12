@@ -11,12 +11,12 @@ test( 'policy: fixed safe defaults; filters are clamped, never weaker', function
 	T::eq( 5, Policy::get( 'tries' ) );
 	T::eq( [ 60, 120, 300 ], Policy::cooldowns() );
 
-	add_filter( 'darban_policy', function ( $v ) { return [ 'length' => 4, 'ttl' => 86400, 'tries' => 100, 'phone_hourly' => 0 ] + $v; } );
+	add_filter( 'darban_policy', function ( $v ) { return [ 'length' => 3, 'ttl' => 86400, 'tries' => 100, 'phone_hourly' => 0 ] + $v; } );
 	add_filter( 'darban_cooldowns', function () { return [ 1, 2 ]; } );
 	Policy::flush();
-	T::eq( 5, Policy::get( 'length' ), 'never below 5 digits' );
+	T::eq( 4, Policy::get( 'length' ), 'never below 4 digits' );
 	T::eq( 600, Policy::get( 'ttl' ), 'never above 10 minutes (NIST)' );
-	T::eq( 5, Policy::get( 'tries' ) );
+	T::eq( 3, Policy::get( 'tries' ), '4-digit codes get at most 3 guesses' );
 	T::eq( 2, Policy::get( 'phone_hourly' ) );
 	T::eq( [ 60, 120, 300 ], Policy::cooldowns(), 'malformed list ignored' );
 	Policy::flush();

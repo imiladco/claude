@@ -195,3 +195,19 @@ test( 'legacy: data saved under the old name (darvazeh) moves to darban on updat
 		wp_set_current_user( 0 );
 	}
 } );
+
+test( 'four-digit codes: sent, typed and verified as 4 digits, with at most 3 guesses', function () {
+	settings( [ 'otp_length' => 4, 'otp_tries' => 5 ] );
+	T::eq( 4, \Darban\Auth\Policy::get( 'length' ) );
+	T::eq( 3, \Darban\Auth\Policy::get( 'tries' ), 'tries capped for 4 digits' );
+	$step = \Darban\Auth\Flow::start( '09121234567' );
+	T::eq( 4, $step['length'] );
+	$code = last_code();
+	T::eq( 4, strlen( $code ), 'sms code has 4 digits' );
+	T::true( false !== strpos( Form::render( [ 'context' => 'page' ] ), esc_attr( '"len":4' ) ), 'form knows the length' );
+	T::step( \Darban\Auth\Flow::verify( '09121234567', $code ), 'done', 'verified' );
+
+	settings( [ 'otp_length' => 5, 'otp_tries' => 5 ] );
+	T::eq( 5, \Darban\Auth\Policy::get( 'tries' ), 'no cap for longer codes' );
+	T::eq( 4, Settings::sanitize( [ 'otp_length' => 3 ] )['otp_length'], 'never below 4' );
+} );

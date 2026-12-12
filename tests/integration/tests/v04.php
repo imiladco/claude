@@ -34,7 +34,7 @@ test( 'settings: code length, expiry and resend wait come from the admin', funct
 
 test( 'settings: out-of-range admin input never weakens the policy', function () {
 	$clean = \Darban\Auth\Settings::sanitize( [ 'otp_length' => 2, 'otp_tries' => 999, 'resend_wait' => 1, 'color_primary' => 'red;}body{', 'login_page' => 999999, 'woo_checkout' => 'evil' ] );
-	T::true( $clean['otp_length'] >= 5, 'length ' . $clean['otp_length'] );
+	T::eq( 4, $clean['otp_length'], 'length clamps to the 4-digit minimum' );
 	T::true( $clean['otp_tries'] <= 10, 'tries ' . $clean['otp_tries'] );
 	T::true( $clean['resend_wait'] >= 30, 'wait ' . $clean['resend_wait'] );
 	T::eq( '#ff4d1c', $clean['color_primary'], 'css injection refused' );

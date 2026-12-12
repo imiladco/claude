@@ -3,7 +3,7 @@
  * Plugin Name:       دربان — ورود با پیامک
  * Plugin URI:        https://github.com/imiladco/claude/tree/darban
  * Description:       ورود، ثبت‌نام و بازیابی رمز با کد پیامکی؛ سازگار با سامانه‌های پیامکی ایرانی، امن در برابر پیامک‌پمپاژ و تصاحب حساب.
- * Version:           0.6.0
+ * Version:           0.6.1
  * Author:            Tekto
  * Text Domain:       darban
  * Domain Path:       /languages
@@ -16,7 +16,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'DARBAN_VERSION', '0.6.0' );
+define( 'DARBAN_VERSION', '0.6.1' );
 define( 'DARBAN_FILE', __FILE__ );
 define( 'DARBAN_PATH', plugin_dir_path( __FILE__ ) );
 define( 'DARBAN_URL', plugin_dir_url( __FILE__ ) );

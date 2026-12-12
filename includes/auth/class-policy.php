@@ -21,7 +21,7 @@ final class Policy {
 
 	/** کلید => [پیش‌فرض، کمینه، بیشینه] */
 	public const LIMITS = [
-		'length'       => [ 6, 5, 8 ],
+		'length'       => [ 6, 4, 8 ],
 		'ttl'          => [ 300, 120, 600 ],
 		'tries'        => [ 5, 3, 5 ],
 		'phone_hourly' => [ 5, 2, 10 ],
@@ -59,6 +59,10 @@ final class Policy {
 			$filtered = (array) apply_filters( 'darban_policy', $values );
 			foreach ( self::LIMITS as $name => $rule ) {
 				$values[ $name ] = max( $rule[1], min( $rule[2], (int) ( $filtered[ $name ] ?? $rule[0] ) ) );
+			}
+			// کد ۴ رقمی فقط ده هزار حالت دارد: حدس مجاز هر کد سه بار بیشتر نمی‌شود
+			if ( $values['length'] < 5 ) {
+				$values['tries'] = min( $values['tries'], self::LIMITS['tries'][1] );
 			}
 			self::$cache = $values;
 		}
