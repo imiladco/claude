@@ -283,8 +283,8 @@ body.tk-account .tk-acc-card {
 /* ---------------- دکمه‌ها ---------------- */
 
 body.tk-account .woocommerce .button,
-body.tk-account .woocommerce button[type="submit"],
-body.tk-account .woocommerce input[type="submit"],
+body.tk-account .woocommerce button[type="submit"]:not(.dbn-auth *),
+body.tk-account .woocommerce input[type="submit"]:not(.dbn-auth *),
 body.tk-account .tk-acc-btn {
 	display: inline-flex;
 	align-items: center;
@@ -310,8 +310,8 @@ body.tk-account .tk-acc-btn {
 }
 
 body.tk-account .woocommerce .button:hover,
-body.tk-account .woocommerce button[type="submit"]:hover,
-body.tk-account .woocommerce input[type="submit"]:hover,
+body.tk-account .woocommerce button[type="submit"]:hover:not(.dbn-auth *),
+body.tk-account .woocommerce input[type="submit"]:hover:not(.dbn-auth *),
 body.tk-account .tk-acc-btn:hover {
 	background: var(--tk-acc-accent);
 	color: #fff;
@@ -683,22 +683,22 @@ body.tk-account .woocommerce-MyAccount-content address p {
 
 /* ---------------- فرم‌ها (جزئیات حساب، ویرایش آدرس، ورود) ---------------- */
 
-body.tk-account .woocommerce form .form-row,
-body.tk-account .woocommerce-MyAccount-content .woocommerce-form-row {
+body.tk-account .woocommerce form .form-row:not(.dbn-auth *),
+body.tk-account .woocommerce-MyAccount-content .woocommerce-form-row:not(.dbn-auth *) {
 	float: none;
 	width: auto;
 	margin: 0 0 18px;
 	padding: 0;
 }
 
-body.tk-account .woocommerce-MyAccount-content form .form-row-first,
-body.tk-account .woocommerce-MyAccount-content form .form-row-last {
+body.tk-account .woocommerce-MyAccount-content form .form-row-first:not(.dbn-auth *),
+body.tk-account .woocommerce-MyAccount-content form .form-row-last:not(.dbn-auth *) {
 	display: inline-block;
 	width: calc(50% - 9px);
 	vertical-align: top;
 }
 
-body.tk-account .woocommerce-MyAccount-content form .form-row-first {
+body.tk-account .woocommerce-MyAccount-content form .form-row-first:not(.dbn-auth *) {
 	margin-inline-end: 18px;
 }
 
@@ -708,17 +708,17 @@ body.tk-account .woocommerce-MyAccount-content .woocommerce-address-fields__fiel
 	gap: 0 18px;
 }
 
-body.tk-account .woocommerce-MyAccount-content .woocommerce-address-fields__field-wrapper > .form-row {
+body.tk-account .woocommerce-MyAccount-content .woocommerce-address-fields__field-wrapper > .form-row:not(.dbn-auth *) {
 	grid-column: 1 / -1;
 	width: auto;
 	margin-inline-end: 0;
 }
 
-body.tk-account .woocommerce-MyAccount-content .woocommerce-address-fields__field-wrapper > .form-row-first { grid-column: 1; }
-body.tk-account .woocommerce-MyAccount-content .woocommerce-address-fields__field-wrapper > .form-row-last { grid-column: 2; }
+body.tk-account .woocommerce-MyAccount-content .woocommerce-address-fields__field-wrapper > .form-row-first:not(.dbn-auth *) { grid-column: 1; }
+body.tk-account .woocommerce-MyAccount-content .woocommerce-address-fields__field-wrapper > .form-row-last:not(.dbn-auth *) { grid-column: 2; }
 
-body.tk-account .woocommerce form .form-row label,
-body.tk-account .woocommerce-MyAccount-content .woocommerce-form-row label {
+body.tk-account .woocommerce form .form-row label:not(.dbn-auth *),
+body.tk-account .woocommerce-MyAccount-content .woocommerce-form-row label:not(.dbn-auth *) {
 	display: block;
 	margin: 0 0 8px;
 	color: var(--tk-acc-text);
@@ -727,32 +727,32 @@ body.tk-account .woocommerce-MyAccount-content .woocommerce-form-row label {
 	line-height: 1.6;
 }
 
-body.tk-account .woocommerce form .form-row label.woocommerce-form__label-for-checkbox {
+body.tk-account .woocommerce form .form-row label.woocommerce-form__label-for-checkbox:not(.dbn-auth *) {
 	display: inline-flex;
 	align-items: center;
 	gap: 8px;
 	cursor: pointer;
 }
 
-body.tk-account .woocommerce form .form-row .required {
+body.tk-account .woocommerce form .form-row .required:not(.dbn-auth *) {
 	border: 0;
 	color: var(--tk-acc-error);
 	text-decoration: none;
 }
 
-body.tk-account .woocommerce form .form-row .optional {
+body.tk-account .woocommerce form .form-row .optional:not(.dbn-auth *) {
 	color: var(--tk-acc-muted);
 	font-weight: 400;
 }
 
-body.tk-account .woocommerce form .input-text,
-body.tk-account .woocommerce form select,
-body.tk-account .woocommerce form textarea,
-body.tk-account .woocommerce form input[type="text"],
-body.tk-account .woocommerce form input[type="email"],
-body.tk-account .woocommerce form input[type="tel"],
-body.tk-account .woocommerce form input[type="password"],
-body.tk-account .woocommerce form .select2-container .select2-selection--single {
+body.tk-account .woocommerce form .input-text:not(.dbn-auth *),
+body.tk-account .woocommerce form select:not(.dbn-auth *),
+body.tk-account .woocommerce form textarea:not(.dbn-auth *),
+body.tk-account .woocommerce form input[type="text"]:not(.dbn-auth *),
+body.tk-account .woocommerce form input[type="email"]:not(.dbn-auth *),
+body.tk-account .woocommerce form input[type="tel"]:not(.dbn-auth *),
+body.tk-account .woocommerce form input[type="password"]:not(.dbn-auth *),
+body.tk-account .woocommerce form .select2-container .select2-selection--single:not(.dbn-auth *) {
 	display: block;
 	width: 100%;
 	height: var(--tk-acc-fh);
@@ -770,48 +770,48 @@ body.tk-account .woocommerce form .select2-container .select2-selection--single 
 	transition: border-color .2s, box-shadow .2s;
 }
 
-body.tk-account .woocommerce form textarea {
+body.tk-account .woocommerce form textarea:not(.dbn-auth *) {
 	height: auto;
 	min-height: 110px;
 	padding-top: 14px;
 	resize: vertical;
 }
 
-body.tk-account .woocommerce form .input-text:hover,
-body.tk-account .woocommerce form select:hover {
+body.tk-account .woocommerce form .input-text:hover:not(.dbn-auth *),
+body.tk-account .woocommerce form select:hover:not(.dbn-auth *) {
 	border-color: #c9c2c9;
 }
 
-body.tk-account .woocommerce form .input-text:focus,
-body.tk-account .woocommerce form select:focus,
-body.tk-account .woocommerce form textarea:focus,
-body.tk-account .woocommerce form .select2-container--focus .select2-selection--single,
-body.tk-account .woocommerce form .select2-container--open .select2-selection--single {
+body.tk-account .woocommerce form .input-text:focus:not(.dbn-auth *),
+body.tk-account .woocommerce form select:focus:not(.dbn-auth *),
+body.tk-account .woocommerce form textarea:focus:not(.dbn-auth *),
+body.tk-account .woocommerce form .select2-container--focus .select2-selection--single:not(.dbn-auth *),
+body.tk-account .woocommerce form .select2-container--open .select2-selection--single:not(.dbn-auth *) {
 	border-color: var(--tk-acc-accent);
 	box-shadow: 0 0 0 3px color-mix(in srgb, var(--tk-acc-accent) 12%, transparent);
 }
 
-body.tk-account .woocommerce form .woocommerce-invalid .input-text,
-body.tk-account .woocommerce form .woocommerce-invalid select {
+body.tk-account .woocommerce form .woocommerce-invalid .input-text:not(.dbn-auth *),
+body.tk-account .woocommerce form .woocommerce-invalid select:not(.dbn-auth *) {
 	border-color: var(--tk-acc-error);
 }
 
-body.tk-account .woocommerce form input[type="email"],
-body.tk-account .woocommerce form input[type="tel"] {
+body.tk-account .woocommerce form input[type="email"]:not(.dbn-auth *),
+body.tk-account .woocommerce form input[type="tel"]:not(.dbn-auth *) {
 	direction: ltr;
 	text-align: right;
 }
 
-body.tk-account .woocommerce form .select2-container {
+body.tk-account .woocommerce form .select2-container:not(.dbn-auth *) {
 	width: 100% !important;
 }
 
-body.tk-account .woocommerce form .select2-container .select2-selection--single {
+body.tk-account .woocommerce form .select2-container .select2-selection--single:not(.dbn-auth *) {
 	display: flex;
 	align-items: center;
 }
 
-body.tk-account .woocommerce form .select2-container .select2-selection__rendered {
+body.tk-account .woocommerce form .select2-container .select2-selection__rendered:not(.dbn-auth *) {
 	flex: 1;
 	margin: 0;
 	padding: 0 0 0 24px;
@@ -819,15 +819,15 @@ body.tk-account .woocommerce form .select2-container .select2-selection__rendere
 	line-height: 1.5;
 }
 
-body.tk-account .woocommerce form .select2-container .select2-selection__arrow {
+body.tk-account .woocommerce form .select2-container .select2-selection__arrow:not(.dbn-auth *) {
 	top: 0;
 	left: 10px;
 	right: auto;
 	height: calc(var(--tk-acc-fh) - 2px);
 }
 
-body.tk-account .woocommerce form em,
-body.tk-account .woocommerce form .description {
+body.tk-account .woocommerce form em:not(.dbn-auth *),
+body.tk-account .woocommerce form .description:not(.dbn-auth *) {
 	display: block;
 	margin-top: 6px;
 	color: var(--tk-acc-muted);
@@ -839,14 +839,14 @@ body.tk-account .woocommerce form .description {
 /* جزئیات حساب و ویرایش آدرس: فرم داخل کارت */
 body.tk-account .woocommerce-MyAccount-content .woocommerce-EditAccountForm,
 body.tk-account .woocommerce-MyAccount-content .woocommerce-address-fields,
-body.tk-account .woocommerce-MyAccount-content > form:not(.woocommerce-EditAccountForm):has(.woocommerce-address-fields) {
+body.tk-account .woocommerce-MyAccount-content > form:not(.woocommerce-EditAccountForm):has(.woocommerce-address-fields):not(.dbn-auth *) {
 	padding: 28px;
 	border: 1px solid var(--tk-acc-line);
 	border-radius: var(--tk-acc-radius);
 	background: #fff;
 }
 
-body.tk-account .woocommerce-MyAccount-content > form:has(.woocommerce-address-fields) .woocommerce-address-fields {
+body.tk-account .woocommerce-MyAccount-content > form:has(.woocommerce-address-fields) .woocommerce-address-fields:not(.dbn-auth *) {
 	padding: 0;
 	border: 0;
 }
@@ -865,7 +865,7 @@ body.tk-account .woocommerce-MyAccount-content fieldset legend {
 	font-size: 14px;
 }
 
-body.tk-account .woocommerce-MyAccount-content form > p:last-child,
+body.tk-account .woocommerce-MyAccount-content form > p:last-child:not(.dbn-auth *),
 body.tk-account .woocommerce-MyAccount-content .woocommerce-address-fields > p:last-child {
 	margin: 4px 0 0;
 }
@@ -881,6 +881,35 @@ body.tk-account .woocommerce .password-input .show-password-input {
 	left: 12px;
 	right: auto;
 	transform: translateY(-50%);
+}
+
+/* ---------------- دربان (افزونهٔ ورود) ---------------- */
+
+/* کارت «شمارهٔ موبایل / تغییر شماره» بالای جزئیات حساب، هم‌شکل بقیهٔ کارت‌ها.
+   خود فرم‌های دربان (.dbn-auth) از قاعده‌های فرم این پوسته مستثنا هستند. */
+body.tk-account .woocommerce-MyAccount-content .dbn-woo-phone {
+	margin: 0 0 20px;
+	padding: 20px 24px;
+	border: 1px solid var(--tk-acc-line);
+	border-radius: var(--tk-acc-radius);
+	background: #fff;
+	font-size: 14px;
+}
+
+body.tk-account .woocommerce-MyAccount-content .dbn-woo-phone__value {
+	font-size: 16px;
+	font-weight: 700;
+}
+
+body.tk-account .woocommerce-MyAccount-content .dbn-woo-phone summary {
+	display: inline-flex;
+	color: var(--tk-acc-accent);
+	font-weight: 600;
+}
+
+body.tk-account .woocommerce-MyAccount-content .dbn-woo-phone .dbn-auth {
+	max-width: none;
+	margin-top: 4px;
 }
 
 /* ---------------- پیام‌ها ---------------- */
@@ -947,9 +976,9 @@ body.tk-account .woocommerce .woocommerce-info .button {
 }
 
 /* حالت خالی (بدون سفارش/دانلود) ووکامرس: کارت وسط‌چین */
-body.tk-account .woocommerce-MyAccount-content:not(:has(table, form)) > .woocommerce-info:last-child,
+body.tk-account .woocommerce-MyAccount-content:not(:has(table, form)) > .woocommerce-info:last-child:not(.dbn-auth *),
 body.tk-account .woocommerce-MyAccount-content > .woocommerce-message--info,
-body.tk-account .woocommerce-MyAccount-content:not(:has(table, form)) > .wc-block-components-notice-banner.is-info:last-child {
+body.tk-account .woocommerce-MyAccount-content:not(:has(table, form)) > .wc-block-components-notice-banner.is-info:last-child:not(.dbn-auth *) {
 	flex-direction: column;
 	justify-content: center;
 	padding: 40px 24px;
@@ -959,20 +988,20 @@ body.tk-account .woocommerce-MyAccount-content:not(:has(table, form)) > .wc-bloc
 	text-align: center;
 }
 
-body.tk-account .woocommerce-MyAccount-content:not(:has(table, form)) > .wc-block-components-notice-banner.is-info:last-child > svg {
+body.tk-account .woocommerce-MyAccount-content:not(:has(table, form)) > .wc-block-components-notice-banner.is-info:last-child > svg:not(.dbn-auth *) {
 	display: none;
 }
 
-body.tk-account .woocommerce-MyAccount-content:not(:has(table, form)) > .wc-block-components-notice-banner.is-info:last-child > .wc-block-components-notice-banner__content {
+body.tk-account .woocommerce-MyAccount-content:not(:has(table, form)) > .wc-block-components-notice-banner.is-info:last-child > .wc-block-components-notice-banner__content:not(.dbn-auth *) {
 	display: flex;
 	flex-direction: column;
 	align-items: center;
 	gap: 14px;
 }
 
-body.tk-account .woocommerce-MyAccount-content:not(:has(table, form)) > .woocommerce-info:last-child .button,
+body.tk-account .woocommerce-MyAccount-content:not(:has(table, form)) > .woocommerce-info:last-child .button:not(.dbn-auth *),
 body.tk-account .woocommerce-MyAccount-content > .woocommerce-message--info .button,
-body.tk-account .woocommerce-MyAccount-content:not(:has(table, form)) > .wc-block-components-notice-banner.is-info:last-child .button {
+body.tk-account .woocommerce-MyAccount-content:not(:has(table, form)) > .wc-block-components-notice-banner.is-info:last-child .button:not(.dbn-auth *) {
 	order: 3;
 	min-height: 48px;
 	padding: 0 28px !important;
@@ -1315,7 +1344,7 @@ body.tk-account .tk-acc-link__go {
 	body.tk-account .tk-acc-card,
 	body.tk-account .woocommerce-MyAccount-content .woocommerce-EditAccountForm,
 	body.tk-account .woocommerce-MyAccount-content .woocommerce-address-fields,
-	body.tk-account .woocommerce-MyAccount-content > form:not(.woocommerce-EditAccountForm):has(.woocommerce-address-fields) {
+	body.tk-account .woocommerce-MyAccount-content > form:not(.woocommerce-EditAccountForm):has(.woocommerce-address-fields):not(.dbn-auth *) {
 		padding: 18px;
 	}
 
@@ -1466,8 +1495,8 @@ body.tk-account .tk-acc-link__go {
 		padding: 16px 18px;
 	}
 
-	body.tk-account .woocommerce-MyAccount-content form .form-row-first,
-	body.tk-account .woocommerce-MyAccount-content form .form-row-last {
+	body.tk-account .woocommerce-MyAccount-content form .form-row-first:not(.dbn-auth *),
+	body.tk-account .woocommerce-MyAccount-content form .form-row-last:not(.dbn-auth *) {
 		display: block;
 		width: auto;
 		margin-inline-end: 0;
@@ -1477,17 +1506,17 @@ body.tk-account .tk-acc-link__go {
 		grid-template-columns: minmax(0, 1fr);
 	}
 
-	body.tk-account .woocommerce-MyAccount-content .woocommerce-address-fields__field-wrapper > .form-row-first,
-	body.tk-account .woocommerce-MyAccount-content .woocommerce-address-fields__field-wrapper > .form-row-last {
+	body.tk-account .woocommerce-MyAccount-content .woocommerce-address-fields__field-wrapper > .form-row-first:not(.dbn-auth *),
+	body.tk-account .woocommerce-MyAccount-content .woocommerce-address-fields__field-wrapper > .form-row-last:not(.dbn-auth *) {
 		grid-column: 1;
 	}
 
-	body.tk-account .woocommerce form .input-text,
-	body.tk-account .woocommerce form select {
+	body.tk-account .woocommerce form .input-text:not(.dbn-auth *),
+	body.tk-account .woocommerce form select:not(.dbn-auth *) {
 		font-size: 16px; /* بدون زوم خودکار iOS */
 	}
 
-	body.tk-account .woocommerce-MyAccount-content form button[type="submit"] {
+	body.tk-account .woocommerce-MyAccount-content form button[type="submit"]:not(.dbn-auth *) {
 		width: 100%;
 	}
 

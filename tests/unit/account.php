@@ -54,6 +54,9 @@ test( 'account skin: user card prefers real name, then Darban phone, then billin
 	T::eq( 'سارا احمدی', $d['name'] );
 	T::eq( 'س', $d['initial'] );
 	T::true( in_array( $d['sub'], [ '09121112233', '۰۹۱۲۱۱۱۲۲۳۳' ], true ) );
+	$GLOBALS['wp_user_meta'][43] = [ 'darban_phone' => '+989351112233' ];
+	T::true( in_array( Skin::user_data( new WP_User( 43, [ 'first_name' => 'a', 'last_name' => '', 'display_name' => 'a', 'user_email' => '' ] ) )['sub'], [ '09351112233', '۰۹۳۵۱۱۱۲۲۳۳' ], true ), 'Darban stores +98…; shown local' );
+	T::contains( ':not(.dbn-auth *)', file_get_contents( TEKTO_CORE_PATH . 'assets/css/account.css' ), 'Darban forms keep their own look' );
 
 	$GLOBALS['wp_user_meta'][42] = [];
 	$d = Skin::user_data( new WP_User( 42, [ 'first_name' => '', 'last_name' => '', 'display_name' => '09120000000', 'user_email' => 'u@x.test' ] ) );

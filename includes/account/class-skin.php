@@ -131,8 +131,11 @@ final class Skin {
 		if ( '' === $name ) {
 			$name = (string) $user->display_name;
 		}
-		// شمارهٔ دربان ← شمارهٔ صورت‌حساب ← ایمیل
+		// شمارهٔ دربان (افزونهٔ ورود؛ ذخیره به شکل +98…) ← شمارهٔ صورت‌حساب ← ایمیل
 		$phone = (string) get_user_meta( $user->ID, 'darban_phone', true );
+		if ( '' !== $phone ) {
+			$phone = class_exists( '\Darban\Auth\Phone' ) ? \Darban\Auth\Phone::local( $phone ) : ( 0 === strpos( $phone, '+98' ) ? '0' . substr( $phone, 3 ) : $phone );
+		}
 		if ( '' === $phone ) {
 			$phone = (string) get_user_meta( $user->ID, 'billing_phone', true );
 		}
