@@ -1,0 +1,1504 @@
+/**
+ * پوستهٔ «حساب کاربری من» (body.tk-account) — زبان طراحی تکتو:
+ * نارنجی #ff491a، کارت‌های سفید با حاشیهٔ ۱px و گردی ۱۶، فیلدهای صفحهٔ
+ * پرداخت. دسکتاپ: ستون کناری (کارت کاربر + منوی آیکون‌دار) و محتوا.
+ * موبایل: کارت کاربر، منوی افقی اسکرولی، محتوا؛ جدول‌ها کارت می‌شوند.
+ * همهٔ سلکتورها زیر body.tk-account تا بر استایل ووکامرس/پوسته/المنتور بچربند.
+ */
+
+body.tk-account {
+	--tk-acc-accent: #ff491a;
+	--tk-acc-accent-soft: #fff1ec;
+	--tk-acc-ok: #00a86d;
+	--tk-acc-ok-soft: #e9f9f2;
+	--tk-acc-warn: #c27803;
+	--tk-acc-warn-soft: #fff7e6;
+	--tk-acc-info: #1a7fd6;
+	--tk-acc-info-soft: #eaf4fd;
+	--tk-acc-error: #e1251b;
+	--tk-acc-error-soft: #fdeeed;
+	--tk-acc-text: #0c090c;
+	--tk-acc-muted: #79697b;
+	--tk-acc-line: #e7e4e7;
+	--tk-acc-soft: #f8f7f8;
+	--tk-acc-radius: 16px;
+	--tk-acc-ctl-radius: 8px;
+	--tk-acc-fh: 52px;
+	--tk-acc-side: 280px;
+	--tk-acc-gap: 24px;
+}
+
+/* ---------------- چیدمان ---------------- */
+
+body.tk-account .woocommerce:has(> .woocommerce-MyAccount-navigation) {
+	display: grid;
+	grid-template-columns: var(--tk-acc-side) minmax(0, 1fr);
+	grid-template-rows: auto 1fr;
+	grid-template-areas: "user content" "nav content";
+	gap: 16px var(--tk-acc-gap);
+	align-items: start;
+	color: var(--tk-acc-text);
+}
+
+body.tk-account .woocommerce:has(> .woocommerce-MyAccount-navigation) > * {
+	grid-column: 1 / -1;
+}
+
+body.tk-account .woocommerce::before,
+body.tk-account .woocommerce::after {
+	display: none;
+}
+
+body.tk-account .woocommerce > .tk-acc-user { grid-area: user; }
+body.tk-account .woocommerce > .woocommerce-MyAccount-navigation { grid-area: nav; }
+body.tk-account .woocommerce > .woocommerce-MyAccount-content { grid-area: content; grid-row: 1 / span 2; }
+
+body.tk-account .woocommerce-MyAccount-navigation,
+body.tk-account .woocommerce-MyAccount-content {
+	float: none;
+	width: auto;
+	max-width: none;
+	margin: 0;
+	padding: 0;
+}
+
+body.tk-account .woocommerce *,
+body.tk-account .woocommerce *::before,
+body.tk-account .woocommerce *::after {
+	box-sizing: border-box;
+}
+
+body.tk-account .tk-acc-ico {
+	display: inline-flex;
+	flex: none;
+	width: 1em;
+	height: 1em;
+}
+
+body.tk-account .tk-acc-ico svg {
+	display: block;
+	width: 100%;
+	height: 100%;
+}
+
+/* ---------------- کارت کاربر ---------------- */
+
+body.tk-account .tk-acc-user {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	min-width: 0;
+	padding: 18px;
+	border: 1px solid var(--tk-acc-line);
+	border-radius: var(--tk-acc-radius);
+	background: #fff;
+}
+
+body.tk-account .tk-acc-user__avatar {
+	display: inline-flex;
+	flex: none;
+	align-items: center;
+	justify-content: center;
+	width: 48px;
+	height: 48px;
+	border-radius: 50%;
+	background: var(--tk-acc-accent-soft);
+	color: var(--tk-acc-accent);
+	font-size: 20px;
+	font-weight: 800;
+	line-height: 1;
+}
+
+body.tk-account .tk-acc-user__text {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	min-width: 0;
+}
+
+body.tk-account .tk-acc-user__name {
+	overflow: hidden;
+	font-size: 15px;
+	font-weight: 700;
+	line-height: 1.6;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+
+body.tk-account .tk-acc-user__sub {
+	overflow: hidden;
+	color: var(--tk-acc-muted);
+	font-size: 13px;
+	line-height: 1.5;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+	text-align: start;
+}
+
+/* ---------------- منو ---------------- */
+
+body.tk-account .woocommerce-MyAccount-navigation {
+	padding: 8px;
+	border: 1px solid var(--tk-acc-line);
+	border-radius: var(--tk-acc-radius);
+	background: #fff;
+}
+
+body.tk-account .woocommerce-MyAccount-navigation ul {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+body.tk-account .woocommerce-MyAccount-navigation li {
+	margin: 0;
+	padding: 0;
+	border: 0;
+	list-style: none;
+}
+
+body.tk-account .woocommerce-MyAccount-navigation li::before {
+	display: none;
+}
+
+body.tk-account .woocommerce-MyAccount-navigation a {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	min-height: 48px;
+	padding: 0 14px;
+	border-radius: 10px;
+	color: var(--tk-acc-text);
+	font-size: 14px;
+	font-weight: 500;
+	line-height: 1.5;
+	text-decoration: none !important;
+	white-space: nowrap;
+	transition: background-color .15s, color .15s;
+}
+
+body.tk-account .woocommerce-MyAccount-navigation a::before {
+	content: "";
+	flex: none;
+	width: 20px;
+	height: 20px;
+	background: currentColor;
+	color: var(--tk-acc-muted);
+	-webkit-mask: var(--tk-acc-icon) center / contain no-repeat;
+	mask: var(--tk-acc-icon) center / contain no-repeat;
+	transition: color .15s;
+}
+
+body.tk-account .woocommerce-MyAccount-navigation a:hover {
+	background: var(--tk-acc-soft);
+	color: var(--tk-acc-text);
+}
+
+body.tk-account .woocommerce-MyAccount-navigation .is-active a,
+body.tk-account .woocommerce-MyAccount-navigation a[aria-current="page"] {
+	background: var(--tk-acc-accent-soft);
+	color: var(--tk-acc-accent);
+	font-weight: 700;
+}
+
+body.tk-account .woocommerce-MyAccount-navigation .is-active a::before,
+body.tk-account .woocommerce-MyAccount-navigation a[aria-current="page"]::before {
+	color: var(--tk-acc-accent);
+}
+
+body.tk-account .woocommerce-MyAccount-navigation a:focus-visible {
+	outline: 2px solid var(--tk-acc-accent);
+	outline-offset: -2px;
+}
+
+/* خروج جدا و آرام؛ هاور قرمز */
+body.tk-account .woocommerce-MyAccount-navigation-link--customer-logout {
+	margin-top: 6px !important;
+	padding-top: 6px !important;
+	border-top: 1px solid var(--tk-acc-line) !important;
+}
+
+body.tk-account .woocommerce-MyAccount-navigation-link--customer-logout a:hover {
+	background: var(--tk-acc-error-soft);
+	color: var(--tk-acc-error);
+}
+
+body.tk-account .woocommerce-MyAccount-navigation-link--customer-logout a:hover::before {
+	color: var(--tk-acc-error);
+}
+
+/* ---------------- محتوا: پایه ---------------- */
+
+body.tk-account .woocommerce-MyAccount-content {
+	min-width: 0;
+	font-size: 14px;
+	line-height: 1.8;
+}
+
+body.tk-account .woocommerce-MyAccount-content > * + * {
+	margin-top: 20px;
+}
+
+body.tk-account .woocommerce-MyAccount-content h2,
+body.tk-account .woocommerce-MyAccount-content h3,
+body.tk-account .woocommerce-MyAccount-content legend {
+	margin: 0 0 16px;
+	padding: 0;
+	color: var(--tk-acc-text);
+	font-family: inherit;
+	font-size: 17px;
+	font-weight: 700;
+	line-height: 1.6;
+	letter-spacing: 0;
+	text-transform: none;
+}
+
+body.tk-account .woocommerce-MyAccount-content p {
+	margin: 0 0 12px;
+}
+
+body.tk-account .woocommerce-MyAccount-content a:not([class]) {
+	color: var(--tk-acc-accent);
+	text-decoration: none;
+}
+
+body.tk-account .woocommerce-MyAccount-content a:not([class]):hover {
+	text-decoration: underline;
+	text-underline-offset: 3px;
+}
+
+body.tk-account .tk-acc-card {
+	display: block;
+	padding: 24px;
+	border: 1px solid var(--tk-acc-line);
+	border-radius: var(--tk-acc-radius);
+	background: #fff;
+	color: var(--tk-acc-text);
+	text-decoration: none;
+}
+
+/* ---------------- دکمه‌ها ---------------- */
+
+body.tk-account .woocommerce .button,
+body.tk-account .woocommerce button[type="submit"],
+body.tk-account .woocommerce input[type="submit"],
+body.tk-account .tk-acc-btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 8px;
+	min-height: 48px;
+	margin: 0;
+	padding: 0 28px;
+	border: 1px solid var(--tk-acc-accent);
+	border-radius: var(--tk-acc-ctl-radius);
+	background: var(--tk-acc-accent);
+	box-shadow: none;
+	color: #fff;
+	font-family: inherit;
+	font-size: 14px;
+	font-weight: 600;
+	line-height: 1.2;
+	text-decoration: none;
+	text-shadow: none;
+	white-space: nowrap;
+	cursor: pointer;
+	transition: filter .15s, background-color .15s, color .15s, border-color .15s;
+}
+
+body.tk-account .woocommerce .button:hover,
+body.tk-account .woocommerce button[type="submit"]:hover,
+body.tk-account .woocommerce input[type="submit"]:hover,
+body.tk-account .tk-acc-btn:hover {
+	background: var(--tk-acc-accent);
+	color: #fff;
+	filter: brightness(1.07);
+}
+
+body.tk-account .woocommerce .button:focus-visible,
+body.tk-account .tk-acc-btn:focus-visible {
+	outline: 0;
+	box-shadow: 0 0 0 3px color-mix(in srgb, var(--tk-acc-accent) 25%, transparent);
+}
+
+body.tk-account .woocommerce .button:disabled,
+body.tk-account .woocommerce .button.disabled {
+	opacity: .5;
+	cursor: not-allowed;
+}
+
+/* ثانویه: دکمه‌های داخل جدول‌ها و «ویرایش» */
+body.tk-account .woocommerce table .button,
+body.tk-account .woocommerce .woocommerce-pagination .button,
+body.tk-account .tk-acc-btn--ghost,
+body.tk-account .woocommerce-Address-title .edit {
+	min-height: 40px;
+	padding: 0 18px;
+	border-color: var(--tk-acc-line);
+	background: #fff;
+	color: var(--tk-acc-text);
+	font-weight: 500;
+}
+
+body.tk-account .woocommerce table .button:hover,
+body.tk-account .woocommerce .woocommerce-pagination .button:hover,
+body.tk-account .tk-acc-btn--ghost:hover,
+body.tk-account .woocommerce-Address-title .edit:hover {
+	border-color: var(--tk-acc-accent);
+	background: #fff;
+	color: var(--tk-acc-accent);
+	filter: none;
+}
+
+body.tk-account .woocommerce table .button + .button {
+	margin-inline-start: 6px;
+}
+
+body.tk-account .tk-acc-btn .tk-acc-ico {
+	font-size: 18px;
+}
+
+/* ---------------- برچسب وضعیت ---------------- */
+
+body.tk-account .tk-acc-status,
+body.tk-account .woocommerce-MyAccount-content mark.order-status {
+	--tk-acc-st: var(--tk-acc-muted);
+	--tk-acc-st-bg: var(--tk-acc-soft);
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	height: 28px;
+	padding: 0 12px;
+	border-radius: 999px;
+	background: var(--tk-acc-st-bg);
+	color: var(--tk-acc-st);
+	font-size: 12px;
+	font-weight: 600;
+	line-height: 1;
+	white-space: nowrap;
+}
+
+body.tk-account .tk-acc-status::before {
+	content: "";
+	width: 6px;
+	height: 6px;
+	border-radius: 50%;
+	background: currentColor;
+}
+
+body.tk-account .tk-acc-status.is-processing,
+body.tk-account .woocommerce-orders-table__row--status-processing .tk-acc-status { --tk-acc-st: var(--tk-acc-accent); --tk-acc-st-bg: var(--tk-acc-accent-soft); }
+body.tk-account .tk-acc-status.is-completed { --tk-acc-st: var(--tk-acc-ok); --tk-acc-st-bg: var(--tk-acc-ok-soft); }
+body.tk-account .tk-acc-status.is-on-hold { --tk-acc-st: var(--tk-acc-warn); --tk-acc-st-bg: var(--tk-acc-warn-soft); }
+body.tk-account .tk-acc-status.is-pending { --tk-acc-st: var(--tk-acc-info); --tk-acc-st-bg: var(--tk-acc-info-soft); }
+body.tk-account .tk-acc-status.is-cancelled,
+body.tk-account .tk-acc-status.is-failed { --tk-acc-st: var(--tk-acc-error); --tk-acc-st-bg: var(--tk-acc-error-soft); }
+
+/* ---------------- جدول‌ها ---------------- */
+
+body.tk-account .woocommerce-MyAccount-content table.shop_table {
+	width: 100%;
+	margin: 0 0 20px;
+	border: 1px solid var(--tk-acc-line);
+	border-collapse: separate;
+	border-spacing: 0;
+	border-radius: var(--tk-acc-radius);
+	background: #fff;
+	overflow: hidden;
+	font-size: 14px;
+}
+
+body.tk-account .woocommerce-MyAccount-content table.shop_table th,
+body.tk-account .woocommerce-MyAccount-content table.shop_table td {
+	padding: 16px 20px;
+	border: 0;
+	border-top: 1px solid var(--tk-acc-line);
+	background: transparent;
+	color: var(--tk-acc-text);
+	line-height: 1.7;
+	text-align: start;
+	vertical-align: middle;
+}
+
+body.tk-account .woocommerce-MyAccount-content table.shop_table thead th {
+	border-top: 0;
+	background: var(--tk-acc-soft);
+	color: var(--tk-acc-muted);
+	font-size: 13px;
+	font-weight: 500;
+	white-space: nowrap;
+}
+
+body.tk-account .woocommerce-MyAccount-content table.shop_table tbody tr:first-child > * {
+	border-top: 0;
+}
+
+body.tk-account .woocommerce-MyAccount-content table.shop_table thead + tbody tr:first-child > * {
+	border-top: 1px solid var(--tk-acc-line);
+}
+
+body.tk-account .woocommerce-MyAccount-content table.shop_table tbody tr:hover > td {
+	background: #fcfbfc;
+}
+
+body.tk-account .woocommerce-MyAccount-content table.shop_table tfoot th {
+	color: var(--tk-acc-muted);
+	font-weight: 500;
+}
+
+body.tk-account .woocommerce-MyAccount-content table.shop_table tfoot tr:last-child > * {
+	font-size: 15px;
+	font-weight: 700;
+	color: var(--tk-acc-text);
+}
+
+body.tk-account .woocommerce-orders-table__cell-order-number a,
+body.tk-account .woocommerce-MyAccount-content .order_details .product-name a {
+	color: var(--tk-acc-text);
+	font-weight: 700;
+	text-decoration: none;
+}
+
+body.tk-account .woocommerce-orders-table__cell-order-number a:hover,
+body.tk-account .woocommerce-MyAccount-content .order_details .product-name a:hover {
+	color: var(--tk-acc-accent);
+}
+
+body.tk-account .woocommerce-orders-table__cell-order-date {
+	color: var(--tk-acc-muted);
+}
+
+body.tk-account .woocommerce-orders-table__cell-order-actions {
+	text-align: end !important;
+	white-space: nowrap;
+}
+
+body.tk-account .tk-acc-total {
+	display: block;
+	font-weight: 700;
+	white-space: nowrap;
+}
+
+body.tk-account .tk-acc-total__count {
+	display: block;
+	color: var(--tk-acc-muted);
+	font-size: 12px;
+}
+
+body.tk-account .woocommerce-MyAccount-content .order_details .product-quantity {
+	color: var(--tk-acc-muted);
+	font-weight: 500;
+}
+
+body.tk-account .woocommerce-MyAccount-content .wc-item-meta {
+	margin: 6px 0 0;
+	padding: 0;
+	color: var(--tk-acc-muted);
+	font-size: 12px;
+	list-style: none;
+}
+
+body.tk-account .woocommerce-MyAccount-content .wc-item-meta li,
+body.tk-account .woocommerce-MyAccount-content .wc-item-meta p {
+	display: inline;
+	margin: 0;
+}
+
+/* صفحه‌بندی */
+body.tk-account .woocommerce-pagination {
+	display: flex;
+	justify-content: space-between;
+	gap: 12px;
+}
+
+/* ---------------- جزئیات یک سفارش ---------------- */
+
+/* «سفارش #۱۲۳ در … ثبت شد و اکنون در وضعیت … است.» → سربرگ کارتی */
+body.tk-account .woocommerce-MyAccount-content > p:has(> mark.order-number) {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px;
+	margin: 0;
+	padding: 20px 24px;
+	border: 1px solid var(--tk-acc-line);
+	border-radius: var(--tk-acc-radius);
+	background: #fff;
+	color: var(--tk-acc-muted);
+}
+
+body.tk-account .woocommerce-MyAccount-content mark {
+	padding: 0;
+	background: none;
+	color: var(--tk-acc-text);
+	font-weight: 700;
+}
+
+body.tk-account .woocommerce-MyAccount-content mark.order-status {
+	--tk-acc-st: var(--tk-acc-accent);
+	--tk-acc-st-bg: var(--tk-acc-accent-soft);
+	padding: 0 12px;
+	background: var(--tk-acc-st-bg);
+}
+
+body.tk-account .woocommerce-MyAccount-content .woocommerce-order-details,
+body.tk-account .woocommerce-MyAccount-content .woocommerce-customer-details,
+body.tk-account .woocommerce-MyAccount-content .woocommerce-OrderUpdates {
+	margin: 0;
+}
+
+body.tk-account .woocommerce-MyAccount-content .woocommerce-order-details__title,
+body.tk-account .woocommerce-MyAccount-content .woocommerce-column__title {
+	margin-top: 8px;
+}
+
+body.tk-account .woocommerce-MyAccount-content .order-again {
+	margin: 0 0 20px;
+}
+
+/* یادداشت‌های سفارش */
+body.tk-account .woocommerce-OrderUpdates {
+	padding: 0;
+	list-style: none;
+}
+
+body.tk-account .woocommerce-OrderUpdate {
+	margin: 0 0 10px;
+	padding: 14px 18px;
+	border: 1px solid var(--tk-acc-line);
+	border-radius: 12px;
+	background: #fff;
+}
+
+body.tk-account .woocommerce-OrderUpdate-meta {
+	margin: 0 0 4px;
+	color: var(--tk-acc-muted);
+	font-size: 12px;
+}
+
+/* ---------------- آدرس‌ها ---------------- */
+
+body.tk-account .woocommerce-Addresses,
+body.tk-account .woocommerce-customer-details .woocommerce-columns--addresses {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+	gap: 16px;
+	margin: 0;
+}
+
+body.tk-account .woocommerce-Addresses::before,
+body.tk-account .woocommerce-Addresses::after,
+body.tk-account .woocommerce-columns--addresses::before,
+body.tk-account .woocommerce-columns--addresses::after {
+	display: none;
+}
+
+body.tk-account .woocommerce-MyAccount-content .woocommerce-Address,
+body.tk-account .woocommerce-columns--addresses > .woocommerce-column {
+	float: none;
+	width: auto;
+	max-width: none;
+	margin: 0;
+	padding: 22px 24px;
+	border: 1px solid var(--tk-acc-line);
+	border-radius: var(--tk-acc-radius);
+	background: #fff;
+}
+
+body.tk-account .woocommerce-Address-title {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 10px;
+	margin: 0 0 14px;
+}
+
+body.tk-account .woocommerce-Address-title::before,
+body.tk-account .woocommerce-Address-title::after {
+	display: none;
+}
+
+body.tk-account .woocommerce-Address-title h2,
+body.tk-account .woocommerce-Address-title h3 {
+	float: none;
+	margin: 0;
+	font-size: 16px;
+}
+
+body.tk-account .woocommerce-Address-title .edit {
+	display: inline-flex;
+	align-items: center;
+	float: none;
+	min-height: 36px;
+	padding: 0 14px;
+	border: 1px solid var(--tk-acc-line);
+	border-radius: var(--tk-acc-ctl-radius);
+	font-size: 13px;
+	text-decoration: none;
+}
+
+body.tk-account .woocommerce-customer-details > address,
+body.tk-account .woocommerce-customer-details .woocommerce-column > address {
+	padding: 0;
+}
+
+body.tk-account .woocommerce-customer-details > address {
+	padding: 22px 24px !important;
+	border: 1px solid var(--tk-acc-line) !important;
+	border-radius: var(--tk-acc-radius);
+	background: #fff;
+}
+
+body.tk-account .woocommerce-customer-details address p[class*="customer-details--"] {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	padding: 0 !important;
+	direction: ltr;
+	justify-content: flex-end;
+}
+
+body.tk-account .woocommerce-customer-details address p[class*="customer-details--"]::before {
+	position: static !important;
+	margin: 0 !important;
+	order: 2;
+}
+
+body.tk-account .woocommerce-MyAccount-content address {
+	margin: 0;
+	padding: 0;
+	border: 0;
+	color: var(--tk-acc-muted);
+	font-style: normal;
+	line-height: 2;
+}
+
+body.tk-account .woocommerce-MyAccount-content address p {
+	margin: 0;
+}
+
+/* ---------------- فرم‌ها (جزئیات حساب، ویرایش آدرس، ورود) ---------------- */
+
+body.tk-account .woocommerce form .form-row,
+body.tk-account .woocommerce-MyAccount-content .woocommerce-form-row {
+	float: none;
+	width: auto;
+	margin: 0 0 18px;
+	padding: 0;
+}
+
+body.tk-account .woocommerce-MyAccount-content form .form-row-first,
+body.tk-account .woocommerce-MyAccount-content form .form-row-last {
+	display: inline-block;
+	width: calc(50% - 9px);
+	vertical-align: top;
+}
+
+body.tk-account .woocommerce-MyAccount-content form .form-row-first {
+	margin-inline-end: 18px;
+}
+
+body.tk-account .woocommerce-MyAccount-content .woocommerce-address-fields__field-wrapper {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 0 18px;
+}
+
+body.tk-account .woocommerce-MyAccount-content .woocommerce-address-fields__field-wrapper > .form-row {
+	grid-column: 1 / -1;
+	width: auto;
+	margin-inline-end: 0;
+}
+
+body.tk-account .woocommerce-MyAccount-content .woocommerce-address-fields__field-wrapper > .form-row-first { grid-column: 1; }
+body.tk-account .woocommerce-MyAccount-content .woocommerce-address-fields__field-wrapper > .form-row-last { grid-column: 2; }
+
+body.tk-account .woocommerce form .form-row label,
+body.tk-account .woocommerce-MyAccount-content .woocommerce-form-row label {
+	display: block;
+	margin: 0 0 8px;
+	color: var(--tk-acc-text);
+	font-size: 13px;
+	font-weight: 500;
+	line-height: 1.6;
+}
+
+body.tk-account .woocommerce form .form-row label.woocommerce-form__label-for-checkbox {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	cursor: pointer;
+}
+
+body.tk-account .woocommerce form .form-row .required {
+	border: 0;
+	color: var(--tk-acc-error);
+	text-decoration: none;
+}
+
+body.tk-account .woocommerce form .form-row .optional {
+	color: var(--tk-acc-muted);
+	font-weight: 400;
+}
+
+body.tk-account .woocommerce form .input-text,
+body.tk-account .woocommerce form select,
+body.tk-account .woocommerce form textarea,
+body.tk-account .woocommerce form input[type="text"],
+body.tk-account .woocommerce form input[type="email"],
+body.tk-account .woocommerce form input[type="tel"],
+body.tk-account .woocommerce form input[type="password"],
+body.tk-account .woocommerce form .select2-container .select2-selection--single {
+	display: block;
+	width: 100%;
+	height: var(--tk-acc-fh);
+	margin: 0;
+	padding: 0 16px;
+	border: 1px solid var(--tk-acc-line);
+	border-radius: var(--tk-acc-ctl-radius);
+	outline: 0;
+	background: #fff;
+	box-shadow: none;
+	color: var(--tk-acc-text);
+	font-family: inherit;
+	font-size: 15px;
+	line-height: 1.5;
+	transition: border-color .2s, box-shadow .2s;
+}
+
+body.tk-account .woocommerce form textarea {
+	height: auto;
+	min-height: 110px;
+	padding-top: 14px;
+	resize: vertical;
+}
+
+body.tk-account .woocommerce form .input-text:hover,
+body.tk-account .woocommerce form select:hover {
+	border-color: #c9c2c9;
+}
+
+body.tk-account .woocommerce form .input-text:focus,
+body.tk-account .woocommerce form select:focus,
+body.tk-account .woocommerce form textarea:focus,
+body.tk-account .woocommerce form .select2-container--focus .select2-selection--single,
+body.tk-account .woocommerce form .select2-container--open .select2-selection--single {
+	border-color: var(--tk-acc-accent);
+	box-shadow: 0 0 0 3px color-mix(in srgb, var(--tk-acc-accent) 12%, transparent);
+}
+
+body.tk-account .woocommerce form .woocommerce-invalid .input-text,
+body.tk-account .woocommerce form .woocommerce-invalid select {
+	border-color: var(--tk-acc-error);
+}
+
+body.tk-account .woocommerce form input[type="email"],
+body.tk-account .woocommerce form input[type="tel"] {
+	direction: ltr;
+	text-align: right;
+}
+
+body.tk-account .woocommerce form .select2-container {
+	width: 100% !important;
+}
+
+body.tk-account .woocommerce form .select2-container .select2-selection--single {
+	display: flex;
+	align-items: center;
+}
+
+body.tk-account .woocommerce form .select2-container .select2-selection__rendered {
+	flex: 1;
+	margin: 0;
+	padding: 0 0 0 24px;
+	color: var(--tk-acc-text);
+	line-height: 1.5;
+}
+
+body.tk-account .woocommerce form .select2-container .select2-selection__arrow {
+	top: 0;
+	left: 10px;
+	right: auto;
+	height: calc(var(--tk-acc-fh) - 2px);
+}
+
+body.tk-account .woocommerce form em,
+body.tk-account .woocommerce form .description {
+	display: block;
+	margin-top: 6px;
+	color: var(--tk-acc-muted);
+	font-size: 12px;
+	font-style: normal;
+	line-height: 1.7;
+}
+
+/* جزئیات حساب و ویرایش آدرس: فرم داخل کارت */
+body.tk-account .woocommerce-MyAccount-content .woocommerce-EditAccountForm,
+body.tk-account .woocommerce-MyAccount-content .woocommerce-address-fields,
+body.tk-account .woocommerce-MyAccount-content > form:not(.woocommerce-EditAccountForm):has(.woocommerce-address-fields) {
+	padding: 28px;
+	border: 1px solid var(--tk-acc-line);
+	border-radius: var(--tk-acc-radius);
+	background: #fff;
+}
+
+body.tk-account .woocommerce-MyAccount-content > form:has(.woocommerce-address-fields) .woocommerce-address-fields {
+	padding: 0;
+	border: 0;
+}
+
+body.tk-account .woocommerce-MyAccount-content fieldset {
+	margin: 10px 0 22px;
+	padding: 22px 22px 4px;
+	border: 1px solid var(--tk-acc-line);
+	border-radius: 12px;
+	background: var(--tk-acc-soft);
+}
+
+body.tk-account .woocommerce-MyAccount-content fieldset legend {
+	margin: 0;
+	padding: 0 8px;
+	font-size: 14px;
+}
+
+body.tk-account .woocommerce-MyAccount-content form > p:last-child,
+body.tk-account .woocommerce-MyAccount-content .woocommerce-address-fields > p:last-child {
+	margin: 4px 0 0;
+}
+
+/* چشم رمز ووکامرس */
+body.tk-account .woocommerce .password-input {
+	position: relative;
+	display: block;
+}
+
+body.tk-account .woocommerce .password-input .show-password-input {
+	top: 50%;
+	left: 12px;
+	right: auto;
+	transform: translateY(-50%);
+}
+
+/* ---------------- پیام‌ها ---------------- */
+
+body.tk-account .woocommerce .woocommerce-message,
+body.tk-account .woocommerce .woocommerce-info,
+body.tk-account .woocommerce .woocommerce-error,
+body.tk-account .woocommerce .woocommerce-notice,
+body.tk-account .woocommerce .wc-block-components-notice-banner {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	margin: 0 0 20px;
+	padding: 16px 20px;
+	border: 1px solid var(--tk-acc-info-soft);
+	border-radius: 12px;
+	background: var(--tk-acc-info-soft);
+	color: var(--tk-acc-text);
+	font-size: 14px;
+	line-height: 1.8;
+	list-style: none;
+}
+
+body.tk-account .woocommerce .wc-block-components-notice-banner {
+	flex-wrap: nowrap;
+}
+
+body.tk-account .woocommerce .wc-block-components-notice-banner > .wc-block-components-notice-banner__content {
+	flex: 1;
+	min-width: 0;
+}
+
+body.tk-account .woocommerce .woocommerce-message {
+	border-color: var(--tk-acc-ok-soft);
+	background: var(--tk-acc-ok-soft);
+}
+
+body.tk-account .woocommerce .woocommerce-error {
+	flex-direction: column;
+	align-items: stretch;
+	border-color: var(--tk-acc-error-soft);
+	background: var(--tk-acc-error-soft);
+	color: var(--tk-acc-error);
+}
+
+body.tk-account .woocommerce .woocommerce-error li {
+	margin: 0;
+}
+
+body.tk-account .woocommerce .woocommerce-message::before,
+body.tk-account .woocommerce .woocommerce-info::before,
+body.tk-account .woocommerce .woocommerce-error::before {
+	display: none;
+}
+
+body.tk-account .woocommerce .woocommerce-message .button,
+body.tk-account .woocommerce .woocommerce-info .button {
+	order: 2;
+	float: none;
+	min-height: 40px;
+	padding: 0 18px;
+}
+
+/* حالت خالی (بدون سفارش/دانلود) ووکامرس: کارت وسط‌چین */
+body.tk-account .woocommerce-MyAccount-content:not(:has(table, form)) > .woocommerce-info:last-child,
+body.tk-account .woocommerce-MyAccount-content > .woocommerce-message--info,
+body.tk-account .woocommerce-MyAccount-content:not(:has(table, form)) > .wc-block-components-notice-banner.is-info:last-child {
+	flex-direction: column;
+	justify-content: center;
+	padding: 40px 24px;
+	border-color: var(--tk-acc-line);
+	background: #fff;
+	color: var(--tk-acc-muted);
+	text-align: center;
+}
+
+body.tk-account .woocommerce-MyAccount-content:not(:has(table, form)) > .wc-block-components-notice-banner.is-info:last-child > svg {
+	display: none;
+}
+
+body.tk-account .woocommerce-MyAccount-content:not(:has(table, form)) > .wc-block-components-notice-banner.is-info:last-child > .wc-block-components-notice-banner__content {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 14px;
+}
+
+body.tk-account .woocommerce-MyAccount-content:not(:has(table, form)) > .woocommerce-info:last-child .button,
+body.tk-account .woocommerce-MyAccount-content > .woocommerce-message--info .button,
+body.tk-account .woocommerce-MyAccount-content:not(:has(table, form)) > .wc-block-components-notice-banner.is-info:last-child .button {
+	order: 3;
+	min-height: 48px;
+	padding: 0 28px !important;
+	border-color: var(--tk-acc-accent) !important;
+	background: var(--tk-acc-accent) !important;
+	color: #fff !important;
+	text-decoration: none !important;
+}
+
+/* ---------------- پیشخوان ---------------- */
+
+body.tk-account .tk-acc-dash {
+	display: flex;
+	flex-direction: column;
+	gap: 20px;
+}
+
+body.tk-account .tk-acc-dash > * {
+	margin: 0 !important;
+}
+
+body.tk-account .tk-acc-hello {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 16px;
+	padding: 26px 28px;
+	background: linear-gradient(to left, var(--tk-acc-accent-soft), #fff 70%);
+}
+
+body.tk-account .tk-acc-hello__title {
+	margin: 0 0 4px !important;
+	font-size: 20px !important;
+	font-weight: 800 !important;
+}
+
+body.tk-account .tk-acc-hello__lead {
+	margin: 0 !important;
+	color: var(--tk-acc-muted);
+}
+
+body.tk-account .tk-acc-stats {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 16px;
+}
+
+body.tk-account .tk-acc-stat {
+	display: flex;
+	align-items: center;
+	gap: 14px;
+	padding: 20px;
+	transition: border-color .15s, box-shadow .15s;
+}
+
+body.tk-account .tk-acc-stat:hover {
+	border-color: color-mix(in srgb, var(--tk-acc-accent) 35%, var(--tk-acc-line));
+	box-shadow: 0 8px 24px -12px rgb(12 9 12 / .15);
+	color: var(--tk-acc-text);
+}
+
+body.tk-account .tk-acc-stat__icon {
+	align-items: center;
+	justify-content: center;
+	width: 48px;
+	height: 48px;
+	padding: 12px;
+	border-radius: 12px;
+	background: var(--tk-acc-accent-soft);
+	color: var(--tk-acc-accent);
+}
+
+body.tk-account .tk-acc-stat.is-done .tk-acc-stat__icon {
+	background: var(--tk-acc-ok-soft);
+	color: var(--tk-acc-ok);
+}
+
+body.tk-account .tk-acc-stat.is-all .tk-acc-stat__icon {
+	background: var(--tk-acc-soft);
+	color: var(--tk-acc-text);
+}
+
+body.tk-account .tk-acc-stat__text {
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+}
+
+body.tk-account .tk-acc-stat__value {
+	font-size: 22px;
+	font-weight: 800;
+	line-height: 1.3;
+}
+
+body.tk-account .tk-acc-stat__label {
+	color: var(--tk-acc-muted);
+	font-size: 13px;
+	line-height: 1.6;
+}
+
+body.tk-account .tk-acc-card__head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	margin: 0 0 8px;
+}
+
+body.tk-account .tk-acc-card__title {
+	margin: 0 !important;
+	font-size: 16px !important;
+}
+
+body.tk-account .tk-acc-more {
+	display: inline-flex;
+	align-items: center;
+	gap: 2px;
+	color: var(--tk-acc-accent);
+	font-size: 13px;
+	font-weight: 600;
+	text-decoration: none;
+}
+
+body.tk-account .tk-acc-more .tk-acc-ico {
+	font-size: 16px;
+}
+
+body.tk-account .tk-acc-orders {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+body.tk-account .tk-acc-order {
+	margin: 0;
+	border-top: 1px solid var(--tk-acc-line);
+}
+
+body.tk-account .tk-acc-order:first-child {
+	border-top: 0;
+}
+
+body.tk-account .tk-acc-order__link {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto auto auto;
+	align-items: center;
+	gap: 16px;
+	padding: 14px 4px;
+	color: var(--tk-acc-text);
+	text-decoration: none;
+}
+
+body.tk-account .tk-acc-order__link:hover .tk-acc-order__num {
+	color: var(--tk-acc-accent);
+}
+
+body.tk-account .tk-acc-order__main {
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+}
+
+body.tk-account .tk-acc-order__num {
+	font-weight: 700;
+	transition: color .15s;
+}
+
+body.tk-account .tk-acc-order__date {
+	color: var(--tk-acc-muted);
+	font-size: 12px;
+}
+
+body.tk-account .tk-acc-order__total {
+	font-weight: 700;
+	white-space: nowrap;
+}
+
+body.tk-account .tk-acc-order__go {
+	color: var(--tk-acc-muted);
+	font-size: 18px;
+}
+
+body.tk-account .tk-acc-empty {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 10px;
+	padding: 24px 0 8px;
+	color: var(--tk-acc-muted);
+	text-align: center;
+}
+
+body.tk-account .tk-acc-empty p {
+	margin: 0 !important;
+}
+
+body.tk-account .tk-acc-empty__icon {
+	width: 56px;
+	height: 56px;
+	padding: 14px;
+	border-radius: 50%;
+	background: var(--tk-acc-soft);
+	color: var(--tk-acc-muted);
+}
+
+body.tk-account .tk-acc-links {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+	gap: 12px;
+}
+
+body.tk-account .tk-acc-link {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	padding: 16px 18px;
+	font-weight: 600;
+	transition: border-color .15s, color .15s;
+}
+
+body.tk-account .tk-acc-link:hover {
+	border-color: var(--tk-acc-accent);
+	color: var(--tk-acc-accent);
+}
+
+body.tk-account .tk-acc-link > span:not(.tk-acc-ico) {
+	flex: 1;
+	min-width: 0;
+}
+
+body.tk-account .tk-acc-link__icon {
+	font-size: 20px;
+	color: var(--tk-acc-muted);
+}
+
+body.tk-account .tk-acc-link:hover .tk-acc-link__icon {
+	color: var(--tk-acc-accent);
+}
+
+body.tk-account .tk-acc-link__go {
+	color: var(--tk-acc-muted);
+	font-size: 16px;
+}
+
+/* ---------------- تبلت ---------------- */
+
+@media (max-width: 1024px) {
+	body.tk-account {
+		--tk-acc-side: 240px;
+	}
+
+	body.tk-account .tk-acc-stats {
+		grid-template-columns: 1fr 1fr;
+	}
+
+	body.tk-account .tk-acc-stat.is-all {
+		grid-column: 1 / -1;
+	}
+}
+
+/* ---------------- موبایل ---------------- */
+
+@media (max-width: 767px) {
+	body.tk-account .woocommerce:has(> .woocommerce-MyAccount-navigation) {
+		grid-template-columns: minmax(0, 1fr);
+		grid-template-rows: none;
+		grid-template-areas: "user" "nav" "content";
+		gap: 12px;
+	}
+
+	body.tk-account .woocommerce > .woocommerce-MyAccount-content {
+		grid-row: auto;
+		margin-top: 4px;
+	}
+
+	body.tk-account .tk-acc-user {
+		padding: 14px 16px;
+	}
+
+	body.tk-account .tk-acc-user__avatar {
+		width: 42px;
+		height: 42px;
+		font-size: 18px;
+	}
+
+	/* منو: نوار افقی چیپ‌ها که تا لبه‌ها اسکرول می‌خورد */
+	body.tk-account .woocommerce-MyAccount-navigation {
+		margin-inline: -16px;
+		padding: 0;
+		border: 0;
+		border-radius: 0;
+		background: transparent;
+	}
+
+	body.tk-account .woocommerce-MyAccount-navigation ul {
+		flex-direction: row;
+		gap: 8px;
+		padding: 2px 16px 6px;
+		overflow-x: auto;
+		scroll-padding-inline: 16px;
+		scrollbar-width: none;
+		-webkit-overflow-scrolling: touch;
+	}
+
+	body.tk-account .woocommerce-MyAccount-navigation ul::-webkit-scrollbar {
+		display: none;
+	}
+
+	body.tk-account .woocommerce-MyAccount-navigation li {
+		flex: none;
+	}
+
+	body.tk-account .woocommerce-MyAccount-navigation a {
+		gap: 8px;
+		min-height: 42px;
+		padding: 0 14px;
+		border: 1px solid var(--tk-acc-line);
+		border-radius: 999px;
+		background: #fff;
+		font-size: 13px;
+	}
+
+	body.tk-account .woocommerce-MyAccount-navigation a::before {
+		width: 18px;
+		height: 18px;
+	}
+
+	body.tk-account .woocommerce-MyAccount-navigation .is-active a,
+	body.tk-account .woocommerce-MyAccount-navigation a[aria-current="page"] {
+		border-color: var(--tk-acc-accent);
+	}
+
+	body.tk-account .woocommerce-MyAccount-navigation-link--customer-logout {
+		margin: 0 !important;
+		padding: 0 !important;
+		border: 0 !important;
+	}
+
+	body.tk-account .tk-acc-card,
+	body.tk-account .woocommerce-MyAccount-content .woocommerce-EditAccountForm,
+	body.tk-account .woocommerce-MyAccount-content .woocommerce-address-fields,
+	body.tk-account .woocommerce-MyAccount-content > form:not(.woocommerce-EditAccountForm):has(.woocommerce-address-fields) {
+		padding: 18px;
+	}
+
+	body.tk-account .tk-acc-hello {
+		padding: 20px;
+	}
+
+	body.tk-account .tk-acc-hello__title {
+		font-size: 18px !important;
+	}
+
+	body.tk-account .tk-acc-hello .tk-acc-btn {
+		width: 100%;
+	}
+
+	body.tk-account .tk-acc-stats {
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: 8px;
+	}
+
+	body.tk-account .tk-acc-stat.is-all {
+		grid-column: auto;
+	}
+
+	body.tk-account .tk-acc-stat {
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 10px;
+		padding: 14px;
+	}
+
+	body.tk-account .tk-acc-stat__icon {
+		width: 38px;
+		height: 38px;
+		padding: 9px;
+		border-radius: 10px;
+	}
+
+	body.tk-account .tk-acc-stat__value {
+		font-size: 19px;
+	}
+
+	body.tk-account .tk-acc-stat__label {
+		font-size: 12px;
+	}
+
+	body.tk-account .tk-acc-order__link {
+		grid-template-columns: minmax(0, 1fr) auto;
+		grid-template-areas: "main status" "main total";
+		gap: 4px 12px;
+	}
+
+	body.tk-account .tk-acc-order__main { grid-area: main; }
+	body.tk-account .tk-acc-order__link .tk-acc-status { grid-area: status; justify-self: end; }
+	body.tk-account .tk-acc-order__total { grid-area: total; justify-self: end; font-size: 13px; }
+	body.tk-account .tk-acc-order__go { display: none; }
+
+	body.tk-account .tk-acc-links {
+		grid-template-columns: 1fr;
+		gap: 8px;
+	}
+
+	/* جدول‌ها: هر ردیف یک کارت؛ عنوان ستون از data-title */
+	body.tk-account .woocommerce-MyAccount-content table.shop_table_responsive {
+		border: 0;
+		border-radius: 0;
+		background: transparent;
+		overflow: visible;
+	}
+
+	body.tk-account .woocommerce-MyAccount-content table.shop_table_responsive thead {
+		display: none;
+	}
+
+	body.tk-account .woocommerce-MyAccount-content table.shop_table_responsive tbody,
+	body.tk-account .woocommerce-MyAccount-content table.shop_table_responsive tr {
+		display: block;
+	}
+
+	body.tk-account .woocommerce-MyAccount-content table.shop_table_responsive tbody tr {
+		margin: 0 0 12px;
+		padding: 6px 16px;
+		border: 1px solid var(--tk-acc-line);
+		border-radius: var(--tk-acc-radius);
+		background: #fff;
+	}
+
+	body.tk-account .woocommerce-MyAccount-content table.shop_table_responsive tbody tr:hover > td {
+		background: transparent;
+	}
+
+	body.tk-account .woocommerce-MyAccount-content table.shop_table_responsive tbody tr > * {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 12px;
+		padding: 10px 0;
+		border-top: 1px dashed var(--tk-acc-line) !important;
+		text-align: end !important;
+	}
+
+	body.tk-account .woocommerce-MyAccount-content table.shop_table_responsive tbody tr > :first-child {
+		border-top: 0 !important;
+	}
+
+	body.tk-account .woocommerce-MyAccount-content table.shop_table_responsive tbody tr > [data-title]::before {
+		content: attr(data-title);
+		float: none;
+		color: var(--tk-acc-muted);
+		font-size: 13px;
+		font-weight: 400;
+		text-align: start;
+	}
+
+	body.tk-account .woocommerce-MyAccount-content table.shop_table_responsive .woocommerce-orders-table__cell-order-actions::before,
+	body.tk-account .woocommerce-MyAccount-content table.shop_table_responsive .download-file::before {
+		display: none;
+	}
+
+	body.tk-account .woocommerce-MyAccount-content table.shop_table_responsive .woocommerce-orders-table__cell-order-actions,
+	body.tk-account .woocommerce-MyAccount-content table.shop_table_responsive .download-file {
+		gap: 8px;
+		padding-top: 12px;
+	}
+
+	body.tk-account .woocommerce-MyAccount-content table.shop_table_responsive .woocommerce-orders-table__cell-order-actions .button,
+	body.tk-account .woocommerce-MyAccount-content table.shop_table_responsive .download-file .button {
+		flex: 1;
+		margin: 0;
+	}
+
+	body.tk-account .tk-acc-total,
+	body.tk-account .tk-acc-total__count {
+		display: inline;
+	}
+
+	body.tk-account .tk-acc-total__count::before {
+		content: " · ";
+	}
+
+	/* جدول جزئیات سفارش جدول می‌ماند، فقط فشرده‌تر */
+	body.tk-account .woocommerce-MyAccount-content table.order_details th,
+	body.tk-account .woocommerce-MyAccount-content table.order_details td {
+		padding: 12px 14px;
+	}
+
+	body.tk-account .woocommerce-MyAccount-content > p:has(> mark.order-number) {
+		padding: 16px 18px;
+	}
+
+	body.tk-account .woocommerce-MyAccount-content form .form-row-first,
+	body.tk-account .woocommerce-MyAccount-content form .form-row-last {
+		display: block;
+		width: auto;
+		margin-inline-end: 0;
+	}
+
+	body.tk-account .woocommerce-MyAccount-content .woocommerce-address-fields__field-wrapper {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	body.tk-account .woocommerce-MyAccount-content .woocommerce-address-fields__field-wrapper > .form-row-first,
+	body.tk-account .woocommerce-MyAccount-content .woocommerce-address-fields__field-wrapper > .form-row-last {
+		grid-column: 1;
+	}
+
+	body.tk-account .woocommerce form .input-text,
+	body.tk-account .woocommerce form select {
+		font-size: 16px; /* بدون زوم خودکار iOS */
+	}
+
+	body.tk-account .woocommerce-MyAccount-content form button[type="submit"] {
+		width: 100%;
+	}
+
+	body.tk-account .woocommerce .woocommerce-message .button,
+	body.tk-account .woocommerce .woocommerce-info .button {
+		width: 100%;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	body.tk-account .woocommerce * {
+		transition: none !important;
+	}
+}
