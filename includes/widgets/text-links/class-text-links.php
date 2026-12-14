@@ -47,6 +47,10 @@ class Text_Links extends Widget_Base {
 			$current = $c->auto ? $this->current_url() : '';
 			$links   = [];
 			foreach ( $c->items as $i => $item ) {
+				if ( '' !== $item['taxonomy'] ) {
+					$item['link']           = [ 'url' => $this->term_url( $item['taxonomy'], $item['term'] ) ];
+					$c->items[ $i ]['link'] = $item['link'];
+				}
 				$links[ $i ] = $this->link_attrs( 'tk_tl_' . $i, $item['link'] );
 				if ( '' !== $current && ! $item['active'] && Config::is_current( (string) ( $item['link']['url'] ?? '' ), $current ) ) {
 					$c->items[ $i ]['active'] = true;
@@ -66,6 +70,20 @@ class Text_Links extends Widget_Base {
 			}
 			$this->editor_notice( __( 'خطا در نمایش لینک‌ها؛ جزئیات در debug.log.', 'tekto-core' ) );
 		}
+	}
+
+	/** نشانی زندهٔ دسته از روی شناسه؛ دستهٔ پاک‌شده یا انتخاب‌نشده = بدون لینک */
+	private function term_url( string $taxonomy, int $id ): string {
+		if ( $id <= 0 ) {
+			return '';
+		}
+		$term = get_term( $id, $taxonomy );
+		if ( ! $term || is_wp_error( $term ) ) {
+			return '';
+		}
+		$url = get_term_link( $term );
+
+		return is_string( $url ) ? $url : '';
 	}
 
 	/** نشانی صفحهٔ فعلی (در ویرایشگر خالی: پیش‌نمایش صفحهٔ دیگری است) */

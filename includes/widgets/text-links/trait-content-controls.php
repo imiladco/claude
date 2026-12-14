@@ -3,6 +3,7 @@ namespace Tekto_Core\Widgets\Text_Links;
 
 use Elementor\Controls_Manager;
 use Elementor\Repeater;
+use Tekto_Core\Support\Terms;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -24,11 +25,37 @@ trait Content_Controls {
 			'label_block' => true,
 			'dynamic'     => [ 'active' => true ],
 		] );
+		$repeater->add_control( 'link_type', [
+			'label'       => esc_html__( 'مقصد', 'tekto-core' ),
+			'type'        => Controls_Manager::SELECT,
+			'default'     => 'url',
+			'options'     => [
+				'url'         => esc_html__( 'نشانی دلخواه', 'tekto-core' ),
+				'product_cat' => esc_html__( 'دستهٔ محصول', 'tekto-core' ),
+				'category'    => esc_html__( 'دستهٔ وبلاگ', 'tekto-core' ),
+			],
+			'description' => esc_html__( 'با انتخاب دسته، نشانی همیشه خودکار ساخته می‌شود؛ با عوض شدن دامنه یا نامک دسته هم درست می‌ماند.', 'tekto-core' ),
+		] );
 		$repeater->add_control( 'link', [
 			'label'       => esc_html__( 'لینک', 'tekto-core' ),
 			'type'        => Controls_Manager::URL,
 			'placeholder' => esc_html__( 'https://…', 'tekto-core' ),
 			'dynamic'     => [ 'active' => true ],
+			'condition'   => [ 'link_type' => 'url' ],
+		] );
+		$repeater->add_control( 'product_cat', [
+			'label'       => esc_html__( 'دستهٔ محصول', 'tekto-core' ),
+			'type'        => Controls_Manager::SELECT2,
+			'options'     => Terms::hierarchical_options( 'product_cat' ),
+			'label_block' => true,
+			'condition'   => [ 'link_type' => 'product_cat' ],
+		] );
+		$repeater->add_control( 'category', [
+			'label'       => esc_html__( 'دستهٔ وبلاگ', 'tekto-core' ),
+			'type'        => Controls_Manager::SELECT2,
+			'options'     => Terms::hierarchical_options( 'category' ),
+			'label_block' => true,
+			'condition'   => [ 'link_type' => 'category' ],
 		] );
 		$repeater->add_control( 'active', [
 			'label'       => esc_html__( 'همیشه فعال', 'tekto-core' ),

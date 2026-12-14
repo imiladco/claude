@@ -11,7 +11,10 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 final class Config {
 
-	/** @var array<int,array{id:string,text:string,link:array,active:bool,page:bool}> page = لینک همین صفحه */
+	/** مقصدهای ترمی: نوع لینک => طبقه‌بندی */
+	public const TERM_TYPES = [ 'product_cat' => 'product_cat', 'category' => 'category' ];
+
+	/** @var array<int,array{id:string,text:string,link:array,taxonomy:string,term:int,active:bool,page:bool}> page = لینک همین صفحه */
 	public $items = [];
 
 	/** @var string نام فهرست برای صفحه‌خوان */
@@ -31,11 +34,17 @@ final class Config {
 			if ( '' === $text ) {
 				continue;
 			}
-			$id         = preg_replace( '/[^A-Za-z0-9_-]/', '', (string) ( $row['_id'] ?? '' ) );
+			$id   = preg_replace( '/[^A-Za-z0-9_-]/', '', (string) ( $row['_id'] ?? '' ) );
+			$type = (string) ( $row['link_type'] ?? 'url' );
+			$tax  = self::TERM_TYPES[ $type ] ?? '';
+			$term = '' !== $tax ? $row[ $type ] ?? 0 : 0;
+			$term = is_array( $term ) ? reset( $term ) : $term; // SELECT2 تکی گاهی آرایه است
 			$c->items[] = [
-				'id'     => '' !== $id ? $id : 'i' . $i,
-				'text'   => $text,
-				'link'   => is_array( $row['link'] ?? null ) ? $row['link'] : [],
+				'id'       => '' !== $id ? $id : 'i' . $i,
+				'text'     => $text,
+				'link'     => '' === $tax && is_array( $row['link'] ?? null ) ? $row['link'] : [],
+				'taxonomy' => $tax,
+				'term'     => max( 0, (int) $term ),
 				'active' => 'yes' === ( $row['active'] ?? '' ),
 				'page'   => false,
 			];

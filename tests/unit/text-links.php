@@ -55,3 +55,25 @@ test( 'text links: url matching and escaping', function () {
 	T::contains( '&lt;b&gt;t&lt;/b&gt;', $html );
 	T::eq( '', tl_render( [ 'items' => [] ] ) );
 } );
+
+test( 'text links: category targets build the live term url, survive domain moves, old rows stay custom', function () {
+	test_term( 41, 'کابل و سیم' );
+	$items = [
+		[ '_id' => 'a', 'text' => 'کابل', 'link_type' => 'product_cat', 'product_cat' => '41', 'link' => [ 'url' => 'https://old-stage.test/x/' ] ],
+		[ '_id' => 'b', 'text' => 'آرایه', 'link_type' => 'product_cat', 'product_cat' => [ '41' ] ],
+		[ '_id' => 'c', 'text' => 'پاک‌شده', 'link_type' => 'product_cat', 'product_cat' => '999' ],
+		[ '_id' => 'd', 'text' => 'خالی', 'link_type' => 'category' ],
+		[ '_id' => 'e', 'text' => 'قدیمی', 'link' => [ 'url' => '/shop/' ] ],
+	];
+	$html = tl_render( [ 'items' => $items ] );
+	T::eq( 2, substr_count( $html, 'href="https://shop.test/product-category/41/"' ), 'term link, stored url ignored' );
+	T::not_contains( 'old-stage.test', $html );
+	T::contains( '<span class="tk-tl__link"><span class="tk-tl__text">پاک‌شده</span></span>', $html );
+	T::contains( '<span class="tk-tl__link"><span class="tk-tl__text">خالی</span></span>', $html );
+	T::contains( 'href="/shop/"', $html, 'rows saved before link_type = custom url' );
+	$html = tl_render( [ 'items' => [ $items[0] ] ], '/product-category/41/' );
+	T::contains( 'is-active" href="https://shop.test/product-category/41/" aria-current="page"', $html, 'auto-active works on term links' );
+	$c = Config::from_settings( [ 'items' => [ [ 'text' => 't', 'link_type' => 'evil', 'evil' => 5, 'link' => [ 'url' => '#' ] ] ] ] );
+	T::eq( '', $c->items[0]['taxonomy'] );
+	T::eq( '#', $c->items[0]['link']['url'] );
+} );
