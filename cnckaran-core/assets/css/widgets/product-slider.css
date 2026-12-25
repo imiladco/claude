@@ -1,0 +1,705 @@
+/**
+ * ویجت اسلایدر محصولات.
+ *
+ * هستهٔ لازمِ سوایپر همین‌جاست تا به نام یا نسخهٔ استایل سوایپرِ المنتور
+ * وابسته نباشد. پیش از اجرای اسکریپت، اسلایدها با همان متغیرهای «تعداد در
+ * نما» و «فاصله» چیده می‌شوند؛ پس بارگذاری صفحه پرش ندارد.
+ */
+
+.ck-ps {
+	--ck-ps-per-view: 4;
+	--ck-ps-gap: 16px;
+	--ck-ps-bleed-y: 36px;
+	--ck-ps-bleed-x: 10px;
+	--ck-ps-arrows: flex;
+	--ck-ps-arrows-idle: 1;
+	--ck-ps-arrows-shift: 0px;
+	--ck-ps-arrows-x: -23px;
+	--ck-ps-arrows-y: -9px;
+	--ck-card-ring: var(--ck-line);
+	--ck-card-ring-w: 1px;
+	--ck-card-ring-hover: transparent;
+	--ck-card-lift: 6px;
+	--ck-card-zoom: 1.05;
+	--ck-card-speed: 0.4s;
+
+	/* flow-root: مارجین منفیِ قاب از ویجت بیرون نزند؛ وگرنه فلش و اسکلتون
+	   نسبت به قابی بلندتر از کارت‌ها جا می‌گیرند */
+	display: flow-root;
+	position: relative;
+}
+
+/* ---------- قاب و هستهٔ سوایپر ---------- */
+
+/* فضای سایه: پدینگ داخلی + مارجین منفی برابر، تا هاور کارت بریده نشود
+   ولی جای اسلایدر در صفحه عوض نشود */
+.ck-ps__viewport {
+	position: relative;
+	z-index: 1;
+	box-sizing: content-box;
+	margin: calc(-1 * var(--ck-ps-bleed-y)) calc(-1 * var(--ck-ps-bleed-x));
+	padding: var(--ck-ps-bleed-y) var(--ck-ps-bleed-x);
+	overflow: hidden;
+	list-style: none;
+}
+
+.ck-ps .swiper-wrapper {
+	position: relative;
+	z-index: 1;
+	display: flex;
+	box-sizing: content-box;
+	width: 100%;
+	height: 100%;
+	transition-property: transform;
+}
+
+.ck-ps .swiper-slide {
+	position: relative;
+	flex-shrink: 0;
+	box-sizing: border-box;
+	height: 100%;
+	transition-property: transform;
+}
+
+/* پیش از اجرای اسکریپت: همان چیدمان با CSS */
+.ck-ps:not(.is-ready) .swiper-wrapper {
+	gap: var(--ck-ps-gap);
+}
+
+.ck-ps:not(.is-ready) .swiper-slide {
+	width: calc((100% - (var(--ck-ps-per-view) - 1) * var(--ck-ps-gap)) / var(--ck-ps-per-view));
+}
+
+.ck-ps-equal-yes .swiper-wrapper {
+	align-items: stretch;
+}
+
+.ck-ps-equal-yes .swiper-slide {
+	height: auto;
+}
+
+/*
+ * اسلاید ← سند قالب Listing (.elementor) ← کانتینر/سکشن بیرونیِ کارت.
+ * هر دو لایه باید کش بیایند تا حاشیه و پس‌زمینهٔ کارت هم‌قد شوند.
+ *
+ * هرگز «> *» خالی: در ویرایشگر، المنتور CSS قالب را با یک <style> داخل
+ * همان اسلاید می‌گذارد و display دادن به <style> متن CSS را روی کارت نشان
+ * می‌دهد (همین باگ یک بار رخ داد).
+ */
+.ck-ps-equal-yes .ck-ps--listing .swiper-slide > :not(style):not(script):not(link):not(template) {
+	display: flex;
+	flex-direction: column;
+	height: 100%;
+}
+
+.ck-ps-equal-yes .ck-ps--listing .swiper-slide > :not(style):not(script):not(link):not(template) > :not(style):not(script):not(link):not(template):only-of-type {
+	flex: 1 1 auto;
+}
+
+.ck-ps .swiper-grab {
+	cursor: grab;
+}
+
+.ck-ps-equal-yes .ck-card {
+	height: 100%;
+}
+
+/* ---------- فلش‌ها ---------- */
+
+/* لایه‌ای هم‌اندازهٔ اسلایدر؛ فلش‌ها با flex جا می‌گیرند */
+.ck-ps__nav {
+	position: absolute;
+	z-index: 3;
+	inset: 0;
+	display: var(--ck-ps-arrows);
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+	margin-inline: var(--ck-ps-arrows-x);
+	transform: translateY(var(--ck-ps-arrows-y));
+	pointer-events: none;
+}
+
+.ck-ps .ck-ps__arrow {
+	display: inline-flex;
+	flex-shrink: 0;
+	align-items: center;
+	justify-content: center;
+	box-sizing: border-box;
+	width: 46px;
+	height: 46px;
+	margin: 0;
+	padding: 0;
+	border: 0 solid transparent;
+	border-radius: 50%;
+	background-color: #fff;
+	box-shadow: 0 0 0 1px var(--ck-line-2), 0 12px 24px -14px rgba(26, 29, 33, 0.5);
+	color: var(--ck-ink);
+	font-size: 18px;
+	line-height: 1;
+	cursor: pointer;
+	opacity: var(--ck-ps-arrows-idle);
+	pointer-events: auto;
+	transition: opacity 0.25s ease, transform 0.25s ease, background-color 0.2s ease, color 0.2s ease;
+	-webkit-tap-highlight-color: transparent;
+}
+
+/* حالت «هنگام هاور»: پنهان و کمی به داخل؛ با هاور یا فوکوس کیبورد ظاهر */
+.ck-ps__arrow--prev {
+	transform: translateX(calc(var(--ck-ps-arrows-shift) * -1));
+}
+
+.ck-ps__arrow--next {
+	transform: translateX(var(--ck-ps-arrows-shift));
+}
+
+.rtl .ck-ps__arrow--prev,
+[dir="rtl"] .ck-ps__arrow--prev {
+	transform: translateX(var(--ck-ps-arrows-shift));
+}
+
+.rtl .ck-ps__arrow--next,
+[dir="rtl"] .ck-ps__arrow--next {
+	transform: translateX(calc(var(--ck-ps-arrows-shift) * -1));
+}
+
+.ck-ps:hover .ck-ps__arrow,
+.ck-ps:focus-within .ck-ps__arrow {
+	opacity: 1;
+	transform: none;
+}
+
+/* صفحهٔ لمسی هاور ندارد؛ فلشِ «هنگام هاور» آنجا هرگز دیده نمی‌شد */
+@media (hover: none) {
+	.ck-ps .ck-ps__arrow {
+		opacity: 1;
+		transform: none;
+	}
+}
+
+.ck-ps .ck-ps__arrow:focus {
+	background-color: #fff;
+	color: var(--ck-ink);
+}
+
+.ck-ps .ck-ps__arrow:hover,
+.ck-ps .ck-ps__arrow:focus-visible {
+	background-color: var(--ck-brand);
+	color: #fff;
+}
+
+.ck-ps__arrow:focus-visible {
+	outline: 2px solid var(--ck-brand);
+	outline-offset: 2px;
+}
+
+.ck-ps .ck-ps__arrow.is-disabled {
+	opacity: 0.35;
+	cursor: default;
+}
+
+.ck-ps-disabled-hide .ck-ps__arrow.is-disabled {
+	visibility: hidden;
+}
+
+/* سوایپر وقتی همهٔ کارت‌ها جا شوند فلش‌ها را قفل می‌کند */
+.ck-ps .ck-ps__arrow.swiper-button-lock,
+.ck-ps--empty .ck-ps__nav,
+.ck-ps:not(.is-ready) .ck-ps__nav {
+	display: none;
+}
+
+/* آیکون‌های طرح «به سمت جلو» برای راست‌به‌چپ کشیده شده‌اند */
+body:not(.rtl) .ck-ps__arrow-icon.is-design svg {
+	transform: scaleX(-1);
+}
+
+/* ---------- وضعیت‌ها ---------- */
+
+.ck-ps [hidden] {
+	display: none !important;
+}
+
+.ck-ps__empty {
+	padding: 56px 24px;
+	border-radius: 20px;
+	background-color: var(--ck-soft);
+	color: var(--ck-t2);
+	text-align: center;
+}
+
+.ck-ps__empty-title {
+	display: block;
+	margin-bottom: 4px;
+	color: var(--ck-ink);
+	font-size: 16px;
+	font-weight: 700;
+}
+
+.ck-ps .ck-ps__empty-desc {
+	margin: 0;
+}
+
+.ck-ps .ck-ps__empty-button {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	margin-top: 16px;
+	padding: 10px 20px;
+	border-radius: 10px;
+	background-color: var(--ck-brand);
+	color: #fff;
+	font-weight: 800;
+	text-decoration: none;
+	transition: background-color 0.2s, color 0.2s;
+}
+
+.ck-ps .ck-ps__empty-button:hover {
+	background-color: #1d3aa6;
+	color: #fff;
+}
+
+/* اسکلتونِ فیلتر خاموش است: کارت‌های قبلی کم‌رنگ می‌مانند */
+.ck-ps.is-loading:not(.ck-ps--sk-filter) .ck-ps__viewport {
+	opacity: 0.45;
+	pointer-events: none;
+	transition: opacity 0.2s ease;
+}
+
+/* ---------- اسکلتون ---------- */
+
+/* روی همان جای کارت‌ها و هم‌قدشان می‌نشیند؛ کارت‌ها نامرئی می‌مانند ولی ارتفاع
+   را نگه می‌دارند، پس صفحه نمی‌پرد. */
+.ck-ps__skeleton {
+	position: absolute;
+	inset: 0 calc(-1 * var(--ck-ps-bleed-x));
+	z-index: 2;
+	display: none;
+	gap: var(--ck-ps-gap);
+	padding-inline: var(--ck-ps-bleed-x);
+	overflow: hidden;
+	pointer-events: none;
+}
+
+.ck-ps__skeleton .ck-sk__card {
+	flex: 0 0 calc((100% - (var(--ck-ps-per-view) - 1) * var(--ck-ps-gap)) / var(--ck-ps-per-view));
+	min-width: 0;
+}
+
+.ck-ps--sk-load:not(.is-ready):not(.is-static):not(.ck-ps--empty) .ck-ps__skeleton,
+.ck-ps--sk-filter.is-loading .ck-ps__skeleton,
+.ck-ps.is-sk-preview .ck-ps__skeleton {
+	display: flex;
+}
+
+.ck-ps--sk-load:not(.is-ready):not(.is-static):not(.ck-ps--empty) .ck-ps__viewport,
+.ck-ps--sk-filter.is-loading .ck-ps__viewport,
+.ck-ps.is-sk-preview .ck-ps__viewport {
+	opacity: 0;
+	pointer-events: none;
+}
+
+.ck-ps--sk-filter.is-loading :is(.ck-ps__nav, .ck-ps__empty),
+.ck-ps.is-sk-preview :is(.ck-ps__nav, .ck-ps__empty) {
+	display: none;
+}
+
+/* کارتی نیست که ارتفاع را نگه دارد؛ اسکلتون خودش جا می‌گیرد */
+.ck-ps--empty .ck-ps__viewport {
+	display: none;
+}
+
+.ck-ps--empty .ck-ps__skeleton {
+	position: static;
+	margin-inline: calc(-1 * var(--ck-ps-bleed-x));
+}
+
+/* اسکریپت هرگز نرسید: پس از ۵ ثانیه محتوا دیده می‌شود */
+.ck-ps--sk-load:not(.is-ready):not(.is-static):not(.is-loading):not(.is-sk-preview) .ck-ps__skeleton {
+	animation: ck-sk-gone 0s 5s forwards;
+}
+
+.ck-ps--sk-load:not(.is-ready):not(.is-static):not(.is-loading):not(.is-sk-preview) .ck-ps__viewport {
+	animation: ck-sk-back 0s 5s forwards;
+}
+
+@keyframes ck-sk-gone {
+	to { visibility: hidden; }
+}
+
+@keyframes ck-sk-back {
+	to { opacity: 1; pointer-events: auto; }
+}
+
+/* ورود کارت‌های تازه */
+.ck-ps.is-entering .swiper-slide > * {
+	animation: ck-ps-enter 0.52s var(--ck-ease) backwards;
+}
+
+.ck-ps.is-entering .swiper-slide:nth-child(2) > * { animation-delay: 0.06s; }
+.ck-ps.is-entering .swiper-slide:nth-child(3) > * { animation-delay: 0.12s; }
+.ck-ps.is-entering .swiper-slide:nth-child(4) > * { animation-delay: 0.18s; }
+.ck-ps.is-entering .swiper-slide:nth-child(n + 5) > * { animation-delay: 0.24s; }
+
+@keyframes ck-ps-enter {
+	from { opacity: 0; transform: translateY(20px) scale(0.97); }
+}
+
+.ck-ps__placeholder {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	min-height: 280px;
+	border: 1px dashed var(--ck-line-2);
+	border-radius: 18px;
+	color: var(--ck-t3);
+	font-size: 13px;
+}
+
+/* ---------- کارت محصول ---------- */
+
+.ck-card {
+	position: relative;
+	top: 0;
+	display: flex;
+	flex-direction: column;
+	box-sizing: border-box;
+	padding: 8px;
+	border-radius: 18px;
+	background-color: #fff;
+	text-align: start;
+	transition: box-shadow var(--ck-card-speed) var(--ck-ease), top var(--ck-card-speed) var(--ck-ease), background-color var(--ck-card-speed);
+}
+
+/* خط دور لایهٔ جداست تا «سایهٔ» تب استایل آن را پاک نکند */
+.ck-card::before {
+	content: "";
+	position: absolute;
+	inset: 0;
+	border-radius: inherit;
+	box-shadow: inset 0 0 0 var(--ck-card-ring-w) var(--ck-card-ring);
+	pointer-events: none;
+	transition: box-shadow var(--ck-card-speed) var(--ck-ease);
+}
+
+.ck-card:hover,
+.ck-card:focus-within {
+	top: calc(-1 * var(--ck-card-lift));
+	box-shadow: 0 1px 2px rgba(11, 28, 77, 0.03), 0 6px 14px -6px rgba(11, 28, 77, 0.05), 0 18px 28px -16px rgba(11, 28, 77, 0.08), 0 26px 34px -22px rgba(36, 71, 198, 0.14);
+}
+
+.ck-card:hover::before,
+.ck-card:focus-within::before {
+	box-shadow: inset 0 0 0 var(--ck-card-ring-w) var(--ck-card-ring-hover);
+}
+
+.ck-card__media {
+	position: relative;
+	flex: none;
+	aspect-ratio: 5 / 4;
+	border-radius: 12px;
+	overflow: hidden;
+	background-color: var(--ck-soft);
+	transition: background-color 0.3s;
+}
+
+.ck-card:hover .ck-card__media,
+.ck-card:focus-within .ck-card__media {
+	background-color: var(--ck-tint);
+}
+
+.ck-card .ck-card__img {
+	position: absolute;
+	inset: 0;
+	box-sizing: border-box;
+	width: 100%;
+	max-width: none;
+	height: 100%;
+	border-radius: inherit;
+	object-fit: cover;
+	transition: transform 0.5s var(--ck-ease), opacity 0.3s;
+}
+
+.ck-card__blank {
+	position: absolute;
+	inset: 9% 7%;
+	display: grid;
+	place-items: center;
+	color: var(--ck-brand);
+	transition: transform 0.5s var(--ck-ease);
+}
+
+.ck-card__blank svg {
+	width: 100%;
+	height: 100%;
+}
+
+.ck-card:is(:hover, :focus-within) :is(.ck-card__img, .ck-card__blank) {
+	transform: scale(var(--ck-card-zoom));
+}
+
+/* تصویر در راه است؛ رنگ و حرکت درخشش در common.css */
+.ck-card__media.is-waiting::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+}
+
+.ck-card__media.is-waiting .ck-card__img {
+	opacity: 0;
+}
+
+.ck-card__badge {
+	--ck-badge-x: 10px;
+
+	position: absolute;
+	top: 10px;
+	inset-inline-start: var(--ck-badge-x);
+	z-index: 1;
+	padding: 0 10px;
+	border-radius: 8px;
+	background-color: #fff;
+	box-shadow: inset 0 0 0 1px var(--ck-line);
+	color: var(--ck-t2);
+	font-size: 12px;
+	font-weight: 700;
+	line-height: 26px;
+}
+
+.ck-card .ck-card__cat {
+	margin: 12px 0 0;
+	padding-inline: 8px;
+	color: var(--ck-t3);
+	font-size: 12px;
+	line-height: 1.85;
+}
+
+.ck-card .ck-card__title {
+	margin: 2px 0 0;
+	padding-inline: 8px;
+	font-size: 14.5px;
+	font-weight: 800;
+	line-height: 1.7;
+}
+
+.ck-card .ck-card__title a {
+	color: var(--ck-ink);
+	text-decoration: none;
+	transition: color 0.2s;
+}
+
+/* کل کارت لینک محصول است؛ دکمه‌ها با z-index بالاتر می‌مانند */
+.ck-card .ck-card__title a::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	border-radius: 18px;
+}
+
+.ck-card .ck-card__title a:focus-visible {
+	outline: none;
+}
+
+.ck-card .ck-card__title a:focus-visible::after {
+	outline: 2px solid var(--ck-brand);
+	outline-offset: 2px;
+}
+
+.ck-card__foot {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+	min-height: 40px;
+	margin-top: auto;
+	padding: 12px 8px 6px;
+}
+
+.ck-card__price {
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+	line-height: 1.5;
+}
+
+.ck-card__now {
+	color: var(--ck-ink);
+	font-size: 16.5px;
+	font-weight: 900;
+	white-space: nowrap;
+}
+
+.ck-card__currency,
+.ck-card__from {
+	color: var(--ck-t3);
+	font-size: 12px;
+	font-weight: 500;
+}
+
+.ck-card__old {
+	color: var(--ck-t3);
+	font-size: 12.5px;
+}
+
+.ck-card__note {
+	color: var(--ck-t2);
+	font-size: 13.5px;
+	font-weight: 800;
+}
+
+.is-out .ck-card__note {
+	color: var(--ck-t3);
+}
+
+.ck-card .ck-card__add {
+	position: relative;
+	z-index: 1;
+	display: grid;
+	flex: none;
+	place-items: center;
+	box-sizing: border-box;
+	width: 40px;
+	height: 40px;
+	margin: 0;
+	padding: 0;
+	border: 0 solid transparent;
+	border-radius: 12px;
+	background-color: var(--ck-ink);
+	color: #fff;
+	font-size: 18px;
+	line-height: 1;
+	text-decoration: none;
+	transition: background-color 0.2s, color 0.2s, transform 0.2s var(--ck-ease);
+}
+
+.ck-card:is(:hover, :focus-within) .ck-card__add {
+	background-color: var(--ck-brand);
+}
+
+.ck-card .ck-card__add:hover {
+	color: #fff;
+	transform: scale(1.06);
+}
+
+.ck-card .ck-card__add.added,
+.ck-card .ck-card__add.added:hover {
+	background-color: #0b7a46;
+}
+
+.ck-card .ck-card__add > * {
+	grid-area: 1 / 1;
+	transition: opacity 0.2s, transform 0.3s var(--ck-ease);
+}
+
+.ck-card__done-icon,
+.ck-card__add.added .ck-card__add-icon {
+	opacity: 0;
+	transform: scale(0.4);
+}
+
+.ck-card__add.added .ck-card__done-icon {
+	opacity: 1;
+	transform: none;
+}
+
+/* ووکامرس هنگام ارسال کلاس loading می‌دهد؛ چرخندهٔ خودش (فونت آیکون) اینجا
+   جا نمی‌شود */
+.ck-card .ck-card__add.loading {
+	opacity: 1;
+	pointer-events: none;
+}
+
+.ck-card .ck-card__add.loading > * {
+	opacity: 0;
+}
+
+.ck-card .ck-card__add::after {
+	content: none;
+}
+
+.ck-card .ck-card__add.loading::after {
+	content: "";
+	position: static;
+	grid-area: 1 / 1;
+	width: 1em;
+	height: 1em;
+	margin: 0;
+	border: 2px solid currentColor;
+	border-top-color: transparent;
+	border-radius: 50%;
+	animation: ck-spin 0.7s linear infinite;
+}
+
+.ck-card .added_to_cart {
+	display: none;
+}
+
+@keyframes ck-spin {
+	to { transform: rotate(1turn); }
+}
+
+.ck-card .ck-card__ask {
+	position: relative;
+	z-index: 1;
+	flex: none;
+	padding: 0 14px;
+	border: 0 solid transparent;
+	border-radius: 12px;
+	background-color: #fff7e8;
+	color: #8a5300;
+	font-size: 13px;
+	font-weight: 800;
+	line-height: 40px;
+	text-decoration: none;
+	white-space: nowrap;
+	transition: background-color 0.2s, color 0.2s;
+}
+
+.ck-card .ck-card__ask:hover {
+	background-color: #ffebc2;
+	color: #8a5300;
+}
+
+.ck-card :is(.ck-card__add, .ck-card__ask):focus-visible {
+	outline: 2px solid var(--ck-brand);
+	outline-offset: 2px;
+}
+
+@media (max-width: 767px) {
+	.ck-ps {
+		--ck-ps-gap: 12px;
+		--ck-ps-bleed-x: 16px;
+		--ck-ps-per-view: 1.55;
+		--ck-ps-arrows: none;
+	}
+
+	.ck-card,
+	.ck-ps--card .ck-sk__card {
+		padding: 6px;
+		border-radius: 16px;
+	}
+
+	.ck-card .ck-card__title {
+		font-size: 13.5px;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.ck-ps.is-entering .swiper-slide > * {
+		animation: none;
+	}
+
+	.ck-card,
+	.ck-card *,
+	.ck-card::before {
+		transition: none !important;
+	}
+
+	.ck-card:is(:hover, :focus-within) {
+		top: 0;
+	}
+
+	.ck-card:is(:hover, :focus-within) :is(.ck-card__img, .ck-card__blank) {
+		transform: none;
+	}
+}

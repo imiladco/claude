@@ -1,0 +1,161 @@
+/**
+ * پایهٔ مشترک همهٔ ویجت‌های سی‌ان‌سی کاران.
+ */
+
+/* ---------- آیکون ---------- */
+
+.ck-icon {
+	display: inline-flex;
+	flex-shrink: 0;
+	align-items: center;
+	justify-content: center;
+	line-height: 1;
+}
+
+.ck-icon svg {
+	display: block;
+	width: 1em;
+	height: 1em;
+}
+
+.ck-icon i {
+	font-size: 1em;
+	line-height: 1;
+}
+
+/*
+ * رنگ آیکون = color همان span. SVGهای آپلودی (مثلاً خروجی فیگما) رنگ را
+ * مستقیم روی هر path می‌گذارند (stroke="#2B7FFF" یا style)، پس هر رنگِ
+ * موجود به currentColor برگردانده می‌شود؛ none دست نمی‌خورد تا آیکون خطی
+ * توپر نشود. !important برای style درون SVG لازم است.
+ * کلاس is-original-colors (گزینهٔ «حفظ رنگ‌های اصلی») این را خاموش می‌کند.
+ */
+.ck-icon:not(.is-original-colors) svg:not([fill="none"]),
+.ck-icon:not(.is-original-colors) svg [fill]:not([fill="none"]),
+.ck-icon:not(.is-original-colors) svg [style*="fill"]:not([style*="fill:none"]):not([style*="fill: none"]) {
+	fill: currentColor !important;
+}
+
+.ck-icon:not(.is-original-colors) svg [stroke]:not([stroke="none"]),
+.ck-icon:not(.is-original-colors) svg[stroke]:not([stroke="none"]),
+.ck-icon:not(.is-original-colors) svg [style*="stroke"]:not([style*="stroke:none"]):not([style*="stroke: none"]) {
+	stroke: currentColor !important;
+}
+
+/* ---------- راهنمای ویرایشگر؛ بیرون از ویرایشگر هرگز چاپ نمی‌شود ---------- */
+
+.ck-editor-notice {
+	margin-bottom: 8px;
+	padding: 6px 10px;
+	border-radius: 4px;
+	background: #fff8e5;
+	color: #6b5200;
+	font-size: 12px;
+}
+
+/*
+ * آیکون‌های دورنگ طرح سی‌ان‌سی کاران: بخش تأکیدی (مثلاً تیک سپر) کلاس
+ * ck-icon-accent دارد و رنگش از --ck-icon-accent می‌آید؛ بدون آن هم‌رنگ آیکون.
+ */
+.ck-icon:not(.is-original-colors) svg .ck-icon-accent {
+	stroke: var(--ck-icon-accent, currentColor) !important;
+}
+
+/* ---------- رنگ‌های طرح ---------- */
+
+.ck-sh,
+.ck-ps {
+	--ck-brand: #2447c6;
+	--ck-brand-2: #5b7bf0;
+	--ck-ink: #1a1d21;
+	--ck-t2: #4b5259;
+	--ck-t3: #69717a;
+	--ck-line: #eceef1;
+	--ck-line-2: #e2e5e9;
+	--ck-soft: #f7f8fa;
+	--ck-tint: #f0f4ff;
+	--ck-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+	--ck-sk-base: #eef0f4;
+	--ck-sk-shine: #fafbfd;
+	--ck-sk-speed: 1.5s;
+}
+
+/* ---------- اسکلتون ---------- */
+
+.ck-sk__part,
+.ck-card__media.is-waiting::after,
+.ck-sh--sk:not(.is-ready) :is(.ck-sh__icon, .ck-sh__title, .ck-sh__desc, .ck-sh__link, .ck-sh__label, .ck-sh__cond)::after,
+.ck-sh.is-sk-preview :is(.ck-sh__icon, .ck-sh__title, .ck-sh__desc, .ck-sh__link, .ck-sh__label, .ck-sh__cond)::after {
+	background: linear-gradient(100deg, transparent 32%, var(--ck-sk-shine) 50%, transparent 68%) var(--ck-sk-base) no-repeat;
+	background-size: var(--ck-sk-shine-size, 250% 100%);
+	animation: var(--ck-sk-motion, ck-shimmer) var(--ck-sk-speed) linear infinite;
+}
+
+.ck-sk-pulse :is(.ck-sh, .ck-ps) {
+	--ck-sk-motion: ck-pulse;
+	--ck-sk-shine-size: 0 0;
+}
+
+.ck-sk-none :is(.ck-sh, .ck-ps) {
+	--ck-sk-motion: none;
+	--ck-sk-shine-size: 0 0;
+}
+
+/* راست‌به‌چپ، هم‌جهت خواندن */
+@keyframes ck-shimmer {
+	from { background-position: -20% 0; }
+	to { background-position: 120% 0; }
+}
+
+@keyframes ck-pulse {
+	50% { filter: brightness(0.955); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+	:is(.ck-sh, .ck-ps) {
+		--ck-sk-motion: none !important;
+	}
+}
+
+/* ---------- قطعه‌های کارت اسکلتون ---------- */
+
+.ck-sk__card {
+	display: flex;
+	flex-direction: column;
+	box-sizing: border-box;
+	padding: 8px 8px 14px;
+	border-radius: 18px;
+	background-color: #fff;
+	box-shadow: inset 0 0 0 var(--ck-card-ring-w, 1px) var(--ck-card-ring, var(--ck-line));
+}
+
+.ck-sk__row {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+	padding-top: var(--ck-sk-top, 0);
+	padding-inline: var(--ck-sk-inset, 0);
+}
+
+.ck-sk__row.is-push {
+	margin-top: auto;
+}
+
+.ck-sk__part {
+	display: block;
+	flex: 0 1 auto;
+	box-sizing: border-box;
+	width: var(--ck-sk-w, 100%);
+	height: var(--ck-sk-h, 14px);
+	border-radius: var(--ck-sk-r, 7px);
+}
+
+.ck-sk__part--image {
+	height: auto;
+	aspect-ratio: var(--ck-sk-ratio, 1.25);
+}
+
+.ck-sk__part--block {
+	flex-shrink: 0;
+}
